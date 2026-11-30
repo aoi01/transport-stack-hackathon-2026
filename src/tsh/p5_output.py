@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import sys
@@ -102,6 +103,49 @@ def top_segments(df: pd.DataFrame, n: int = 20, day_type: str = "weekday",
     return x.head(n).reset_index(drop=True)
 
 
+GEO_PROPS = ["mode", "line", "direction", "from_stop", "to_stop", "day_type", "hour", "vehicles_per_hour",
+             "load_per_vehicle", "load_low", "load_high", "fullness", "level", "capped", "n_obs", "confidence"]
+
+
+def to_geojson(df: pd.DataFrame, coords: dict) -> dict:
+    """区間を線（GeoJSON の LineString）にして、混み具合を属性に付ける。coords: 停留所 ID → (緯度, 経度)。
+    座標の無い区間は外す。地図（Leaflet など）で level や fullness で色を付けて使う。"""
+    feats = []
+    for r in df.to_dict(orient="records"):
+        a, b = coords.get(r.get("from_stop_id")), coords.get(r.get("to_stop_id"))
+        if a is None or b is None:
+            continue
+        props = {k: (None if isinstance(v, float) and np.isnan(v) else (v.item() if hasattr(v, "item") else v))
+                 for k, v in r.items() if k in GEO_PROPS}
+        feats.append({"type": "Feature", "properties": props,
+                      "geometry": {"type": "LineString",
+                                   "coordinates": [[float(a[1]), float(a[0])], [float(b[1]), float(b[0])]]}})
+    return {"type": "FeatureCollection", "features": feats}
+
+
+def route_heatmap(df: pd.DataFrame, route_id: str, day_type: str, path) -> None:
+    """1 つの路線（向き）の区間 × 時間帯の混み具合の図（PNG）。"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    x = df[(df.route_id == route_id) & (df.day_type == day_type)]
+    order = x.drop_duplicates("from_stop_id")[["from_stop_id", "from_stop"]]
+    grid = x.pivot_table(index="from_stop_id", columns="hour", values="fullness").reindex(order.from_stop_id)
+    fig, ax = plt.subplots(figsize=(9, max(3, 0.18 * len(grid))))
+    im = ax.imshow(grid.to_numpy(), aspect="auto", cmap="YlOrRd", vmin=0, vmax=BUS_CRUSH / BUS_CAPACITY)
+    ax.set_xticks(range(len(grid.columns)), [str(h) for h in grid.columns])
+    # GTFS の停留所名に HTML の書き方（&amp;）が混ざっているので戻す
+    ax.set_yticks(range(len(grid)), [html.unescape(str(s))[:28] for s in order.from_stop], fontsize=6)
+    line = x.line.iloc[0] if len(x) else route_id
+    direction = x.direction.iloc[0] if len(x) else ""
+    ax.set_title(f"Bus {line} {direction}: load / capacity by segment and hour ({day_type})")
+    ax.set_xlabel("Hour (IST)")
+    fig.colorbar(im, ax=ax, label="load / capacity (70)")
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
 def _bus_factors() -> dict[str, float]:
     """係数の幅。high は 1 か月の券の 1 日平均を公表値で割った捕捉率から（tsh.validate_p2.ridership と同じ）。"""
     from .crowding import build_tickets
@@ -133,6 +177,14 @@ def main(argv: list[str]) -> None:
         "level_share_weekday_high_conf_%": {k: round(v * 100, 1) for k, v in out[
             (out.day_type == "weekday") & (out.confidence == "高")].level.value_counts(normalize=True).items()},
     }
+    # 地図用: 平日 8 時台の区間（data の下。停留所名を含む行単位のデータなのでコミットしない）
+    pat = C.patterns()
+    coords = dict(zip(pat.stop_id.astype(str), zip(pat.stop_lat, pat.stop_lon, strict=True), strict=True))
+    am = out[(out.day_type == "weekday") & (out.hour == 8)]
+    (OUT / "bus_segments_weekday_08.geojson").write_text(json.dumps(to_geojson(am, coords), ensure_ascii=False),
+                                                       encoding="utf-8")
+    if len(top):
+        route_heatmap(out, top.route_id.iloc[0], "weekday", C.RESULTS / "p5_bus_heatmap_top_route.png")
     (C.RESULTS / "p5_bus_segments_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1))

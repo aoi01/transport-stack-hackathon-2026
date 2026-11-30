@@ -101,3 +101,24 @@ def test_top_segments_picks_worst_per_line():
     top = P.top_segments(df, n=5)
     assert top.line.tolist() == ["8", "9"]
     assert top.iloc[0].from_stop == "B"
+
+
+def test_to_geojson_lines_with_properties():
+    df = pd.DataFrame({
+        "mode": ["bus"], "line": ["8"], "direction": ["UP"], "route_id": ["1"],
+        "from_stop_id": ["a"], "from_stop": ["A"], "to_stop_id": ["b"], "to_stop": ["B"],
+        "day_type": ["weekday"], "hour": [8], "vehicles_per_hour": [4.0], "load_per_vehicle": [42.0],
+        "load_low": [36.0], "load_high": [68.0], "capacity": [70.0], "fullness": [0.6], "level": ["standing"],
+        "capped": [False], "n_obs": [30.0], "confidence": ["高"],
+    })
+    coords = {"a": (28.6, 77.2), "b": (28.61, 77.21)}
+    gj = P.to_geojson(df, coords)
+    assert gj["type"] == "FeatureCollection" and len(gj["features"]) == 1
+    f = gj["features"][0]
+    assert f["geometry"] == {"type": "LineString", "coordinates": [[77.2, 28.6], [77.21, 28.61]]}
+    assert f["properties"]["level"] == "standing" and f["properties"]["load_per_vehicle"] == 42.0
+
+
+def test_to_geojson_skips_missing_coordinates():
+    df = pd.DataFrame({"from_stop_id": ["a"], "to_stop_id": ["zz"], "fullness": [0.1]})
+    assert P.to_geojson(df, {"a": (28.6, 77.2)})["features"] == []
