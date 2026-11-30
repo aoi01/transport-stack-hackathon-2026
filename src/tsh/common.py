@@ -35,8 +35,27 @@ TZ = "Asia/Kolkata"
 # 較正の週（10/18〜24）で、着く 30〜60 秒前と予測したバスは 59% で乗り遅れた（0〜30 秒前は 40%）。以前は -60
 CATCH_MIN_S = -30
 
-TRAIN_DAYS = [date(2026, 10, d) for d in range(1, 25)]   # 10/1〜10/24
-TEST_DAYS = [date(2026, 10, d) for d in range(25, 32)]   # 10/25〜10/31
+def _span(text: str) -> list[date]:
+    parts = text.split(":")
+    if len(parts) != 2:
+        raise ValueError(f"期間は 'YYYY-MM-DD:YYYY-MM-DD' の形: {text!r}")
+    a, b = (date.fromisoformat(p.strip()) for p in parts)
+    if b < a:
+        raise ValueError(f"期間の終わりが始まりより前: {text!r}")
+    return [date.fromordinal(o) for o in range(a.toordinal(), b.toordinal() + 1)]
+
+
+def periods() -> tuple[list[date], list[date]]:
+    """学習期間と検証期間。既定は 10/1〜24 と 10/25〜31。
+    小さい環境で日数を絞るときは TSH_TRAIN / TSH_TEST（例 2026-10-18:2026-10-24）で変える。"""
+    train = _span(os.environ.get("TSH_TRAIN", "2026-10-01:2026-10-24"))
+    test = _span(os.environ.get("TSH_TEST", "2026-10-25:2026-10-31"))
+    if set(train) & set(test):
+        raise ValueError("学習期間と検証期間が重なっている")
+    return train, test
+
+
+TRAIN_DAYS, TEST_DAYS = periods()
 # 祝日（平日扱いにしない）。10/2 はガンディー生誕記念日（全国の祝日）
 HOLIDAYS = {date(2026, 10, 2)}
 
