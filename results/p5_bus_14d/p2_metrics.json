@@ -1,0 +1,158 @@
+{
+ "matching": {
+  "tickets": 2559899,
+  "route_matched_%": 98.2,
+  "stops_matched_%": 90.5,
+  "by_method_%": {
+   "exact": 62.1,
+   "fuzzy": 18.4,
+   "rule": 11.5,
+   "nearby": 7.0,
+   "gps": 1.0
+  },
+  "capped_cells_%": 1.36,
+  "confidence_cells_%": {
+   "低": 83.2,
+   "中": 13.2,
+   "高": 3.5
+  },
+  "level_cells_%": {
+   "座れる": 85.5,
+   "立つ": 9.5,
+   "混雑": 5.0
+  }
+ },
+ "peaks": {
+  "weekday_peak_hour": 9,
+  "weekday_am_peak(8-10)": 21.6,
+  "weekday_midday(12-15)": 9.8,
+  "weekday_pm_peak(17-20)": 18.9,
+  "weekend_am(8-10)": 17.9,
+  "weekend_pm(17-20)": 15.7
+ },
+ "stability_train_vs_test": {
+  "高": {
+   "cells": 33510,
+   "pearson_r": 0.83,
+   "spearman_r": 0.842,
+   "MAE_people": 12.1,
+   "median_abs_rel_err_%": 18.5,
+   "median_abs_rel_err_uncapped_%": 23.3,
+   "level_agree_%": 69.5,
+   "level_within1_%": 98.4,
+   "noise_floor_%": 9.4
+  },
+  "中": {
+   "cells": 120469,
+   "pearson_r": 0.754,
+   "spearman_r": 0.776,
+   "MAE_people": 12.1,
+   "median_abs_rel_err_%": 29.9,
+   "median_abs_rel_err_uncapped_%": 31.3,
+   "level_agree_%": 71.3,
+   "level_within1_%": 96.7,
+   "noise_floor_%": 17.6
+  },
+  "低": {
+   "cells": 195451,
+   "pearson_r": 0.637,
+   "spearman_r": 0.676,
+   "MAE_people": 13.8,
+   "median_abs_rel_err_%": 45.5,
+   "median_abs_rel_err_uncapped_%": 45.9,
+   "level_agree_%": 76.0,
+   "level_within1_%": 94.9,
+   "noise_floor_%": 25.0
+  },
+  "全体": {
+   "cells": 349430,
+   "pearson_r": 0.749,
+   "spearman_r": 0.743,
+   "MAE_people": 13.1,
+   "median_abs_rel_err_%": 36.6,
+   "median_abs_rel_err_uncapped_%": 37.7,
+   "level_agree_%": 73.7,
+   "level_within1_%": 95.9,
+   "noise_floor_%": 20.0
+  },
+  "by_train_tickets": [
+   {
+    "train_tickets": "0–9",
+    "cells": 195451,
+    "median_abs_rel_err_uncapped_%": 45.9,
+    "noise_floor_%": 25.0
+   },
+   {
+    "train_tickets": "10–29",
+    "cells": 120469,
+    "median_abs_rel_err_uncapped_%": 31.3,
+    "noise_floor_%": 17.6
+   },
+   {
+    "train_tickets": "30–99",
+    "cells": 31396,
+    "median_abs_rel_err_uncapped_%": 23.6,
+    "noise_floor_%": 9.8
+   },
+   {
+    "train_tickets": "100–299",
+    "cells": 2107,
+    "median_abs_rel_err_uncapped_%": 18.8,
+    "noise_floor_%": 5.7
+   },
+   {
+    "train_tickets": "300–999",
+    "cells": 7,
+    "median_abs_rel_err_uncapped_%": 22.3,
+    "noise_floor_%": 5.1
+   }
+  ]
+ },
+ "ridership": {
+  "e_ticket_pax_per_day": 88826,
+  "expanded_riders_per_day": 2537885,
+  "official_riders_per_day": 4141000,
+  "ratio_expanded_to_official": 0.61,
+  "implied_e_ticket_share_%": 2.15
+ },
+ "gps_check": {
+  "tickets_checked": 189232,
+  "share_with_gps_within_2min_%": 94.6,
+  "exact": {
+   "n": 120458,
+   "median_m": 207,
+   "within_300m_%": 64.2,
+   "within_1km_%": 94.7
+  },
+  "fuzzy": {
+   "n": 34045,
+   "median_m": 211,
+   "within_300m_%": 63.1,
+   "within_1km_%": 93.7
+  },
+  "gps": {
+   "n": 1934,
+   "median_m": 169,
+   "within_300m_%": 69.0,
+   "within_1km_%": 95.8
+  },
+  "nearby": {
+   "n": 12670,
+   "median_m": 246,
+   "within_300m_%": 57.9,
+   "within_1km_%": 92.6
+  },
+  "rule": {
+   "n": 20125,
+   "median_m": 202,
+   "within_300m_%": 64.7,
+   "within_1km_%": 94.4
+  },
+  "全体": {
+   "n": 189232,
+   "median_m": 209,
+   "within_300m_%": 63.7,
+   "within_1km_%": 94.3
+  }
+ }
+}
