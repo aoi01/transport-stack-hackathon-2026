@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 
 import numpy as np
@@ -116,6 +117,60 @@ def trips_per_hour(days) -> pd.DataFrame:
     return g, sh
 
 
+def trips_per_segment_hour(days) -> pd.DataFrame:
+    """路線 × 区間（seq）× 日 × 時間帯に、その停留所を通った便の数（GPS の補間版の通過から）。
+
+    始発の時刻で数える trips_per_hour では、長い路線で 7 時台に出た便が 8 時台にこの区間を通っても 8 時台に
+    入らない。券は乗った時刻で数えるので、分子と分母の時刻がずれて、一部の時間帯の車内人数が何倍にもなる
+    （experiments/p5_bus_scaling、2026-12-01）。"""
+    con = C.connect()
+    return con.execute(f"""
+        SELECT CAST(route_id AS VARCHAR) AS route_id, seq, date,
+               hour(timezone('{C.TZ}', ts)) AS hr, count(DISTINCT (vehicle_id, trip_id)) AS seg_trips
+        FROM read_parquet({passages_glob(days)})
+        GROUP BY ALL
+    """).df()
+
+
+def normalize_segment_trips(seg: pd.DataFrame, route_hour: pd.DataFrame) -> pd.DataFrame:
+    """区間を通った便の数を、時間帯の配分だけに使う。区間ごと（路線 × seq × 平日/休日）の 1 日の合計を、
+    始発の時刻で数えた路線の便数の合計に合わせる。
+
+    区間の通過だけで数えると、通過の取りこぼし・途中の折り返し・便番号の付け替えで、始発で数えた便の
+    0.75 倍（中央値）しか数えられず、車内人数が膨らむ（2026-12-01、検証週で 100 人超のマスが 5.5% → 11.2%）。
+    seg: route_id, seq, day_type, hr, seg_trips / route_hour: route_id, day_type, hr, trips"""
+    total = route_hour.groupby(["route_id", "day_type"]).trips.sum().rename("route_total")
+    s = seg.merge(total.reset_index(), on=["route_id", "day_type"], how="left")
+    seq_total = s.groupby(["route_id", "seq", "day_type"]).seg_trips.transform("sum")
+    s["seg_trips"] = np.where(s.route_total.notna() & (seq_total > 0),
+                              s.seg_trips / seq_total * s.route_total, np.nan)
+    return s[["route_id", "seq", "day_type", "hr", "seg_trips"]]
+
+
+TRIPS_MODES = ("start", "segment")
+
+
+def trips_mode() -> str:
+    """便数の数え方。start = 便の始発の時刻（Phase 1）、segment = 区間を通った時刻。TSH_TRIPS_BY で選ぶ。"""
+    mode = os.environ.get("TSH_TRIPS_BY", "start")
+    if mode not in TRIPS_MODES:
+        raise ValueError(f"TSH_TRIPS_BY は {TRIPS_MODES} のどれか: {mode!r}")
+    return mode
+
+
+def choose_trips(agg: pd.DataFrame, mode: str) -> tuple[np.ndarray, np.ndarray]:
+    """マスごとの分母（期間の便数の合計）と、その出どころ。
+    agg: trips（始発の時刻で数えた GPS の便）, seg_trips（区間を通った便）, sched_trips, ndays, use_sched"""
+    base = np.where(agg.use_sched, agg.sched_trips * agg.ndays, agg.trips)
+    src = np.where(agg.use_sched, "時刻表", "GPS")
+    if mode == "segment":
+        seg = agg.seg_trips.to_numpy(dtype=float)
+        use_seg = (~agg.use_sched.to_numpy(dtype=bool)) & (np.nan_to_num(seg) > 0)
+        base = np.where(use_seg, seg, base)
+        src = np.where(use_seg, "GPS区間", src)
+    return np.asarray(base, dtype=float), src
+
+
 def build(days=C.TRAIN_DAYS, tag: str = "train") -> pd.DataFrame:
     """路線 × 区間 × 平日/休日 × 時間帯 の混雑推定表を作る。"""
     tk = build_tickets()
@@ -144,11 +199,21 @@ def build(days=C.TRAIN_DAYS, tag: str = "train") -> pd.DataFrame:
     sched_day = sched_trips.groupby("route_id").sched_trips.sum() * len(days)
     coverage = (gps_total / sched_day).reindex(sched_day.index).fillna(0)
     low_cov = set(coverage[coverage < 0.5].index) | (set(agg.route_id) - gps_routes)
-    use_sched = agg.route_id.isin(low_cov) | agg.trips.isna()
-    agg["trips_total"] = np.where(use_sched, agg.sched_trips * agg.ndays, agg.trips)
+    agg["use_sched"] = agg.route_id.isin(low_cov) | agg.trips.isna()
+    mode = trips_mode()
+    if mode == "segment":
+        st = trips_per_segment_hour(days)
+        st["date"] = pd.to_datetime(st.date).dt.date
+        st = st.merge(day_info, on="date").groupby(["route_id", "seq", "day_type", "hr"]).seg_trips.sum()
+        st = normalize_segment_trips(st.reset_index(), tr_dt)
+        agg = agg.merge(st, on=["route_id", "seq", "day_type", "hr"], how="left")
+    else:
+        agg["seg_trips"] = np.nan
+    total, src = choose_trips(agg, mode)
+    agg["trips_total"] = total
     # 券が出た日には少なくとも1便は走っている
     agg["trips_total"] = np.fmax(agg.trips_total.fillna(0), agg.days_with_tickets)
-    agg["trips_src"] = np.where(use_sched, "時刻表", "GPS")
+    agg["trips_src"] = src
     agg = agg[agg.trips_total > 0].copy()
     agg["sample_per_trip"] = agg.pax / agg.trips_total
     agg["load_raw"] = agg.sample_per_trip * EXPANSION

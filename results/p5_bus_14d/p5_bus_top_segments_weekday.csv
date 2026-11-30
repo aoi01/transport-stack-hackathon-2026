@@ -1,0 +1,21 @@
+mode,line,direction,route_id,from_stop_id,from_stop,to_stop_id,to_stop,day_type,hour,vehicles_per_hour,load_per_vehicle,load_low,load_high,capacity,fullness,level,capped,n_obs,confidence
+bus,717A,UP,2171,2772,Asian Market,2773,Saket Crossing,weekday,8,11.2,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,696.0,高
+bus,433,DOWN,1931,2822,Prem Nagar (TUGLQABAD ROAD),2467,Tehkhand Depot DTC,weekday,9,11.1,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,627.0,高
+bus,544,DOWN,2073,7950,Pushpa Bhawan,2743,Sheikh Sarai Phase II / Shaheed Bhagat Singh College,weekday,8,12.5,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,600.0,高
+bus,511A,UP,2008,2467,Tehkhand Depot DTC,7974,ESI Hospital Okhla,weekday,8,8.8,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,547.0,高
+bus,258,DOWN,1769,648,Banarsi Daas Estate Timarpur,1963,Mall Road,weekday,9,7.8,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,546.0,高
+bus,525STL,UP,2039,2772,Asian Market,2773,Saket Crossing,weekday,8,9.5,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,543.0,高
+bus,729,DOWN,2203,8132,Shiv Murti (NH8),6315,Rang puri (NH8),weekday,8,13.5,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,524.0,高
+bus,525,UP,2040,2772,Asian Market,2773,Saket Crossing,weekday,8,5.7,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,510.0,高
+bus,778,DOWN,2245,8164,Maya Enclave,8137,Zunk Market,weekday,9,10.4,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,499.0,高
+bus,502,DOWN,1995,2349,MMTC / Adhchini Village,2350,Adhchini Village,weekday,8,13.6,100.0,95.58823529411765,100.0,70.0,1.4285714285714286,crowded,True,495.0,高
+bus,525STL,DOWN,2038,2737,Asian Market,2738,DIPSAR College of Pharmacy / Ambedkar Nagar (T.),weekday,19,7.6,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,478.0,高
+bus,717A,DOWN,2170,2486,Shiv Murti  2 (NH8) /  Dwarka Mor,2490,Mahipal Pur Village,weekday,8,9.1,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,469.0,高
+bus,522,UP,2034,2743,Sheikh Sarai Phase II / Shaheed Bhagat Singh College,2744,Chirag Delhi,weekday,8,10.0,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,462.0,高
+bus,717B,UP,2173,2772,Asian Market,2773,Saket Crossing,weekday,9,6.2,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,457.0,高
+bus,85,UP,2343,813,Rainy Well,814,Delhi Secretariat,weekday,8,8.0,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,433.0,高
+bus,8,UP,2393,2645,Ali Village,2646,Maruti Factory /  Haldiram,weekday,9,8.7,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,431.0,高
+bus,774,DOWN,784,3698,Indian Oil Station,3529,IOL,weekday,8,8.1,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,425.0,高
+bus,433,UP,1932,2473,Tehkhand Depot DTC,2844,Prem Nagar,weekday,19,10.0,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,413.0,高
+bus,774,UP,785,2467,Tehkhand Depot DTC,7974,ESI Hospital Okhla,weekday,9,4.4,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,413.0,高
+bus,463,UP,1968,2772,Asian Market,2773,Saket Crossing,weekday,8,8.6,100.0,100.0,100.0,70.0,1.4285714285714286,crowded,True,398.0,高

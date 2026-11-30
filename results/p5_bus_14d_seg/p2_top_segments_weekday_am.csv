@@ -1,0 +1,16 @@
+route_short_name,route_desc,stop_name,hr,load,n_tickets,level
+874EDOWN,Badarpur Border(T) to Uttam Nagar Terminal (In Gate),CLal Chowk,9,100.0,31,混雑
+858DOWN,Najafgarh Terminal to Ajmeri Gate / Kamla Market,Kapashera Village Bijwasan Road,8,100.0,30,混雑
+874EUP,Uttam Nagar Terminal (Out Gate) to Badarpur Border (T),Thimiyan Park,8,100.0,49,混雑
+610AUP,Anand Parvat Terminal to Nangal Dewat,Mandir Marg / Balmiki Mandir,9,100.0,35,混雑
+610DOWN,RK Puram Sec 1 to Wazirpur Depot,Netaji Nagar / Bhikaji Cama Place,8,100.0,93,混雑
+544DOWN,Badarpur Border(T) to RK Puram Sec 1,Neeti Bagh / Kamla Nehru College/Niti Bag,8,100.0,174,混雑
+886DOWN,Najafgarh Terminal to Mehrauli Terminal,Bijwason Village / Palam Vihar Crossing /  Syndicate Bank,8,100.0,44,混雑
+892DOWN,Khera Village 2 / Khera School to New Delhi Railway Station Gate 2,Bobby Soap,9,100.0,34,混雑
+680DOWN,Ambedkar Nagar Sec-4 / Virat Cinema Crossing to Kendriya Terminal (Church Road) /  North Block Lane,PNB Geetanjali,8,100.0,53,混雑
+893DOWN,Uttam Nagar Terminal (Out Gate) to Nizamuddin Railway Station,SagarPur Vashisht Park,9,100.0,31,混雑
+929DOWN,Mubarakpur Dabas Village to Old Delhi Railway Station (T),New Multan Nagar / Avtar Enclave,8,100.0,35,混雑
+717ADOWN,Kapashera Border to Badarpur Border (T),Samalkha Village,8,100.0,180,混雑
+943DOWN,Sultan Puri (T) to Anand Vihar ISBT Terminal,B Block Mangol Puri,8,100.0,80,混雑
+822DOWN,IssaPur D B Temple to Tilak Nagar Terminal,Nanak Piyau,8,100.0,81,混雑
+540DOWN,Tara Apartments Terminal to Kendriya Terminal (Church Road) /  North Block Lane,E Block Greater Kailash II,9,100.0,70,混雑
