@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -55,9 +56,25 @@ def dist_m(lat1, lng1, lat2, lng2):
     return np.sqrt(dx * dx + dy * dy)
 
 
+_MEMORY = re.compile(r"^\d+(\.\d+)?\s*(KB|MB|GB|TB|KiB|MiB|GiB|TiB)$", re.IGNORECASE)
+
+
+def duckdb_resources() -> tuple[int, str]:
+    """DuckDB のスレッド数とメモリの上限。既定は 20 コアのノート PC 用（16, 20GB）。
+    Colab などでは TSH_DUCKDB_THREADS / TSH_DUCKDB_MEMORY（例 2, 10GB）で絞る。"""
+    raw_threads = os.environ.get("TSH_DUCKDB_THREADS", "16")
+    memory = os.environ.get("TSH_DUCKDB_MEMORY", "20GB").strip()
+    if not raw_threads.isdigit() or int(raw_threads) < 1:
+        raise ValueError(f"TSH_DUCKDB_THREADS は 1 以上の整数: {raw_threads!r}")
+    if not _MEMORY.match(memory):
+        raise ValueError(f"TSH_DUCKDB_MEMORY は '10GB' のような形: {memory!r}")
+    return int(raw_threads), memory
+
+
 def connect() -> duckdb.DuckDBPyConnection:
+    threads, memory = duckdb_resources()
     con = duckdb.connect()
-    con.execute("SET enable_progress_bar = false; SET threads TO 16; SET memory_limit = '20GB';")
+    con.execute(f"SET enable_progress_bar = false; SET threads TO {threads}; SET memory_limit = '{memory}';")
     return con
 
 
