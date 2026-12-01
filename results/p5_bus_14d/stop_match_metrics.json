@@ -1,0 +1,135 @@
+{
+ "tickets": 2559899,
+ "route_matched_%": 98.2,
+ "ends_with_route": 5029354,
+ "ends_by_method_before_gps_%": {
+  "exact": 71.7,
+  "fuzzy": 10.98,
+  "rule": 9.08,
+  "none": 4.68,
+  "nearby": 3.57
+ },
+ "ends_by_method_%": {
+  "exact": 71.7,
+  "fuzzy": 10.92,
+  "rule": 9.08,
+  "none": 4.01,
+  "nearby": 3.56,
+  "gps": 0.73
+ },
+ "ends_by_step_%": {
+  "exact": 71.29,
+  "contain": 6.84,
+  "abbr": 4.79,
+  "none": 3.57,
+  "nearby": 3.56,
+  "fuzzy_tok": 2.64,
+  "skeleton": 1.83,
+  "phonetic": 1.46,
+  "fuzzy_fold": 1.38,
+  "sorted": 0.97,
+  "gps_fill": 0.67,
+  "ambiguous": 0.42,
+  "part:exact": 0.41,
+  "gps_over_fuzzy": 0.06,
+  "part:contain": 0.06,
+  "part:abbr": 0.02,
+  "none|gps_terminal_skip": 0.02,
+  "gps_over_nearby": 0.01,
+  "part:fuzzy_tok": 0.0,
+  "part:skeleton": 0.0,
+  "part:phonetic": 0.0,
+  "part:fuzzy_fold": 0.0
+ },
+ "unmatched_ends_%": 4.01,
+ "tickets_both_ends_matched_forward_%": 90.5,
+ "tickets_by_method_%": {
+  "exact": 62.1,
+  "fuzzy": 18.4,
+  "rule": 11.5,
+  "nearby": 7.0,
+  "gps": 1.0
+ },
+ "gps_offset_distribution_P(k)": {
+  "-3": 0.0049,
+  "-2": 0.0121,
+  "-1": 0.053,
+  "0": 0.6525,
+  "1": 0.2329,
+  "2": 0.0238,
+  "3": 0.0064,
+  "4": 0.0023,
+  "5": 0.0012,
+  "6": 0.0007
+ },
+ "gps_pairs_confident": 2244,
+ "string_match_agreement_with_gps": {
+  "abbr": {
+   "pairs": 100,
+   "agree_%": 97.0,
+   "agree_within1_%": 99.0,
+   "agree_ticket_weighted_%": 98.1
+  },
+  "contain": {
+   "pairs": 173,
+   "agree_%": 97.1,
+   "agree_within1_%": 99.4,
+   "agree_ticket_weighted_%": 97.2
+  },
+  "exact": {
+   "pairs": 1599,
+   "agree_%": 97.9,
+   "agree_within1_%": 99.8,
+   "agree_ticket_weighted_%": 97.2
+  },
+  "fuzzy_fold": {
+   "pairs": 27,
+   "agree_%": 96.3,
+   "agree_within1_%": 96.3,
+   "agree_ticket_weighted_%": 98.6
+  },
+  "fuzzy_tok": {
+   "pairs": 58,
+   "agree_%": 84.5,
+   "agree_within1_%": 89.7,
+   "agree_ticket_weighted_%": 87.1
+  },
+  "nearby": {
+   "pairs": 69,
+   "agree_%": 76.8,
+   "agree_within1_%": 97.1,
+   "agree_ticket_weighted_%": 76.9
+  },
+  "part:exact": {
+   "pairs": 13,
+   "agree_%": 92.3,
+   "agree_within1_%": 100.0,
+   "agree_ticket_weighted_%": 95.8
+  },
+  "phonetic": {
+   "pairs": 44,
+   "agree_%": 100.0,
+   "agree_within1_%": 100.0,
+   "agree_ticket_weighted_%": 100.0
+  },
+  "skeleton": {
+   "pairs": 39,
+   "agree_%": 97.4,
+   "agree_within1_%": 100.0,
+   "agree_ticket_weighted_%": 98.6
+  },
+  "sorted": {
+   "pairs": 21,
+   "agree_%": 100.0,
+   "agree_within1_%": 100.0,
+   "agree_ticket_weighted_%": 100.0
+  },
+  "(all)": {
+   "pairs": 2143,
+   "agree_%": 96.7,
+   "agree_within1_%": 99.3,
+   "agree_ticket_weighted_%": 96.6
+  }
+ },
+ "gps_votes_learned_from": "2026-10-18..2026-10-24"
+}

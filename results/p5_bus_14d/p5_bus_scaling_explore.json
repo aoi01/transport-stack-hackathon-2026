@@ -1,0 +1,71 @@
+{
+ "e_ticket_boardings_per_day": 88826,
+ "weekday_vs_weekend": {
+  "weekday": 100103,
+  "weekend": 65145
+ },
+ "share_of_official_%": 2.15,
+ "factors": {
+  "brief_4%": 25.0,
+  "brief_3.5%": 28.6,
+  "brief_3%": 33.3,
+  "official": 46.6
+ },
+ "trips_per_day": {
+  "gps_dtc": 56114,
+  "gtfs_timetable_all": 80357
+ },
+ "official_boardings_per_timetable_trip": 51.5,
+ "load_by_factor_weekday_cells_n>=10": {
+  "brief_4%": {
+   "median": 25.0,
+   "p90": 70.0,
+   "over_60_%": 13.8,
+   "over_100_%": 3.58,
+   "peak_8_10_median": 27.5,
+   "peak_8_10_over_100_%": 4.14
+  },
+  "brief_3.5%": {
+   "median": 28.6,
+   "p90": 80.0,
+   "over_60_%": 18.1,
+   "over_100_%": 5.5,
+   "peak_8_10_median": 31.4,
+   "peak_8_10_over_100_%": 6.31
+  },
+  "brief_3%": {
+   "median": 33.3,
+   "p90": 93.3,
+   "over_60_%": 23.5,
+   "over_100_%": 8.01,
+   "peak_8_10_median": 36.7,
+   "peak_8_10_over_100_%": 8.94
+  },
+  "official": {
+   "median": 46.6,
+   "p90": 130.5,
+   "over_60_%": 37.4,
+   "over_100_%": 17.39,
+   "peak_8_10_median": 51.3,
+   "peak_8_10_over_100_%": 19.45
+  }
+ },
+ "cells_used": 131775,
+ "e_ticket_boardings_per_trip": {
+  "trips_src": {
+   "GPS": 1.625,
+   "時刻表": 0.801
+  },
+  "ac": {
+   "False": 2.02,
+   "True": 1.437
+  },
+  "hour_band": {
+   "0-6": 0.691,
+   "7-10": 2.076,
+   "11-16": 0.952,
+   "17-20": 2.018,
+   "21-23": 1.16
+  }
+ }
+}

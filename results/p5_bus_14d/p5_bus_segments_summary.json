@@ -1,0 +1,19 @@
+{
+ "rows": 1190807,
+ "routes": 1894,
+ "days": "2026-10-18〜2026-10-31",
+ "days_per_type": {
+  "weekday": 10,
+  "weekend": 4
+ },
+ "factors": {
+  "low": 25.0,
+  "central": 28.6,
+  "high": 46.6
+ },
+ "level_share_weekday_high_conf_%": {
+  "seats": 48.2,
+  "standing": 32.2,
+  "crowded": 19.6
+ }
+}

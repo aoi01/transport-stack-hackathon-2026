@@ -109,7 +109,10 @@ def ridership(tk: pd.DataFrame) -> dict:
 
 def gps_check(tk: pd.DataFrame, sample: int = 200_000) -> dict:
     """車両番号つきの券で、発券時刻（±2分）のバスの GPS 位置と、対応づけた乗車停留所の距離。"""
-    t = tk[(tk.j > tk.i) & tk.vehicle_number.notna()].sample(n=sample, random_state=0)
+    # GPS がある日（学習期間と検証期間）の券だけ。日数を絞って GPS を作ったときに、無い日を読まないように
+    have_gps = set(C.TRAIN_DAYS) | set(C.TEST_DAYS)
+    t = tk[(tk.j > tk.i) & tk.vehicle_number.notna() & tk.date.isin(have_gps)]
+    t = t.sample(n=min(sample, len(t)), random_state=0)
     pat = C.patterns()[["route_id", "seq", "stop_lat", "stop_lon"]]
     t = t.merge(pat.rename(columns={"seq": "i"}), on=["route_id", "i"])
     t["ts_utc"] = t.created_at.dt.tz_convert("UTC")
@@ -124,7 +127,7 @@ def gps_check(tk: pd.DataFrame, sample: int = 200_000) -> dict:
           ON t.vehicle_number = g.vehicle_id AND t.ts_utc >= g.ts
     """).df()
     r = r[r.lag_s.abs() <= 120]
-    out = {"tickets_checked": int(len(r)), "share_with_gps_within_2min_%": round(len(r) / sample * 100, 1)}
+    out = {"tickets_checked": int(len(r)), "share_with_gps_within_2min_%": round(len(r) / max(len(t), 1) * 100, 1)}
     for mt, g in list(r.groupby("match")) + [("全体", r)]:
         out[mt] = {"n": int(len(g)), "median_m": round(float(g.d_m.median())),
                    "within_300m_%": round(float((g.d_m <= 300).mean() * 100), 1),
@@ -185,7 +188,8 @@ def main() -> None:
             ax.plot(prof.index, prof[col], marker="o", ms=3, label=lab)
         ax.set_xlabel("Hour of day (IST)"); ax.set_ylabel("Avg. estimated passengers on board")
         ax.set_xticks(range(0, 24, 2)); ax.grid(alpha=.3); ax.legend()
-        ax.set_title("Estimated bus load by hour (train: Oct 1-24)")
+        d0, d1 = C.TRAIN_DAYS[0], C.TRAIN_DAYS[-1]
+        ax.set_title(f"Estimated bus load by hour (train: {d0:%b} {d0.day}-{d1.day})")
         fig.tight_layout(); fig.savefig(OUT / "p2_hourly_profile.png", dpi=130)
     except Exception as e:  # noqa: BLE001
         print("図は作れませんでした:", e)

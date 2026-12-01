@@ -23,6 +23,8 @@ from pathlib import Path
 import duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+from tsh.common import duckdb_resources  # noqa: E402  （スレッドとメモリ。Colab では環境変数で絞る）
 ARCHIVE = ROOT / "data/raw/bus_gps/delhi-dtc-bus-gtfs-rt-2026-10.7z"
 TMP = ROOT / "data/raw/bus_gps/tmp"
 OUT = ROOT / "data/interim/bus_gps"
@@ -54,7 +56,8 @@ def convert(day: date, keep_db: bool) -> dict:
     out = out_dir / "part.parquet"
 
     con = duckdb.connect()
-    con.execute("SET threads TO 16; SET memory_limit = '16GB';")
+    threads, memory = duckdb_resources()
+    con.execute(f"SET threads TO {threads}; SET memory_limit = '{memory}';")
     con.execute("INSTALL sqlite; LOAD sqlite;")
     con.execute(f"ATTACH '{db.as_posix()}' AS src (TYPE sqlite, READ_ONLY)")
     raw_rows = con.execute("SELECT count(*) FROM src.vehicle_feed").fetchone()[0]

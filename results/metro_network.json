@@ -1,0 +1,23 @@
+{
+ "stations": 262,
+ "lines": [
+  "AQUA",
+  "BLUE",
+  "GRAY",
+  "GREEN",
+  "MAGENTA",
+  "ORANGE/AIRPORT",
+  "PINK",
+  "RAPID",
+  "RED",
+  "VIOLET",
+  "YELLOW"
+ ],
+ "segments": 550,
+ "weekday_trains_per_hour_median_peak": 12.0,
+ "weekday_trains_per_hour_median_all": 11.0,
+ "stops_in_gtfs": 262,
+ "od_pairs_with_path": 68378,
+ "alternatives": 3,
+ "od_pairs_split_over_paths": 33180
+}
