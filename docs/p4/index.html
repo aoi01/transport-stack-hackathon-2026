@@ -55,6 +55,14 @@
   ul.stations .dot { width: 12px; height: 12px; border-radius: 50%; }
   ul.stations .meta { font: 12px var(--mono); color: var(--muted); text-align: right; }
   ul.stations .why { grid-column: 2 / 4; font-size: 12px; color: var(--warn); }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.cmp th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--rule); }
+  table.cmp td { padding: 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  table.cmp .n { text-align: right; font-family: var(--mono); padding-left: 8px; white-space: nowrap; }
+  table.cmp tr.ours td { font-weight: 600; }
+  table.cmp .track { height: 4px; background: var(--chip); margin-top: 4px; border-radius: 2px; }
+  table.cmp .bar { display: block; height: 4px; background: var(--muted); border-radius: 2px; }
+  table.cmp tr.ours .bar { background: var(--accent); }
   .note { color: var(--muted); font-size: 12px; margin-top: 18px; }
   .note a { color: inherit; }
   .basemap { filter: grayscale(.85) contrast(.9) brightness(1.06); }
@@ -86,6 +94,7 @@
     <div class="hero"><div class="num" id="hero-num">–</div><div class="lab">people who today live more than 400&nbsp;m from any bus stop and would be within 400&nbsp;m of a feeder stop</div></div>
     <div class="grid" id="kpis"></div>
     <span class="badge" id="badge">Checking constraints…</span>
+    <div id="compare"></div>
     <h2>Show</h2>
     <div class="controls">
       <label><input type="checkbox" id="t-stops" checked> Feeder stops (zoom in)</label>
@@ -139,15 +148,16 @@
   function routePopup(p) {
     const box = el("div", { class: "pop" },
       el("h3", {}, p.route),
-      el("div", { class: "sub" }, `${p.length_km} km one way · ${p.buses_peak} buses at the evening peak`));
+      el("div", { class: "sub" }, `${p.kind === "loop" ? `${p.length_km} km loop` : `${p.length_km} km one way, out and back`} · ${p.buses_peak} buses at the evening peak`));
     const kv = el("div", { class: "kv" });
     const add = (k, v) => { kv.append(el("span", {}, k), el("b", {}, v)); };
     add("People within 400 m of a stop", fmt.format(p.people_reached));
     add("…of whom newly served", fmt.format(p.new_people));
     add("Shared with the most similar existing route", `${Math.round(p.copy_of_one_route * 100)}%`);
+    if (p.service) add("Service (departures from the station)", `${p.service.first}–${p.service.last}, ${p.service.departures} trips`);
     if (p.charging) {
-      add("Distance per bus per day", `${p.charging.daily_km_per_bus} km`);
-      add("Midday charge", p.charging.needs_charge ? `${p.charging.start}, ${p.charging.minutes} min` : "not needed");
+      add("Most km run by one bus in a day", `${p.charging.km_per_bus_max} km`);
+      add("Lowest battery left (any bus)", `${p.charging.min_km_left} of ${p.charging.range_km} km`);
       add("Chargers at the station end", String(p.charging.chargers));
     }
     box.append(kv);
@@ -157,19 +167,42 @@
     return box;
   }
 
+  // 単純な方法との比較（同じ 500 台・同じ制約）
+  const LABELS = {
+    ours: "Our plan", gap_62: "Our station rule, 62 stations", demand_62: "Stations by demand only, 62",
+    radial: "Radial routes, population ignored", equal_fleet: "Same buses on every route", no_loops: "No loop routes",
+  };
+  function drawCompare(rows) {
+    const box = document.getElementById("compare");
+    const best = Math.max(...rows.map((r) => r.people_newly_served));
+    const t = el("table", { class: "cmp" }, el("tr", {}, el("th", {}, "Same 500 buses"), el("th", { class: "n" }, "Newly served"), el("th", { class: "n" }, "Avg wait")));
+    for (const r of rows) {
+      const bar = el("span", { class: "bar", style: `width:${Math.round(r.people_newly_served / best * 100)}%` });
+      t.append(el("tr", { class: r.strategy === "ours" ? "ours" : "" },
+        el("td", {}, LABELS[r.strategy] || r.strategy, el("div", { class: "track" }, bar)),
+        el("td", { class: "n" }, fmt.format(r.people_newly_served)),
+        el("td", { class: "n" }, `${Number(r.mean_wait_min).toFixed(2)} min`)));
+    }
+    box.replaceChildren(el("h2", {}, "Compared with simpler methods"), t);
+  }
+
   function draw(data) {
     const s = data.summary;
     document.getElementById("hero-num").textContent = fmt.format(s.people_newly_served);
     const kpis = document.getElementById("kpis");
+    const hw = s.headway_median_min || {};
     const items = [
-      [`${s.routes}`, `routes at ${s.stations_with_routes} of ${s.stations} stations`],
+      [`${s.routes}`, `routes (${s.loops} loops) at ${s.stations_with_routes} of ${s.stations_considered} candidate stations`],
       [`${s.buses_peak}`, `buses at the evening peak (fleet ${s.fleet})`],
       [`${s.route_km_median} km`, "median route length (max 7 km)"],
-      [`${s.headway_peak_median_min} min`, "median headway, evening peak"],
+      [`${s.mean_wait_min} min`, "average wait, weighted by riders"],
+      [`${hw["am peak 8-11"]} / ${hw["midday 11-16"]} min`, "median headway, morning peak / midday"],
+      [fmt.format(s.departures_per_weekday), "departures per weekday"],
       [fmt.format(s.people_within_400m_of_feeder_stop), "people within 400 m of a feeder stop"],
-      [`${s.chargers_total}`, `station-end chargers (${s.buses_needing_midday_charge} buses charge at midday)`],
+      [`${s.chargers_total}`, "station-end chargers (every bus checked to stay within range)"],
     ];
     for (const [b, t] of items) kpis.append(el("div", {}, el("b", {}, b), el("span", {}, t)));
+    if (data.compare) drawCompare(data.compare);
     const badge = document.getElementById("badge");
     badge.textContent = s.all_constraints_met ? "✓ Every route meets every constraint" : "Some routes break a constraint";
     badge.classList.add(s.all_constraints_met ? "ok" : "warn");
