@@ -191,3 +191,69 @@ def test_per_train_load_divides_by_frequency():
     assert row.load_per_train == pytest.approx(100.0)
     assert row.fullness == pytest.approx(0.1)
     assert row.level == "seats"
+
+
+def _two_route_gtfs() -> dict[str, pd.DataFrame]:
+    """駅 1 から駅 4 へ、同じ所要時間の 2 つの経路（どちらも乗り換え 1 回）。
+    RED 1→2、BLUE 2→4（駅 2 で乗り換え） / GREEN 1→3、PINK 3→4（駅 3 で乗り換え）"""
+    stops = pd.DataFrame({"stop_id": [1, 2, 3, 4], "stop_name": ["A", "B", "C", "D"],
+                          "stop_lat": [28.6] * 4, "stop_lon": [77.2, 77.21, 77.22, 77.23]})
+    names = {10: "RED_1 to 2", 20: "BLUE_2 to 4", 30: "GREEN_1 to 3", 40: "PINK_3 to 4"}
+    routes = pd.DataFrame({"route_id": list(names), "route_short_name": [f"X{r}" for r in names],
+                           "route_long_name": list(names.values())})
+    seqs = {10: [1, 2], 20: [2, 4], 30: [1, 3], 40: [3, 4]}
+    trips, times = [], []
+    for tid, (rid, seq) in enumerate(seqs.items()):
+        trips.append({"route_id": rid, "service_id": "weekday", "trip_id": tid})
+        for k, sid in enumerate(seq):
+            hh = f"08:{k * 5:02d}:00"
+            times.append({"trip_id": tid, "arrival_time": hh, "departure_time": hh, "stop_id": sid,
+                          "stop_sequence": k})
+    return {"stops": stops, "routes": routes, "trips": pd.DataFrame(trips), "stop_times": pd.DataFrame(times)}
+
+
+def _od(net, o, d, n) -> pd.DataFrame:
+    od = pd.DataFrame(0.0, index=net.stations, columns=net.stations)
+    od.loc[o, d] = n
+    return od
+
+
+def test_single_path_by_default_puts_all_flow_on_one_route():
+    net = M.Network.from_gtfs(_two_route_gtfs(), service="weekday")
+    load = net.assign(_od(net, 1, 4, 100.0)).set_index("line").load
+    assert sorted([load["RED"], load["GREEN"]]) == [0.0, 100.0]
+
+
+def test_alternatives_split_equal_paths_evenly():
+    net = M.Network.from_gtfs(_two_route_gtfs(), service="weekday", alternatives=3)
+    load = net.assign(_od(net, 1, 4, 100.0)).set_index("line").load
+    assert load["RED"] == pytest.approx(50.0) and load["GREEN"] == pytest.approx(50.0)
+    assert load["BLUE"] == pytest.approx(50.0) and load["PINK"] == pytest.approx(50.0)
+    # 1 本の経路を返す path() は、いちばん多く乗る経路（同じなら最短）
+    assert len(net.path(1, 4)) == 2
+
+
+def test_alternatives_ignore_much_slower_paths():
+    g = _two_route_gtfs()
+    # GREEN を 30 分に遅くする → 最速より 10 分以上遅いので使わない
+    st = g["stop_times"]
+    slow = (st.trip_id == 2) & (st.stop_id == 3)
+    g["stop_times"] = st.assign(arrival_time=np.where(slow, "08:30:00", st.arrival_time),
+                                departure_time=np.where(slow, "08:30:00", st.departure_time))
+    net = M.Network.from_gtfs(g, service="weekday", alternatives=3)
+    load = net.assign(_od(net, 1, 4, 100.0)).set_index("line").load
+    assert load["RED"] == pytest.approx(100.0) and load["GREEN"] == pytest.approx(0.0)
+
+
+def test_alternatives_keep_direct_trips_on_one_path():
+    # 乗り換えの無い移動（1→2）は振り分けない
+    net = M.Network.from_gtfs(_two_route_gtfs(), service="weekday", alternatives=3)
+    load = net.assign(_od(net, 1, 2, 10.0)).set_index("line").load
+    assert load["RED"] == pytest.approx(10.0)
+
+
+def test_logit_shares():
+    s = M.logit_shares(np.array([600.0, 660.0, 1200.0]), theta_per_min=0.5, max_extra_s=300)
+    assert s[2] == 0.0                                   # 10 分遅い経路は外す
+    assert s[0] > s[1] > 0 and s.sum() == pytest.approx(1.0)
+    assert s[0] / s[1] == pytest.approx(np.exp(0.5), rel=1e-6)   # 1 分の差で e^0.5 倍
