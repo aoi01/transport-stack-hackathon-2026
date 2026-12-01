@@ -102,3 +102,74 @@ def test_station_totals_sums_lines_at_interchange(tmp_path):
     tot = D.station_hourly(df, names)
     w5 = tot[(tot.stop_id == 2) & (tot.kind == "entry") & (tot.hour == 5)]
     assert w5["count"].iloc[0] == 5     # 路線 1 の 4 人 + 路線 2 の 1 人
+
+
+# ---- 本番の形式（2024-09〜2025-02。Index シートと、月ごとの <月>_entry / <月>_exit シート） ----
+
+HOURS_V2 = [f"HR{h}" for h in range(4, 24)] + ["HR0"]
+
+
+def _write_footfall_v2(path) -> None:
+    wb = openpyxl.Workbook()
+    ix = wb.active
+    ix.title = "Index"
+    ix.append(["linename", "sitename", "station name", "station code"])
+    ix.append(["LINE01", "Shaheed Sthal-New Bus Adda", "Shaheed Sthal (New Bus Adda)", "NBAA"])
+    ix.append(["LINE08", "Hauz Khas", "Hauz Khas", "HKS-8"])
+    for month in ("october_2024", "november_2024"):
+        for kind in ("entry", "exit"):
+            ws = wb.create_sheet(f"{month}_{kind}")
+            ws.append(["businessday", "linename", "sitename", "station name", "station code", *HOURS_V2])
+            day = "2024-10-01" if month.startswith("october") else "2024-11-01"
+            ws.append([day, "LINE01", "Shaheed Sthal-New Bus Adda", "Shaheed Sthal (New Bus Adda)", "NBAA",
+                       0, 80, *([10] * 18), 3])
+    wb.save(path)
+
+
+def test_read_footfall_new_format(tmp_path):
+    p = tmp_path / "ff.xlsx"
+    _write_footfall_v2(p)
+    df = D.read_footfall(p)
+    assert set(df.kind) == {"entry", "exit"}
+    assert sorted(df.date.astype(str).unique()) == ["2024-10-01", "2024-11-01"]
+    one = df[(df.kind == "entry") & (df.date.astype(str) == "2024-10-01")].set_index("hour")["count"]
+    assert one[4] == 0 and one[5] == 80 and one[0] == 3      # HR0 は 0 時台
+    assert df.site_name.iloc[0] == "Shaheed Sthal (New Bus Adda)"   # 「station name」の列を使う
+    assert df.code.iloc[0] == "NBAA"
+
+
+def test_read_station_index(tmp_path):
+    p = tmp_path / "ff.xlsx"
+    _write_footfall_v2(p)
+    ix = D.read_station_index(p)
+    assert dict(zip(ix.code, ix.station_name, strict=True)) == {
+        "NBAA": "Shaheed Sthal (New Bus Adda)", "HKS-8": "Hauz Khas"}
+
+
+@pytest.mark.parametrize("code, name", [
+    ("NBAA", "Shaheed Sthal (New Bus Adda)"),
+    ("HKS-8", "Hauz Khas"),
+    ("HKS", "Hauz Khas"),            # 路線番号の無い書き方 → 同じ略号で始まるもの
+    ("IT0", "ITO"),                  # 0 と O の打ち間違い
+    ("Sector 55-56", "Sector 55-56"),   # ラピッドメトロは駅名がそのまま
+])
+def test_code_to_name(code, name):
+    index = {"NBAA": "Shaheed Sthal (New Bus Adda)", "HKS-8": "Hauz Khas", "ITO": "ITO"}
+    assert D.code_to_name(code, index) == name
+
+
+def test_read_od_long_and_sums_duplicates(tmp_path):
+    p = tmp_path / "od.csv"
+    p.write_text("Stn.,A,B,B-8\nA,5,10,2\nB,3,0,0\nB-8,1,0,0\n", encoding="utf-8")
+    od = D.read_od(p)
+    got = {(r.o_code, r.d_code): r.trips for r in od.itertuples()}
+    assert got[("A", "B")] == 10 and got[("A", "B-8")] == 2 and got[("B-8", "A")] == 1
+    assert ("B", "B") not in got          # 0 は落とす
+
+
+def test_match_stations_uses_alias_table():
+    stops = pd.DataFrame({"stop_id": [1, 2], "stop_name": ["Huda City Centre", "Sector 55-56 (Rapid Metro)"]})
+    m = D.match_stations(["Millennium City Centre Gurugram", "Sector 55-56"], stops).set_index("site_name")
+    assert m.loc["Millennium City Centre Gurugram", "stop_id"] == 1
+    assert m.loc["Sector 55-56", "stop_id"] == 2
+    assert set(m.how) == {"alias"}

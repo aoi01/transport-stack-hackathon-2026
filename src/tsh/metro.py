@@ -70,10 +70,14 @@ COACHES = {
 DEFAULT_COACHES = 6
 CAPACITY = {line: n * PER_COACH for line, n in COACHES.items()}
 
-# 混み具合（1 列車あたりの人数 ÷ 定員）の段階
-SEATS_MAX = 0.5      # 定員の半分まで: たいてい座れる
-STANDING_MAX = 1.0   # 定員まで: 立つ
+# 混み具合（1 台・1 列車あたりの人数 ÷ 定員）の段階: 座席の分まで seats、定員まで standing、超えると crowded
+SEATS_MAX = 0.5      # バス（座席 35 / 定員 70）
+STANDING_MAX = 1.0
 LEVELS = ("seats", "standing", "crowded")
+# メトロは座席が少ない（1 両約 50 席 / 定員 300）。定員の 1/6 を超えると立つ人が出る
+METRO_SEATS_SHARE = 50 / PER_COACH
+# 詰め込みの上限（1 両約 400 人 ≈ 8 人/m²）。超える推定は時刻表の本数が少なすぎる区間の見かけの値とみて頭打ちにする
+METRO_CRUSH_SHARE = 400 / PER_COACH
 
 
 def line_name(route_long_name: str) -> str:
@@ -87,8 +91,9 @@ def gtfs_seconds(hhmmss: str) -> int:
     return h * 3600 + m * 60 + s
 
 
-def crowding_level(fullness: float) -> str:
-    if fullness <= SEATS_MAX:
+def crowding_level(fullness: float, seats_share: float = SEATS_MAX) -> str:
+    """混み具合の段階。seats_share は定員に対する座席の割合（バス 0.5、メトロ METRO_SEATS_SHARE）。"""
+    if fullness <= seats_share:
         return LEVELS[0]
     if fullness <= STANDING_MAX:
         return LEVELS[1]
@@ -392,16 +397,20 @@ class Network:
 
 def per_train(seg: pd.DataFrame, frequency: pd.DataFrame,
               capacity: dict[str, float] | None = None) -> pd.DataFrame:
-    """区間 × 時間帯の人数（列 hour が必要）を本数で割り、1 列車あたりの人数と混み具合にする。"""
+    """区間 × 時間帯の人数（列 hour が必要）を本数で割り、1 列車あたりの人数と混み具合にする。
+    詰め込みの上限（定員 × METRO_CRUSH_SHARE）を超える推定は頭打ちにして capped を付ける。"""
     cap = capacity if capacity is not None else CAPACITY
     out = seg.merge(frequency, on=["line", "from_stop", "to_stop", "hour"], how="left")
     trains = out.trains.fillna(0)
-    lpt = np.divide(out.load, trains, out=np.full(len(out), np.nan), where=trains > 0)
+    raw = np.divide(out.load, trains, out=np.full(len(out), np.nan), where=trains > 0)
     capv = out.line.map(lambda ln: cap.get(ln, DEFAULT_COACHES * PER_COACH)).astype(float)
+    crush = capv * METRO_CRUSH_SHARE
+    lpt = np.fmin(raw, crush)
     fullness = lpt / capv
     return out.assign(
         trains=trains.astype(int), load_per_train=lpt, capacity=capv, fullness=fullness,
-        level=[crowding_level(f) if np.isfinite(f) else None for f in fullness])
+        capped=np.nan_to_num(raw) > crush,
+        level=[crowding_level(f, METRO_SEATS_SHARE) if np.isfinite(f) else None for f in fullness])
 
 
 def network_summary(net: Network, gtfs: dict[str, pd.DataFrame]) -> dict:

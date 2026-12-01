@@ -257,3 +257,21 @@ def test_logit_shares():
     assert s[2] == 0.0                                   # 10 分遅い経路は外す
     assert s[0] > s[1] > 0 and s.sum() == pytest.approx(1.0)
     assert s[0] / s[1] == pytest.approx(np.exp(0.5), rel=1e-6)   # 1 分の差で e^0.5 倍
+
+
+def test_crowding_level_with_seat_share():
+    # メトロは座席が定員の約 17% なので、定員の 30% でも立つ
+    assert M.crowding_level(0.3, seats_share=M.METRO_SEATS_SHARE) == "standing"
+    assert M.crowding_level(0.1, seats_share=M.METRO_SEATS_SHARE) == "seats"
+
+
+def test_per_train_caps_at_crush_and_flags():
+    net = M.Network.from_gtfs(_gtfs(), service="weekday", transfer_penalty_s=300)
+    od = pd.DataFrame(0.0, index=net.stations, columns=net.stations)
+    od.loc[1, 3] = 60_000.0                                  # 6 本で割ると 1 万人/列車
+    seg = net.assign(od).assign(hour=8)
+    out = M.per_train(seg, net.frequency, capacity={"RED": 1000, "BLUE": 1000})
+    row = out[(out.line == "RED") & (out.from_stop == 1) & (out.to_stop == 2)].iloc[0]
+    assert row.capped
+    assert row.load_per_train == pytest.approx(1000 * M.METRO_CRUSH_SHARE)
+    assert row.level == "crowded"

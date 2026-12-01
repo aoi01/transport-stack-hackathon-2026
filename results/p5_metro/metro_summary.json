@@ -1,0 +1,48 @@
+{
+ "footfall_days": 181,
+ "footfall_period": "2024-09-01〜2025-02-28",
+ "footfall_stations": 237,
+ "footfall_stations_matched": 236,
+ "footfall_volume_matched_%": 99.99,
+ "od_trips_month": 76111542,
+ "od_trips_matched_%": 100.0,
+ "unmatched_footfall_stations": [
+  "Krishna Park Extension"
+ ],
+ "weekday_entries_per_day": 3091427,
+ "weekday_exits_per_day": 3344278,
+ "hourly_passenger_segments": {
+  "5": 142187,
+  "6": 781681,
+  "7": 2125168,
+  "8": 4236648,
+  "9": 4565945,
+  "10": 2997613,
+  "11": 2308241,
+  "12": 2230015,
+  "13": 2202916,
+  "14": 2300592,
+  "15": 2259676,
+  "16": 2483488,
+  "17": 3506819,
+  "18": 4639391,
+  "19": 3696204,
+  "20": 2158610,
+  "21": 1134273,
+  "22": 519950,
+  "23": 79930
+ },
+ "blue_rajiv_chowk_barakhamba": {
+  "am_a_to_b": 16945.056337703398,
+  "am_b_to_a": 13782.789366342035,
+  "pm_a_to_b": 14992.960081069832,
+  "pm_b_to_a": 18555.06602443831,
+  "flips": true
+ },
+ "level_share_%": {
+  "seats": 58.1,
+  "standing": 41.6,
+  "crowded": 0.3
+ },
+ "rows": 9631
+}

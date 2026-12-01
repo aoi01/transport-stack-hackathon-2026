@@ -86,7 +86,8 @@ def metro_segments(seg: pd.DataFrame, names: dict, day_type: str) -> pd.DataFram
         "to_stop_id": seg.to_stop.astype(str), "to_stop": seg.to_stop.map(names), "day_type": day_type,
         "hour": seg.hour.astype(int), "vehicles_per_hour": seg.trains,
         "load_per_vehicle": seg.load_per_train, "load_low": seg.load_per_train, "load_high": seg.load_per_train,
-        "capacity": seg.capacity, "fullness": seg.fullness, "level": seg.level, "capped": False,
+        "capacity": seg.capacity, "fullness": seg.fullness, "level": seg.level,
+        "capped": seg["capped"] if "capped" in seg else False,
         "n_obs": np.nan, "confidence": "",
     })
     return out[COLUMNS].reset_index(drop=True)
