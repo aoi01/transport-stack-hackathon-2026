@@ -1,0 +1,23 @@
+{
+ "edges": 506200,
+ "km_total": 33302,
+ "km_by_reason": {
+  "bus_route": 2875,
+  "measured": 405,
+  "osm_lanes": 20,
+  "osm_major": 570,
+  "osm_minor": 29449
+ },
+ "km_eligible_by_reason": {
+  "bus_route": 2875,
+  "measured": 303,
+  "osm_lanes": 20,
+  "osm_major": 570
+ },
+ "km_eligible": 3766,
+ "papli_points_used": 72605,
+ "papli_edges": 2373,
+ "measured_edges_wide_%": 71.4,
+ "osm_rule_vs_measured_agree_%": 63.0,
+ "osm_rule_false_ok_%": 13.0
+}
