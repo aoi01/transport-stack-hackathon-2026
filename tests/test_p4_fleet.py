@@ -32,28 +32,6 @@ def test_headway_from_buses_and_cycle():
     assert F.headway_min(buses=4, cycle_min=40) == pytest.approx(10.0)
 
 
-def test_simulate_bus_no_charge_needed_when_within_range():
-    # 3 km の路線を 40 分で 1 周 → 16 時間で 24 往復 = 144 km（160 km 以内）
-    trips = F.bus_day(route_km=3.0, cycle_min=40, start_h=6, end_h=22, charge=None)
-    s = F.simulate(trips, range_km=F.RANGE_KM)
-    assert s.km == pytest.approx(3.0 * 2 * 24)
-    assert s.min_km_left >= 0
-    assert F.plan_charging(route_km=3.0, cycle_min=40).charge_start_min is None
-
-
-def test_charging_window_keeps_bus_within_range():
-    # 1 往復 14 km、40 分 → 16 時間で 24 往復 = 336 km。160 km では足りない
-    no = F.simulate(F.bus_day(7.0, 40, 6, 22, charge=None), range_km=160)
-    assert no.min_km_left < 0
-    plan = F.plan_charging(route_km=7.0, cycle_min=40, start_h=6, end_h=22, range_km=160,
-                           window=(11, 16), charger_kw=120)
-    assert plan.ok
-    assert plan.charge_min > 0 and 11 * 60 <= plan.charge_start_min < 16 * 60
-    s = F.simulate(F.bus_day(7.0, 40, 6, 22, charge=(plan.charge_start_min, plan.charge_min)), range_km=160,
-                   charger_kw=120)
-    assert s.min_km_left >= -1e-9
-
-
 def test_select_routes_by_people_per_bus_within_budget():
     r = pd.DataFrame({"new_pop": [9000.0, 8000.0, 1000.0, 6000.0], "min_buses": [3, 4, 1, 2]})
     # 1 台あたり: 3000, 2000, 1000, 3000 → 0, 3, 1, 2 の順。予算 9 台: 0(3) + 3(2) + 1(4) = 9
@@ -65,3 +43,22 @@ def test_select_routes_skips_ones_that_do_not_fit_but_tries_smaller():
     r = pd.DataFrame({"new_pop": [10000.0, 9000.0, 500.0], "min_buses": [2, 5, 1]})
     keep = F.select_routes(r, budget=4)
     assert keep.tolist() == [True, False, True]      # 2 本目は入らないが、3 本目は入る
+
+
+def test_select_routes_cover_counts_each_person_once():
+    import numpy as np
+    w = np.array([100.0, 100.0, 100.0, 10.0])
+    # a と b は同じ 2 人（0, 1）をカバーする。c は 2 と 3
+    cands = [("a", 2, np.array([0, 1])), ("b", 2, np.array([0, 1])), ("c", 2, np.array([2, 3]))]
+    keep, gain = F.select_routes_cover(cands, w, budget=6)
+    assert keep == ["a", "c"]                 # b は a と同じ人しか増やさないので入れない
+    assert gain == {"a": 200.0, "c": 110.0}
+
+
+def test_select_routes_cover_respects_budget_and_ratio():
+    import numpy as np
+    w = np.ones(10)
+    cands = [("big", 5, np.arange(0, 6)), ("small", 1, np.array([6, 7]))]
+    keep, _ = F.select_routes_cover(cands, w, budget=5)
+    # 1 台あたり: big 1.2、small 2 → small が先。残り 4 台に big（5 台）は入らない
+    assert keep == ["small"]

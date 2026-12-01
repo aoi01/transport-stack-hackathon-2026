@@ -1,6 +1,16 @@
 {
- "stations": 62,
- "stations_with_routes": 41,
+ "strategy": "ours",
+ "stations_with_routes": 55,
+ "routes": 81,
+ "loops": 3,
+ "buses_peak": 500,
+ "people_within_400m_of_feeder_stop": 6292627,
+ "people_newly_served": 655168,
+ "share_of_unserved_now_served_%": 6.07,
+ "mean_wait_min": 4.32,
+ "all_range_ok": true,
+ "chargers_total": 126,
+ "stations_considered": 96,
  "stations_without": [
   {
    "station": "Chawri Bazar",
@@ -15,6 +25,10 @@
    "reason": "使ってよい道が 300 m 以内に無い（最寄り 550 m）"
   },
   {
+   "station": "Akshardham",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Arjan Garh",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
@@ -27,22 +41,6 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Dashrath Puri",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Rithala",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Chhattarpur",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Kalindi Kunj",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Green Park",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
@@ -51,11 +49,27 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
+   "station": "Uttam Nagar West",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Hauz Khas",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Nawada",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Saket",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Malviya Nagar",
+   "station": "Rajiv Chowk",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Rajouri Garden",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -79,31 +93,107 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Nehru Enclave",
+   "station": "Guru Tegh Bahadur Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "RK Ashram Marg",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Shastri Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Nirman Vihar",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "Nehru Place",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Janak Puri West",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Laxmi Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Tagore Garden",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Vishwavidyalaya",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Jhandewalan",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Mandi House",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Bhikaji Cama Place",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "South Extension",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Nangloi",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Patel Chowk",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Supreme Court",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Jama Masjid",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Netaji Subash Place",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Mayapuri",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Preet Vihar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Dabri Mor - Janakpuri South",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
   }
  ],
- "routes": 79,
- "buses_peak": 500,
  "fleet": 500,
- "route_km_median": 5.98,
- "people_within_400m_of_feeder_stop": 4164929,
- "people_newly_served": 443595,
+ "route_km_median": 6.1,
+ "departures_per_weekday": 7072,
  "delhi_people_without_bus_within_400m": 10785242,
- "share_of_unserved_now_served_%": 4.11,
  "all_constraints_met": true,
- "buses_needing_midday_charge": 359,
- "chargers_total": 62,
- "headway_peak_median_min": 11.7,
- "headway_midday_median_min": 10.8,
+ "headway_median_min": {
+  "early 6-8": 15.4,
+  "am peak 8-11": 11.9,
+  "midday 11-16": 14.0,
+  "pm peak 16-20": 13.2,
+  "evening 20-22": 15.1
+ },
  "assumptions": {
   "feeder_share": 0.15,
   "range_km": 160.0,
   "charger_kw": 120.0,
+  "layover_charge_min": 5.0,
   "walk_m": 400,
   "stop_spacing_m": 400,
   "max_copy_of_one_route": 0.7,

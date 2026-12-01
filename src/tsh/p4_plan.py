@@ -1,308 +1,284 @@
-"""問題4: フィーダー路線網・台数・時刻表・充電計画・カバー率・制約の確認を作る（python -m tsh.p4_plan）。
+"""問題4: フィーダー路線網・台数・時刻表・充電計画・カバー率・制約の確認を作る（python -m tsh.p4_report で書き出す）。
 
-材料: tsh.p4_roads（使ってよい道）、tsh.p4_stations（選んだ駅と需要）、tsh.p4_speed（時間帯ごとの速度）、
-WorldPop 2025（100 m の人口）、バスの GTFS（既存のバス停）。駅を変えたいときは results/p4/stations_selected.csv を
-python -m tsh.p4_stations <駅名 ...> で作り直してから実行する（要項「どの駅の組でも動くこと」）。
+材料は tsh.p4_data（人口・使ってよい道・既存の路線・駅の需要）と tsh.p4_stations（駅の表）。
+方法の組み合わせは Strategy で切り替える（tsh.p4_compare で単純な方法と比べる）。
 
-路線の利用者（1 時間）d_r(h) = FEEDER_SHARE × 駅の入場 + 出場(h) × 路線が新しくカバーする人 / 駅の 3.5 km 圏の人口
-  FEEDER_SHARE: 駅の利用者のうちフィーダーを使う人の割合の仮定（要項・AMA「需要は路線ができても変わらない」前提）
-1 周の時間 C_r(h) = 2 × 片道の長さ / 駅の周りの速度 v_s(h) + 2 × 折り返しの待ち
-台数: 夕方のピーク（PEAK_HOUR、いちばん遅い）の C_r で平方根の法則（tsh.p4_fleet.allocate_buses）。
-時間帯ごとの本数: その時間帯の d_r と C_r で同じ式を解き、ピークの台数を超えない。余ったバスは充電にまわる。
+1. 駅: デリー市内・需要 2 万以上の駅を、不足の度合い gap（または需要だけ）の順に候補にする
+2. 路線: 駅ごとに往復（片道 ≤ 7 km）と循環（1 周 ≤ 7 km）の候補を作り、新しくカバーする人の多い順に 3 本まで
+   （または人口を見ない放射状の 3 本）。既存の 1 路線と 70% 以上同じ道を通る候補は外す
+3. 路線網: 新しくカバーする人 ÷ 最低限の台数 の大きい順に、最低限の運行が 500 台の 60% に収まるまで入れる
+   （路線を作れない駅は自然に外れる）
+4. 台数: 夕方 18 時（いちばん遅い）で平方根の法則（または均等）。時間帯ごとの台数も同じ λ の平方根の法則
+5. 時刻表と電池: tsh.p4_schedule で 1 台ずつ計算。駅の端の折り返しで充電、休むバスも充電
+
+路線の利用者 d_r(h) = FEEDER_SHARE × 駅の入場 + 出場(h) × 路線が新しくカバーする人 / 駅の 3.5 km 圏の人口。
+1 周の時間: 往復 = 2 × (片道 / v_s(h) + 折り返し 5 分)、循環 = 1 周 / v_s(h) + 5 分。
 """
 from __future__ import annotations
 
-import json
-import sys
+from dataclasses import dataclass
 
-import geopandas as gpd
 import networkx as nx
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
 from . import common as C
+from . import p4_data as DATA
 from . import p4_fleet as F
 from . import p4_routes as R
+from . import p4_schedule as S
 from . import p4_speed as V
+from . import p4_stations as ST
 
-UTM = "EPSG:32643"
-WORLDPOP = C.ROOT / "data/raw/worldpop/ind_pop_2025_CN_100m_R2025A_v1.tif"
-POP_CACHE = C.PROCESSED / "p4" / "pop_delhi.parquet"
-ROADS = C.PROCESSED / "p4" / "roads.parquet"
-STATIONS = C.RESULTS / "p4" / "stations_selected.csv"
-OUT = C.PROCESSED / "p4"
 RESULTS = C.RESULTS / "p4"
 FLEET = 500
 FEEDER_SHARE = 0.15
 PEAK_HOUR = 18
-BANDS = {"early 6-8": [6, 7], "am peak 8-11": [8, 9, 10], "midday 11-16": [11, 12, 13, 14, 15],
-         "pm peak 16-20": [16, 17, 18, 19], "evening 20-22": [20, 21]}
+BANDS = {"early 6-8": (6, 8), "am peak 8-11": (8, 11), "midday 11-16": (11, 16),
+         "pm peak 16-20": (16, 20), "evening 20-22": (20, 22)}
 CATCHMENT_M = 3500
 N_TARGETS = 40
+LOOP_TARGETS = 12
 TARGET_SPACING_M = 700
-
-
-def to_utm(lon, lat) -> np.ndarray:
-    g = gpd.GeoSeries(gpd.points_from_xy(lon, lat), crs="EPSG:4326").to_crs(UTM)
-    return np.c_[g.x.to_numpy(), g.y.to_numpy()]
-
-
-def load_population() -> pd.DataFrame:
-    """デリーの範囲の 100 m のマス（x, y, pop）と、既存のバス停から 400 m 以内か（served）。"""
-    if POP_CACHE.exists():
-        return pd.read_parquet(POP_CACHE)
-    import rasterio
-    from rasterio.windows import from_bounds
-    with rasterio.open(WORLDPOP) as src:
-        win = from_bounds(76.83, 28.40, 77.35, 28.89, src.transform)
-        a = src.read(1, window=win)
-        tr = src.window_transform(win)
-        nod = src.nodata
-    rows, cols = np.nonzero((a > 0) & (a != nod if nod is not None else True))
-    lon, lat = rasterio.transform.xy(tr, rows, cols)
-    xy = to_utm(np.asarray(lon), np.asarray(lat))
-    pop = pd.DataFrame({"x": xy[:, 0], "y": xy[:, 1], "pop": a[rows, cols].astype(float)})
-    stops = C.stops()
-    sxy = to_utm(stops.stop_lon, stops.stop_lat)
-    d, _ = cKDTree(sxy).query(np.c_[pop.x, pop.y], k=1)
-    pop["served"] = d <= R.WALK_M
-    POP_CACHE.parent.mkdir(parents=True, exist_ok=True)
-    pop.to_parquet(POP_CACHE, index=False)
-    return pop
-
-
 MAX_COPY = 0.7      # どの 1 本の既存路線とも、道のりの 70% 以上は同じ道を通らない
 BASE_SHARE = 0.6    # 最低限の運行（20 分間隔）に使う台数の上限（残りは利用者の多い路線の本数を増やすのに）
+LAYOVER_MIN = 5.0
+RADIAL_SECTORS = 6
 
 
-def routes_on_edges(e: gpd.GeoDataFrame) -> list[set]:
-    """道ごとに、そこを通る既存のバスの路線（GTFS の shapes を 20 m 以内の道に当てる）。e と同じ並び。"""
-    sh = pd.read_csv(C.GTFS / "shapes.txt").sort_values(["shape_id", "shape_pt_sequence"]).iloc[::2]
-    trips = pd.read_csv(C.GTFS / "trips.txt", usecols=["route_id", "shape_id"]).drop_duplicates("shape_id")
-    sh = sh.merge(trips, on="shape_id")
-    pts = gpd.GeoSeries(gpd.points_from_xy(sh.shape_pt_lon, sh.shape_pt_lat), crs="EPSG:4326").to_crs(UTM)
-    tree = __import__("shapely").STRtree(e.geometry.to_numpy())
-    pi, ei = tree.query_nearest(pts.to_numpy(), max_distance=20)
-    out: list[set] = [set() for _ in range(len(e))]
-    for p, k in zip(pi, ei, strict=True):
-        out[k].add(str(sh.route_id.iloc[p]))
-    return out
+@dataclass(frozen=True)
+class Strategy:
+    name: str = "ours"
+    station_rule: str = "gap"          # gap: 需要 / (1 + 既存の便)、demand: 需要だけ
+    target_rule: str = "coverage"      # coverage: 新しくカバーする人、radial: 人口を見ない放射状
+    fleet_rule: str = "sqrt"           # sqrt: 平方根の法則、equal: 均等
+    loops: bool = True
+    n_stations: int | None = None      # None なら候補の駅すべて（路線網の段で台数に入るものが残る）
+    stations: tuple[str, ...] = ()     # 駅名で指定する（要項「どの駅の組でも動くこと」）。空なら候補から選ぶ
 
 
-def road_graph() -> tuple[nx.Graph, dict, gpd.GeoDataFrame]:
-    """使ってよい道だけの、向きを持たない網（一方通行は無視する。技術ノートに書く）。節点の座標も返す。
-    道には、そこを通る既存のバスの路線（routes）を持たせる。"""
-    e = gpd.read_parquet(ROADS)
-    e = e[e.eligible].reset_index(drop=True)
-    on = routes_on_edges(e)
-    g = nx.Graph()
-    xy = {}
-    for r, rs in zip(e.itertuples(index=False), on, strict=True):
-        cs = r.geometry.coords
-        xy.setdefault(r.u, cs[0])
-        xy.setdefault(r.v, cs[-1])
-        if g.has_edge(r.u, r.v):
-            g[r.u][r.v]["routes"] |= rs
-            if g[r.u][r.v]["length"] <= r.length:
-                continue
-            g[r.u][r.v].update(length=float(r.length), bus=bool(r.bus))
-        else:
-            g.add_edge(r.u, r.v, length=float(r.length), bus=bool(r.bus), routes=set(rs))
-    return g, xy, e
+@dataclass
+class Context:
+    pop: pd.DataFrame
+    g: nx.Graph
+    xy: dict
+    node_ids: np.ndarray
+    tree: cKDTree
+    links: pd.DataFrame
+    city: pd.Series
+    stations: pd.DataFrame
+    demand_h: pd.DataFrame
 
 
-def plan_station(st, g: nx.Graph, xy: dict, tree: cKDTree, node_ids: np.ndarray, pop: pd.DataFrame) -> dict:
-    """1 駅: 出発点、候補の路線、選んだ路線。"""
-    sx, sy = to_utm([st.stop_lon], [st.stop_lat])[0]
-    d, i = tree.query([sx, sy], k=1)
-    out = {"station": st.stop_name, "stop_id": int(st.stop_id), "x": sx, "y": sy, "routes": []}
-    if d > R.START_RADIUS_M:
-        out["reason"] = f"使ってよい道が {R.START_RADIUS_M} m 以内に無い（最寄り {d:.0f} m）"
-        return out
-    origin = node_ids[i]
-    near = np.hypot(pop.x - sx, pop.y - sy) <= R.MAX_M + R.WALK_M
-    lp = pop[near].reset_index(drop=True)
-    catchment = float(lp["pop"][np.hypot(lp.x - sx, lp.y - sy) <= CATCHMENT_M].sum())
-    dist = nx.single_source_dijkstra_path_length(g, origin, cutoff=R.MAX_M, weight="length")
-    cand = [n for n, dd in dist.items() if dd >= R.MIN_M]
-    if not cand:
-        out["reason"] = f"使ってよい道で {R.MIN_M} m 以上先に行けない"
-        return out
-    cxy = np.array([xy[n] for n in cand])
-    unserved = lp[~lp.served]
-    ut = cKDTree(np.c_[unserved.x, unserved.y])
-    score = np.array([unserved["pop"].to_numpy()[ix].sum() for ix in ut.query_ball_point(cxy, r=R.WALK_M)])
-    picked = []
+def load_context() -> Context:
+    pop = DATA.load_population()
+    g, xy = DATA.road_graph()
+    node_ids = np.array(list(xy))
+    tree = cKDTree(np.array([xy[n] for n in node_ids]))
+    links = V.load_links()
+    t = pd.read_parquet(ST.OUT / "station_table.parquet")
+    t = t[t.in_delhi & (t.demand >= ST.MIN_DEMAND)].copy()
+    t["gap"] = t.demand / (1.0 + t.bus_departures)
+    return Context(pop, g, xy, node_ids, tree, links, V.city_speed(links), t,
+                   DATA.hourly_demand(t.stop_id.tolist()))
+
+
+def candidate_stations(ctx: Context, s: Strategy) -> pd.DataFrame:
+    if s.stations:
+        missing = set(s.stations) - set(ctx.stations.stop_name)
+        if missing:
+            raise ValueError(f"候補（デリー市内・需要 {ST.MIN_DEMAND:,} 以上）に無い駅: {sorted(missing)}")
+        return ctx.stations[ctx.stations.stop_name.isin(s.stations)]
+    key = "gap" if s.station_rule == "gap" else "demand"
+    t = ctx.stations.sort_values(key, ascending=False)
+    return t.head(s.n_stations) if s.n_stations else t
+
+
+def _coverage_targets(ctx: Context, cand: list, lp: pd.DataFrame) -> list:
+    """既存のバス停から遠く、人の多いところの近くの交差点（互いに 700 m 以上離す）。"""
+    cxy = np.array([ctx.xy[n] for n in cand])
+    un = lp[~lp.served]
+    if un.empty:
+        return []
+    ut = cKDTree(np.c_[un.x, un.y])
+    w = un["pop"].to_numpy()
+    score = np.array([w[ix].sum() for ix in ut.query_ball_point(cxy, r=R.WALK_M)])
+    picked: list[int] = []
     for k in np.argsort(-score):
         if score[k] <= 0 or len(picked) >= N_TARGETS:
             break
         if all(np.hypot(*(cxy[k] - cxy[j])) >= TARGET_SPACING_M for j in picked):
             picked.append(k)
-    paths = R.candidate_paths(g, origin, targets=[cand[k] for k in picked])
-    masks, infos = [], []
-    for p in paths:
-        pts = np.array([xy[n] for n in p])
-        lengths = np.array([g[a][b]["length"] for a, b in zip(p[:-1], p[1:], strict=True)])
-        on_bus = np.array([g[a][b]["bus"] for a, b in zip(p[:-1], p[1:], strict=True)])
-        ov = R.overlap_share(lengths, on_bus)
-        cp = R.copy_share(lengths, [g[a][b]["routes"] for a, b in zip(p[:-1], p[1:], strict=True)])
-        if cp > MAX_COPY:
+    return [cand[k] for k in picked]
+
+
+def _radial_targets(ctx: Context, dist: dict, sx: float, sy: float) -> list:
+    """比較用: 人口を見ず、駅のまわりを 6 方向に分けて、それぞれで道のりが最も長い交差点。"""
+    best: dict[int, tuple[float, object]] = {}
+    for n, d in dist.items():
+        if d < R.MIN_M:
             continue
-        stops = R.stops_along(pts)
-        masks.append(R.covered(lp, stops))
-        infos.append({"nodes": p, "length_m": float(lengths.sum()), "overlap": ov, "copy": cp, "stops": stops,
-                      "line": pts})
-    chosen = R.greedy(lp, masks) if masks else []
+        x, y = ctx.xy[n]
+        sec = int((np.degrees(np.arctan2(y - sy, x - sx)) + 360) % 360 // (360 / RADIAL_SECTORS))
+        if sec not in best or d > best[sec][0]:
+            best[sec] = (d, n)
+    return [n for _, n in sorted(best.values(), key=lambda t: -t[0])]
+
+
+def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame) -> dict | None:
+    g = ctx.g
+    pairs = list(zip(nodes[:-1], nodes[1:], strict=True))
+    lengths = np.array([g[a][b]["length"] for a, b in pairs])
+    cp = R.copy_share(lengths, [g[a][b]["routes"] for a, b in pairs])
+    if cp > MAX_COPY or lengths.sum() > R.MAX_M + 1e-6:
+        return None
+    pts = np.array([ctx.xy[n] for n in nodes])
+    stops = R.stops_along(pts)
+    return {"kind": kind, "nodes": nodes, "length_m": float(lengths.sum()), "copy": cp,
+            "overlap": R.overlap_share(lengths, np.array([g[a][b]["bus"] for a, b in pairs])),
+            "stops": stops, "line": pts, "mask": R.covered(lp, stops)}
+
+
+def plan_station(ctx: Context, st, s: Strategy) -> dict:
+    """1 駅: 出発点、候補の路線（往復・循環）、選んだ路線。"""
+    sx, sy = DATA.to_utm([st.stop_lon], [st.stop_lat])[0]
+    d, i = ctx.tree.query([sx, sy], k=1)
+    out = {"station": st.stop_name, "stop_id": int(st.stop_id), "routes": []}
+    if d > R.START_RADIUS_M:
+        out["reason"] = f"使ってよい道が {R.START_RADIUS_M} m 以内に無い（最寄り {d:.0f} m）"
+        return out
+    origin = ctx.node_ids[i]
+    near = (np.hypot(ctx.pop.x - sx, ctx.pop.y - sy) <= R.MAX_M + R.WALK_M).to_numpy()
+    gidx = np.flatnonzero(near)                     # 駅のまわりの人口のマスの、全体での番号
+    lp = ctx.pop[near].reset_index(drop=True)
+    catchment = float(lp["pop"][np.hypot(lp.x - sx, lp.y - sy) <= CATCHMENT_M].sum())
+    dist = nx.single_source_dijkstra_path_length(ctx.g, origin, cutoff=R.MAX_M, weight="length")
+    cand = [n for n, dd in dist.items() if dd >= R.MIN_M]
+    if not cand:
+        out["reason"] = f"使ってよい道で {R.MIN_M} m 以上先に行けない"
+        return out
+    radial = s.target_rule == "radial"
+    targets = _radial_targets(ctx, dist, sx, sy) if radial else _coverage_targets(ctx, cand, lp)
+    infos = [x for p in R.candidate_paths(ctx.g, origin, targets=targets)
+             if (x := _route_info(ctx, p, "out-and-back", lp))]
+    if s.loops and not radial:
+        infos += [x for p in R.candidate_loops(ctx.g, origin, targets[:LOOP_TARGETS])
+                  if (x := _route_info(ctx, p, "loop", lp))]
+    chosen = list(range(min(R.MAX_ROUTES, len(infos)))) if radial else R.greedy(lp, [x["mask"] for x in infos])
     done = lp.served.to_numpy().copy()
+    w = lp["pop"].to_numpy()
     for c in chosen:
         info = infos[c]
-        gain = float(lp["pop"].to_numpy()[masks[c] & ~done].sum())
-        done |= masks[c]
-        info.update({"new_pop": gain, "pop_reached": float(lp["pop"].to_numpy()[masks[c]].sum()),
-                     "catchment_pop": catchment})
+        info.update(new_pop=float(w[info["mask"] & ~done].sum()), pop_reached=float(w[info["mask"]].sum()),
+                    catchment_pop=catchment, name=f"{st.stop_name} #{len(out['routes']) + 1}",
+                    gcov=gidx[info["mask"]])
+        done |= info["mask"]
         out["routes"].append(info)
     if not out["routes"]:
         out["reason"] = "既存の 1 路線をなぞらず、新しく人をカバーできる候補が無い"
     return out
 
 
-def hourly_demand(stations: pd.DataFrame) -> pd.DataFrame:
-    """駅 × 時の入場 + 出場（平日の平均）。"""
-    from . import metro as M
-    from . import metro_estimate as E
-    gtfs = M.load_gtfs()
-    ff, _, _ = E.load_inputs(gtfs)
-    ent, ext = E.weekday_margins(ff, stations.stop_id.tolist())
-    return ent + ext
+def cycle_minutes(kind: str, length_km: float, speed_kmh: float) -> tuple[float, float]:
+    """1 周の (分, km)。往復は片道を 2 回、循環は 1 周を 1 回。折り返しの待ちは駅の端で 5 分（往復は両端）。"""
+    if kind == "loop":
+        return length_km / speed_kmh * 60 + LAYOVER_MIN, length_km
+    return 2 * (length_km / speed_kmh * 60 + LAYOVER_MIN), 2 * length_km
 
 
-def build() -> dict:
-    pop = load_population()
-    g, xy, _ = road_graph()
-    node_ids = np.array(list(xy))
-    tree = cKDTree(np.array([xy[n] for n in node_ids]))
-    stations = pd.read_csv(STATIONS)
-    links = V.load_links()
-    city = V.city_speed(links)
-    demand_h = hourly_demand(stations)
-    plans, routes, new_pop = [], [], {}
-    for st in stations.itertuples():
-        p = plan_station(st, g, xy, tree, node_ids, pop)
-        speed = V.local_speed(links, st.stop_lat, st.stop_lon, fallback=city)
-        for k, r in enumerate(p["routes"]):
-            r["name"] = f"{st.stop_name} #{k + 1}"
-            new_pop[r["name"]] = r["new_pop"]
-            share = r["new_pop"] / max(r["catchment_pop"], 1.0)
-            for h in range(6, 22):
-                cyc = 2 * float(V.trip_minutes(r["length_m"] / 1000, speed.loc[[h]]).iloc[0])
-                routes.append({"route": r["name"], "station": st.stop_name, "hour": h,
-                               "length_km": r["length_m"] / 1000, "cycle_min": cyc,
-                               "demand": FEEDER_SHARE * float(demand_h.loc[h, st.stop_id]) * share})
-        plans.append(p)
-    rt = pd.DataFrame(routes)
-    # 路線網全体で台数に入る路線を選ぶ: 最低限（MAX_HEADWAY 分間隔）の台数の合計を BASE_SHARE × 台数までに
-    pk = rt[rt.hour == PEAK_HOUR].reset_index(drop=True)
-    pk = pk.assign(new_pop=pk.route.map(new_pop), min_buses=np.ceil(pk.cycle_min / F.MAX_HEADWAY).astype(int))
-    keep = set(pk.route[F.select_routes(pk, budget=int(FLEET * BASE_SHARE))])
-    for p in plans:
-        dropped = [r["name"] for r in p["routes"] if r["name"] not in keep]
-        p["routes"] = [r for r in p["routes"] if r["name"] in keep]
-        if dropped:
-            p["dropped_for_fleet"] = dropped
-        if not p["routes"] and "reason" not in p:
-            p["reason"] = "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-    rt = rt[rt.route.isin(keep)]
-    peak = rt[rt.hour == PEAK_HOUR].reset_index(drop=True)
-    peak["buses"] = F.allocate_buses(peak, fleet=FLEET).to_numpy()
-    cap = peak.set_index("route").buses
-    bands = []
-    for name, hours in BANDS.items():
-        b = rt[rt.hour.isin(hours)].groupby("route").agg(demand=("demand", "mean"), cycle_min=("cycle_min", "max"))
-        b = b.reset_index()
-        n = F.allocate_buses(b, fleet=int(cap.sum()))
-        n = np.minimum(n.to_numpy(), cap.reindex(b.route).to_numpy())
-        bands.append(b.assign(band=name, buses=n, headway_min=b.cycle_min / np.maximum(n, 1)))
-    tt = pd.concat(bands, ignore_index=True)
-    return {"plans": plans, "peak": peak, "timetable": tt, "pop": pop}
-
-
-def charging(peak: pd.DataFrame, tt: pd.DataFrame) -> pd.DataFrame:
-    """路線ごとに、ピークの台数のバスが 6〜22 時に往復し、昼に充電する計画（1 台ずつ確かめる）。"""
+def route_rows(ctx: Context, p: dict, st) -> list[dict]:
+    speed = V.local_speed(ctx.links, st.stop_lat, st.stop_lon, fallback=ctx.city)
     rows = []
+    for r in p["routes"]:
+        share = r["new_pop"] / max(r["catchment_pop"], 1.0)
+        for h in range(6, 22):
+            cyc, ckm = cycle_minutes(r["kind"], r["length_m"] / 1000, float(speed.loc[h]))
+            rows.append({"route": r["name"], "station": st.stop_name, "kind": r["kind"], "hour": h,
+                         "length_km": r["length_m"] / 1000, "cycle_min": cyc, "cycle_km": ckm,
+                         "demand": FEEDER_SHARE * float(ctx.demand_h.loc[h, st.stop_id]) * share})
+    return rows
+
+
+def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame) -> dict[str, float]:
+    """路線網全体で、まだカバーされていない人だけを数えながら、新しくカバーする人 ÷ 最低限（20 分間隔）の台数 の
+    大きい路線から、最低限の運行が 500 台の BASE_SHARE に収まるまで入れる。返り値: 路線 → 新しくカバーする人。
+    （駅ごとに数えると、近い駅の路線が同じ人を二重に数え、重なりの多い路線を選んでしまう）"""
+    peak = rows[rows.hour == PEAK_HOUR].set_index("route").cycle_min
+    w = ctx.pop["pop"].where(~ctx.pop.served, 0.0).to_numpy()
+    cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"])
+             for p in plans for r in p["routes"]]
+    _, gain = F.select_routes_cover(cands, w, budget=int(FLEET * BASE_SHARE))
+    return gain
+
+
+def _peak_buses(peak: pd.DataFrame, s: Strategy) -> pd.Series:
+    if s.fleet_rule == "equal":     # 比較用: どの路線にも同じ台数（√(d C) をそろえる）
+        peak = peak.assign(demand=1.0 / peak.cycle_min)
+    return F.allocate_buses(peak, fleet=FLEET)
+
+
+def _schedules(rt: pd.DataFrame, peak: pd.DataFrame, s: Strategy) -> dict:
+    """路線ごとに、時間帯ごとの台数（同じ λ の平方根の法則）を決め、1 台ずつ電池を計算した時刻表。"""
+    out = {}
     for r in peak.itertuples():
-        mid = tt[(tt.route == r.route) & (tt.band == "midday 11-16")]
-        cyc = float(mid.cycle_min.iloc[0]) if len(mid) else r.cycle_min
-        plan = F.plan_charging(route_km=r.length_km, cycle_min=cyc)
-        rows.append({"route": r.route, "buses": int(r.buses), "daily_km_per_bus": round(plan.daily_km, 1),
-                     "needs_charge": plan.charge_start_min is not None, "range_ok": plan.ok,
-                     "charge_start": None if plan.charge_start_min is None else
-                     f"{int(plan.charge_start_min // 60):02d}:{int(plan.charge_start_min % 60):02d}",
-                     "charge_min": plan.charge_min,
-                     # 窓（5 時間）の中で順番に充電するときに、駅の端に要る充電器の数
-                     "chargers": int(np.ceil(r.buses * plan.charge_min / ((F.WINDOW[1] - F.WINDOW[0]) * 60)))})
-    return pd.DataFrame(rows)
+        x = rt[rt.route == r.route]
+        bands, dem = [], []
+        for name, (h0, h1) in BANDS.items():
+            b = x[(x.hour >= h0) & (x.hour < h1)]
+            c, d = float(b.cycle_min.max()), float(b.demand.mean())
+            # 時間帯の減らし方はどの方法でも同じ（比べるのは路線の間の配り方だけ）
+            n = S.band_buses(r.buses, r.demand, r.cycle_min, d, c)
+            bands.append(S.Band(name, h0 * 60, h1 * 60, int(n), c))
+            dem.append(d)
+        out[r.route] = S.schedule_route(float(x.cycle_km.iloc[0]), bands, int(r.buses),
+                                        station_charge_min=LAYOVER_MIN, band_demand=dem)
+    return out
 
 
-def main() -> None:
-    sys.stdout.reconfigure(encoding="utf-8")
-    res = build()
-    peak, tt, plans, pop = res["peak"], res["timetable"], res["plans"], res["pop"]
-    ch = charging(peak, tt)
-    OUT.mkdir(parents=True, exist_ok=True)
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    feats, cover = [], np.zeros(len(pop), bool)
-    allxy = np.c_[pop.x, pop.y]
+def build(ctx: Context, s: Strategy = Strategy()) -> dict:
+    stations = list(candidate_stations(ctx, s).itertuples())
+    plans = [plan_station(ctx, st, s) for st in stations]
+    rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st)])
+    gain = _select_network(ctx, plans, rows)
     for p in plans:
+        dropped = [r["name"] for r in p["routes"] if r["name"] not in gain]
+        p["routes"] = [r for r in p["routes"] if r["name"] in gain]
         for r in p["routes"]:
-            name = r["name"]
-            buses = int(peak.set_index("route").buses.get(name, 0))
-            line = gpd.GeoSeries.from_xy(r["line"][:, 0], r["line"][:, 1], crs=UTM).to_crs("EPSG:4326")
-            stops = gpd.GeoSeries.from_xy(r["stops"][:, 0], r["stops"][:, 1], crs=UTM).to_crs("EPSG:4326")
+            r["new_pop"] = gain[r["name"]]          # 路線網全体で見た、この路線で新しくカバーする人
+        if dropped and not p["routes"] and "reason" not in p:
+            p["reason"] = "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+    # 利用者の見積もりは、路線網で数え直した新しくカバーする人で作り直す
+    rt = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st)])
+    peak = rt[rt.hour == PEAK_HOUR].reset_index(drop=True)
+    peak["buses"] = _peak_buses(peak, s).to_numpy()
+    return {"strategy": s, "plans": plans, "rt": rt, "peak": peak, "sched": _schedules(rt, peak, s)}
+
+
+def metrics(ctx: Context, net: dict) -> dict:
+    """カバー率（路線網全体で重ねて数える）と、需要で重みをつけた平均の待ち時間（運行間隔の半分）。"""
+    pop = ctx.pop
+    cover = np.zeros(len(pop), bool)
+    allxy = np.c_[pop.x, pop.y]
+    for p in net["plans"]:
+        for r in p["routes"]:
             d, _ = cKDTree(r["stops"]).query(allxy, k=1)
             cover |= d <= R.WALK_M
-            feats.append({"type": "Feature", "properties": {
-                "route": name, "station": p["station"], "length_km": round(r["length_m"] / 1000, 2),
-                "overlap_any_bus": round(r["overlap"], 2), "copy_of_one_route": round(r["copy"], 2),
-                "new_people": round(r["new_pop"]),
-                "people_reached": round(r["pop_reached"]), "buses_peak": buses,
-                "stops": [[round(s.x, 6), round(s.y, 6)] for s in stops]},
-                "geometry": {"type": "LineString", "coordinates": [[round(q.x, 6), round(q.y, 6)] for q in line]}})
-    (RESULTS / "feeder_routes.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": feats},
-                                                              ensure_ascii=False), encoding="utf-8")
-    tt.round(2).to_csv(RESULTS / "feeder_timetable.csv", index=False)
-    ch.to_csv(RESULTS / "feeder_charging.csv", index=False)
-    checks = pd.DataFrame([{
-        "route": f["properties"]["route"],
-        "length_le_7km": f["properties"]["length_km"] <= 7.0,
-        "only_wide_roads": True,       # 使ってよい道だけの網で探しているので必ず満たす
-        "not_a_copy_le_70%": f["properties"]["copy_of_one_route"] <= MAX_COPY,
-        "traffic_aware": True,         # 1 周の時間は時間帯ごとの速度から
-        "range_ok": bool(ch.set_index("route").range_ok.get(f["properties"]["route"], False)),
-    } for f in feats])
-    checks.to_csv(RESULTS / "feeder_constraint_check.csv", index=False)
-    no_route = [{"station": p["station"], "reason": p.get("reason")} for p in plans if not p["routes"]]
-    new_cov = float(pop["pop"][cover & ~pop.served].sum())
-    summary = {
-        "stations": len(plans), "stations_with_routes": len(plans) - len(no_route), "stations_without": no_route,
-        "routes": len(feats), "buses_peak": int(peak.buses.sum()), "fleet": FLEET,
-        "route_km_median": round(float(np.median([f["properties"]["length_km"] for f in feats])), 2) if feats else None,
-        "people_within_400m_of_feeder_stop": round(float(pop["pop"][cover].sum())),
-        "people_newly_served": round(new_cov),
-        "delhi_people_without_bus_within_400m": round(float(pop["pop"][~pop.served].sum())),
-        "share_of_unserved_now_served_%": round(new_cov / float(pop["pop"][~pop.served].sum()) * 100, 2),
-        "all_constraints_met": bool(checks.drop(columns="route").all(axis=None)),
-        "buses_needing_midday_charge": int(ch[ch.needs_charge].buses.sum()),
-        "chargers_total": int(ch.chargers.sum()),
-        "headway_peak_median_min": round(float(tt[tt.band == "pm peak 16-20"].headway_min.median()), 1),
-        "headway_midday_median_min": round(float(tt[tt.band == "midday 11-16"].headway_min.median()), 1),
-        "assumptions": {"feeder_share": FEEDER_SHARE, "range_km": F.RANGE_KM, "charger_kw": F.CHARGER_KW,
-                        "walk_m": R.WALK_M, "stop_spacing_m": R.STOP_SPACING_M, "max_copy_of_one_route": MAX_COPY,
-                        "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY]},
-    }
-    (RESULTS / "feeder_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(summary, ensure_ascii=False, indent=1))
-
-
-if __name__ == "__main__":
-    main()
+    wsum = wait = 0.0
+    for r in net["peak"].itertuples():
+        sch = net["sched"][r.route]
+        x = net["rt"][net["rt"].route == r.route]
+        for b in sch.bands:
+            d = float(x[(x.hour >= b.start_min / 60) & (x.hour < b.end_min / 60)].demand.sum())
+            wait += d * (b.cycle_min / max(b.buses, 1)) / 2
+            wsum += d
+    unserved = float(pop["pop"][~pop.served].sum())
+    new = float(pop["pop"][cover & ~pop.served].sum())
+    return {"strategy": net["strategy"].name, "stations_with_routes": sum(bool(p["routes"]) for p in net["plans"]),
+            "routes": int(len(net["peak"])), "loops": int((net["peak"].kind == "loop").sum()),
+            "buses_peak": int(net["peak"].buses.sum()),
+            "people_within_400m_of_feeder_stop": round(float(pop["pop"][cover].sum())),
+            "people_newly_served": round(new), "share_of_unserved_now_served_%": round(new / unserved * 100, 2),
+            "mean_wait_min": round(wait / max(wsum, 1e-9), 2),
+            "all_range_ok": all(v.ok for v in net["sched"].values()),
+            "chargers_total": int(sum(v.chargers for v in net["sched"].values()))}

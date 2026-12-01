@@ -91,3 +91,23 @@ def candidate_paths(g: nx.Graph, origin, max_m: float = MAX_M, min_m: float = MI
     dist, paths = nx.single_source_dijkstra(g, origin, cutoff=max_m, weight="length")
     want = targets if targets is not None else list(dist)
     return [paths[t] for t in want if t in dist and min_m <= dist[t] <= max_m]
+
+
+def candidate_loops(g: nx.Graph, origin, targets: list, max_m: float = MAX_M, min_m: float = 3000.0,
+                    max_pairs: int = 60) -> list[list]:
+    """駅 → 行き先 a → 行き先 b → 駅 と回る循環の路線（1 周 min_m〜max_m）。同じ道を戻る部分があってもよい。
+    行き先の組は、駅からの道のりの短い順に max_pairs 組まで試す。"""
+    d0, p0 = nx.single_source_dijkstra(g, origin, cutoff=max_m, weight="length")
+    ts = [t for t in targets if t in d0 and t != origin]
+    out = []
+    tried = 0
+    for i, a in enumerate(ts):
+        da, pa = nx.single_source_dijkstra(g, a, cutoff=max_m - d0[a], weight="length")
+        for b in ts[i + 1:]:
+            if b not in da or tried >= max_pairs:
+                continue
+            tried += 1
+            total = d0[a] + da[b] + d0[b]
+            if min_m <= total <= max_m:
+                out.append(p0[a] + pa[b][1:] + list(reversed(p0[b]))[1:])
+    return out

@@ -63,3 +63,17 @@ def test_copy_share_uses_the_single_most_similar_existing_route():
     routes_on_edge = [{"A"}, {"A", "B"}, {"B"}]
     assert P.copy_share(lengths, routes_on_edge) == pytest.approx(0.7)
     assert P.copy_share(lengths, [set(), set(), set()]) == 0.0
+
+
+def test_candidate_loops_within_length_and_closed():
+    # 四角の道: 0-1-2-3-0、各 1.5 km → 1 周 6 km
+    g = nx.Graph()
+    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        g.add_edge(a, b, length=1500.0)
+    loops = P.candidate_loops(g, origin=0, targets=[1, 2, 3], max_m=7000, min_m=3000)
+    assert loops, "1 周 6 km の循環が見つかるはず"
+    for p in loops:
+        assert p[0] == 0 and p[-1] == 0
+        assert 3000 <= P.path_length(g, p) <= 7000
+    # 7 km を超える組は作らない
+    assert P.candidate_loops(g, origin=0, targets=[1, 2, 3], max_m=5000, min_m=3000) == []

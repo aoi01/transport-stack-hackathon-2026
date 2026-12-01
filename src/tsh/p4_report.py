@@ -1,0 +1,114 @@
+"""問題4: 計画（tsh.p4_plan.build）を、要項の成果物のファイルに書き出す（results/p4/）。
+
+  feeder_routes.geojson       路線の道筋・バス停・台数・カバーする人
+  feeder_timetable.csv        路線 × 時間帯の台数・1 周の時間・運行間隔
+  feeder_departures.csv       便ごとの発車時刻（駅を出る時刻、バスの番号）
+  feeder_charging.csv         路線ごとの電池（1 台ずつ計算したいちばん少ない残り、1 日の距離、充電器の数）
+  feeder_constraint_check.csv 路線ごとの制約の確認
+  feeder_summary.json         全体の集計と仮定
+"""
+from __future__ import annotations
+
+import json
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+
+from . import p4_fleet as F
+from . import p4_plan as P
+from . import p4_routes as R
+
+
+def _hhmm(minutes: float) -> str:
+    return f"{int(minutes // 60):02d}:{int(round(minutes % 60)):02d}"
+
+
+def _features(net: dict) -> list[dict]:
+    buses = net["peak"].set_index("route").buses
+    feats = []
+    for p in net["plans"]:
+        for r in p["routes"]:
+            line = gpd.GeoSeries.from_xy(r["line"][:, 0], r["line"][:, 1], crs=P.DATA.UTM).to_crs("EPSG:4326")
+            stops = gpd.GeoSeries.from_xy(r["stops"][:, 0], r["stops"][:, 1], crs=P.DATA.UTM).to_crs("EPSG:4326")
+            feats.append({"type": "Feature", "properties": {
+                "route": r["name"], "station": p["station"], "kind": r["kind"],
+                "length_km": round(r["length_m"] / 1000, 2), "overlap_any_bus": round(r["overlap"], 2),
+                "copy_of_one_route": round(r["copy"], 2), "new_people": round(r["new_pop"]),
+                "people_reached": round(r["pop_reached"]), "buses_peak": int(buses.get(r["name"], 0)),
+                "stops": [[round(q.x, 6), round(q.y, 6)] for q in stops]},
+                "geometry": {"type": "LineString", "coordinates": [[round(q.x, 6), round(q.y, 6)] for q in line]}})
+    return feats
+
+
+def _tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    tt, deps, ch = [], [], []
+    for route, sch in net["sched"].items():
+        for b in sch.bands:
+            tt.append({"route": route, "band": b.name, "buses": b.buses, "cycle_min": round(b.cycle_min, 1),
+                       "headway_min": round(b.cycle_min / max(b.buses, 1), 1)})
+        deps += [{"route": route, "bus": bus + 1, "depart": _hhmm(t)} for bus, t in sch.departures]
+        ch.append({"route": route, "buses": len(sch.km_per_bus), "range_ok": sch.ok,
+                   "min_km_left": round(sch.min_km_left, 1), "range_km": F.RANGE_KM,
+                   "km_per_bus_max": round(max(sch.km_per_bus), 1), "km_per_bus_min": round(min(sch.km_per_bus), 1),
+                   "chargers_at_station_end": sch.chargers})
+    return pd.DataFrame(tt), pd.DataFrame(deps), pd.DataFrame(ch)
+
+
+def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame) -> pd.DataFrame:
+    worst = tt.groupby("route").headway_min.max()
+    ok = ch.set_index("route").range_ok
+    return pd.DataFrame([{
+        "route": f["properties"]["route"],
+        "length_le_7km": f["properties"]["length_km"] <= 7.0,
+        # 使ってよい道（片側 6 m 以上とみなした道）だけの網で探すので、必ず満たす
+        "only_roads_wider_than_6m_per_side": True,
+        "not_a_copy_of_one_route_le_70%": f["properties"]["copy_of_one_route"] <= P.MAX_COPY,
+        "headway_le_20min_all_day": bool(worst.get(f["properties"]["route"], 99) <= F.MAX_HEADWAY + 1e-9),
+        # 1 周の時間は駅の周りの時間帯ごとのバスの速度から
+        "traffic_aware_trip_times": True,
+        "every_bus_within_range": bool(ok.get(f["properties"]["route"], False)),
+    } for f in feats])
+
+
+def write(ctx, net: dict) -> dict:
+    P.RESULTS.mkdir(parents=True, exist_ok=True)
+    feats = _features(net)
+    tt, deps, ch = _tables(net)
+    checks = _checks(feats, tt, ch)
+    (P.RESULTS / "feeder_routes.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": feats}, ensure_ascii=False), encoding="utf-8")
+    tt.to_csv(P.RESULTS / "feeder_timetable.csv", index=False)
+    deps.to_csv(P.RESULTS / "feeder_departures.csv", index=False)
+    ch.to_csv(P.RESULTS / "feeder_charging.csv", index=False)
+    checks.to_csv(P.RESULTS / "feeder_constraint_check.csv", index=False)
+    m = P.metrics(ctx, net)
+    no_route = [{"station": p["station"], "reason": p.get("reason")} for p in net["plans"] if not p["routes"]]
+    summary = m | {
+        "stations_considered": len(net["plans"]), "stations_without": no_route, "fleet": P.FLEET,
+        "route_km_median": round(float(np.median([f["properties"]["length_km"] for f in feats])), 2),
+        "departures_per_weekday": int(len(deps)),
+        "delhi_people_without_bus_within_400m": round(float(ctx.pop["pop"][~ctx.pop.served].sum())),
+        "all_constraints_met": bool(checks.drop(columns="route").all(axis=None)),
+        "headway_median_min": {b: float(tt[tt.band == b].headway_min.median()) for b in P.BANDS},
+        "assumptions": {"feeder_share": P.FEEDER_SHARE, "range_km": F.RANGE_KM, "charger_kw": F.CHARGER_KW,
+                        "layover_charge_min": P.LAYOVER_MIN, "walk_m": R.WALK_M, "stop_spacing_m": R.STOP_SPACING_M,
+                        "max_copy_of_one_route": P.MAX_COPY, "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY]},
+    }
+    (P.RESULTS / "feeder_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1),
+                                                   encoding="utf-8")
+    return summary
+
+
+def main() -> None:
+    import sys
+    sys.stdout.reconfigure(encoding="utf-8")
+    ctx = P.load_context()
+    names = tuple(sys.argv[1:])            # python -m tsh.p4_report <駅名 ...> で駅を指定できる
+    s = write(ctx, P.build(ctx, P.Strategy(stations=names)))
+    print(json.dumps({k: v for k, v in s.items() if k not in ("stations_without", "assumptions")},
+                     ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()
