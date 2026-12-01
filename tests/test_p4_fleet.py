@@ -52,3 +52,16 @@ def test_charging_window_keeps_bus_within_range():
     s = F.simulate(F.bus_day(7.0, 40, 6, 22, charge=(plan.charge_start_min, plan.charge_min)), range_km=160,
                    charger_kw=120)
     assert s.min_km_left >= -1e-9
+
+
+def test_select_routes_by_people_per_bus_within_budget():
+    r = pd.DataFrame({"new_pop": [9000.0, 8000.0, 1000.0, 6000.0], "min_buses": [3, 4, 1, 2]})
+    # 1 台あたり: 3000, 2000, 1000, 3000 → 0, 3, 1, 2 の順。予算 9 台: 0(3) + 3(2) + 1(4) = 9
+    keep = F.select_routes(r, budget=9)
+    assert keep.tolist() == [True, True, False, True]
+
+
+def test_select_routes_skips_ones_that_do_not_fit_but_tries_smaller():
+    r = pd.DataFrame({"new_pop": [10000.0, 9000.0, 500.0], "min_buses": [2, 5, 1]})
+    keep = F.select_routes(r, budget=4)
+    assert keep.tolist() == [True, False, True]      # 2 本目は入らないが、3 本目は入る

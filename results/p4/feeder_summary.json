@@ -1,0 +1,115 @@
+{
+ "stations": 62,
+ "stations_with_routes": 41,
+ "stations_without": [
+  {
+   "station": "Chawri Bazar",
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 505 m）"
+  },
+  {
+   "station": "Shiv Vihar",
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 822 m）"
+  },
+  {
+   "station": "Jasola Vihar Shaheen Bagh",
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 550 m）"
+  },
+  {
+   "station": "Arjan Garh",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Chandni Chowk",
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 302 m）"
+  },
+  {
+   "station": "New Ashok Nagar",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Dashrath Puri",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Rithala",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Chhattarpur",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Kalindi Kunj",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Green Park",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Sarai Kale Khan - Nizamuddin",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Saket",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Malviya Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Dwarka Sector - 10",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Rohini Sector 18-19",
+   "reason": "既存の 1 路線をなぞらず、新しく人をカバーできる候補が無い"
+  },
+  {
+   "station": "Rajendra Place",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Palam",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "AIIMS",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Nehru Enclave",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Nehru Place",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  }
+ ],
+ "routes": 79,
+ "buses_peak": 500,
+ "fleet": 500,
+ "route_km_median": 5.98,
+ "people_within_400m_of_feeder_stop": 4164929,
+ "people_newly_served": 443595,
+ "delhi_people_without_bus_within_400m": 10785242,
+ "share_of_unserved_now_served_%": 4.11,
+ "all_constraints_met": true,
+ "buses_needing_midday_charge": 359,
+ "chargers_total": 62,
+ "headway_peak_median_min": 11.7,
+ "headway_midday_median_min": 10.8,
+ "assumptions": {
+  "feeder_share": 0.15,
+  "range_km": 160.0,
+  "charger_kw": 120.0,
+  "walk_m": 400,
+  "stop_spacing_m": 400,
+  "max_copy_of_one_route": 0.7,
+  "headway_bounds_min": [
+   5.0,
+   20.0
+  ]
+ }
+}

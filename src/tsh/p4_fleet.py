@@ -136,3 +136,17 @@ def plan_charging(route_km: float, cycle_min: float, start_h: float = 6, end_h: 
             if s.min_km_left >= 0:
                 return ChargePlan(True, s.km, float(start), float(minutes))
     return ChargePlan(False, base.km, None, 0.0)
+
+
+def select_routes(routes: pd.DataFrame, budget: int) -> pd.Series:
+    """台数の予算の中で、新しくカバーする人 ÷ 最低限の台数 の大きい路線から入れる（ナップサックの貪欲法）。
+    routes: new_pop, min_buses（最も長い間隔で走らせるのに要る台数）。入らない路線は飛ばして次を試す。"""
+    ratio = routes.new_pop / routes.min_buses.clip(lower=1)
+    keep = pd.Series(False, index=routes.index)
+    used = 0
+    for i in ratio.sort_values(ascending=False, kind="stable").index:
+        need = int(routes.min_buses[i])
+        if used + need <= budget:
+            keep[i] = True
+            used += need
+    return keep

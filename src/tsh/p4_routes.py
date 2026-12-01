@@ -66,6 +66,20 @@ def overlap_share(lengths: np.ndarray, on_bus: np.ndarray) -> float:
     return float(np.sum(lengths[on_bus]) / total) if total > 0 else 0.0
 
 
+def copy_share(lengths: np.ndarray, routes_on_edge: list[set]) -> float:
+    """候補の道のりのうち、いちばん似た既存の 1 路線と同じ道を通る割合。
+    広い道にはたいてい何かのバスが走っているので「どれかのバスと重なる割合」では候補がほとんど残らない。
+    要項が避けたいのは「今の路線をなぞるだけの路線」なので、1 路線との重なりで判断する。"""
+    total = float(np.sum(lengths))
+    if total <= 0:
+        return 0.0
+    shared: dict = {}
+    for length, rs in zip(lengths, routes_on_edge, strict=True):
+        for r in rs:
+            shared[r] = shared.get(r, 0.0) + float(length)
+    return max(shared.values(), default=0.0) / total
+
+
 def path_length(g: nx.Graph, path: list) -> float:
     return float(sum(g[a][b]["length"] if not g.is_multigraph() else min(d["length"] for d in g[a][b].values())
                      for a, b in zip(path[:-1], path[1:], strict=True)))

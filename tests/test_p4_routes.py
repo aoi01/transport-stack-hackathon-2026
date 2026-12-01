@@ -55,3 +55,11 @@ def test_candidate_paths_respect_max_length():
     paths = P.candidate_paths(g, origin=0, max_m=7000, min_m=1000, targets=[1, 2, 3])
     assert [p[-1] for p in paths] == [1, 2]          # 3 は 9 km なので外す
     assert P.path_length(g, paths[1]) == pytest.approx(6000.0)
+
+
+def test_copy_share_uses_the_single_most_similar_existing_route():
+    lengths = np.array([400.0, 300.0, 300.0])
+    # 区間ごとに通る既存の路線。路線 A は 1・2 本目（700 m）、B は 3 本目だけ
+    routes_on_edge = [{"A"}, {"A", "B"}, {"B"}]
+    assert P.copy_share(lengths, routes_on_edge) == pytest.approx(0.7)
+    assert P.copy_share(lengths, [set(), set(), set()]) == 0.0
