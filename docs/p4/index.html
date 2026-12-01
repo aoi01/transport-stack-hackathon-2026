@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delhi Metro Feeders</title>
+<meta name="description" content="Feeder bus routes for Delhi metro stations with 500 electric buses — Transport Stack Hackathon 2026, Problem 4 (team Promon).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --paper: #f6f3ec; --panel: #fffdf8; --ink: #1d1b18; --muted: #6b665d; --rule: #e3ddd0;
+    --accent: #c2410c; --ok: #15803d; --warn: #b45309; --chip: #efe9dd;
+    --shadow: 0 1px 2px rgba(29,27,24,.06), 0 8px 24px rgba(29,27,24,.08);
+    --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14130f; --panel: #1c1a16; --ink: #f1ede4; --muted: #a49d90; --rule: #2e2b25;
+      --accent: #fb923c; --ok: #4ade80; --warn: #fbbf24; --chip: #26231e;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #14130f; --panel: #1c1a16; --ink: #f1ede4; --muted: #a49d90; --rule: #2e2b25;
+    --accent: #fb923c; --ok: #4ade80; --warn: #fbbf24; --chip: #26231e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--sans); }
+  #app { display: grid; grid-template-columns: 380px 1fr; height: 100%; }
+  #map { height: 100%; background: var(--paper); }
+  aside { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--rule); padding: 20px 20px 32px; }
+  .eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: 22px; line-height: 1.2; margin: 8px 0 6px; letter-spacing: -.01em; }
+  .lede { color: var(--muted); margin: 0 0 18px; }
+  .hero { border-top: 2px solid var(--ink); padding-top: 12px; margin-bottom: 14px; }
+  .hero .num { font: 600 40px/1 var(--mono); letter-spacing: -.02em; }
+  .hero .lab { color: var(--muted); margin-top: 6px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-bottom: 14px; }
+  .grid div { background: var(--panel); padding: 10px 12px; }
+  .grid b { display: block; font: 600 18px/1.1 var(--mono); }
+  .grid span { color: var(--muted); font-size: 12px; }
+  .badge { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12px; background: var(--chip); }
+  .badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); }
+  h2 { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  input[type="search"] { width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; margin-bottom: 8px; }
+  input[type="search"]:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ul.stations { list-style: none; padding: 0; margin: 0; }
+  ul.stations li button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+  ul.stations li button:hover { background: var(--chip); }
+  ul.stations .dot { width: 12px; height: 12px; border-radius: 50%; }
+  ul.stations .meta { font: 12px var(--mono); color: var(--muted); text-align: right; }
+  ul.stations .why { grid-column: 2 / 4; font-size: 12px; color: var(--warn); }
+  .note { color: var(--muted); font-size: 12px; margin-top: 18px; }
+  .note a { color: inherit; }
+  .basemap { filter: grayscale(.85) contrast(.9) brightness(1.06); }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .basemap { filter: grayscale(1) invert(1) brightness(.85) contrast(.9); }
+  }
+  :root[data-theme="dark"] .basemap { filter: grayscale(1) invert(1) brightness(.85) contrast(.9); }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+  .pop h3 { margin: 0 0 2px; font-size: 15px; }
+  .pop .sub { color: var(--muted); margin-bottom: 8px; }
+  .pop table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .pop td { padding: 3px 4px; border-bottom: 1px solid var(--rule); }
+  .pop td.n { font-family: var(--mono); text-align: right; }
+  .pop .kv { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 8px 0; font-size: 12px; }
+  .pop .kv b { font-family: var(--mono); font-weight: 600; text-align: right; }
+  @media (max-width: 760px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: 55vh auto; }
+    #map { order: -1; height: 55vh; }
+    aside { border-right: 0; border-top: 1px solid var(--rule); padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div class="eyebrow">Transport Stack Hackathon 2026 · Problem 4 · Team Promon</div>
+    <h1>Feeder buses for Delhi metro stations</h1>
+    <p class="lede">500 electric buses on roads wider than 6&nbsp;m per side, routes of 7&nbsp;km or less, timed with real bus speeds by hour, charged at the station end.</p>
+    <div class="hero"><div class="num" id="hero-num">–</div><div class="lab">people who today live more than 400&nbsp;m from any bus stop and would be within 400&nbsp;m of a feeder stop</div></div>
+    <div class="grid" id="kpis"></div>
+    <span class="badge" id="badge">Checking constraints…</span>
+    <h2>Show</h2>
+    <div class="controls">
+      <label><input type="checkbox" id="t-stops" checked> Feeder stops (zoom in)</label>
+      <label><input type="checkbox" id="t-none" checked> Stations without a feeder</label>
+    </div>
+    <h2>Stations</h2>
+    <input type="search" id="q" placeholder="Filter stations" aria-label="Filter stations">
+    <ul class="stations" id="list"></ul>
+    <p class="note">Roads: Papli AI widths (measured), existing bus routes (GTFS), OpenStreetMap class. Speeds: DTC bus GPS, Oct 2026. Demand: DMRC footfall, Sep 2024–Feb 2025. Population: WorldPop 2025. Method: <a href="../p4_technical_note.md">technical note</a>.</p>
+  </aside>
+  <div id="map" role="region" aria-label="Map of feeder routes"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  const fmt = new Intl.NumberFormat("en-IN");
+  const dark = () => document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "class") n.className = v; else if (k === "style") n.setAttribute("style", v); else n.setAttribute(k, v);
+    }
+    for (const k of kids) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    return n;
+  }
+
+  // 駅ごとの色: 名前から決まる色相（同じ駅の路線は同じ色）
+  function color(name) {
+    let h = 0;
+    for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return `hsl(${h % 360} 70% ${dark() ? 62 : 42}%)`;
+  }
+
+  // 路線は 79 本ほどなので SVG で描く（クリックの判定が確実）
+  const map = L.map("map", { zoomControl: true }).setView([28.63, 77.21], 11);
+  // OpenStreetMap の標準の地図（キー不要）。路線が目立つよう、明るいときは淡く、暗いときは色を反転する
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, className: "basemap",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
+
+  const routeLayer = L.layerGroup().addTo(map);
+  const stopLayer = L.layerGroup().addTo(map);
+  const stationLayer = L.layerGroup().addTo(map);
+  const noneLayer = L.layerGroup().addTo(map);
+  const byStation = {};
+
+  function routePopup(p) {
+    const box = el("div", { class: "pop" },
+      el("h3", {}, p.route),
+      el("div", { class: "sub" }, `${p.length_km} km one way · ${p.buses_peak} buses at the evening peak`));
+    const kv = el("div", { class: "kv" });
+    const add = (k, v) => { kv.append(el("span", {}, k), el("b", {}, v)); };
+    add("People within 400 m of a stop", fmt.format(p.people_reached));
+    add("…of whom newly served", fmt.format(p.new_people));
+    add("Shared with the most similar existing route", `${Math.round(p.copy_of_one_route * 100)}%`);
+    if (p.charging) {
+      add("Distance per bus per day", `${p.charging.daily_km_per_bus} km`);
+      add("Midday charge", p.charging.needs_charge ? `${p.charging.start}, ${p.charging.minutes} min` : "not needed");
+      add("Chargers at the station end", String(p.charging.chargers));
+    }
+    box.append(kv);
+    const t = el("table", {}, el("tr", {}, el("td", {}, "Period"), el("td", { class: "n" }, "Buses"), el("td", { class: "n" }, "Every")));
+    for (const h of p.headways || []) t.append(el("tr", {}, el("td", {}, h.band), el("td", { class: "n" }, h.buses), el("td", { class: "n" }, `${h.headway_min} min`)));
+    box.append(t);
+    return box;
+  }
+
+  function draw(data) {
+    const s = data.summary;
+    document.getElementById("hero-num").textContent = fmt.format(s.people_newly_served);
+    const kpis = document.getElementById("kpis");
+    const items = [
+      [`${s.routes}`, `routes at ${s.stations_with_routes} of ${s.stations} stations`],
+      [`${s.buses_peak}`, `buses at the evening peak (fleet ${s.fleet})`],
+      [`${s.route_km_median} km`, "median route length (max 7 km)"],
+      [`${s.headway_peak_median_min} min`, "median headway, evening peak"],
+      [fmt.format(s.people_within_400m_of_feeder_stop), "people within 400 m of a feeder stop"],
+      [`${s.chargers_total}`, `station-end chargers (${s.buses_needing_midday_charge} buses charge at midday)`],
+    ];
+    for (const [b, t] of items) kpis.append(el("div", {}, el("b", {}, b), el("span", {}, t)));
+    const badge = document.getElementById("badge");
+    badge.textContent = s.all_constraints_met ? "✓ Every route meets every constraint" : "Some routes break a constraint";
+    badge.classList.add(s.all_constraints_met ? "ok" : "warn");
+
+    const bounds = [];
+    for (const f of data.routes.features) {
+      const p = f.properties;
+      const latlngs = f.geometry.coordinates.map(([x, y]) => [y, x]);
+      bounds.push(...latlngs);
+      const line = L.polyline(latlngs, { color: color(p.station), weight: 1.5 + Math.min(p.buses_peak, 14) / 3.5, opacity: .9 });
+      line.bindPopup(() => routePopup(p), { maxWidth: 320 });
+      line.on("mouseover", () => line.setStyle({ weight: 9 })).on("mouseout", () => line.setStyle({ weight: 1.5 + Math.min(p.buses_peak, 14) / 3.5 }));
+      routeLayer.addLayer(line);
+      for (const [x, y] of p.stops) stopLayer.addLayer(L.circleMarker([y, x], { radius: 2.5, color: color(p.station), weight: 1.5, fillColor: dark() ? "#1c1a16" : "#fff", fillOpacity: 1, interactive: false }));
+      (byStation[p.station] ||= []).push(line);
+    }
+    for (const st of data.stations) {
+      const has = st.routes > 0;
+      const m = L.circleMarker([st.lat, st.lon], {
+        radius: has ? 7 : 6, color: has ? (dark() ? "#f1ede4" : "#1d1b18") : "#b45309", weight: 2,
+        fillColor: has ? color(st.name) : "transparent", fillOpacity: has ? 1 : 0, dashArray: has ? null : "3 3",
+      });
+      m.bindTooltip(`${st.name}${has ? ` · ${st.routes} route${st.routes > 1 ? "s" : ""}` : " · no feeder"}`);
+      m.bindPopup(() => el("div", { class: "pop" }, el("h3", {}, st.name),
+        el("div", { class: "kv" },
+          el("span", {}, "Weekday entries + exits"), el("b", {}, fmt.format(st.demand)),
+          el("span", {}, "Bus departures within 500 m"), el("b", {}, fmt.format(st.bus_departures)),
+          el("span", {}, "Feeder routes"), el("b", {}, String(st.routes))),
+        st.reason ? el("div", { class: "sub" }, st.reason) : ""));
+      (has ? stationLayer : noneLayer).addLayer(m);
+      st.marker = m;
+    }
+    if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
+    renderList(data.stations, "");
+    document.getElementById("q").addEventListener("input", (e) => renderList(data.stations, e.target.value.trim().toLowerCase()));
+    // バス停はズーム 13 以上で（遠くからだと路線が点線に見えるので）
+    const stopsBox = document.getElementById("t-stops");
+    const syncStops = () => (stopsBox.checked && map.getZoom() >= 13) ? stopLayer.addTo(map) : stopLayer.remove();
+    stopsBox.addEventListener("change", syncStops);
+    map.on("zoomend", syncStops);
+    syncStops();
+    document.getElementById("t-none").addEventListener("change", (e) => e.target.checked ? noneLayer.addTo(map) : noneLayer.remove());
+  }
+
+  function renderList(stations, q) {
+    const list = document.getElementById("list");
+    list.replaceChildren();
+    const rows = stations.filter((s) => !q || s.name.toLowerCase().includes(q))
+      .sort((a, b) => (b.routes - a.routes) || (b.demand - a.demand));
+    for (const st of rows) {
+      const btn = el("button", { type: "button" },
+        el("span", { class: "dot", style: `background:${st.routes ? color(st.name) : "transparent"};border:2px ${st.routes ? "solid" : "dashed"} ${st.routes ? color(st.name) : "#b45309"}` }),
+        el("span", {}, st.name),
+        el("span", { class: "meta" }, st.routes ? `${st.routes} route${st.routes > 1 ? "s" : ""}` : "none"));
+      if (!st.routes && st.reason) btn.append(el("span", { class: "why" }, st.reason));
+      btn.addEventListener("click", () => {
+        const lines = byStation[st.name];
+        if (lines && lines.length) map.fitBounds(L.featureGroup(lines).getBounds(), { padding: [40, 40], maxZoom: 15 });
+        else map.setView([st.lat, st.lon], 14);
+        st.marker.openPopup();
+      });
+      list.append(el("li", {}, btn));
+    }
+  }
+
+  fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(draw).catch((err) => {
+    document.getElementById("badge").textContent = `Could not load data.json (${err.message}). Open this page through a web server.`;
+    document.getElementById("badge").classList.add("warn");
+  });
+})();
+</script>
+</body>
+</html>
