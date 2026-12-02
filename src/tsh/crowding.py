@@ -147,6 +147,86 @@ def normalize_segment_trips(seg: pd.DataFrame, route_hour: pd.DataFrame) -> pd.D
     return s[["route_id", "seq", "day_type", "hr", "seg_trips"]]
 
 
+# 販売経路の障害（docs/p5_root_cause_ja.md 1 章）: 10/17 12 時〜10/19 10 時（IST）に車両番号なしの販売経路が
+# 止まり、QR の経路（車両番号つき）は平常以上だった。この間の券は、他の日の同じ平日/休日 × 時台の
+# 「全部の券 ÷ 車両番号つきの券」の比で、車両番号つきの券を引き伸ばして補う
+OUTAGE = (pd.Timestamp("2026-10-17 12:00", tz=C.TZ), pd.Timestamp("2026-10-19 10:00", tz=C.TZ))
+# 車両番号つきの券を、自分のバスがその乗車停留所を通った時刻の時台で数える（購入はバスの通過の中央値 44 秒後。
+# 区間の時刻で数えると時台の境目で取り違える）。通過がこれより前の券は購入の時刻のまま
+TICKET_GPS_MAX_LAG_S = 1800
+
+
+def _flag(name: str, default: str, allowed: tuple[str, ...]) -> str:
+    v = os.environ.get(name, default)
+    if v not in allowed:
+        raise ValueError(f"{name} は {allowed} のどれか: {v!r}")
+    return v
+
+
+def outage_repair_on() -> bool:
+    """TSH_OUTAGE_REPAIR=0 で販売経路の障害の補修を止める（直す前との比べ用）。"""
+    return _flag("TSH_OUTAGE_REPAIR", "1", ("0", "1")) == "1"
+
+
+def ticket_hour_mode() -> str:
+    """券の時台の決め方。gps = 車両番号つきの券は GPS の通過時刻、purchase = 購入の時刻（以前）。"""
+    return _flag("TSH_TICKET_HOUR", "gps", ("gps", "purchase"))
+
+
+def denominator_mode() -> str:
+    """分母の数え方。gps = GPS のある路線は GPS の便で一貫して数える、mixed = GPS の捕捉が半分未満の路線は
+    時刻表（以前）。docs/p5_root_cause_ja.md 3.3"""
+    return _flag("TSH_DENOM", "gps", ("gps", "mixed"))
+
+
+def repair_outage(tk: pd.DataFrame, window: tuple[pd.Timestamp, pd.Timestamp] = OUTAGE) -> pd.DataFrame:
+    """障害の間の券の pax を補う。tk: created_at, vehicle_number, pax, day_type, hr, date。
+    比 r = 他の日の（全部の pax ÷ 車両番号つきの pax）を平日/休日 × 時台で。障害の日 × 時台ごとに、
+    車両番号つきの券の pax に (r·V − N) / V を掛ける（V, N はその日 × 時台の車両番号つき・なしの pax）。"""
+    inside = (tk.created_at >= window[0]) & (tk.created_at < window[1])
+    if not inside.any():
+        return tk.assign(pax=tk.pax.astype(float))
+    has_v = tk.vehicle_number.notna()
+    out = tk[~inside]
+    tot = out.groupby(["day_type", "hr"]).pax.sum()
+    veh = out[has_v[~inside]].groupby(["day_type", "hr"]).pax.sum()
+    ratio = (tot / veh).rename("r")
+    w = tk[inside].assign(v=has_v[inside]).groupby(["date", "day_type", "hr", "v"]).pax.sum().unstack(fill_value=0)
+    w = w.reindex(columns=[False, True], fill_value=0).rename(columns={False: "N", True: "V"}).reset_index()
+    w = w.merge(ratio.reset_index(), on=["day_type", "hr"], how="left")
+    # 障害の間も少しは車両番号なしの券があるので、その分を差し引いて合計を r·V に寄せる
+    w["w"] = np.where(w.V > 0, np.maximum(1.0, (w.r.fillna(1.0) * w.V - w.N) / w.V.where(w.V > 0, 1)), 1.0)
+    t = tk.assign(pax=tk.pax.astype(float))
+    key = t[inside & has_v][["date", "day_type", "hr"]].merge(w[["date", "day_type", "hr", "w"]], how="left",
+                                                               on=["date", "day_type", "hr"])
+    t.loc[inside & has_v, "pax"] = t.loc[inside & has_v, "pax"].to_numpy() * key.w.fillna(1.0).to_numpy()
+    return t
+
+
+def gps_ticket_hour(tk: pd.DataFrame, days) -> pd.DataFrame:
+    """車両番号つきの券の時台を、そのバスが乗車停留所（seq i）を通った時刻の時台にする（ASOF: 購入より前で
+    最も近い通過、TICKET_GPS_MAX_LAG_S 以内）。列 hr_src（gps / purchase）を足す。"""
+    t = tk.reset_index(drop=True).assign(_row=lambda d: np.arange(len(d)))
+    v = t[t.vehicle_number.notna() & (t.j > t.i)]
+    if v.empty:
+        return t.drop(columns="_row").assign(hr_src="purchase")
+    con = C.connect()
+    con.register("v", v[["_row", "vehicle_number", "route_id", "i", "created_at"]].assign(
+        route_id=v.route_id.astype(str), i=v.i.astype(int), ts_buy=v.created_at.dt.tz_convert("UTC")))
+    r = con.execute(f"""
+        SELECT v._row, hour(timezone('{C.TZ}', p.ts)) AS hr_gps, epoch(v.ts_buy - p.ts) AS lag_s
+        FROM v ASOF JOIN (SELECT vehicle_id, CAST(route_id AS VARCHAR) AS route_id, seq, ts
+                          FROM read_parquet({passages_glob(days)})) p
+          ON v.vehicle_number = p.vehicle_id AND v.route_id = p.route_id AND v.i = p.seq AND v.ts_buy >= p.ts
+    """).df()
+    r = r[r.lag_s <= TICKET_GPS_MAX_LAG_S]
+    t["hr_src"] = "purchase"
+    t["hr"] = t.hr.astype("int64")
+    t.loc[r._row.to_numpy(), "hr"] = r.hr_gps.to_numpy(dtype="int64")
+    t.loc[r._row.to_numpy(), "hr_src"] = "gps"
+    return t.drop(columns="_row")
+
+
 TRIPS_MODES = ("start", "segment")
 
 
@@ -174,7 +254,11 @@ def choose_trips(agg: pd.DataFrame, mode: str) -> tuple[np.ndarray, np.ndarray]:
 def build(days=C.TRAIN_DAYS, tag: str = "train") -> pd.DataFrame:
     """路線 × 区間 × 平日/休日 × 時間帯 の混雑推定表を作る。"""
     tk = build_tickets()
+    if outage_repair_on():
+        tk = repair_outage(tk)
     tk = tk[(tk.j > tk.i) & tk.date.isin(set(days))]
+    if ticket_hour_mode() == "gps":
+        tk = gps_ticket_hour(tk, days)
     con = C.connect()
     con.register("tk", tk[["route_id", "date", "day_type", "hr", "i", "j", "pax"]])
     seg = con.execute("""
@@ -199,7 +283,12 @@ def build(days=C.TRAIN_DAYS, tag: str = "train") -> pd.DataFrame:
     sched_day = sched_trips.groupby("route_id").sched_trips.sum() * len(days)
     coverage = (gps_total / sched_day).reindex(sched_day.index).fillna(0)
     low_cov = set(coverage[coverage < 0.5].index) | (set(agg.route_id) - gps_routes)
-    agg["use_sched"] = agg.route_id.isin(low_cov) | agg.trips.isna()
+    if denominator_mode() == "gps":
+        # GPS で見えた路線は GPS の便だけで数える（見えない時台は券の出た日数で下から支える）。時刻表は GPS の無い路線だけ
+        agg["use_sched"] = ~agg.route_id.isin(gps_routes)
+        agg["trips"] = agg.trips.where(~agg.use_sched)
+    else:
+        agg["use_sched"] = agg.route_id.isin(low_cov) | agg.trips.isna()
     mode = trips_mode()
     if mode == "segment":
         st = trips_per_segment_hour(days)

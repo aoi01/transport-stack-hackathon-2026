@@ -9,40 +9,90 @@
  "unmatched_footfall_stations": [
   "Krishna Park Extension"
  ],
- "weekday_entries_per_day": 3091427,
- "weekday_exits_per_day": 3344278,
+ "period": "2024-09-01〜2024-11-30の平日",
+ "weekdays_used": 62,
+ "level_scale": {
+  "low": 1.0,
+  "central": 1.035,
+  "high": 1.09
+ },
+ "transfer_penalty_range_s": [
+  300,
+  900
+ ],
+ "green_branch_freq_low": 0.92,
+ "capacity": {
+  "AQUA": 1200,
+  "BLUE": 2400,
+  "GRAY": 1200,
+  "GREEN": 1030,
+  "MAGENTA": 1800,
+  "ORANGE/AIRPORT": 1800,
+  "PINK": 1800,
+  "RAPID": 900,
+  "RED": 2400,
+  "VIOLET": 1567,
+  "YELLOW": 2400
+ },
+ "prior_exit_error": {
+  "no_time_of_day": {
+   "station_hour_err_%": 32.84,
+   "station_median_err_%": 30.64,
+   "stations": 235
+  },
+  "mirror_14.25": {
+   "station_hour_err_%": 25.45,
+   "station_median_err_%": 21.06,
+   "stations": 235
+  },
+  "mirror_13.86": {
+   "station_hour_err_%": 28.16,
+   "station_median_err_%": 23.78,
+   "stations": 235
+  }
+ },
+ "weekday_entries_per_day": 3177026,
+ "weekday_exits_per_day": 3385413,
  "hourly_passenger_segments": {
-  "5": 142187,
-  "6": 781681,
-  "7": 2125168,
-  "8": 4236648,
-  "9": 4565945,
-  "10": 2997613,
-  "11": 2308241,
-  "12": 2230015,
-  "13": 2202916,
-  "14": 2300592,
-  "15": 2259676,
-  "16": 2483488,
-  "17": 3506819,
-  "18": 4639391,
-  "19": 3696204,
-  "20": 2158610,
-  "21": 1134273,
-  "22": 519950,
-  "23": 79930
+  "5": 159874,
+  "6": 902429,
+  "7": 2386283,
+  "8": 4646094,
+  "9": 4879354,
+  "10": 3166866,
+  "11": 2409804,
+  "12": 2268737,
+  "13": 2271715,
+  "14": 2480306,
+  "15": 2435336,
+  "16": 2649388,
+  "17": 3711565,
+  "18": 4896241,
+  "19": 3892672,
+  "20": 2287162,
+  "21": 1209375,
+  "22": 558111,
+  "23": 87155
  },
  "blue_rajiv_chowk_barakhamba": {
-  "am_a_to_b": 16945.056337703398,
-  "am_b_to_a": 13782.789366342035,
-  "pm_a_to_b": 14992.960081069832,
-  "pm_b_to_a": 18555.06602443831,
+  "am_a_to_b": 18192.964669827124,
+  "am_b_to_a": 14809.11681744396,
+  "pm_a_to_b": 15716.14463808135,
+  "pm_b_to_a": 19656.366743030852,
   "flips": true
  },
+ "over_capacity_cells": {
+  "central": 44,
+  "day_high": 75,
+  "assumption_low": 31,
+  "assumption_high": 67,
+  "max_fullness_central": 1.333,
+  "max_share_of_crush_assumption_high": 1.0
+ },
  "level_share_%": {
-  "seats": 58.1,
-  "standing": 41.6,
-  "crowded": 0.3
+  "seats": 53.4,
+  "standing": 46.1,
+  "crowded": 0.5
  },
  "rows": 9631
 }

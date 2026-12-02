@@ -12,3 +12,4 @@ uvicorn>=0.30
 matplotlib>=3.8
 lightgbm>=4.0
 scipy>=1.11
+openpyxl>=3.1

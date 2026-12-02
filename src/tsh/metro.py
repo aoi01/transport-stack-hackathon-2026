@@ -37,8 +37,10 @@ from . import common as C
 METRO_GTFS = C.ROOT / "data/raw/metro_gtfs"
 OUT = C.PROCESSED / "metro"
 
-# 乗り換えの手間（秒）。乗り換えの歩きと待ちの目安
+# 乗り換えの手間（秒）。乗り換えの歩きと待ちの目安。2019 年の PHPDT では 300 秒と 900 秒の差は雑音の範囲で
+# 決めきれないので、TRANSFER_PENALTY_RANGE_S を不確かさの幅として出す（docs/p5_root_cause_ja.md 2.5）
 TRANSFER_PENALTY_S = 300
+TRANSFER_PENALTY_RANGE_S = (300, 900)
 
 # 歩いて乗り換える駅の組（GTFS では別の駅 ID）: (駅名 A, 駅名 B, 歩く秒)。公式の乗り換え（歩道橋）だけ。
 # 地図上で 800m 以内の別路線の駅は他にもある（ITO と Supreme Court など）が、公式の乗り換えではないので入れない
@@ -60,15 +62,39 @@ MAX_EXTRA_S = 600            # 最速より 10 分を超えて遅い経路は使
 # 問題5の計算で使う経路の数（ブリーフで「自分たちで決めること」。乗り換えのある移動の約半分が 2 本以上に分かれる）
 ALTERNATIVES = 3
 
-# 1 両あたりの定員（人）。DMRC の車両はおよそ座席 50 + 立席。立席 6 人/m² 相当で約 300 人とする（仮定）
+# 1 両あたりの定員（人）。幅 3.2 m の車両（座席 50 + 立席、1 m² に 6 人）で約 300 人とする（仮定）
 PER_COACH = 300
-# 路線ごとの編成の両数（仮定。ブリーフでは "to be confirmed"）
+SEATS_PER_COACH = 50
+# 路線ごとの編成の両数（ブリーフでは "to be confirmed"。docs/p5_root_cause_ja.md 2.6 で確かめた値。
+# Green は 4 両。以前は 6 両としていた）
 COACHES = {
     "BLUE": 8, "YELLOW": 8, "RED": 8, "VIOLET": 6, "PINK": 6, "MAGENTA": 6,
-    "GREEN": 6, "GRAY": 4, "ORANGE/AIRPORT": 6, "AQUA": 4, "RAPID": 3,
+    "GREEN": 4, "GRAY": 4, "ORANGE/AIRPORT": 6, "AQUA": 4, "RAPID": 3,
 }
 DEFAULT_COACHES = 6
 CAPACITY = {line: n * PER_COACH for line, n in COACHES.items()}
+# Green 線と Violet 線は幅 2.9 m の車両。BEML の車両資料から 1 m² に 6 人で数えた編成の定員
+# （docs/p5_root_cause_ja.md 2.6。1 両 300 人で数えると Green 4 両 1,200 人・Violet 6 両 1,800 人で多すぎる）
+CAPACITY.update({"GREEN": 1030, "VIOLET": 1567})
+
+
+def seats_share(line: str) -> float:
+    """定員に対する座席の割合（1 両 50 席）。幅の狭い車両は定員が少ない分だけ割合が大きい。"""
+    coaches = COACHES.get(line, DEFAULT_COACHES)
+    return SEATS_PER_COACH * coaches / CAPACITY.get(line, coaches * PER_COACH)
+
+
+# GTFS の駅の座標の誤り（docs/p5_root_cause_ja.md 1 章）。Adarsh Nagar は GTB Nagar の近くに、
+# Sarojini Nagar は Bhikaji Cama Place と同じ点に登録されている。Wikipedia の駅の座標で置き換える
+STOP_COORD_FIXES: dict[str, tuple[float, float]] = {
+    "Adarsh Nagar": (28.716535, 77.170452),
+    "Sarojini Nagar": (28.575807, 77.198571),
+}
+
+# Green 線の Kirti Nagar 支線の区間（両端の駅名）。本数の表は第三者の転載で、2021 年の表（9 分間隔）と今の表
+# （8 分 20 秒）で約 8% 違う。場合分けで本数を GREEN_BRANCH_FREQ_LOW 倍にする（docs/p5_root_cause_ja.md 2.6）
+GREEN_BRANCH = (("Kirti Nagar", "Satguru Ram Singh Marg"), ("Satguru Ram Singh Marg", "Ashok Park Main"))
+GREEN_BRANCH_FREQ_LOW = 0.92
 
 # 混み具合（1 台・1 列車あたりの人数 ÷ 定員）の段階: 座席の分まで seats、定員まで standing、超えると crowded
 SEATS_MAX = 0.5      # バス（座席 35 / 定員 70）
@@ -106,7 +132,46 @@ def load_gtfs(path: Path = METRO_GTFS) -> dict[str, pd.DataFrame]:
             f"{path} に DMRC の GTFS がない。delhi.transportstack.in の "
             "'Delhi Metro: Static Data - DMRC' を落として展開する")
     names = ("stops", "routes", "trips", "stop_times")
-    return {n: pd.read_csv(path / f"{n}.txt") for n in names}
+    gtfs = {n: pd.read_csv(path / f"{n}.txt") for n in names}
+    gtfs["stops"] = fix_stop_coords(gtfs["stops"])
+    return gtfs
+
+
+def fix_stop_coords(stops: pd.DataFrame, fixes: dict[str, tuple[float, float]] | None = None) -> pd.DataFrame:
+    """STOP_COORD_FIXES の駅の座標を置き換える（駅名で引く）。"""
+    fixes = STOP_COORD_FIXES if fixes is None else fixes
+    out = stops.copy()
+    for name, (lat, lon) in fixes.items():
+        hit = out.stop_name == name
+        out.loc[hit, "stop_lat"] = lat
+        out.loc[hit, "stop_lon"] = lon
+    return out
+
+
+def segment_length_m(stops: pd.DataFrame, edges: pd.DataFrame) -> pd.Series:
+    """区間の両端の駅の直線距離（m）。edges: from_stop, to_stop。"""
+    pos = stops.set_index("stop_id")[["stop_lat", "stop_lon"]]
+    a = pos.reindex(edges.from_stop.to_numpy())
+    b = pos.reindex(edges.to_stop.to_numpy())
+    return pd.Series(C.dist_m(a.stop_lat.to_numpy(), a.stop_lon.to_numpy(),
+                              b.stop_lat.to_numpy(), b.stop_lon.to_numpy()), index=edges.index)
+
+
+def scale_frequency(frequency: pd.DataFrame, stops: pd.DataFrame, line: str,
+                    pairs: tuple[tuple[str, str], ...], factor: float) -> pd.DataFrame:
+    """路線 line の区間（駅名の組、両向き）の本数を factor 倍にする（場合分け用。trains は小数になる）。"""
+    by_name = dict(zip(stops.stop_name, stops.stop_id, strict=True))
+    keys = set()
+    for a, b in pairs:
+        if a not in by_name or b not in by_name:
+            raise ValueError(f"駅が GTFS に無い: {a}, {b}")
+        keys |= {(by_name[a], by_name[b]), (by_name[b], by_name[a])}
+    pair = np.array([(f, t) in keys for f, t in zip(frequency.from_stop, frequency.to_stop, strict=True)], dtype=bool)
+    hit = (frequency.line == line).to_numpy() & pair
+    out = frequency.copy()
+    out["trains"] = out.trains.astype(float)
+    out.loc[hit, "trains"] *= factor
+    return out
 
 
 def _hops(gtfs: dict[str, pd.DataFrame], service: str,
@@ -401,16 +466,17 @@ def per_train(seg: pd.DataFrame, frequency: pd.DataFrame,
     詰め込みの上限（定員 × METRO_CRUSH_SHARE）を超える推定は頭打ちにして capped を付ける。"""
     cap = capacity if capacity is not None else CAPACITY
     out = seg.merge(frequency, on=["line", "from_stop", "to_stop", "hour"], how="left")
-    trains = out.trains.fillna(0)
+    trains = out.trains.fillna(0).astype(float)
     raw = np.divide(out.load, trains, out=np.full(len(out), np.nan), where=trains > 0)
     capv = out.line.map(lambda ln: cap.get(ln, DEFAULT_COACHES * PER_COACH)).astype(float)
     crush = capv * METRO_CRUSH_SHARE
     lpt = np.fmin(raw, crush)
     fullness = lpt / capv
+    seats = out.line.map(seats_share) if capacity is None else pd.Series(METRO_SEATS_SHARE, index=out.index)
     return out.assign(
-        trains=trains.astype(int), load_per_train=lpt, capacity=capv, fullness=fullness,
-        capped=np.nan_to_num(raw) > crush,
-        level=[crowding_level(f, METRO_SEATS_SHARE) if np.isfinite(f) else None for f in fullness])
+        trains=trains, load_per_train=lpt, capacity=capv, fullness=fullness,
+        load_raw=raw, capped=np.nan_to_num(raw) > crush,
+        level=[crowding_level(f, s) if np.isfinite(f) else None for f, s in zip(fullness, seats, strict=True)])
 
 
 def network_summary(net: Network, gtfs: dict[str, pd.DataFrame]) -> dict:
