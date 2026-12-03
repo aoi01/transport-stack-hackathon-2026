@@ -1,13 +1,19 @@
 """問題4: フィーダーバスが使ってよい道（片側 6 m より広い道）の判定。
 
 デリー全体の道幅の公的なデータは無い。OpenStreetMap の道幅（width）は距離の 0.5%、車線（lanes）は 10% にしか
-入っていない（Rajiv Chowk 周り 3.5 km、2026-12-01）。そこで根拠の強い順に 3 段階で決める（classify）:
+入っていない（Rajiv Chowk 周り 3.5 km、2026-12-01）。そこで根拠の強い順に 4 段階で決める（classify）:
 
   1. measured  : Papli AI の道幅の実測（Delhi Transport Stack「Delhi Road: Static Data」、約 7.7 万地点）が
                  その道に MIN_PAPLI_POINTS 点以上ある → 中央値が 19.7 ft（6 m）以上なら可、未満なら不可
-  2. bus_route : 実測が無く、今の DTC / クラスターバスの路線（GTFS の shapes）が通る道 → 可（12 m バスが実際に走る）
-  3. osm_major / osm_lanes / osm_minor : どちらも無い → OSM の幹線（trunk / primary / secondary とランプ）か
-                 車線 4 以上なら可、それ以外（三次・住宅地の道など）は不可
+  2. bus_route / bus_gps : 実測が無く、今の DTC / クラスターバスが走っている道 → 可（12 m バスが実際に走る）。
+                 bus_route は GTFS の shapes、bus_gps は 2026-10 のバスの GPS の点（GPS_MIN_VEHICLES 台以上）
+  3. pwd       : PWD（ROW 60 ft 以上の道を管理）の台帳の道（tsh.p4_pwd）→ 車線 PWD_MIN_LANES 以上、
+                 車線が無ければ ROW PWD_MIN_ROW_M 以上なら可、それ以外は不可（OSM で幹線でも不可にする）
+  4. osm_major / osm_lanes / osm_minor : どれも無い → OSM の幹線（trunk / primary / secondary とランプ）か
+                 車線 4 以上なら可、それ以外（三次・住宅地の道など）は不可。PWD の台帳に無い道は ROW 60 ft
+                 未満のことが多いので、住宅地の道を不可にするのは PWD の区切りとも合う
+
+どの段がどれだけ当たるかは evaluate（Papli の実測を正解にした答え合わせ）で測る（python -m tsh.p4_roads --eval）。
 
 Papli のデータの注意:
   - 座標は画像の URL（.../image/<緯度>/<経度>/<id>）の方を使う。lat / long の列は行がずれている
@@ -38,6 +44,17 @@ PAPLI_MAX_DIST_M = 15
 MAJOR = {"motorway", "trunk", "primary", "secondary"}
 MAJOR |= {f"{h}_link" for h in list(MAJOR)}
 MIN_LANES = 4
+PWD_MIN_LANES = 4            # 1 車線 3.5 m とすると片側 2 車線で 7 m
+PWD_MIN_ROW_M = 24.0         # 車線が無いとき。車道は ROW のおよそ半分（歩道・分離帯・側溝を除く）とみなす
+PWD_MAX_DIST_M = 20          # PWD の線（手で引いたもの）と OSM の道の中点の距離
+PWD_MAX_ANGLE = 30           # 向きの差（度）。交差する道に当てないため
+# PWD の線は幹線 1 本を手で引いたもの。並行する側道・住宅地の道・歩道にも当たってしまうので、これらには使わない
+# （Overture＝OSM で確認、2026-12-03: PWD に当たった 1,181 km のうち residential 150 km、service 31 km、footway 36 km）
+PWD_SKIP = {"residential", "service", "living_street", "footway", "cycleway", "path", "pedestrian", "track", "steps"}
+GPS_MAX_DIST_M = 12
+GPS_MIN_VEHICLES = 3
+GPS_SAMPLE_EVERY = 5         # GPS の点を 5 つに 1 つだけ使う（1 日あたり数百万点あるため）
+GPS = C.GPS
 
 
 def _as_list(v) -> list[str]:
@@ -65,17 +82,98 @@ def _max_lanes(v) -> float:
     return max(nums) if nums else np.nan
 
 
+def _col(edges: pd.DataFrame, name: str, default) -> pd.Series:
+    return edges[name] if name in edges else pd.Series(default, index=edges.index)
+
+
+def pwd_ok(row_m, lanes) -> pd.Series:
+    """PWD の台帳の値で片側 6 m を超えるか。車線があれば車線、無ければ ROW で決める。"""
+    row_m = pd.to_numeric(pd.Series(row_m), errors="coerce")
+    lanes = pd.to_numeric(pd.Series(lanes), errors="coerce").where(lambda x: x > 0)
+    by_lanes = lanes >= PWD_MIN_LANES
+    by_row = row_m >= PWD_MIN_ROW_M
+    return by_lanes.where(lanes.notna(), by_row).fillna(False).astype(bool)
+
+
 def classify(edges: pd.DataFrame) -> pd.DataFrame:
-    """道ごとの判定。edges: highway, lanes, papli_ft, papli_n, bus。eligible と reason を足して返す。"""
+    """道ごとの判定。edges: highway, lanes, papli_ft, papli_n, bus（任意で bus_gps, pwd_row_m, pwd_lanes）。
+    eligible と reason を足して返す。"""
     measured = edges.papli_n.fillna(0) >= MIN_PAPLI_POINTS
     major = edges.highway.map(lambda h: any(x in MAJOR for x in _as_list(h)))
     lanes = edges.lanes.map(_max_lanes) >= MIN_LANES
-    bus = edges.bus.fillna(False).astype(bool)
+    bus = _col(edges, "bus", False).fillna(False).astype(bool)
+    gps = _col(edges, "bus_gps", False).fillna(False).astype(bool)
+    pwd_row = _col(edges, "pwd_row_m", np.nan)
+    skip = edges.highway.map(lambda h: bool(_as_list(h)) and all(x in PWD_SKIP for x in _as_list(h)))
+    pwd = pd.to_numeric(pwd_row, errors="coerce").notna() & ~skip
     reason = np.select(
-        [measured, bus, major, lanes],
-        ["measured", "bus_route", "osm_major", "osm_lanes"], default="osm_minor")
-    eligible = np.where(measured, edges.papli_ft >= MIN_WIDTH_FT, reason != "osm_minor")
+        [measured, bus, gps, pwd, major, lanes],
+        ["measured", "bus_route", "bus_gps", "pwd", "osm_major", "osm_lanes"], default="osm_minor")
+    ok_pwd = pwd_ok(pwd_row.to_numpy(), _col(edges, "pwd_lanes", np.nan).to_numpy()).to_numpy()
+    eligible = np.select([measured, reason == "pwd"], [edges.papli_ft >= MIN_WIDTH_FT, ok_pwd],
+                         default=~np.isin(reason, ["osm_minor"]))
     return edges.assign(eligible=eligible.astype(bool), reason=reason)
+
+
+def classify_legacy(edges: pd.DataFrame) -> pd.DataFrame:
+    """前の判定（実測 → GTFS のバス路線 → OSM）。比べるために残す。"""
+    return classify(edges.assign(bus_gps=False, pwd_row_m=np.nan, pwd_lanes=np.nan))
+
+
+def evaluate(e: pd.DataFrame) -> dict:
+    """Papli の実測がある道を正解にして、実測を隠したときに各段・各判定がどれだけ当たるかを測る（長さで重み付け）。
+
+    正解は「実測の中央値が片側 6 m 以上か」。PWD・GPS が無い列は無視する。"""
+    m = e[e.papli_n.fillna(0) >= MIN_PAPLI_POINTS].copy()
+    truth = (m.papli_ft >= MIN_WIDTH_FT).to_numpy()
+    w = m.length.to_numpy() if "length" in m else np.ones(len(m))
+    hidden = m.assign(papli_n=0)
+
+    def score(pred, mask=None) -> dict:
+        mask = np.ones(len(m), bool) if mask is None else np.asarray(mask, bool)
+        if not mask.any():
+            return {"km": 0.0}
+        t, p, ww = truth[mask], np.asarray(pred, bool)[mask], w[mask]
+        tp, fp = ww[t & p].sum(), ww[~t & p].sum()
+        fn, tn = ww[t & ~p].sum(), ww[~t & ~p].sum()
+        return {"km": round(float(ww.sum() / 1000), 1),
+                "accuracy_%": round(float((tp + tn) / ww.sum() * 100), 1),
+                "precision_%": round(float(tp / (tp + fp) * 100), 1) if tp + fp else None,   # 可とした道のうち本当に広い
+                "recall_%": round(float(tp / (tp + fn) * 100), 1) if tp + fn else None,      # 広い道のうち可とした
+                "false_ok_%": round(float(fp / (fp + tn) * 100), 1) if fp + tn else None,    # 狭い道のうち可とした
+                "wide_share_%": round(float(ww[t].sum() / ww.sum() * 100), 1)}
+
+    new = classify(hidden)
+    old = classify_legacy(hidden)
+    out = {"measured_edges": len(m), "measured_km": round(float(w.sum() / 1000), 1),
+           "measured_wide_%": round(float(w[truth].sum() / w.sum() * 100), 1),
+           "all_new": score(new.eligible), "all_legacy": score(old.eligible), "by_reason_new": {}, "by_source": {}}
+    for r in ["bus_route", "bus_gps", "pwd", "osm_major", "osm_lanes", "osm_minor"]:
+        mask = (new.reason == r).to_numpy()
+        if mask.any():
+            out["by_reason_new"][r] = score(new.eligible, mask)
+    # 段の順番に関係なく、その根拠だけで決めたら当たるか（その根拠がある道だけ）
+    srcs = {"bus_route": (_col(m, "bus", False).fillna(False).astype(bool), True),
+            "bus_gps": (_col(m, "bus_gps", False).fillna(False).astype(bool), True),
+            "osm_major_or_lanes": (classify(hidden.assign(bus=False, bus_gps=False, pwd_row_m=np.nan)).reason
+                                   .isin(["osm_major", "osm_lanes"]), True)}
+    for name, (mask, _) in srcs.items():
+        mask = mask.to_numpy()
+        if mask.any():
+            out["by_source"][name] = score(np.ones(len(m), bool), mask)
+    if "pwd_row_m" in m:
+        has = (classify(hidden.assign(bus=False, bus_gps=False)).reason == "pwd").to_numpy()
+        if has.any():
+            out["by_source"]["pwd"] = score(pwd_ok(m.pwd_row_m.to_numpy(), m.pwd_lanes.to_numpy()).to_numpy(), has)
+            sweep = {}
+            for th in [18, 20, 22, 24, 26, 28, 30]:
+                p = (pd.to_numeric(m.pwd_row_m, errors="coerce") >= th).to_numpy()
+                sweep[f"row>={th}"] = score(p, has)
+            for ln in [2, 3, 4, 6]:
+                p = (pd.to_numeric(m.pwd_lanes, errors="coerce") >= ln).to_numpy()
+                sweep[f"lanes>={ln}"] = score(p, has & pd.to_numeric(m.pwd_lanes, errors="coerce").gt(0).to_numpy())
+            out["pwd_threshold_sweep"] = sweep
+    return out
 
 
 def papli_points(raw: pd.DataFrame) -> pd.DataFrame:
@@ -104,6 +202,59 @@ def _bus_edges(G, gtfs_dir) -> set:
     return {tuple(e) for e, d in zip(edges, dist, strict=True) if d <= 20}
 
 
+def pwd_per_edge(edges, pwd, max_dist_m: float = PWD_MAX_DIST_M, max_angle: float = PWD_MAX_ANGLE) -> pd.DataFrame:
+    """OSM の道（UTM の GeoDataFrame）ごとに、近くて向きのそろった PWD の線の ROW と車線を当てる。
+    道の中点から max_dist_m 以内で、向きの差が max_angle 度以内の PWD の線のうち最も近いもの。"""
+    import shapely
+    res = pd.DataFrame({"pwd_row_m": np.nan, "pwd_lanes": np.nan}, index=edges.index)
+    if pwd is None or len(pwd) == 0:
+        return res
+    tree = shapely.STRtree(pwd.geometry.values)
+    geoms = edges.geometry.values
+    mid = shapely.line_interpolate_point(geoms, 0.5, normalized=True)
+    a = shapely.line_interpolate_point(geoms, 0.4, normalized=True)
+    b = shapely.line_interpolate_point(geoms, 0.6, normalized=True)
+    ei, pi = tree.query(mid, predicate="dwithin", distance=max_dist_m)
+    if len(ei) == 0:
+        return res
+    d = shapely.distance(mid[ei], pwd.geometry.values[pi])
+    # PWD の線の、中点に一番近い所の向き
+    pl = pwd.geometry.values[pi]
+    t = shapely.line_locate_point(pl, mid[ei])
+    pa = shapely.line_interpolate_point(pl, np.maximum(t - 5, 0))
+    pb = shapely.line_interpolate_point(pl, t + 5)
+    ang_e = np.degrees(np.arctan2(shapely.get_y(b[ei]) - shapely.get_y(a[ei]), shapely.get_x(b[ei]) - shapely.get_x(a[ei])))
+    ang_p = np.degrees(np.arctan2(shapely.get_y(pb) - shapely.get_y(pa), shapely.get_x(pb) - shapely.get_x(pa)))
+    diff = np.abs((ang_e - ang_p + 90) % 180 - 90)            # 向き（上り下り）は問わない
+    ok = diff <= max_angle
+    c = pd.DataFrame({"e": ei[ok], "p": pi[ok], "d": d[ok]}).sort_values("d").drop_duplicates("e")
+    res.iloc[c.e.to_numpy(), 0] = pwd.row_m.to_numpy()[c.p.to_numpy()]
+    res.iloc[c.e.to_numpy(), 1] = pd.to_numeric(pwd.lanes, errors="coerce").to_numpy()[c.p.to_numpy()]
+    return res
+
+
+def gps_vehicles_per_edge(G, gps_dir=GPS, days: int = 3, every: int = GPS_SAMPLE_EVERY,
+                          max_dist_m: float = GPS_MAX_DIST_M) -> pd.Series:
+    """バスの GPS の点を近い道に当て、道ごとに何台のバスが通ったかを数える（走っている点だけ、speed > 5）。
+    GPS は 10 m 前後ずれるので、並行する側道に当たらないよう max_dist_m を小さめにする。"""
+    import duckdb
+    import geopandas as gpd
+    import osmnx as ox
+    files = sorted(gps_dir.glob("date=*/part.parquet"))[:days]
+    if not files:
+        return pd.Series(dtype=int)
+    con = duckdb.connect()
+    q = f"""SELECT vehicle_id, lat, lng FROM (
+              SELECT vehicle_id, lat, lng, speed, row_number() OVER () AS rn
+              FROM read_parquet({[str(f) for f in files]})) WHERE speed > 5 AND rn % {every} = 0"""
+    pts = con.execute(q).df()
+    g = gpd.GeoDataFrame(pts, geometry=gpd.points_from_xy(pts.lng, pts.lat), crs="EPSG:4326").to_crs(UTM)
+    edges, dist = ox.distance.nearest_edges(G, g.geometry.x.to_numpy(), g.geometry.y.to_numpy(), return_dist=True)
+    df = pd.DataFrame({"edge": [tuple(x) for x in edges], "veh": pts.vehicle_id, "d": dist})
+    df = df[df.d <= max_dist_m]
+    return df.groupby("edge").veh.nunique()
+
+
 def build() -> tuple[pd.DataFrame, dict]:
     import geopandas as gpd
     import osmnx as ox
@@ -119,11 +270,18 @@ def build() -> tuple[pd.DataFrame, dict]:
     bus = _bus_edges(G, C.GTFS)
     e = e.join(pe, how="left")
     e["bus"] = [(u, v, k) in bus for u, v, k in zip(e.u, e.v, e.key, strict=True)]
+    from . import p4_pwd
+    pwd = p4_pwd.load()
+    if pwd is not None:
+        e = e.join(pwd_per_edge(e, pwd.to_crs(UTM)))
+    veh = gps_vehicles_per_edge(G)
+    e["bus_gps_vehicles"] = [veh.get((u, v, k), 0) for u, v, k in zip(e.u, e.v, e.key, strict=True)]
+    e["bus_gps"] = e.bus_gps_vehicles >= GPS_MIN_VEHICLES
     e = classify(e.assign(lanes=e.get("lanes", np.nan)))
     km = e.groupby("reason").length.sum() / 1000
     ok_km = e[e.eligible].groupby("reason").length.sum() / 1000
     summary = {
-        "edges": int(len(e)), "km_total": round(float(e.length.sum() / 1000)),
+        "edges": len(e), "km_total": round(float(e.length.sum() / 1000)),
         "km_by_reason": {k: round(float(v)) for k, v in km.items()},
         "km_eligible_by_reason": {k: round(float(v)) for k, v in ok_km.items()},
         "km_eligible": round(float(e[e.eligible].length.sum() / 1000)),
@@ -132,10 +290,12 @@ def build() -> tuple[pd.DataFrame, dict]:
     }
     # 実測と OSM の分類の答え合わせ: 実測のある道で、OSM の分類だけで決めたら当たったか
     m = e[e.reason == "measured"].copy()
-    m_osm = classify(m.assign(papli_n=0, bus=False))
+    m_osm = classify(m.assign(papli_n=0, bus=False, bus_gps=False, pwd_row_m=np.nan))
     agree = (m_osm.eligible == m.eligible)
     summary["osm_rule_vs_measured_agree_%"] = round(float(agree.mean() * 100), 1)
     summary["osm_rule_false_ok_%"] = round(float(((m_osm.eligible) & (~m.eligible)).mean() * 100), 1)
+    summary["eval"] = evaluate(e)
+    summary["km_eligible_legacy"] = round(float(e[classify_legacy(e).eligible].length.sum() / 1000))
     return e, summary
 
 
@@ -146,8 +306,8 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "roads_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
-    cols = ["u", "v", "key", "length", "highway", "lanes", "papli_ft", "papli_n", "bus", "eligible", "reason",
-            "geometry"]
+    cols = ["u", "v", "key", "length", "highway", "lanes", "papli_ft", "papli_n", "bus", "bus_gps", "bus_gps_vehicles",
+            "pwd_row_m", "pwd_lanes", "eligible", "reason", "geometry"]
     out = e[[c for c in cols if c in e]].copy()
     # OSM の簡略化した道はタグがリストになるので、文字列にしてから保存する
     for c in ("highway", "lanes"):
