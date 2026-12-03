@@ -7,8 +7,8 @@
                  その道に MIN_PAPLI_POINTS 点以上ある → 中央値が 19.7 ft（6 m）以上なら可、未満なら不可
   2. bus_route / bus_gps : 実測が無く、今の DTC / クラスターバスが走っている道 → 可（12 m バスが実際に走る）。
                  bus_route は GTFS の shapes、bus_gps は 2026-10 のバスの GPS の点（GPS_MIN_VEHICLES 台以上）
-  3. pwd       : PWD（ROW 60 ft 以上の道を管理）の台帳の道（tsh.p4_pwd）→ 車線 PWD_MIN_LANES 以上、
-                 車線が無ければ ROW PWD_MIN_ROW_M 以上なら可、それ以外は不可（OSM で幹線でも不可にする）
+  3. pwd       : PWD（ROW 60 ft 以上の道を管理）の台帳の道（tsh.p4_pwd）で、車線 PWD_MIN_LANES 以上、
+                 車線が無ければ ROW PWD_MIN_ROW_M 以上 → 可。PWD で狭い道は 4. に任せる（狭い方の値は当てにならない）
   4. osm_major / osm_lanes / osm_minor : どれも無い → OSM の幹線（trunk / primary / secondary とランプ）か
                  車線 4 以上なら可、それ以外（三次・住宅地の道など）は不可。PWD の台帳に無い道は ROW 60 ft
                  未満のことが多いので、住宅地の道を不可にするのは PWD の区切りとも合う
@@ -105,13 +105,14 @@ def classify(edges: pd.DataFrame) -> pd.DataFrame:
     gps = _col(edges, "bus_gps", False).fillna(False).astype(bool)
     pwd_row = _col(edges, "pwd_row_m", np.nan)
     skip = edges.highway.map(lambda h: bool(_as_list(h)) and all(x in PWD_SKIP for x in _as_list(h)))
-    pwd = pd.to_numeric(pwd_row, errors="coerce").notna() & ~skip
+    ok_pwd = pwd_ok(pwd_row.to_numpy(), _col(edges, "pwd_lanes", np.nan).to_numpy()).to_numpy()
+    # PWD は「広い」ときだけ使う。PWD で狭い道は OSM に任せる（衛星画像で見ると、PWD で狭い幹線は半分以上が
+    # 実際は広かった。車線数が片方向の数で入っているなど、台帳の値が粗いため）
+    pwd = pd.to_numeric(pwd_row, errors="coerce").notna().to_numpy() & ~skip.to_numpy() & ok_pwd
     reason = np.select(
         [measured, bus, gps, pwd, major, lanes],
         ["measured", "bus_route", "bus_gps", "pwd", "osm_major", "osm_lanes"], default="osm_minor")
-    ok_pwd = pwd_ok(pwd_row.to_numpy(), _col(edges, "pwd_lanes", np.nan).to_numpy()).to_numpy()
-    eligible = np.select([measured, reason == "pwd"], [edges.papli_ft >= MIN_WIDTH_FT, ok_pwd],
-                         default=~np.isin(reason, ["osm_minor"]))
+    eligible = np.where(measured, edges.papli_ft >= MIN_WIDTH_FT, reason != "osm_minor")
     return edges.assign(eligible=eligible.astype(bool), reason=reason)
 
 
@@ -162,7 +163,8 @@ def evaluate(e: pd.DataFrame) -> dict:
         if mask.any():
             out["by_source"][name] = score(np.ones(len(m), bool), mask)
     if "pwd_row_m" in m:
-        has = (classify(hidden.assign(bus=False, bus_gps=False)).reason == "pwd").to_numpy()
+        skip = m.highway.map(lambda h: bool(_as_list(h)) and all(x in PWD_SKIP for x in _as_list(h))).to_numpy()
+        has = pd.to_numeric(m.pwd_row_m, errors="coerce").notna().to_numpy() & ~skip
         if has.any():
             out["by_source"]["pwd"] = score(pwd_ok(m.pwd_row_m.to_numpy(), m.pwd_lanes.to_numpy()).to_numpy(), has)
             sweep = {}
