@@ -206,6 +206,8 @@ def route_service(routes: pd.DataFrame) -> pd.DataFrame:
     tt["hours"] = tt.end_h - tt.start_h
     r = routes.set_index("route")
     lay = np.where(r.kind.reindex(tt.route).to_numpy() == "loop", 1, 2) * LAYOVER_MIN
+    if "recovery_min" in tt:   # 遅い日への余裕は走る時間に入れない（ふつうの日は折り返しで待つ）
+        lay = lay + tt.recovery_min.to_numpy()
     tt["speed"] = r.cycle_km.reindex(tt.route).to_numpy() / (tt.cycle_min - lay).clip(lower=1)
     g = tt.groupby("route")
     return pd.DataFrame({"headway_mean": g.apply(lambda x: (x.headway_min * x.hours).sum() / x.hours.sum()),

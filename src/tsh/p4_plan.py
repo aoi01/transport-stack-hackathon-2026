@@ -20,7 +20,10 @@
 （tsh.p4_riders: 既存の乗りかえ + 増える分の中央）、形_r(h) は人口ベースの需要の時間の割り振り。人口ベース（前の版）は
 d_r(h) = FEEDER_SHARE × 駅の入場 + 出場(h) × 路線が新しくカバーする人 / 駅の 3.5 km 圏の人口。
 増える分は運行間隔に依存するので、台数 → 利用者 → 台数 を最大 FLEET_ITER 回繰り返す。
-1 周の時間: 往復 = (行き + 帰り) / v_s(h) + 2 × 折り返し 5 分、循環 = 1 周 / v_s(h) + 5 分。
+1 周の時間（tsh.p4_route_speed。docs/p4_route_speed.md）: 路線が通る道の辺ごとに、向きの合う GPS 区間の時間ごとの
+速さを当て（当たらない辺は駅まわりの速さ v_s(h)）、走る時間 = Σ 辺の長さ / 辺の速さ(h)。遅い日に備え、折り返しに
+（路線の 85% の日の時間 − 中央値）の余裕を足す。1 周 = 走る時間 + 余裕 + 折り返し 5 分（往復は両端）。
+前の版（Strategy(route_speed=False, speed_direction=False, speed_p85="off")）は 1 周の道のり / v_s(h) + 折り返し。
 """
 from __future__ import annotations
 
@@ -95,6 +98,13 @@ class Strategy:
     # 0 なら (1) だけ（前の版。tsh.p4_compare の max_coverage_only）。0.25% はカバーと利用者の兼ね合いの曲線の
     # 「中間」（docs/p4_tradeoff.md）: カバーをほとんど減らさずに利用者を増やせる
     coverage_slack: float = 0.0025
+    # 所要時間（tsh.p4_route_speed）: route_speed = 路線が通る道の GPS の速さ（False: 駅まわりの平均の速さ。前の版）、
+    # speed_direction = 駅へ向かう向き・離れる向きの区間を分ける（False: 道の軸が合えば両方の向きを混ぜる）、
+    # speed_p85 = 遅い日（85%）への備え: off（中央値）、run（1 周の時間を 85% に）、
+    # buffer（走る時間は中央値、折り返しに 85% − 中央値 の余裕。台数・時刻表の 1 周は run と同じ）
+    route_speed: bool = True
+    speed_direction: bool = True
+    speed_p85: str = "buffer"
 
 
 @dataclass
@@ -110,6 +120,10 @@ class Context:
     demand_h: pd.DataFrame
     g_undirected: nx.Graph | None = None      # 一方通行を無視した網（Strategy.oneway = False で使う）
     depots: np.ndarray | None = None          # バスの車庫の座標（UTM）
+    speed_model: object | None = None         # tsh.p4_route_speed.SpeedModel（使うときに作る）
+    link_days: pd.DataFrame | None = None     # 区間 × 日 × 時（tsh.p4_link_days。使うときに読む）
+    local_ratio: dict | None = None           # 駅 → 駅まわりの 85% / 中央値（24）
+    hours_cache: dict | None = None           # (路線の節点, 方法) → route_hours の結果（同じ候補を 2 回数えるので）
 
 
 @lru_cache(maxsize=1)
@@ -321,19 +335,81 @@ def cycle_minutes(kind: str, length_km: float, speed_kmh: float,
     return km / speed_kmh * 60 + 2 * LAYOVER_MIN, km
 
 
-def route_rows(ctx: Context, p: dict, st) -> list[dict]:
+def _speed_model(ctx: Context):
+    from . import p4_route_speed as RS
+    if ctx.speed_model is None:
+        ctx.speed_model = RS.build_model(ctx.g, ctx.xy)
+    return ctx.speed_model
+
+
+def _link_days(ctx: Context) -> pd.DataFrame:
+    from . import p4_link_days as LD
+    if ctx.link_days is None:
+        ctx.link_days = LD.load()
+    return ctx.link_days
+
+
+def _local_ratio(ctx: Context, st) -> np.ndarray:
+    from . import p4_route_speed as RS
+    ctx.local_ratio = ctx.local_ratio if ctx.local_ratio is not None else {}
+    if st.stop_name not in ctx.local_ratio:
+        x, y = DATA.to_utm([st.stop_lon], [st.stop_lat])[0]
+        ctx.local_ratio[st.stop_name] = RS.local_slow_ratio(_speed_model(ctx), _link_days(ctx), x, y, V.RADIUS_M)
+    return ctx.local_ratio[st.stop_name]
+
+
+def route_hours(ctx: Context, r: dict, speed: pd.Series, s: Strategy, st=None) -> pd.DataFrame:
+    """路線の時間ごと（6〜21 時）の 1 周の時間（分）・走る時間・遅い日への余裕・GPS の当たった長さの割合。
+    route_speed: 辺ごとの速さの和（tsh.p4_route_speed）。そうでなければ 1 周の道のり / 駅まわりの速さ。"""
+    key = (tuple(r["nodes"]), r["kind"], r["cycle_m"], s.route_speed, s.speed_direction, s.speed_p85, s.oneway,
+           None if st is None else st.stop_name)
+    ctx.hours_cache = ctx.hours_cache if ctx.hours_cache is not None else {}
+    if key not in ctx.hours_cache:
+        ctx.hours_cache[key] = _route_hours(ctx, r, speed, s, st)
+    return ctx.hours_cache[key]
+
+
+def _route_hours(ctx: Context, r: dict, speed: pd.Series, s: Strategy, st=None) -> pd.DataFrame:
+    from . import p4_route_speed as RS
+    hours = np.arange(6, 22)
+    v = speed.reindex(hours).to_numpy(float)
+    lay = (1 if r["kind"] == "loop" else 2) * LAYOVER_MIN
+    ratio, share = np.ones(24), np.zeros(24)
+    if s.route_speed:
+        g = _graph(ctx, s)
+        pairs, lengths = _legs(g, r["nodes"])
+        local = np.full(24, np.nan)
+        local[hours] = 3.6 / v                                  # 1 m あたりの秒
+        local = pd.Series(local).ffill().bfill().to_numpy()
+        lr = _local_ratio(ctx, st) if s.speed_p85 != "off" else None
+        rt = RS.route_time(_speed_model(ctx), pairs, lengths, local, s.speed_direction,
+                           _link_days(ctx) if s.speed_p85 != "off" else None, lr)
+        run = rt["run_min"][hours]
+        share = rt["gps_share"]
+        if s.speed_p85 != "off":
+            ratio = rt["slow"]
+    else:
+        run = r["cycle_m"] / 1000 / v * 60
+        if s.speed_p85 != "off":
+            ratio = np.where(np.isnan(lr := _local_ratio(ctx, st)), 1.0, lr)
+    extra = run * (ratio[hours] - 1.0)
+    return pd.DataFrame({"hour": hours, "run_min": run, "cycle_min": run + extra + lay,
+                         "buffer_min": extra if s.speed_p85 == "buffer" else 0.0,
+                         "gps_share": share[hours]})
+
+
+def route_rows(ctx: Context, p: dict, st, s: Strategy = Strategy()) -> list[dict]:
     speed = V.local_speed(ctx.links, st.stop_lat, st.stop_lon, fallback=ctx.city)
     rows = []
     for r in p["routes"]:
         share = r["new_pop"] / max(r["catchment_pop"], 1.0)
-        for h in range(6, 22):
-            v = float(speed.loc[h])
-            if r["kind"] == "loop":
-                cyc, ckm = cycle_minutes("loop", r["cycle_m"] / 1000, v)
-            else:
-                cyc, ckm = cycle_minutes(r["kind"], r["out_m"] / 1000, v, r["back_m"] / 1000)
+        hrs = route_hours(ctx, r, speed, s, st)
+        for x in hrs.itertuples():
+            h = int(x.hour)
             rows.append({"route": r["name"], "station": st.stop_name, "kind": r["kind"], "hour": h,
-                         "length_km": r["length_m"] / 1000, "cycle_min": cyc, "cycle_km": ckm,
+                         "length_km": r["length_m"] / 1000, "cycle_min": float(x.cycle_min),
+                         "cycle_km": r["cycle_m"] / 1000, "run_min": float(x.run_min),
+                         "buffer_min": float(x.buffer_min), "gps_share": float(x.gps_share),
                          "demand": FEEDER_SHARE * float(ctx.demand_h.loc[h, st.stop_id]) * share})
     return rows
 
@@ -486,7 +562,7 @@ def station_table(net: dict, cap: int | None) -> pd.DataFrame:
 def build(ctx: Context, s: Strategy = Strategy()) -> dict:
     stations = list(candidate_stations(ctx, s).itertuples())
     plans = [plan_station(ctx, st, s) for st in stations]
-    rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st)])
+    rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st, s)])
     use_ilp = s.select == "ilp" and s.target_rule != "radial"
     mode = "fixed" if s.fixed_routes else ("ilp" if use_ilp else "greedy")
     gain = _select_network(ctx, plans, rows, mode, s.fixed_routes, s.coverage_slack)
@@ -499,7 +575,7 @@ def build(ctx: Context, s: Strategy = Strategy()) -> dict:
         if dropped and not p["routes"] and "reason" not in p:
             p["reason"] = "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
     # 利用者の見積もりは、路線網で数え直した新しくカバーする人で作り直す
-    rt = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st)])
+    rt = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st, s)])
     rt["demand_pop"] = rt.demand            # 人口ベースの需要（待ち時間の定義①の重みにも使う）
     peak = rt[rt.hour == PEAK_HOUR].reset_index(drop=True)
     peak["buses"] = _peak_buses(peak, s).to_numpy()
@@ -513,7 +589,10 @@ def build(ctx: Context, s: Strategy = Strategy()) -> dict:
     uncapped = {st: station_chargers([(free or sched)[n] for n in g.route])
                 for st, g in peak.groupby("station")}
     net = {"strategy": s, "plans": plans, "rt": rt, "peak": peak, "sched": sched, "chargers_uncapped": uncapped,
-           "fleet_iterations": iters}
+           "fleet_iterations": iters,
+           # 選ぶ前の候補すべての 18 時の 1 周の時間（所要時間の求め方を比べるため。名前は選ぶ前の番号）
+           "candidates_peak": rows[rows.hour == PEAK_HOUR][["route", "station", "kind", "cycle_km", "cycle_min",
+                                                             "run_min", "gps_share"]].reset_index(drop=True)}
     net["stations"] = station_table(net, s.charger_cap)
     # 最後の時刻表の運行間隔での利用者（どの方法でも数えて、待ち時間を同じ重みで比べる）
     net["riders"] = _riders(plans, rt, {n: list(v.bands) for n, v in sched.items()})
@@ -528,10 +607,20 @@ def _service(rt: pd.DataFrame, bands: dict[str, list]) -> tuple[pd.Series, pd.Se
     for name, bs in bands.items():
         hrs = np.array([(b.end_min - b.start_min) / 60 for b in bs])
         cyc = np.array([b.cycle_min for b in bs])
-        lay = (1 if first.kind[name] == "loop" else 2) * LAYOVER_MIN
+        # 折り返しの余裕（speed_p85 = buffer）は走る時間に入れない
+        x = rt[rt.route == name]
+        lay = (1 if first.kind[name] == "loop" else 2) * LAYOVER_MIN + np.array([band_recovery(x, b) for b in bs])
         hw[name] = float((hrs * cyc / np.maximum([b.buses for b in bs], 1)).sum() / hrs.sum())
         sp[name] = float((hrs * first.cycle_km[name] / np.maximum(cyc - lay, 1.0)).sum() / hrs.sum())
     return pd.Series(hw), pd.Series(sp)
+
+
+def band_recovery(x: pd.DataFrame, b) -> float:
+    """路線の時間帯 b の、遅い日への余裕（分。時間帯の中で最大。x は路線 1 本の rt）。余裕を使わない案は 0。"""
+    if "buffer_min" not in x:
+        return 0.0
+    v = x[(x.hour >= b.start_min / 60) & (x.hour < b.end_min / 60)].buffer_min
+    return float(v.max()) if len(v) else 0.0
 
 
 def _riders(plans: list[dict], rt: pd.DataFrame, bands: dict[str, list]) -> pd.DataFrame:

@@ -1,139 +1,130 @@
 {
- "routes": 91,
- "stations": 58,
- "daily_riders": 11327,
+ "routes": 90,
+ "stations": 55,
+ "daily_riders": 9198,
  "daily_riders_range": [
-  6358,
-  19733
+  5160,
+  16023
  ],
- "daily_riders_if_served_people_also_ride": 86595,
- "peak_hour_riders_one_way": 904,
- "riders_per_bus": 22.7,
- "riders_per_bus_km": 0.14,
- "bus_km_per_day": 80972,
- "newly_served_people": 729323,
- "newly_served_not_walking_to_metro": 306127,
- "riders_per_newly_served_person": 0.0155,
+ "daily_riders_if_served_people_also_ride": 81040,
+ "peak_hour_riders_one_way": 754,
+ "riders_per_bus": 18.4,
+ "riders_per_bus_km": 0.119,
+ "bus_km_per_day": 77142,
+ "newly_served_people": 724840,
+ "newly_served_not_walking_to_metro": 298360,
+ "riders_per_newly_served_person": 0.0127,
  "route_daily_riders_quantiles": {
-  "p10": 5,
-  "p25": 14,
-  "p50": 41,
-  "p75": 134,
-  "p90": 262
+  "p10": 1,
+  "p25": 9,
+  "p50": 36,
+  "p75": 148,
+  "p90": 255
  },
  "routes_under_50_riders": 50,
- "top_10_routes_share_%": 55.1,
- "max_peak_load_factor": 0.166,
+ "top_10_routes_share_%": 47.1,
+ "max_peak_load_factor": 0.117,
  "efficiency_counts": {
-  "too_high": 91
+  "too_high": 90
  },
- "buses_above_20min_floor_on_too_high_routes": 194,
+ "buses_above_20min_floor_on_too_high_routes": 181,
  "routes_flagged": [
   {
-   "route": "Shahdara #1",
+   "route": "Dwarka Mor #2",
    "efficiency": "too_high",
-   "daily_riders": 1409,
-   "peak_load_factor": 0.166,
-   "min_headway_min": 4.7,
+   "daily_riders": 821,
+   "peak_load_factor": 0.117,
+   "min_headway_min": 4.8,
    "buses_peak": 14,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "New Delhi #1",
-   "efficiency": "too_high",
-   "daily_riders": 944,
-   "peak_load_factor": 0.06,
-   "min_headway_min": 5.2,
-   "buses_peak": 15,
    "buses_for_20min_all_day": 4
   },
   {
    "route": "Guru Tegh Bahadur Nagar #1",
    "efficiency": "too_high",
-   "daily_riders": 793,
-   "peak_load_factor": 0.086,
-   "min_headway_min": 5.4,
-   "buses_peak": 12,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "RK Ashram Marg #1",
-   "efficiency": "too_high",
-   "daily_riders": 662,
-   "peak_load_factor": 0.051,
-   "min_headway_min": 4.9,
+   "daily_riders": 795,
+   "peak_load_factor": 0.084,
+   "min_headway_min": 5.0,
    "buses_peak": 13,
    "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Dwarka #1",
-   "efficiency": "too_high",
-   "daily_riders": 627,
-   "peak_load_factor": 0.075,
-   "min_headway_min": 4.2,
-   "buses_peak": 11,
-   "buses_for_20min_all_day": 3
   },
   {
    "route": "Janak Puri West #1",
    "efficiency": "too_high",
    "daily_riders": 428,
-   "peak_load_factor": 0.04,
-   "min_headway_min": 5.1,
-   "buses_peak": 15,
-   "buses_for_20min_all_day": 5
+   "peak_load_factor": 0.039,
+   "min_headway_min": 4.8,
+   "buses_peak": 14,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Patel Chowk #1",
    "efficiency": "too_high",
    "daily_riders": 423,
-   "peak_load_factor": 0.089,
-   "min_headway_min": 6.2,
+   "peak_load_factor": 0.085,
+   "min_headway_min": 5.7,
    "buses_peak": 13,
+   "buses_for_20min_all_day": 5
+  },
+  {
+   "route": "Rajiv Chowk #1",
+   "efficiency": "too_high",
+   "daily_riders": 390,
+   "peak_load_factor": 0.066,
+   "min_headway_min": 8.1,
+   "buses_peak": 11,
    "buses_for_20min_all_day": 5
   },
   {
    "route": "Rohini West #1",
    "efficiency": "too_high",
-   "daily_riders": 347,
+   "daily_riders": 356,
    "peak_load_factor": 0.041,
-   "min_headway_min": 4.7,
-   "buses_peak": 11,
-   "buses_for_20min_all_day": 3
+   "min_headway_min": 4.5,
+   "buses_peak": 13,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Vishwavidyalaya #3",
    "efficiency": "too_high",
    "daily_riders": 345,
-   "peak_load_factor": 0.026,
-   "min_headway_min": 4.7,
+   "peak_load_factor": 0.027,
+   "min_headway_min": 4.8,
    "buses_peak": 11,
-   "buses_for_20min_all_day": 3
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Kalindi Kunj #1",
    "efficiency": "too_high",
    "daily_riders": 262,
-   "peak_load_factor": 0.056,
-   "min_headway_min": 5.3,
-   "buses_peak": 9,
+   "peak_load_factor": 0.059,
+   "min_headway_min": 6.3,
+   "buses_peak": 10,
+   "buses_for_20min_all_day": 4
+  },
+  {
+   "route": "Maujpur - Babarpur #1",
+   "efficiency": "too_high",
+   "daily_riders": 259,
+   "peak_load_factor": 0.053,
+   "min_headway_min": 7.2,
+   "buses_peak": 7,
    "buses_for_20min_all_day": 3
   },
   {
-   "route": "Jahangirpuri #1",
+   "route": "Jahangirpuri #2",
    "efficiency": "too_high",
    "daily_riders": 254,
-   "peak_load_factor": 0.033,
-   "min_headway_min": 6.4,
-   "buses_peak": 7,
-   "buses_for_20min_all_day": 3
+   "peak_load_factor": 0.035,
+   "min_headway_min": 6.7,
+   "buses_peak": 8,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Anand Vihar #1",
    "efficiency": "too_high",
    "daily_riders": 241,
-   "peak_load_factor": 0.023,
-   "min_headway_min": 7.9,
+   "peak_load_factor": 0.025,
+   "min_headway_min": 8.6,
    "buses_peak": 8,
    "buses_for_20min_all_day": 4
   },
@@ -141,44 +132,44 @@
    "route": "Peera Garhi #1",
    "efficiency": "too_high",
    "daily_riders": 240,
-   "peak_load_factor": 0.031,
-   "min_headway_min": 6.2,
-   "buses_peak": 10,
+   "peak_load_factor": 0.025,
+   "min_headway_min": 4.9,
+   "buses_peak": 12,
    "buses_for_20min_all_day": 4
   },
   {
    "route": "Govind Puri #2",
    "efficiency": "too_high",
    "daily_riders": 236,
-   "peak_load_factor": 0.03,
-   "min_headway_min": 5.2,
+   "peak_load_factor": 0.031,
+   "min_headway_min": 5.4,
    "buses_peak": 15,
    "buses_for_20min_all_day": 5
   },
   {
-   "route": "Saket #1",
+   "route": "Vishwavidyalaya #1",
    "efficiency": "too_high",
-   "daily_riders": 235,
-   "peak_load_factor": 0.028,
-   "min_headway_min": 4.7,
-   "buses_peak": 10,
+   "daily_riders": 231,
+   "peak_load_factor": 0.03,
+   "min_headway_min": 7.0,
+   "buses_peak": 6,
    "buses_for_20min_all_day": 3
   },
   {
-   "route": "Vishwavidyalaya #2",
+   "route": "Jahangirpuri #3",
    "efficiency": "too_high",
-   "daily_riders": 231,
-   "peak_load_factor": 0.029,
-   "min_headway_min": 7.1,
-   "buses_peak": 6,
-   "buses_for_20min_all_day": 3
+   "daily_riders": 217,
+   "peak_load_factor": 0.031,
+   "min_headway_min": 7.3,
+   "buses_peak": 9,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Adarsh Nagar #1",
    "efficiency": "too_high",
    "daily_riders": 216,
-   "peak_load_factor": 0.026,
-   "min_headway_min": 6.3,
+   "peak_load_factor": 0.027,
+   "min_headway_min": 5.9,
    "buses_peak": 11,
    "buses_for_20min_all_day": 4
   },
@@ -186,26 +177,44 @@
    "route": "Nawada #1",
    "efficiency": "too_high",
    "daily_riders": 205,
-   "peak_load_factor": 0.052,
-   "min_headway_min": 8.0,
-   "buses_peak": 9,
-   "buses_for_20min_all_day": 4
+   "peak_load_factor": 0.054,
+   "min_headway_min": 8.8,
+   "buses_peak": 10,
+   "buses_for_20min_all_day": 5
+  },
+  {
+   "route": "Pitampura #1",
+   "efficiency": "too_high",
+   "daily_riders": 204,
+   "peak_load_factor": 0.018,
+   "min_headway_min": 4.5,
+   "buses_peak": 6,
+   "buses_for_20min_all_day": 2
+  },
+  {
+   "route": "Malviya Nagar #1",
+   "efficiency": "too_high",
+   "daily_riders": 184,
+   "peak_load_factor": 0.015,
+   "min_headway_min": 4.6,
+   "buses_peak": 11,
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Rithala #1",
    "efficiency": "too_high",
    "daily_riders": 172,
    "peak_load_factor": 0.018,
-   "min_headway_min": 4.6,
-   "buses_peak": 13,
-   "buses_for_20min_all_day": 4
+   "min_headway_min": 4.4,
+   "buses_peak": 15,
+   "buses_for_20min_all_day": 5
   },
   {
    "route": "Durgabai Deshmukh South Campus #1",
    "efficiency": "too_high",
-   "daily_riders": 164,
-   "peak_load_factor": 0.032,
-   "min_headway_min": 8.0,
+   "daily_riders": 162,
+   "peak_load_factor": 0.039,
+   "min_headway_min": 9.8,
    "buses_peak": 7,
    "buses_for_20min_all_day": 4
   },
@@ -213,44 +222,44 @@
    "route": "Uttam Nagar West #1",
    "efficiency": "too_high",
    "daily_riders": 156,
-   "peak_load_factor": 0.056,
-   "min_headway_min": 11.3,
-   "buses_peak": 7,
+   "peak_load_factor": 0.055,
+   "min_headway_min": 11.5,
+   "buses_peak": 6,
    "buses_for_20min_all_day": 5
   },
   {
    "route": "Janak Puri West #2",
    "efficiency": "too_high",
    "daily_riders": 149,
-   "peak_load_factor": 0.028,
-   "min_headway_min": 10.9,
+   "peak_load_factor": 0.026,
+   "min_headway_min": 9.8,
    "buses_peak": 8,
    "buses_for_20min_all_day": 5
   },
   {
-   "route": "Dwarka #2",
+   "route": "Preet Vihar #1",
    "efficiency": "too_high",
-   "daily_riders": 142,
-   "peak_load_factor": 0.023,
-   "min_headway_min": 5.7,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 2
-  },
-  {
-   "route": "Hauz Khas #1",
-   "efficiency": "too_high",
-   "daily_riders": 127,
-   "peak_load_factor": 0.036,
-   "min_headway_min": 11.8,
+   "daily_riders": 147,
+   "peak_load_factor": 0.025,
+   "min_headway_min": 8.3,
    "buses_peak": 6,
    "buses_for_20min_all_day": 4
+  },
+  {
+   "route": "Dwarka #1",
+   "efficiency": "too_high",
+   "daily_riders": 142,
+   "peak_load_factor": 0.03,
+   "min_headway_min": 6.8,
+   "buses_peak": 4,
+   "buses_for_20min_all_day": 2
   },
   {
    "route": "Mayur Vihar-I #2",
    "efficiency": "too_high",
    "daily_riders": 112,
-   "peak_load_factor": 0.024,
-   "min_headway_min": 7.6,
+   "peak_load_factor": 0.027,
+   "min_headway_min": 8.6,
    "buses_peak": 8,
    "buses_for_20min_all_day": 4
   },
@@ -258,26 +267,26 @@
    "route": "Jawahar Lal Nehru Stadium #1",
    "efficiency": "too_high",
    "daily_riders": 112,
-   "peak_load_factor": 0.045,
-   "min_headway_min": 9.7,
+   "peak_load_factor": 0.047,
+   "min_headway_min": 9.8,
    "buses_peak": 5,
    "buses_for_20min_all_day": 3
   },
   {
    "route": "Central Secretariat #1",
    "efficiency": "too_high",
-   "daily_riders": 110,
-   "peak_load_factor": 0.043,
-   "min_headway_min": 9.0,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 2
+   "daily_riders": 105,
+   "peak_load_factor": 0.034,
+   "min_headway_min": 8.3,
+   "buses_peak": 5,
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Govind Puri #1",
    "efficiency": "too_high",
    "daily_riders": 88,
-   "peak_load_factor": 0.032,
-   "min_headway_min": 14.5,
+   "peak_load_factor": 0.029,
+   "min_headway_min": 13.3,
    "buses_peak": 5,
    "buses_for_20min_all_day": 4
   },
@@ -285,242 +294,188 @@
    "route": "Akshardham #1",
    "efficiency": "too_high",
    "daily_riders": 87,
-   "peak_load_factor": 0.014,
-   "min_headway_min": 6.9,
-   "buses_peak": 5,
+   "peak_load_factor": 0.02,
+   "min_headway_min": 9.7,
+   "buses_peak": 4,
    "buses_for_20min_all_day": 2
   },
   {
-   "route": "Inderlok #2",
+   "route": "Seelam Pur #2",
    "efficiency": "too_high",
-   "daily_riders": 82,
-   "peak_load_factor": 0.021,
-   "min_headway_min": 13.6,
+   "daily_riders": 85,
+   "peak_load_factor": 0.025,
+   "min_headway_min": 14.4,
    "buses_peak": 4,
-   "buses_for_20min_all_day": 3
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Chhattarpur #1",
    "efficiency": "too_high",
    "daily_riders": 81,
    "peak_load_factor": 0.013,
-   "min_headway_min": 7.2,
-   "buses_peak": 8,
-   "buses_for_20min_all_day": 3
-  },
-  {
-   "route": "Seelam Pur #2",
-   "efficiency": "too_high",
-   "daily_riders": 79,
-   "peak_load_factor": 0.02,
-   "min_headway_min": 12.9,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Rohini West #3",
-   "efficiency": "too_high",
-   "daily_riders": 78,
-   "peak_load_factor": 0.011,
-   "min_headway_min": 6.7,
-   "buses_peak": 6,
-   "buses_for_20min_all_day": 3
-  },
-  {
-   "route": "Peera Garhi #2",
-   "efficiency": "too_high",
-   "daily_riders": 77,
-   "peak_load_factor": 0.017,
-   "min_headway_min": 11.7,
-   "buses_peak": 6,
+   "min_headway_min": 6.5,
+   "buses_peak": 9,
    "buses_for_20min_all_day": 4
   },
   {
    "route": "Govind Puri #3",
    "efficiency": "too_high",
    "daily_riders": 76,
-   "peak_load_factor": 0.023,
-   "min_headway_min": 12.6,
+   "peak_load_factor": 0.027,
+   "min_headway_min": 14.0,
    "buses_peak": 5,
    "buses_for_20min_all_day": 4
   },
   {
-   "route": "Rohini Sector 18-19 #2",
+   "route": "Peera Garhi #2",
+   "efficiency": "too_high",
+   "daily_riders": 76,
+   "peak_load_factor": 0.019,
+   "min_headway_min": 10.6,
+   "buses_peak": 7,
+   "buses_for_20min_all_day": 5
+  },
+  {
+   "route": "Rohini Sector 18-19 #1",
    "efficiency": "too_high",
    "daily_riders": 74,
    "peak_load_factor": 0.011,
-   "min_headway_min": 5.3,
-   "buses_peak": 7,
-   "buses_for_20min_all_day": 2
+   "min_headway_min": 4.7,
+   "buses_peak": 8,
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Dwarka Sector - 21 #3",
    "efficiency": "too_high",
    "daily_riders": 72,
-   "peak_load_factor": 0.011,
-   "min_headway_min": 6.5,
-   "buses_peak": 10,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Sarojini Nagar #1",
-   "efficiency": "too_high",
-   "daily_riders": 61,
-   "peak_load_factor": 0.013,
-   "min_headway_min": 10.9,
-   "buses_peak": 3,
-   "buses_for_20min_all_day": 2
+   "peak_load_factor": 0.008,
+   "min_headway_min": 5.3,
+   "buses_peak": 11,
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Rohini West #2",
    "efficiency": "too_high",
    "daily_riders": 61,
-   "peak_load_factor": 0.021,
-   "min_headway_min": 15.1,
+   "peak_load_factor": 0.024,
+   "min_headway_min": 15.3,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
+  },
+  {
+   "route": "Shastri Nagar #1",
+   "efficiency": "too_high",
+   "daily_riders": 60,
+   "peak_load_factor": 0.013,
+   "min_headway_min": 12.9,
+   "buses_peak": 3,
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Mayapuri #1",
    "efficiency": "too_high",
    "daily_riders": 52,
-   "peak_load_factor": 0.019,
-   "min_headway_min": 15.5,
-   "buses_peak": 5,
-   "buses_for_20min_all_day": 5
+   "peak_load_factor": 0.014,
+   "min_headway_min": 11.4,
+   "buses_peak": 6,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Rithala #2",
    "efficiency": "too_high",
    "daily_riders": 51,
-   "peak_load_factor": 0.007,
-   "min_headway_min": 5.9,
+   "peak_load_factor": 0.01,
+   "min_headway_min": 8.2,
    "buses_peak": 5,
-   "buses_for_20min_all_day": 2
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Udyog Bhawan #1",
    "efficiency": "too_high",
    "daily_riders": 48,
-   "peak_load_factor": 0.026,
-   "min_headway_min": 9.6,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 3
-  },
-  {
-   "route": "Moti Nagar #1",
-   "efficiency": "too_high",
-   "daily_riders": 45,
-   "peak_load_factor": 0.018,
-   "min_headway_min": 13.1,
-   "buses_peak": 3,
-   "buses_for_20min_all_day": 3
+   "peak_load_factor": 0.027,
+   "min_headway_min": 10.1,
+   "buses_peak": 5,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Tis Hazari #1",
    "efficiency": "too_high",
    "daily_riders": 43,
-   "peak_load_factor": 0.018,
-   "min_headway_min": 15.7,
+   "peak_load_factor": 0.017,
+   "min_headway_min": 15.1,
    "buses_peak": 4,
-   "buses_for_20min_all_day": 4
+   "buses_for_20min_all_day": 5
   },
   {
    "route": "Dhansa Bus Stand #2",
    "efficiency": "too_high",
    "daily_riders": 42,
-   "peak_load_factor": 0.013,
-   "min_headway_min": 10.8,
-   "buses_peak": 5,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Samaypur Badli #1",
-   "efficiency": "too_high",
-   "daily_riders": 41,
-   "peak_load_factor": 0.013,
-   "min_headway_min": 13.4,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Preet Vihar #1",
-   "efficiency": "too_high",
-   "daily_riders": 39,
-   "peak_load_factor": 0.011,
+   "peak_load_factor": 0.016,
    "min_headway_min": 14.7,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Supreme Court #1",
-   "efficiency": "too_high",
-   "daily_riders": 39,
-   "peak_load_factor": 0.022,
-   "min_headway_min": 15.3,
-   "buses_peak": 4,
+   "buses_peak": 5,
    "buses_for_20min_all_day": 4
   },
   {
    "route": "Tughlakabad Station #1",
    "efficiency": "too_high",
    "daily_riders": 39,
-   "peak_load_factor": 0.016,
-   "min_headway_min": 14.4,
+   "peak_load_factor": 0.017,
+   "min_headway_min": 13.5,
    "buses_peak": 3,
    "buses_for_20min_all_day": 3
+  },
+  {
+   "route": "Rajouri Garden #2",
+   "efficiency": "too_high",
+   "daily_riders": 36,
+   "peak_load_factor": 0.008,
+   "min_headway_min": 14.6,
+   "buses_peak": 3,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Dwarka Sector - 21 #1",
    "efficiency": "too_high",
    "daily_riders": 36,
-   "peak_load_factor": 0.013,
-   "min_headway_min": 15.3,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Rajouri Garden #1",
-   "efficiency": "too_high",
-   "daily_riders": 36,
    "peak_load_factor": 0.009,
-   "min_headway_min": 14.7,
-   "buses_peak": 3,
+   "min_headway_min": 10.0,
+   "buses_peak": 5,
    "buses_for_20min_all_day": 3
   },
   {
    "route": "Subash Nagar #1",
    "efficiency": "too_high",
    "daily_riders": 35,
-   "peak_load_factor": 0.011,
-   "min_headway_min": 11.8,
+   "peak_load_factor": 0.009,
+   "min_headway_min": 12.5,
    "buses_peak": 2,
-   "buses_for_20min_all_day": 2
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Patel Nagar #1",
    "efficiency": "too_high",
    "daily_riders": 34,
-   "peak_load_factor": 0.011,
+   "peak_load_factor": 0.008,
    "min_headway_min": 11.6,
    "buses_peak": 2,
-   "buses_for_20min_all_day": 2
+   "buses_for_20min_all_day": 3
   },
   {
-   "route": "Netaji Subash Place #1",
+   "route": "ITO #1",
    "efficiency": "too_high",
-   "daily_riders": 34,
-   "peak_load_factor": 0.018,
-   "min_headway_min": 15.9,
+   "daily_riders": 32,
+   "peak_load_factor": 0.017,
+   "min_headway_min": 14.6,
    "buses_peak": 4,
-   "buses_for_20min_all_day": 4
+   "buses_for_20min_all_day": 5
   },
   {
-   "route": "Samaypur Badli #2",
+   "route": "Samaypur Badli #1",
    "efficiency": "too_high",
    "daily_riders": 31,
-   "peak_load_factor": 0.007,
-   "min_headway_min": 9.7,
+   "peak_load_factor": 0.009,
+   "min_headway_min": 10.8,
    "buses_peak": 2,
    "buses_for_20min_all_day": 2
   },
@@ -529,61 +484,52 @@
    "efficiency": "too_high",
    "daily_riders": 30,
    "peak_load_factor": 0.009,
-   "min_headway_min": 11.1,
+   "min_headway_min": 11.3,
    "buses_peak": 3,
-   "buses_for_20min_all_day": 2
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Tughlakabad Station #2",
    "efficiency": "too_high",
    "daily_riders": 29,
-   "peak_load_factor": 0.01,
-   "min_headway_min": 14.0,
+   "peak_load_factor": 0.011,
+   "min_headway_min": 13.5,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
   {
-   "route": "Vishwavidyalaya #1",
+   "route": "Malviya Nagar #2",
    "efficiency": "too_high",
    "daily_riders": 26,
    "peak_load_factor": 0.007,
-   "min_headway_min": 16.2,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Malviya Nagar #1",
-   "efficiency": "too_high",
-   "daily_riders": 25,
-   "peak_load_factor": 0.007,
-   "min_headway_min": 12.8,
+   "min_headway_min": 12.0,
    "buses_peak": 2,
    "buses_for_20min_all_day": 2
+  },
+  {
+   "route": "Vishwavidyalaya #2",
+   "efficiency": "too_high",
+   "daily_riders": 26,
+   "peak_load_factor": 0.007,
+   "min_headway_min": 14.9,
+   "buses_peak": 4,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Azadpur #1",
    "efficiency": "too_high",
    "daily_riders": 25,
-   "peak_load_factor": 0.007,
-   "min_headway_min": 13.7,
+   "peak_load_factor": 0.008,
+   "min_headway_min": 14.9,
    "buses_peak": 3,
    "buses_for_20min_all_day": 3
-  },
-  {
-   "route": "Lal Quila #2",
-   "efficiency": "too_high",
-   "daily_riders": 23,
-   "peak_load_factor": 0.008,
-   "min_headway_min": 12.7,
-   "buses_peak": 2,
-   "buses_for_20min_all_day": 2
   },
   {
    "route": "Shadipur #1",
    "efficiency": "too_high",
    "daily_riders": 23,
    "peak_load_factor": 0.006,
-   "min_headway_min": 16.0,
+   "min_headway_min": 15.4,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
@@ -592,25 +538,16 @@
    "efficiency": "too_high",
    "daily_riders": 19,
    "peak_load_factor": 0.012,
-   "min_headway_min": 12.4,
+   "min_headway_min": 13.1,
    "buses_peak": 2,
    "buses_for_20min_all_day": 2
-  },
-  {
-   "route": "Guru Tegh Bahadur Nagar #3",
-   "efficiency": "too_high",
-   "daily_riders": 17,
-   "peak_load_factor": 0.006,
-   "min_headway_min": 15.6,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
   },
   {
    "route": "Dwarka Mor #1",
    "efficiency": "too_high",
    "daily_riders": 17,
    "peak_load_factor": 0.008,
-   "min_headway_min": 16.0,
+   "min_headway_min": 15.4,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
@@ -619,7 +556,7 @@
    "efficiency": "too_high",
    "daily_riders": 16,
    "peak_load_factor": 0.006,
-   "min_headway_min": 13.8,
+   "min_headway_min": 14.9,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
@@ -627,44 +564,44 @@
    "route": "Rithala #3",
    "efficiency": "too_high",
    "daily_riders": 15,
-   "peak_load_factor": 0.004,
-   "min_headway_min": 10.8,
+   "peak_load_factor": 0.005,
+   "min_headway_min": 11.1,
    "buses_peak": 2,
    "buses_for_20min_all_day": 2
+  },
+  {
+   "route": "Saket #1",
+   "efficiency": "too_high",
+   "daily_riders": 15,
+   "peak_load_factor": 0.004,
+   "min_headway_min": 9.9,
+   "buses_peak": 2,
+   "buses_for_20min_all_day": 2
+  },
+  {
+   "route": "Rohini Sector 18-19 #2",
+   "efficiency": "too_high",
+   "daily_riders": 15,
+   "peak_load_factor": 0.007,
+   "min_headway_min": 14.6,
+   "buses_peak": 2,
+   "buses_for_20min_all_day": 2
+  },
+  {
+   "route": "Guru Tegh Bahadur Nagar #2",
+   "efficiency": "too_high",
+   "daily_riders": 14,
+   "peak_load_factor": 0.004,
+   "min_headway_min": 14.9,
+   "buses_peak": 4,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Kalindi Kunj #2",
    "efficiency": "too_high",
    "daily_riders": 14,
-   "peak_load_factor": 0.008,
-   "min_headway_min": 13.3,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Karol Bagh #1",
-   "efficiency": "too_high",
-   "daily_riders": 14,
-   "peak_load_factor": 0.003,
-   "min_headway_min": 11.5,
-   "buses_peak": 2,
-   "buses_for_20min_all_day": 2
-  },
-  {
-   "route": "Saket #2",
-   "efficiency": "too_high",
-   "daily_riders": 14,
-   "peak_load_factor": 0.003,
-   "min_headway_min": 10.3,
-   "buses_peak": 2,
-   "buses_for_20min_all_day": 2
-  },
-  {
-   "route": "Rohini Sector 18-19 #1",
-   "efficiency": "too_high",
-   "daily_riders": 13,
-   "peak_load_factor": 0.006,
-   "min_headway_min": 15.8,
+   "peak_load_factor": 0.009,
+   "min_headway_min": 14.3,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
@@ -673,43 +610,52 @@
    "efficiency": "too_high",
    "daily_riders": 11,
    "peak_load_factor": 0.004,
-   "min_headway_min": 15.4,
+   "min_headway_min": 14.7,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
   {
-   "route": "Uttam Nagar East #1",
+   "route": "Netaji Subash Place #1",
    "efficiency": "too_high",
-   "daily_riders": 11,
+   "daily_riders": 10,
    "peak_load_factor": 0.005,
-   "min_headway_min": 15.9,
-   "buses_peak": 3,
-   "buses_for_20min_all_day": 3
+   "min_headway_min": 13.7,
+   "buses_peak": 4,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Dhansa Bus Stand #1",
    "efficiency": "too_high",
    "daily_riders": 10,
    "peak_load_factor": 0.004,
-   "min_headway_min": 15.0,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
+   "min_headway_min": 16.0,
+   "buses_peak": 5,
+   "buses_for_20min_all_day": 5
+  },
+  {
+   "route": "Delhi Gate #2",
+   "efficiency": "too_high",
+   "daily_riders": 9,
+   "peak_load_factor": 0.003,
+   "min_headway_min": 12.2,
+   "buses_peak": 2,
+   "buses_for_20min_all_day": 2
   },
   {
    "route": "Dashrath Puri #1",
    "efficiency": "too_high",
    "daily_riders": 9,
    "peak_load_factor": 0.004,
-   "min_headway_min": 12.3,
+   "min_headway_min": 13.9,
    "buses_peak": 2,
    "buses_for_20min_all_day": 2
   },
   {
-   "route": "Guru Tegh Bahadur Nagar #2",
+   "route": "Uttam Nagar West #2",
    "efficiency": "too_high",
    "daily_riders": 8,
-   "peak_load_factor": 0.003,
-   "min_headway_min": 16.0,
+   "peak_load_factor": 0.004,
+   "min_headway_min": 16.2,
    "buses_peak": 3,
    "buses_for_20min_all_day": 3
   },
@@ -717,17 +663,26 @@
    "route": "Peera Garhi #3",
    "efficiency": "too_high",
    "daily_riders": 8,
+   "peak_load_factor": 0.003,
+   "min_headway_min": 13.9,
+   "buses_peak": 3,
+   "buses_for_20min_all_day": 3
+  },
+  {
+   "route": "Rajouri Garden #1",
+   "efficiency": "too_high",
+   "daily_riders": 8,
    "peak_load_factor": 0.002,
-   "min_headway_min": 12.4,
-   "buses_peak": 2,
-   "buses_for_20min_all_day": 2
+   "min_headway_min": 15.8,
+   "buses_peak": 3,
+   "buses_for_20min_all_day": 3
   },
   {
    "route": "Jama Masjid #1",
    "efficiency": "too_high",
    "daily_riders": 8,
    "peak_load_factor": 0.002,
-   "min_headway_min": 10.0,
+   "min_headway_min": 10.3,
    "buses_peak": 2,
    "buses_for_20min_all_day": 2
   },
@@ -736,79 +691,70 @@
    "efficiency": "too_high",
    "daily_riders": 8,
    "peak_load_factor": 0.003,
-   "min_headway_min": 12.8,
-   "buses_peak": 3,
-   "buses_for_20min_all_day": 3
-  },
-  {
-   "route": "Pitampura #1",
-   "efficiency": "too_high",
-   "daily_riders": 7,
-   "peak_load_factor": 0.002,
-   "min_headway_min": 14.0,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
-  },
-  {
-   "route": "Nangloi #3",
-   "efficiency": "too_high",
-   "daily_riders": 5,
-   "peak_load_factor": 0.002,
-   "min_headway_min": 13.5,
+   "min_headway_min": 13.9,
    "buses_peak": 2,
    "buses_for_20min_all_day": 3
   },
   {
-   "route": "Inderlok #1",
+   "route": "Inderlok #2",
    "efficiency": "too_high",
-   "daily_riders": 5,
-   "peak_load_factor": 0.001,
-   "min_headway_min": 15.1,
+   "daily_riders": 6,
+   "peak_load_factor": 0.002,
+   "min_headway_min": 13.3,
    "buses_peak": 3,
    "buses_for_20min_all_day": 3
   },
   {
-   "route": "Lal Quila #1",
+   "route": "Maujpur - Babarpur #2",
    "efficiency": "too_high",
-   "daily_riders": 5,
+   "daily_riders": 4,
    "peak_load_factor": 0.002,
-   "min_headway_min": 15.1,
+   "min_headway_min": 12.5,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
   {
-   "route": "Maujpur - Babarpur #1",
+   "route": "Inderlok #1",
+   "efficiency": "too_high",
+   "daily_riders": 4,
+   "peak_load_factor": 0.001,
+   "min_headway_min": 15.0,
+   "buses_peak": 4,
+   "buses_for_20min_all_day": 4
+  },
+  {
+   "route": "Nangloi #2",
    "efficiency": "too_high",
    "daily_riders": 3,
-   "peak_load_factor": 0.002,
-   "min_headway_min": 16.1,
-   "buses_peak": 3,
-   "buses_for_20min_all_day": 3
+   "peak_load_factor": 0.001,
+   "min_headway_min": 13.5,
+   "buses_peak": 4,
+   "buses_for_20min_all_day": 4
   },
   {
    "route": "Mayur Vihar-I #1",
    "efficiency": "too_high",
    "daily_riders": 2,
    "peak_load_factor": 0.001,
-   "min_headway_min": 14.3,
+   "min_headway_min": 14.9,
    "buses_peak": 3,
    "buses_for_20min_all_day": 3
   },
   {
-   "route": "Nangloi #2",
+   "route": "Jahangirpuri #1",
    "efficiency": "too_high",
-   "daily_riders": 2,
-   "peak_load_factor": 0.001,
-   "min_headway_min": 15.6,
+   "daily_riders": 1,
+   "peak_load_factor": 0.0,
+   "min_headway_min": 14.6,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
   {
-   "route": "Jahangirpuri #2",
+   "route": "Moti Nagar #1",
    "efficiency": "too_high",
    "daily_riders": 1,
    "peak_load_factor": 0.0,
-   "min_headway_min": 14.3,
+   "min_headway_min": 16.4,
    "buses_peak": 4,
    "buses_for_20min_all_day": 4
   },
@@ -817,9 +763,18 @@
    "efficiency": "too_high",
    "daily_riders": 1,
    "peak_load_factor": 0.001,
-   "min_headway_min": 15.1,
-   "buses_peak": 4,
-   "buses_for_20min_all_day": 4
+   "min_headway_min": 16.5,
+   "buses_peak": 5,
+   "buses_for_20min_all_day": 5
+  },
+  {
+   "route": "Bhikaji Cama Place #1",
+   "efficiency": "too_high",
+   "daily_riders": 0,
+   "peak_load_factor": 0.0,
+   "min_headway_min": 10.1,
+   "buses_peak": 2,
+   "buses_for_20min_all_day": 2
   },
   {
    "route": "Seelam Pur #1",
@@ -831,44 +786,80 @@
    "buses_for_20min_all_day": 4
   },
   {
-   "route": "Dwarka Sector - 21 #2",
+   "route": "Barakhamba #1",
    "efficiency": "too_high",
    "daily_riders": 0,
    "peak_load_factor": 0.0,
-   "min_headway_min": 15.7,
+   "min_headway_min": 14.8,
    "buses_peak": 3,
    "buses_for_20min_all_day": 3
   },
   {
-   "route": "Rajiv Chowk #1",
+   "route": "RK Ashram Marg #1",
    "efficiency": "too_high",
    "daily_riders": 0,
    "peak_load_factor": 0.0,
-   "min_headway_min": 12.4,
+   "min_headway_min": 11.2,
    "buses_peak": 2,
    "buses_for_20min_all_day": 2
+  },
+  {
+   "route": "Dwarka Sector - 21 #2",
+   "efficiency": "too_high",
+   "daily_riders": 0,
+   "peak_load_factor": 0.0,
+   "min_headway_min": 15.9,
+   "buses_peak": 3,
+   "buses_for_20min_all_day": 3
+  },
+  {
+   "route": "Nangloi #3",
+   "efficiency": "too_high",
+   "daily_riders": 0,
+   "peak_load_factor": 0.0,
+   "min_headway_min": 14.2,
+   "buses_peak": 3,
+   "buses_for_20min_all_day": 4
+  },
+  {
+   "route": "Adarsh Nagar #2",
+   "efficiency": "too_high",
+   "daily_riders": 0,
+   "peak_load_factor": 0.0,
+   "min_headway_min": 14.6,
+   "buses_peak": 2,
+   "buses_for_20min_all_day": 2
+  },
+  {
+   "route": "Delhi Gate #1",
+   "efficiency": "too_high",
+   "daily_riders": 0,
+   "peak_load_factor": 0.0,
+   "min_headway_min": 13.6,
+   "buses_peak": 4,
+   "buses_for_20min_all_day": 4
   }
  ],
- "alpha15_daily_demand": 5312,
- "ratio_to_alpha15": 2.132,
- "rank_correlation_with_alpha15": 0.239,
+ "alpha15_daily_demand": 5039,
+ "ratio_to_alpha15": 1.825,
+ "rank_correlation_with_alpha15": 0.357,
  "station_demand_share": {
   "definition": "home-end demand of a station = HOME_SHARE x min(D_s/P_s, cap) x residents of its catchment (nearest station, within 3.5 km); share = part of it living within 400 m of any feeder stop; 'new' = of whom no existing bus stop within 400 m; 'no_walk' = weighted by 1 - p_walk(distance to nearest station)",
   "stations_with_feeder": {
-   "stations": 58,
-   "weekday_entries_exits": 2523628,
-   "home_end_demand": 1138022,
-   "share_near_feeder_%": 57.74,
-   "share_near_feeder_new_%": 4.51,
-   "share_near_feeder_no_walk_%": 21.53
+   "stations": 55,
+   "weekday_entries_exits": 2187941,
+   "home_end_demand": 993723,
+   "share_near_feeder_%": 55.46,
+   "share_near_feeder_new_%": 4.16,
+   "share_near_feeder_no_walk_%": 21.09
   },
   "all_candidate_stations": {
    "stations": 96,
    "weekday_entries_exits": 3973621,
    "home_end_demand": 1711609,
-   "share_near_feeder_%": 49.91,
-   "share_near_feeder_new_%": 4.58,
-   "share_near_feeder_no_walk_%": 18.11
+   "share_near_feeder_%": 48.92,
+   "share_near_feeder_new_%": 4.53,
+   "share_near_feeder_no_walk_%": 17.93
   }
  },
  "calibrated": {

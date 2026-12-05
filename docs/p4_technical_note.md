@@ -14,7 +14,7 @@ list is an input, so the plan can be rerun for any set of stations.
 |---|---|---|
 | Which roads a bus may use (wider than 6 m per side) | `tsh.p4_roads` (+ `tsh.p4_pwd`) | `data/processed_v2/p4/roads.parquet`, `results/p4/roads_summary.json` |
 | Station demand and existing bus supply | `tsh.p4_stations` | `data/processed_v2/p4/station_table.parquet` |
-| Traffic-aware speeds by hour around each station | `tsh.p4_speed` | used by the planner |
+| Traffic-aware trip times: bus GPS speed by hour and direction on the roads each route uses, with a slow-day buffer | `tsh.p4_route_speed`, `tsh.p4_link_days` (`tsh.p4_speed` for the station-area fallback) | used by the planner; comparison in `results/p4/route_speed/` |
 | Candidate routes (out-and-back with a legal return leg, loops), coverage | `tsh.p4_routes`, `tsh.p4_data` | used by the planner |
 | Route choice (integer programme) and buses by period | `tsh.p4_plan`, `tsh.p4_optimality`, `tsh.p4_fleet` | used by the report |
 | Estimated riders per route (switching + new trips), used to share the buses | `tsh.p4_riders` (`tsh.p4_ridership`, `tsh.p4_induced`) | used by the planner; reports in `results/p4/{ridership,induced}/` |
@@ -25,7 +25,7 @@ list is an input, so the plan can be rerun for any set of stations.
 | Map | `tsh.p4_demo` | `docs/p4/index.html` + `data.json` |
 
 Run (with `PYTHONPATH=src`): `python -m tsh.p4_pwd` (downloads the public PWD register), `python -m tsh.p4_roads`,
-`python -m tsh.p4_stations`, `python -m tsh.p4_report`, `python -m tsh.p4_compare`, `python -m tsh.p4_demo`. To plan
+`python -m tsh.p4_stations`, `python -m tsh.p4_link_days`, `python -m tsh.p4_report`, `python -m tsh.p4_compare`, `python -m tsh.p4_demo`. To plan
 for a different set of stations, pass their names: `python -m tsh.p4_report "Mayur Vihar-I" "Dwarka Sector - 14"`
 (any Delhi NCT station with at least 20,000 weekday entries + exits).
 
@@ -81,13 +81,30 @@ the reason is reported for each (`feeder_summary.json`, and on the map).
 ## 4. Traffic-aware trip times
 
 From October 2026 bus GPS (Phase 1), we have the median running time of every stop-to-stop link by hour (dwell time
-included). Around each station (3.5 km) the speed by hour is
+included). Around each station (3.5 km) the average speed by hour is *v_s(h)* = Σ link length / Σ link time (weekday,
+hour *h*): median over the busiest stations **17.2 km/h at 8:00, 14.1 at 12:00, 11.1 at 18:00** — the evening trip
+takes about 50% longer than the morning one, as the brief anticipates.
 
-  *v_s(h)* = Σ link length / Σ link time (weekday, hour *h*).
+A station average treats an arterial and an old-city lane alike, so each route gets the speed of **the roads it
+actually uses** (`tsh.p4_route_speed`, `docs/p4_route_speed.md`):
 
-Median over the busiest stations: **17.2 km/h at 8:00, 14.1 at 12:00, 11.1 at 18:00** — the evening trip takes about
-50% longer than the morning one, as the brief anticipates. Cycle time = (outbound + return length) / *v_s(h)* + 5 min
-layover at each end (one layover for loops).
+- every directed road edge is matched to the GPS links running along it in **the same direction** (edge midpoint
+  ≤ 30 m from the stop-to-stop segment, heading within 30°; curved links whose length exceeds 1.3 × the straight line
+  are not used), so the outbound leg (away from the station) and the return leg get their own speeds;
+- edge speed by hour = Σ link length / Σ link time over the matched links, clipped to 5–60 km/h, and blended with the
+  station average by observation count (pace-weighted, prior of 20 observations); unmatched edges (roads without a bus
+  today) use the station average;
+- running time(*h*) = Σ edge length / edge speed(*h*). GPS covers 67.5% of the chosen routes' length at 18:00
+  (78.7% of all candidates' length, matching both directions; 73.4% with directions kept apart);
+- **slow days**: from the same GPS passages we built link × day × hour medians (21 weekdays). For each route we sum the
+  day's link times along the route and take the 85th percentile over days relative to the median (summing per-link
+  85th percentiles would overstate it, since links are not perfectly correlated: median 1.204 vs **1.114** for the
+  chosen routes at 18:00). The difference (85% − median) is added to the layover as recovery time, so the timetable
+  holds on 85% of weekdays while riders see the typical speed.
+
+Cycle time = running time + recovery time + 5 min layover at each end (one layover for loops). Compared with the
+station average, the same 90 routes take a median 6.6% longer at 18:00 (10–90%: −11.1% to +19.3%); e.g. Govind Puri #1
+on fast arterials 79.0 → 64.0 min, Delhi Gate #1 on congested roads 56.4 → 72.4 min.
 
 ## 5. Candidate routes and route choice
 
@@ -178,7 +195,7 @@ charge** (the low end of the 100–120 km the mentors suggested), 1 kWh/km, 120 
 - **Simulation.** For every route we simulate each bus through the day. At the start of each period the buses with
   the most charge run, evenly spaced (headway = cycle / buses); the others rest at the station end and charge if they
   are at least 10 km below full. A running bus charges during its 5-minute layover at the station end each cycle
-  (≈10 km at 120 kW). If any bus would run out, one bus is taken out of service in the period with the least demand
+  (≈10 km at 120 kW; the recovery time of section 4 is not counted as charging, since a slow day uses it up). If any bus would run out, one bus is taken out of service in the period with the least demand
   per bus (headway still ≤ 20 min) so it can charge, and the day is simulated again.
 - **Chargers.** Every charge is given a charger and a time. A station end may have at most **4 chargers** (four
   120 kW chargers fit one 500 kVA transformer and about 60 m of bus bay); a station over the cap shares its chargers
@@ -239,7 +256,7 @@ reach 4.5% more people, but 17 of its 95 routes would trace one existing line fo
   equally (3.68 vs 6.06 min) and by 28% compared with sharing them by population-based demand (5.10 min), with the
   same routes; weighted by population-based demand, it is 10% better than equal sharing and 19% worse than the
   population-based sharing (section 9.6).
-- **Letting the network pick stations** beats a fixed list: choosing among all 96 candidates reaches 12.5% more people
+- **Letting the network pick stations** beats a fixed list: choosing among all 96 candidates reaches 12.4% more people
   than the top 62 by demand. Our station score (gap) is no better than demand alone when the list is fixed in
   advance — the network-level choice is what helps, and we report that plainly.
 - Loops add little once routes must be legal on one-way streets (only a few legal loops remain).
@@ -315,10 +332,10 @@ rider model, so this row's rider numbers are indicative only.
   (17,593 vs 22,757 a day); at 80%, +7.7% people and a 36% longer riders' wait. We keep 60% as the balance; the slider
   is a single parameter.
 - **The copy limit is the strongest of the route rules:** at 50% of one bus line (both directions) the plan reaches
-  13.9% fewer people; at 90%, 4.3% more.
+  13.9% fewer people; at 90%, 4.2% more.
 
 ### 9.5 Do the routes just copy existing bus routes?
-The brief asks us to avoid routes that merely trace existing ones. We measured all 91 routes on the plan's road
+The brief asks us to avoid routes that merely trace existing ones. We measured all 90 routes on the plan's road
 network, with existing bus roads = road edges within 20 m of a GTFS shape (`python -m tsh.p4_overlap`,
 `results/p4/overlap/`, `docs/p4_overlap.md`). The plan's rule counts a GTFS line's UP and DOWN route_ids as one line
 and allows at most 70% of a route's length on that line: every route meets it (mean 50%, max 69.8%). Against a single
@@ -328,7 +345,7 @@ a constraint: capping it at 50% and rebuilding the plan leaves 37 routes on 364 
 (−79%); at 30%, 2 routes and 18,219. Only 6.3% of feeder stops are more than 400 m from an existing stop — the new
 coverage comes from 400 m circles reaching past today's ones, not from new corridors.
 
-| Share of each route's length (91 routes) | Mean | Median | IQR | Max | Cap 50%: routes removed / newly served lost (no rebuild) |
+| Share of each route's length (90 routes) | Mean | Median | IQR | Max | Cap 50%: routes removed / newly served lost (no rebuild) |
 |---|---|---|---|---|---|
 | On roads with any existing bus | 71.0% | 72.0% | 63.8–81.3% | 93.1% | 86 / −91.6% |
 | Shared with the most similar bus line, UP and DOWN together (plan rule ≤ 70%) | 49.5% | 49.8% | 39.5–61.5% | 69.8% | 44 / −39.2% |

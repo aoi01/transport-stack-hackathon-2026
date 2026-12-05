@@ -1,501 +1,501 @@
 route,bus,station_end,trips,km_driven_incl_depot,depot_km,charges,min_km_left_incl_depot,km_left_at_depot_night,range_km,within_range
-Akshardham #1,1,Akshardham,25,151.2,5.2,25,91.6,97.4,100.0,True
-Akshardham #1,2,Akshardham,27,162.9,5.2,27,91.6,97.4,100.0,True
-Akshardham #1,3,Akshardham,18,110.3,5.2,18,91.6,97.4,100.0,True
-Akshardham #1,4,Akshardham,26,157.0,5.2,26,91.6,97.4,100.0,True
-Akshardham #1,5,Akshardham,17,104.5,5.2,17,91.6,97.4,100.0,True
-Mayur Vihar-I #1,1,Mayur Vihar-I,20,221.5,5.3,20,71.1,78.5,100.0,True
-Mayur Vihar-I #1,2,Mayur Vihar-I,20,221.5,5.3,20,71.1,78.5,100.0,True
-Mayur Vihar-I #1,3,Mayur Vihar-I,19,210.7,5.3,19,71.9,79.3,100.0,True
-Mayur Vihar-I #2,1,Mayur Vihar-I,15,187.1,5.3,16,55.5,97.3,100.0,True
-Mayur Vihar-I #2,2,Mayur Vihar-I,15,187.1,5.3,15,55.5,62.9,100.0,True
-Mayur Vihar-I #2,3,Mayur Vihar-I,14,175.0,5.3,15,64.0,91.0,100.0,True
+Akshardham #1,1,Akshardham,24,145.3,5.2,24,91.6,97.4,100.0,True
+Akshardham #1,2,Akshardham,28,168.7,5.2,28,91.6,97.4,100.0,True
+Akshardham #1,3,Akshardham,25,151.2,5.2,25,91.6,97.4,100.0,True
+Akshardham #1,4,Akshardham,13,81.1,5.2,13,91.6,97.4,100.0,True
+Mayur Vihar-I #1,1,Mayur Vihar-I,19,210.7,5.3,19,71.9,79.3,100.0,True
+Mayur Vihar-I #1,2,Mayur Vihar-I,19,210.7,5.3,19,71.9,79.3,100.0,True
+Mayur Vihar-I #1,3,Mayur Vihar-I,18,199.9,5.3,18,72.7,80.1,100.0,True
+Mayur Vihar-I #2,1,Mayur Vihar-I,14,175.0,5.3,14,57.7,65.0,100.0,True
+Mayur Vihar-I #2,2,Mayur Vihar-I,11,138.7,5.3,12,68.3,93.1,100.0,True
+Mayur Vihar-I #2,3,Mayur Vihar-I,15,187.1,5.3,15,55.5,62.9,100.0,True
 Mayur Vihar-I #2,4,Mayur Vihar-I,10,126.5,5.3,11,77.3,84.6,100.0,True
-Mayur Vihar-I #2,5,Mayur Vihar-I,10,126.5,5.3,11,77.3,84.6,100.0,True
-Mayur Vihar-I #2,6,Mayur Vihar-I,10,126.5,5.3,11,77.3,84.6,100.0,True
-Mayur Vihar-I #2,7,Mayur Vihar-I,13,162.9,5.3,14,59.8,97.3,100.0,True
-Mayur Vihar-I #2,8,Mayur Vihar-I,13,162.9,5.3,14,59.8,97.3,100.0,True
-Samaypur Badli #1,1,Samaypur Badli,17,219.8,4.2,17,42.3,50.2,100.0,True
-Samaypur Badli #1,2,Samaypur Badli,17,219.8,4.2,17,42.3,50.2,100.0,True
-Samaypur Badli #1,3,Samaypur Badli,16,207.1,4.2,16,45.0,52.9,100.0,True
-Samaypur Badli #1,4,Samaypur Badli,14,181.8,4.2,14,50.3,58.2,100.0,True
-Samaypur Badli #2,1,Samaypur Badli,47,133.2,4.2,47,95.2,97.9,100.0,True
-Samaypur Badli #2,2,Samaypur Badli,40,114.0,4.2,40,95.2,97.9,100.0,True
-Dashrath Puri #1,1,Dashrath Puri,34,141.5,4.9,34,93.5,97.6,100.0,True
-Dashrath Puri #1,2,Dashrath Puri,34,141.5,4.9,34,93.5,97.6,100.0,True
-Dwarka #1,1,Dwarka,16,165.9,0.7,16,84.5,94.1,100.0,True
-Dwarka #1,2,Dwarka,14,145.2,0.7,14,85.1,94.8,100.0,True
-Dwarka #1,3,Dwarka,12,124.6,0.7,12,85.8,95.4,100.0,True
-Dwarka #1,4,Dwarka,12,124.6,0.7,12,85.8,95.4,100.0,True
-Dwarka #1,5,Dwarka,18,186.5,0.7,18,83.8,93.5,100.0,True
-Dwarka #1,6,Dwarka,18,186.5,0.7,18,83.8,93.5,100.0,True
-Dwarka #1,7,Dwarka,18,186.5,0.7,18,83.8,93.5,100.0,True
-Dwarka #1,8,Dwarka,17,176.2,0.7,17,84.1,93.8,100.0,True
-Dwarka #1,9,Dwarka,16,165.9,0.7,16,84.5,94.1,100.0,True
-Dwarka #1,10,Dwarka,16,165.9,0.7,16,84.5,94.1,100.0,True
-Dwarka #1,11,Dwarka,16,165.9,0.7,16,84.5,94.1,100.0,True
-Dwarka #2,1,Dwarka,39,198.4,0.7,39,94.6,99.7,100.0,True
-Dwarka #2,2,Dwarka,27,137.5,0.7,27,94.6,99.7,100.0,True
-Dwarka #2,3,Dwarka,34,173.0,0.7,34,94.6,99.7,100.0,True
-Dwarka #2,4,Dwarka,33,167.9,0.7,33,94.6,99.7,100.0,True
-Rithala #1,1,Rithala,16,187.1,0.9,16,63.3,72.9,100.0,True
-Rithala #1,2,Rithala,16,187.1,0.9,16,63.3,72.9,100.0,True
-Rithala #1,3,Rithala,16,187.1,0.9,16,63.3,72.9,100.0,True
-Rithala #1,4,Rithala,14,163.9,0.9,14,66.6,76.1,100.0,True
-Rithala #1,5,Rithala,14,163.9,0.9,15,66.6,99.6,100.0,True
-Rithala #1,6,Rithala,15,175.5,0.9,15,64.9,74.5,100.0,True
-Rithala #1,7,Rithala,13,152.2,0.9,14,68.2,99.6,100.0,True
-Rithala #1,8,Rithala,10,117.3,0.9,10,73.1,82.7,100.0,True
-Rithala #1,9,Rithala,10,117.3,0.9,10,73.1,82.7,100.0,True
-Rithala #1,10,Rithala,10,117.3,0.9,10,73.1,82.7,100.0,True
-Rithala #1,11,Rithala,12,140.6,0.9,13,74.8,94.6,100.0,True
-Rithala #1,12,Rithala,14,163.9,0.9,14,66.6,76.1,100.0,True
-Rithala #1,13,Rithala,12,140.6,0.9,13,69.9,99.6,100.0,True
-Rithala #2,1,Rithala,31,200.3,0.9,31,93.1,99.6,100.0,True
-Rithala #2,2,Rithala,30,193.9,0.9,30,93.1,99.6,100.0,True
-Rithala #2,3,Rithala,18,116.7,0.9,18,93.1,99.6,100.0,True
-Rithala #2,4,Rithala,26,168.2,0.9,26,93.1,99.6,100.0,True
-Rithala #2,5,Rithala,22,142.4,0.9,22,93.1,99.6,100.0,True
-Rithala #3,1,Rithala,38,147.2,0.9,38,95.7,99.6,100.0,True
-Rithala #3,2,Rithala,37,143.3,0.9,37,95.7,99.6,100.0,True
-Chhattarpur #1,1,Chhattarpur,14,135.6,13.8,14,84.4,93.1,100.0,True
-Chhattarpur #1,2,Chhattarpur,12,118.2,13.8,12,84.4,93.1,100.0,True
-Chhattarpur #1,3,Chhattarpur,14,135.6,13.8,14,84.4,93.1,100.0,True
-Chhattarpur #1,4,Chhattarpur,16,153.0,13.8,16,84.4,93.1,100.0,True
-Chhattarpur #1,5,Chhattarpur,8,83.4,13.8,8,84.4,93.1,100.0,True
-Chhattarpur #1,6,Chhattarpur,16,153.0,13.8,16,84.4,93.1,100.0,True
-Chhattarpur #1,7,Chhattarpur,15,144.3,13.8,15,84.4,93.1,100.0,True
-Chhattarpur #1,8,Chhattarpur,15,144.3,13.8,15,84.4,93.1,100.0,True
-Chhattarpur #2,1,Chhattarpur,18,194.3,13.8,18,82.6,85.7,100.0,True
-Chhattarpur #2,2,Chhattarpur,17,184.3,13.8,17,82.6,85.7,100.0,True
-Chhattarpur #2,3,Chhattarpur,13,144.1,13.8,13,82.8,85.9,100.0,True
-Chhattarpur #2,4,Chhattarpur,10,114.1,13.8,10,82.8,85.9,100.0,True
-Kalindi Kunj #1,1,Kalindi Kunj,24,194.1,9.4,24,87.6,95.3,100.0,True
-Kalindi Kunj #1,2,Kalindi Kunj,20,163.3,9.4,20,87.6,95.3,100.0,True
-Kalindi Kunj #1,3,Kalindi Kunj,20,163.3,9.4,20,87.6,95.3,100.0,True
+Mayur Vihar-I #2,5,Mayur Vihar-I,8,102.3,5.3,9,78.9,88.9,100.0,True
+Mayur Vihar-I #2,6,Mayur Vihar-I,8,102.3,5.3,9,78.9,88.9,100.0,True
+Mayur Vihar-I #2,7,Mayur Vihar-I,12,150.8,5.3,13,61.9,97.3,100.0,True
+Mayur Vihar-I #2,8,Mayur Vihar-I,13,162.9,5.3,13,59.8,67.1,100.0,True
+Samaypur Badli #1,1,Samaypur Badli,36,103.0,4.2,36,95.2,97.9,100.0,True
+Samaypur Badli #1,2,Samaypur Badli,35,100.3,4.2,35,95.2,97.9,100.0,True
+Dashrath Puri #1,1,Dashrath Puri,30,125.4,4.9,30,93.5,97.6,100.0,True
+Dashrath Puri #1,2,Dashrath Puri,29,121.4,4.9,29,93.5,97.6,100.0,True
+Dwarka #1,1,Dwarka,28,142.6,0.7,28,94.6,99.7,100.0,True
+Dwarka #1,2,Dwarka,28,142.6,0.7,28,94.6,99.7,100.0,True
+Dwarka #1,3,Dwarka,23,117.3,0.7,23,94.6,99.7,100.0,True
+Dwarka #1,4,Dwarka,14,71.6,0.7,14,94.6,99.7,100.0,True
+Rithala #1,1,Rithala,15,175.5,0.9,15,64.9,74.5,100.0,True
+Rithala #1,2,Rithala,15,175.5,0.9,15,64.9,74.5,100.0,True
+Rithala #1,3,Rithala,11,128.9,0.9,12,79.7,91.4,100.0,True
+Rithala #1,4,Rithala,11,128.9,0.9,12,79.7,91.4,100.0,True
+Rithala #1,5,Rithala,12,140.6,0.9,13,69.9,99.6,100.0,True
+Rithala #1,6,Rithala,12,140.6,0.9,13,69.9,99.6,100.0,True
+Rithala #1,7,Rithala,9,105.7,0.9,9,74.8,84.3,100.0,True
+Rithala #1,8,Rithala,9,105.7,0.9,9,74.8,84.3,100.0,True
+Rithala #1,9,Rithala,13,152.2,0.9,13,68.2,77.8,100.0,True
+Rithala #1,10,Rithala,13,152.2,0.9,13,68.2,77.8,100.0,True
+Rithala #1,11,Rithala,13,152.2,0.9,13,68.2,77.8,100.0,True
+Rithala #1,12,Rithala,12,140.6,0.9,12,69.9,79.4,100.0,True
+Rithala #1,13,Rithala,12,140.6,0.9,12,69.9,79.4,100.0,True
+Rithala #1,14,Rithala,11,128.9,0.9,12,71.5,99.6,100.0,True
+Rithala #1,15,Rithala,11,128.9,0.9,12,71.5,99.6,100.0,True
+Rithala #2,1,Rithala,19,123.1,0.9,19,93.1,99.6,100.0,True
+Rithala #2,2,Rithala,22,142.4,0.9,22,93.1,99.6,100.0,True
+Rithala #2,3,Rithala,22,142.4,0.9,22,93.1,99.6,100.0,True
+Rithala #2,4,Rithala,19,123.1,0.9,19,93.1,99.6,100.0,True
+Rithala #2,5,Rithala,21,136.0,0.9,21,93.1,99.6,100.0,True
+Rithala #3,1,Rithala,32,124.1,0.9,32,95.7,99.6,100.0,True
+Rithala #3,2,Rithala,32,124.1,0.9,32,95.7,99.6,100.0,True
+Chhattarpur #1,1,Chhattarpur,13,126.9,13.8,13,84.4,93.1,100.0,True
+Chhattarpur #1,2,Chhattarpur,13,126.9,13.8,13,84.4,93.1,100.0,True
+Chhattarpur #1,3,Chhattarpur,17,161.7,13.8,17,84.4,93.1,100.0,True
+Chhattarpur #1,4,Chhattarpur,17,161.7,13.8,17,84.4,93.1,100.0,True
+Chhattarpur #1,5,Chhattarpur,13,126.9,13.8,13,84.4,93.1,100.0,True
+Chhattarpur #1,6,Chhattarpur,10,100.8,13.8,10,84.4,93.1,100.0,True
+Chhattarpur #1,7,Chhattarpur,8,83.4,13.8,8,84.4,93.1,100.0,True
+Chhattarpur #1,8,Chhattarpur,12,118.2,13.8,12,84.4,93.1,100.0,True
+Chhattarpur #1,9,Chhattarpur,14,135.6,13.8,14,84.4,93.1,100.0,True
+Chhattarpur #2,1,Chhattarpur,17,184.3,13.8,17,82.6,85.7,100.0,True
+Chhattarpur #2,2,Chhattarpur,16,174.2,13.8,16,82.7,85.8,100.0,True
+Chhattarpur #2,3,Chhattarpur,12,134.1,13.8,12,82.8,85.9,100.0,True
+Chhattarpur #2,4,Chhattarpur,14,154.2,13.8,14,82.7,85.8,100.0,True
+Kalindi Kunj #1,1,Kalindi Kunj,13,109.5,9.4,13,87.6,95.3,100.0,True
+Kalindi Kunj #1,2,Kalindi Kunj,13,109.5,9.4,13,87.6,95.3,100.0,True
+Kalindi Kunj #1,3,Kalindi Kunj,16,132.6,9.4,16,87.6,95.3,100.0,True
 Kalindi Kunj #1,4,Kalindi Kunj,11,94.1,9.4,11,87.6,95.3,100.0,True
 Kalindi Kunj #1,5,Kalindi Kunj,13,109.5,9.4,13,87.6,95.3,100.0,True
-Kalindi Kunj #1,6,Kalindi Kunj,17,140.2,9.4,17,87.6,95.3,100.0,True
-Kalindi Kunj #1,7,Kalindi Kunj,12,101.8,9.4,12,87.6,95.3,100.0,True
-Kalindi Kunj #1,8,Kalindi Kunj,12,101.8,9.4,12,87.6,95.3,100.0,True
-Kalindi Kunj #1,9,Kalindi Kunj,12,101.8,9.4,12,87.6,95.3,100.0,True
-Kalindi Kunj #2,1,Kalindi Kunj,20,213.7,9.4,20,81.0,86.3,100.0,True
+Kalindi Kunj #1,6,Kalindi Kunj,9,78.7,9.4,9,87.6,95.3,100.0,True
+Kalindi Kunj #1,7,Kalindi Kunj,9,78.7,9.4,9,87.6,95.3,100.0,True
+Kalindi Kunj #1,8,Kalindi Kunj,13,109.5,9.4,13,87.6,95.3,100.0,True
+Kalindi Kunj #1,9,Kalindi Kunj,13,109.5,9.4,13,87.6,95.3,100.0,True
+Kalindi Kunj #1,10,Kalindi Kunj,12,101.8,9.4,12,87.6,95.3,100.0,True
+Kalindi Kunj #2,1,Kalindi Kunj,18,193.3,9.4,18,81.4,86.7,100.0,True
 Kalindi Kunj #2,2,Kalindi Kunj,17,183.1,9.4,17,81.6,86.9,100.0,True
-Kalindi Kunj #2,3,Kalindi Kunj,16,172.9,9.4,16,81.8,87.1,100.0,True
-Kalindi Kunj #2,4,Kalindi Kunj,11,121.8,9.4,11,82.9,88.2,100.0,True
-Karol Bagh #1,1,Karol Bagh,39,126.8,8.8,39,92.6,95.6,100.0,True
-Karol Bagh #1,2,Karol Bagh,33,108.6,8.8,33,92.6,95.6,100.0,True
-Shahdara #1,1,Shahdara,12,151.9,8.0,13,74.1,84.1,100.0,True
-Shahdara #1,2,Shahdara,11,139.9,8.0,12,74.1,86.1,100.0,True
-Shahdara #1,3,Shahdara,10,127.9,8.0,11,74.1,88.0,100.0,True
-Shahdara #1,4,Shahdara,13,163.9,8.0,13,60.2,66.1,100.0,True
-Shahdara #1,5,Shahdara,14,175.8,8.0,14,58.2,64.2,100.0,True
-Shahdara #1,6,Shahdara,13,163.9,8.0,13,60.2,66.1,100.0,True
-Shahdara #1,7,Shahdara,9,115.9,8.0,10,76.1,88.0,100.0,True
-Shahdara #1,8,Shahdara,13,163.9,8.0,13,60.2,66.1,100.0,True
-Shahdara #1,9,Shahdara,13,163.9,8.0,13,60.2,66.1,100.0,True
-Shahdara #1,10,Shahdara,13,163.9,8.0,13,60.2,66.1,100.0,True
-Shahdara #1,11,Shahdara,13,163.9,8.0,13,60.2,66.1,100.0,True
-Shahdara #1,12,Shahdara,13,163.9,8.0,13,60.2,66.1,100.0,True
-Shahdara #1,13,Shahdara,10,127.9,8.0,11,70.1,92.0,100.0,True
-Shahdara #1,14,Shahdara,11,139.9,8.0,12,64.1,96.0,100.0,True
-Subash Nagar #1,1,Subash Nagar,33,148.3,4.3,33,93.5,97.8,100.0,True
-Subash Nagar #1,2,Subash Nagar,32,144.0,4.3,32,93.5,97.8,100.0,True
-Uttam Nagar West #1,1,Uttam Nagar West,10,143.8,7.1,12,71.6,89.1,100.0,True
-Uttam Nagar West #1,2,Uttam Nagar West,11,157.5,7.1,12,46.0,96.4,100.0,True
+Kalindi Kunj #2,3,Kalindi Kunj,15,162.7,9.4,15,82.0,87.3,100.0,True
+Kalindi Kunj #2,4,Kalindi Kunj,10,111.6,9.4,10,83.1,88.4,100.0,True
+Subash Nagar #1,1,Subash Nagar,29,130.9,4.3,29,93.5,97.8,100.0,True
+Subash Nagar #1,2,Subash Nagar,29,130.9,4.3,29,93.5,97.8,100.0,True
+Uttam Nagar West #1,1,Uttam Nagar West,13,184.9,7.1,13,38.7,45.1,100.0,True
+Uttam Nagar West #1,2,Uttam Nagar West,10,143.8,7.1,11,68.1,78.1,100.0,True
 Uttam Nagar West #1,3,Uttam Nagar West,12,171.2,7.1,12,42.4,48.8,100.0,True
-Uttam Nagar West #1,4,Uttam Nagar West,11,157.5,7.1,11,46.0,52.5,100.0,True
-Uttam Nagar West #1,5,Uttam Nagar West,11,157.5,7.1,11,46.0,52.5,100.0,True
+Uttam Nagar West #1,4,Uttam Nagar West,10,143.8,7.1,11,49.7,96.4,100.0,True
+Uttam Nagar West #1,5,Uttam Nagar West,10,143.8,7.1,10,49.7,56.2,100.0,True
 Uttam Nagar West #1,6,Uttam Nagar West,8,116.5,7.1,9,71.6,78.1,100.0,True
-Uttam Nagar West #1,7,Uttam Nagar West,8,116.5,7.1,9,71.6,78.1,100.0,True
-New Delhi #1,1,New Delhi,10,121.5,7.7,11,77.8,90.6,100.0,True
-New Delhi #1,2,New Delhi,14,167.1,7.7,14,66.7,72.9,100.0,True
-New Delhi #1,3,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-New Delhi #1,4,New Delhi,11,132.9,7.7,12,70.9,96.2,100.0,True
-New Delhi #1,5,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-New Delhi #1,6,New Delhi,13,155.7,7.7,13,68.1,74.3,100.0,True
-New Delhi #1,7,New Delhi,13,155.7,7.7,13,68.1,74.3,100.0,True
-New Delhi #1,8,New Delhi,12,144.3,7.7,13,69.5,96.2,100.0,True
-New Delhi #1,9,New Delhi,10,121.5,7.7,11,79.2,89.2,100.0,True
-New Delhi #1,10,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-New Delhi #1,11,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-New Delhi #1,12,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-New Delhi #1,13,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-New Delhi #1,14,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-New Delhi #1,15,New Delhi,12,144.3,7.7,12,69.5,75.7,100.0,True
-Hauz Khas #1,1,Hauz Khas,10,122.6,9.8,11,77.4,90.0,100.0,True
-Hauz Khas #1,2,Hauz Khas,13,156.5,9.8,13,68.4,73.5,100.0,True
-Hauz Khas #1,3,Hauz Khas,12,145.2,9.8,13,69.7,95.1,100.0,True
-Hauz Khas #1,4,Hauz Khas,9,111.3,9.8,10,80.0,88.7,100.0,True
-Hauz Khas #1,5,Hauz Khas,13,156.5,9.8,13,68.4,73.5,100.0,True
-Hauz Khas #1,6,Hauz Khas,10,122.6,9.8,11,74.8,92.5,100.0,True
-Nawada #1,1,Nawada,14,179.5,5.7,14,53.3,60.5,100.0,True
-Nawada #1,2,Nawada,13,167.1,5.7,14,65.8,73.0,100.0,True
-Nawada #1,3,Nawada,9,117.4,5.7,10,75.1,87.5,100.0,True
-Nawada #1,4,Nawada,10,129.9,5.7,11,75.1,85.1,100.0,True
-Nawada #1,5,Nawada,12,154.7,5.7,12,58.1,65.3,100.0,True
-Nawada #1,6,Nawada,10,129.9,5.7,11,67.8,92.3,100.0,True
-Nawada #1,7,Nawada,12,154.7,5.7,12,58.1,65.3,100.0,True
-Nawada #1,8,Nawada,12,154.7,5.7,12,58.1,65.3,100.0,True
-Nawada #1,9,Nawada,8,105.0,5.7,9,77.9,85.1,100.0,True
-Saket #1,1,Saket,17,122.3,7.5,17,89.5,96.2,100.0,True
-Saket #1,2,Saket,20,142.6,7.5,20,89.5,96.2,100.0,True
-Saket #1,3,Saket,15,108.8,7.5,15,89.5,96.2,100.0,True
-Saket #1,4,Saket,16,115.6,7.5,16,89.5,96.2,100.0,True
-Saket #1,5,Saket,12,88.5,7.5,12,89.5,96.2,100.0,True
-Saket #1,6,Saket,16,115.6,7.5,16,89.5,96.2,100.0,True
-Saket #1,7,Saket,16,115.6,7.5,16,89.5,96.2,100.0,True
-Saket #1,8,Saket,18,129.1,7.5,18,89.5,96.2,100.0,True
-Saket #1,9,Saket,18,129.1,7.5,18,89.5,96.2,100.0,True
-Saket #1,10,Saket,11,81.8,7.5,11,89.5,96.2,100.0,True
-Saket #2,1,Saket,46,111.0,7.5,46,94.0,96.2,100.0,True
-Saket #2,2,Saket,39,95.2,7.5,39,94.0,96.2,100.0,True
-Malviya Nagar #1,1,Malviya Nagar,29,147.0,6.9,29,91.7,96.6,100.0,True
-Malviya Nagar #1,2,Malviya Nagar,29,147.0,6.9,29,91.7,96.6,100.0,True
-Dwarka Mor #1,1,Dwarka Mor,15,192.2,2.7,15,49.1,57.8,100.0,True
-Dwarka Mor #1,2,Dwarka Mor,15,192.2,2.7,15,49.1,57.8,100.0,True
+Uttam Nagar West #2,1,Uttam Nagar West,19,171.1,7.1,19,87.8,96.4,100.0,True
+Uttam Nagar West #2,2,Uttam Nagar West,19,171.1,7.1,19,87.8,96.4,100.0,True
+Uttam Nagar West #2,3,Uttam Nagar West,16,145.2,7.1,16,87.8,96.4,100.0,True
+Nawada #1,1,Nawada,12,154.7,5.7,12,58.1,65.3,100.0,True
+Nawada #1,2,Nawada,10,129.9,5.7,11,67.8,92.3,100.0,True
+Nawada #1,3,Nawada,10,129.9,5.7,11,63.0,97.2,100.0,True
+Nawada #1,4,Nawada,11,142.3,5.7,11,60.5,67.7,100.0,True
+Nawada #1,5,Nawada,10,129.9,5.7,10,63.0,70.1,100.0,True
+Nawada #1,6,Nawada,7,92.6,5.7,8,79.9,87.5,100.0,True
+Nawada #1,7,Nawada,7,92.6,5.7,8,79.9,87.5,100.0,True
+Nawada #1,8,Nawada,7,92.6,5.7,8,79.9,87.5,100.0,True
+Nawada #1,9,Nawada,10,129.9,5.7,10,63.0,70.1,100.0,True
+Nawada #1,10,Nawada,10,129.9,5.7,10,63.0,70.1,100.0,True
+Saket #1,1,Saket,46,111.0,7.5,46,94.0,96.2,100.0,True
+Saket #1,2,Saket,39,95.2,7.5,39,94.0,96.2,100.0,True
+Malviya Nagar #1,1,Malviya Nagar,17,150.7,6.9,17,88.1,96.6,100.0,True
+Malviya Nagar #1,2,Malviya Nagar,19,167.6,6.9,19,88.1,96.6,100.0,True
+Malviya Nagar #1,3,Malviya Nagar,16,142.2,6.9,16,88.1,96.6,100.0,True
+Malviya Nagar #1,4,Malviya Nagar,17,150.7,6.9,17,88.1,96.6,100.0,True
+Malviya Nagar #1,5,Malviya Nagar,16,142.2,6.9,16,88.1,96.6,100.0,True
+Malviya Nagar #1,6,Malviya Nagar,16,142.2,6.9,16,88.1,96.6,100.0,True
+Malviya Nagar #1,7,Malviya Nagar,14,125.3,6.9,14,88.1,96.6,100.0,True
+Malviya Nagar #1,8,Malviya Nagar,16,142.2,6.9,16,88.1,96.6,100.0,True
+Malviya Nagar #1,9,Malviya Nagar,9,83.0,6.9,9,88.1,96.6,100.0,True
+Malviya Nagar #1,10,Malviya Nagar,9,83.0,6.9,9,88.1,96.6,100.0,True
+Malviya Nagar #1,11,Malviya Nagar,9,83.0,6.9,9,88.1,96.6,100.0,True
+Malviya Nagar #2,1,Malviya Nagar,30,151.8,6.9,30,91.7,96.6,100.0,True
+Malviya Nagar #2,2,Malviya Nagar,29,147.0,6.9,29,91.7,96.6,100.0,True
+Dwarka Mor #1,1,Dwarka Mor,14,179.6,2.7,14,51.8,60.4,100.0,True
+Dwarka Mor #1,2,Dwarka Mor,14,179.6,2.7,14,51.8,60.4,100.0,True
 Dwarka Mor #1,3,Dwarka Mor,14,179.6,2.7,14,51.8,60.4,100.0,True
-Dwarka Mor #1,4,Dwarka Mor,13,166.9,2.7,13,54.4,63.1,100.0,True
-Rohini West #1,1,Rohini West,17,164.9,0.5,17,90.1,99.8,100.0,True
-Rohini West #1,2,Rohini West,19,184.3,0.5,19,90.1,99.8,100.0,True
-Rohini West #1,3,Rohini West,17,164.9,0.5,17,90.1,99.8,100.0,True
+Dwarka Mor #1,4,Dwarka Mor,12,154.3,2.7,12,57.0,65.7,100.0,True
+Dwarka Mor #2,1,Dwarka Mor,12,133.5,2.7,13,79.6,96.9,100.0,True
+Dwarka Mor #2,2,Dwarka Mor,12,133.5,2.7,12,77.8,86.5,100.0,True
+Dwarka Mor #2,3,Dwarka Mor,12,133.5,2.7,13,77.8,98.7,100.0,True
+Dwarka Mor #2,4,Dwarka Mor,9,100.8,2.7,9,80.5,89.2,100.0,True
+Dwarka Mor #2,5,Dwarka Mor,10,111.7,2.7,10,79.6,88.3,100.0,True
+Dwarka Mor #2,6,Dwarka Mor,10,111.7,2.7,10,79.6,88.3,100.0,True
+Dwarka Mor #2,7,Dwarka Mor,10,111.7,2.7,10,79.6,88.3,100.0,True
+Dwarka Mor #2,8,Dwarka Mor,12,133.5,2.7,12,77.8,86.5,100.0,True
+Dwarka Mor #2,9,Dwarka Mor,12,133.5,2.7,12,77.8,86.5,100.0,True
+Dwarka Mor #2,10,Dwarka Mor,12,133.5,2.7,12,77.8,86.5,100.0,True
+Dwarka Mor #2,11,Dwarka Mor,11,122.6,2.7,11,78.7,87.4,100.0,True
+Dwarka Mor #2,12,Dwarka Mor,11,122.6,2.7,11,78.7,87.4,100.0,True
+Dwarka Mor #2,13,Dwarka Mor,11,122.6,2.7,11,78.7,87.4,100.0,True
+Dwarka Mor #2,14,Dwarka Mor,11,122.6,2.7,11,78.7,87.4,100.0,True
+Rohini West #1,1,Rohini West,15,145.6,0.5,15,90.1,99.8,100.0,True
+Rohini West #1,2,Rohini West,15,145.6,0.5,15,90.1,99.8,100.0,True
+Rohini West #1,3,Rohini West,13,126.2,0.5,13,90.1,99.8,100.0,True
 Rohini West #1,4,Rohini West,12,116.6,0.5,12,90.1,99.8,100.0,True
-Rohini West #1,5,Rohini West,16,155.2,0.5,16,90.1,99.8,100.0,True
-Rohini West #1,6,Rohini West,16,155.2,0.5,16,90.1,99.8,100.0,True
-Rohini West #1,7,Rohini West,16,155.2,0.5,16,90.1,99.8,100.0,True
-Rohini West #1,8,Rohini West,13,126.2,0.5,13,90.1,99.8,100.0,True
-Rohini West #1,9,Rohini West,9,87.5,0.5,9,90.1,99.8,100.0,True
-Rohini West #1,10,Rohini West,11,106.9,0.5,11,90.1,99.8,100.0,True
-Rohini West #1,11,Rohini West,16,155.2,0.5,16,90.1,99.8,100.0,True
+Rohini West #1,5,Rohini West,12,116.6,0.5,12,90.1,99.8,100.0,True
+Rohini West #1,6,Rohini West,14,135.9,0.5,14,90.1,99.8,100.0,True
+Rohini West #1,7,Rohini West,12,116.6,0.5,12,90.1,99.8,100.0,True
+Rohini West #1,8,Rohini West,10,97.2,0.5,10,90.1,99.8,100.0,True
+Rohini West #1,9,Rohini West,10,97.2,0.5,10,90.1,99.8,100.0,True
+Rohini West #1,10,Rohini West,13,126.2,0.5,13,90.1,99.8,100.0,True
+Rohini West #1,11,Rohini West,13,126.2,0.5,13,90.1,99.8,100.0,True
+Rohini West #1,12,Rohini West,13,126.2,0.5,13,90.1,99.8,100.0,True
+Rohini West #1,13,Rohini West,13,126.2,0.5,13,90.1,99.8,100.0,True
 Rohini West #2,1,Rohini West,16,191.0,0.5,16,59.2,69.0,100.0,True
-Rohini West #2,2,Rohini West,14,167.2,0.5,14,63.0,72.8,100.0,True
-Rohini West #2,3,Rohini West,14,167.2,0.5,15,63.0,99.8,100.0,True
-Rohini West #2,4,Rohini West,14,167.2,0.5,14,63.0,72.8,100.0,True
-Rohini West #3,1,Rohini West,20,124.8,0.5,20,93.5,99.8,100.0,True
-Rohini West #3,2,Rohini West,26,162.1,0.5,26,93.5,99.8,100.0,True
-Rohini West #3,3,Rohini West,16,99.9,0.5,16,93.5,99.8,100.0,True
-Rohini West #3,4,Rohini West,15,93.7,0.5,15,93.5,99.8,100.0,True
-Rohini West #3,5,Rohini West,22,137.2,0.5,22,93.5,99.8,100.0,True
-Rohini West #3,6,Rohini West,19,118.6,0.5,19,93.5,99.8,100.0,True
-Rajiv Chowk #1,1,Rajiv Chowk,30,147.1,8.2,30,91.3,95.9,100.0,True
-Rajiv Chowk #1,2,Rajiv Chowk,30,147.1,8.2,30,91.3,95.9,100.0,True
-Dwarka Sector - 21 #1,1,Dwarka Sector - 21,18,226.9,1.0,18,43.6,53.1,100.0,True
-Dwarka Sector - 21 #1,2,Dwarka Sector - 21,14,176.7,1.0,15,53.8,99.5,100.0,True
-Dwarka Sector - 21 #1,3,Dwarka Sector - 21,13,164.2,1.0,14,72.2,81.6,100.0,True
-Dwarka Sector - 21 #1,4,Dwarka Sector - 21,16,201.8,1.0,16,48.7,58.2,100.0,True
-Dwarka Sector - 21 #2,1,Dwarka Sector - 21,20,238.6,1.0,20,51.9,61.4,100.0,True
+Rohini West #2,2,Rohini West,13,155.3,0.5,13,64.9,74.7,100.0,True
+Rohini West #2,3,Rohini West,15,179.1,0.5,15,61.1,70.9,100.0,True
+Rohini West #2,4,Rohini West,13,155.3,0.5,13,64.9,74.7,100.0,True
+Rajiv Chowk #1,1,Rajiv Chowk,11,126.3,8.2,11,77.9,83.7,100.0,True
+Rajiv Chowk #1,2,Rajiv Chowk,9,104.8,8.2,10,79.3,95.9,100.0,True
+Rajiv Chowk #1,3,Rajiv Chowk,9,104.8,8.2,10,79.3,95.9,100.0,True
+Rajiv Chowk #1,4,Rajiv Chowk,11,126.3,8.2,11,77.9,83.7,100.0,True
+Rajiv Chowk #1,5,Rajiv Chowk,10,115.5,8.2,10,78.6,84.5,100.0,True
+Rajiv Chowk #1,6,Rajiv Chowk,10,115.5,8.2,10,78.6,84.5,100.0,True
+Rajiv Chowk #1,7,Rajiv Chowk,8,94.1,8.2,8,80.0,85.9,100.0,True
+Rajiv Chowk #1,8,Rajiv Chowk,8,94.1,8.2,8,80.0,85.9,100.0,True
+Rajiv Chowk #1,9,Rajiv Chowk,9,104.8,8.2,10,79.3,95.9,100.0,True
+Rajiv Chowk #1,10,Rajiv Chowk,10,115.5,8.2,10,78.6,84.5,100.0,True
+Rajiv Chowk #1,11,Rajiv Chowk,7,83.3,8.2,7,80.8,86.7,100.0,True
+Dwarka Sector - 21 #1,1,Dwarka Sector - 21,15,189.2,1.0,16,69.6,79.1,100.0,True
+Dwarka Sector - 21 #1,2,Dwarka Sector - 21,18,226.9,1.0,19,43.6,99.5,100.0,True
+Dwarka Sector - 21 #1,3,Dwarka Sector - 21,18,226.9,1.0,19,43.6,99.5,100.0,True
+Dwarka Sector - 21 #1,4,Dwarka Sector - 21,14,176.7,1.0,15,61.5,91.8,100.0,True
+Dwarka Sector - 21 #1,5,Dwarka Sector - 21,12,151.6,1.0,13,69.6,79.1,100.0,True
+Dwarka Sector - 21 #2,1,Dwarka Sector - 21,19,226.8,1.0,19,53.8,63.2,100.0,True
 Dwarka Sector - 21 #2,2,Dwarka Sector - 21,19,226.8,1.0,19,53.8,63.2,100.0,True
-Dwarka Sector - 21 #2,3,Dwarka Sector - 21,19,226.8,1.0,19,53.8,63.2,100.0,True
-Dwarka Sector - 21 #3,1,Dwarka Sector - 21,13,175.8,1.0,13,44.7,54.2,100.0,True
-Dwarka Sector - 21 #3,2,Dwarka Sector - 21,13,175.8,1.0,13,44.7,54.2,100.0,True
+Dwarka Sector - 21 #2,3,Dwarka Sector - 21,18,214.9,1.0,18,55.7,65.1,100.0,True
+Dwarka Sector - 21 #3,1,Dwarka Sector - 21,18,243.1,1.0,18,27.5,36.9,100.0,True
+Dwarka Sector - 21 #3,2,Dwarka Sector - 21,18,243.1,1.0,18,27.5,36.9,100.0,True
 Dwarka Sector - 21 #3,3,Dwarka Sector - 21,16,216.2,1.0,16,34.4,43.8,100.0,True
-Dwarka Sector - 21 #3,4,Dwarka Sector - 21,14,189.3,1.0,14,41.2,50.7,100.0,True
-Dwarka Sector - 21 #3,5,Dwarka Sector - 21,16,216.2,1.0,16,34.4,43.8,100.0,True
-Dwarka Sector - 21 #3,6,Dwarka Sector - 21,10,135.5,1.0,10,55.0,64.5,100.0,True
-Dwarka Sector - 21 #3,7,Dwarka Sector - 21,10,135.5,1.0,10,55.0,64.5,100.0,True
-Dwarka Sector - 21 #3,8,Dwarka Sector - 21,10,135.5,1.0,10,55.0,64.5,100.0,True
-Dwarka Sector - 21 #3,9,Dwarka Sector - 21,10,135.5,1.0,10,55.0,64.5,100.0,True
+Dwarka Sector - 21 #3,4,Dwarka Sector - 21,16,216.2,1.0,16,34.4,43.8,100.0,True
+Dwarka Sector - 21 #3,5,Dwarka Sector - 21,17,229.6,1.0,17,30.9,40.4,100.0,True
+Dwarka Sector - 21 #3,6,Dwarka Sector - 21,9,122.0,1.0,9,58.5,68.0,100.0,True
+Dwarka Sector - 21 #3,7,Dwarka Sector - 21,9,122.0,1.0,9,58.5,68.0,100.0,True
+Dwarka Sector - 21 #3,8,Dwarka Sector - 21,9,122.0,1.0,9,58.5,68.0,100.0,True
+Dwarka Sector - 21 #3,9,Dwarka Sector - 21,11,148.9,1.0,11,51.6,61.1,100.0,True
 Dwarka Sector - 21 #3,10,Dwarka Sector - 21,13,175.8,1.0,13,44.7,54.2,100.0,True
-Rajouri Garden #1,1,Rajouri Garden,20,172.9,4.1,20,89.5,98.0,100.0,True
-Rajouri Garden #1,2,Rajouri Garden,20,172.9,4.1,20,89.5,98.0,100.0,True
-Rajouri Garden #1,3,Rajouri Garden,17,147.6,4.1,17,89.5,98.0,100.0,True
-Rohini Sector 18-19 #1,1,Rohini Sector 18-19,16,212.0,1.9,16,39.0,48.0,100.0,True
-Rohini Sector 18-19 #1,2,Rohini Sector 18-19,13,172.6,1.9,14,58.7,67.8,100.0,True
-Rohini Sector 18-19 #1,3,Rohini Sector 18-19,15,198.8,1.9,15,42.1,51.2,100.0,True
-Rohini Sector 18-19 #1,4,Rohini Sector 18-19,13,172.6,1.9,13,48.4,57.4,100.0,True
-Rohini Sector 18-19 #2,1,Rohini Sector 18-19,28,172.2,1.9,28,93.0,99.0,100.0,True
-Rohini Sector 18-19 #2,2,Rohini Sector 18-19,23,141.8,1.9,23,93.0,99.0,100.0,True
-Rohini Sector 18-19 #2,3,Rohini Sector 18-19,17,105.3,1.9,17,93.0,99.0,100.0,True
-Rohini Sector 18-19 #2,4,Rohini Sector 18-19,19,117.5,1.9,19,93.0,99.0,100.0,True
-Rohini Sector 18-19 #2,5,Rohini Sector 18-19,23,141.8,1.9,23,93.0,99.0,100.0,True
-Rohini Sector 18-19 #2,6,Rohini Sector 18-19,16,99.2,1.9,16,93.0,99.0,100.0,True
-Rohini Sector 18-19 #2,7,Rohini Sector 18-19,20,123.6,1.9,20,93.0,99.0,100.0,True
-Lal Quila #1,1,Lal Quila,15,163.4,5.8,15,79.5,86.6,100.0,True
-Lal Quila #1,2,Lal Quila,15,163.4,5.8,15,79.5,86.6,100.0,True
-Lal Quila #1,3,Lal Quila,15,163.4,5.8,15,79.5,86.6,100.0,True
-Lal Quila #1,4,Lal Quila,13,142.4,5.8,13,80.5,87.6,100.0,True
-Lal Quila #2,1,Lal Quila,30,138.7,5.8,30,92.7,97.1,100.0,True
-Lal Quila #2,2,Lal Quila,29,134.3,5.8,29,92.7,97.1,100.0,True
-Uttam Nagar East #1,1,Uttam Nagar East,20,180.2,7.7,20,87.5,96.2,100.0,True
-Uttam Nagar East #1,2,Uttam Nagar East,19,171.6,7.7,19,87.5,96.2,100.0,True
-Uttam Nagar East #1,3,Uttam Nagar East,16,145.7,7.7,16,87.5,96.2,100.0,True
-Govind Puri #1,1,Govind Puri,13,141.2,1.5,13,79.6,88.8,100.0,True
-Govind Puri #1,2,Govind Puri,15,162.7,1.5,15,78.1,87.3,100.0,True
-Govind Puri #1,3,Govind Puri,13,141.2,1.5,13,79.6,88.8,100.0,True
-Govind Puri #1,4,Govind Puri,8,87.5,1.5,8,83.3,92.5,100.0,True
-Govind Puri #1,5,Govind Puri,13,141.2,1.5,13,79.6,88.8,100.0,True
-Govind Puri #2,1,Govind Puri,11,125.3,1.5,12,75.5,99.2,100.0,True
-Govind Puri #2,2,Govind Puri,11,125.3,1.5,12,75.5,99.2,100.0,True
-Govind Puri #2,3,Govind Puri,12,136.5,1.5,12,74.2,83.5,100.0,True
-Govind Puri #2,4,Govind Puri,11,125.3,1.5,12,75.5,99.2,100.0,True
-Govind Puri #2,5,Govind Puri,10,114.0,1.5,11,79.2,96.7,100.0,True
-Govind Puri #2,6,Govind Puri,10,114.0,1.5,11,79.2,96.7,100.0,True
-Govind Puri #2,7,Govind Puri,10,114.0,1.5,11,76.7,99.2,100.0,True
-Govind Puri #2,8,Govind Puri,10,114.0,1.5,11,76.7,99.2,100.0,True
-Govind Puri #2,9,Govind Puri,10,114.0,1.5,11,76.7,99.2,100.0,True
+Dwarka Sector - 21 #3,11,Dwarka Sector - 21,16,216.2,1.0,16,34.4,43.8,100.0,True
+Rajouri Garden #1,1,Rajouri Garden,19,174.4,4.1,19,89.0,98.0,100.0,True
+Rajouri Garden #1,2,Rajouri Garden,19,174.4,4.1,19,89.0,98.0,100.0,True
+Rajouri Garden #1,3,Rajouri Garden,16,147.5,4.1,16,89.0,98.0,100.0,True
+Rajouri Garden #2,1,Rajouri Garden,20,172.9,4.1,20,89.5,98.0,100.0,True
+Rajouri Garden #2,2,Rajouri Garden,19,164.5,4.1,19,89.5,98.0,100.0,True
+Rajouri Garden #2,3,Rajouri Garden,16,139.2,4.1,16,89.5,98.0,100.0,True
+Rohini Sector 18-19 #1,1,Rohini Sector 18-19,27,166.2,1.9,27,93.0,99.0,100.0,True
+Rohini Sector 18-19 #1,2,Rohini Sector 18-19,18,111.4,1.9,18,93.0,99.0,100.0,True
+Rohini Sector 18-19 #1,3,Rohini Sector 18-19,19,117.5,1.9,19,93.0,99.0,100.0,True
+Rohini Sector 18-19 #1,4,Rohini Sector 18-19,19,117.5,1.9,19,93.0,99.0,100.0,True
+Rohini Sector 18-19 #1,5,Rohini Sector 18-19,22,135.7,1.9,22,93.0,99.0,100.0,True
+Rohini Sector 18-19 #1,6,Rohini Sector 18-19,12,74.9,1.9,12,93.0,99.0,100.0,True
+Rohini Sector 18-19 #1,7,Rohini Sector 18-19,19,117.5,1.9,19,93.0,99.0,100.0,True
+Rohini Sector 18-19 #1,8,Rohini Sector 18-19,21,129.7,1.9,21,93.0,99.0,100.0,True
+Rohini Sector 18-19 #2,1,Rohini Sector 18-19,27,199.7,1.9,27,91.7,99.0,100.0,True
+Rohini Sector 18-19 #2,2,Rohini Sector 18-19,26,192.4,1.9,26,91.7,99.0,100.0,True
+Govind Puri #1,1,Govind Puri,15,162.7,1.5,16,78.1,99.2,100.0,True
+Govind Puri #1,2,Govind Puri,16,173.4,1.5,16,77.4,86.6,100.0,True
+Govind Puri #1,3,Govind Puri,12,130.4,1.5,12,80.3,89.6,100.0,True
+Govind Puri #1,4,Govind Puri,12,130.4,1.5,12,80.3,89.6,100.0,True
+Govind Puri #1,5,Govind Puri,10,108.9,1.5,10,81.8,91.1,100.0,True
+Govind Puri #2,1,Govind Puri,10,114.0,1.5,10,76.7,86.0,100.0,True
+Govind Puri #2,2,Govind Puri,10,114.0,1.5,10,76.7,86.0,100.0,True
+Govind Puri #2,3,Govind Puri,11,125.3,1.5,11,75.5,84.7,100.0,True
+Govind Puri #2,4,Govind Puri,11,125.3,1.5,11,75.5,84.7,100.0,True
+Govind Puri #2,5,Govind Puri,9,102.8,1.5,9,78.0,87.2,100.0,True
+Govind Puri #2,6,Govind Puri,10,114.0,1.5,10,76.7,86.0,100.0,True
+Govind Puri #2,7,Govind Puri,10,114.0,1.5,10,76.7,86.0,100.0,True
+Govind Puri #2,8,Govind Puri,10,114.0,1.5,10,76.7,86.0,100.0,True
+Govind Puri #2,9,Govind Puri,8,91.5,1.5,8,79.2,88.5,100.0,True
 Govind Puri #2,10,Govind Puri,8,91.5,1.5,8,79.2,88.5,100.0,True
 Govind Puri #2,11,Govind Puri,8,91.5,1.5,8,79.2,88.5,100.0,True
 Govind Puri #2,12,Govind Puri,8,91.5,1.5,8,79.2,88.5,100.0,True
 Govind Puri #2,13,Govind Puri,8,91.5,1.5,8,79.2,88.5,100.0,True
-Govind Puri #2,14,Govind Puri,8,91.5,1.5,8,79.2,88.5,100.0,True
-Govind Puri #2,15,Govind Puri,6,69.0,1.5,6,81.7,91.0,100.0,True
-Govind Puri #3,1,Govind Puri,15,131.5,1.5,15,90.6,99.2,100.0,True
+Govind Puri #2,14,Govind Puri,10,114.0,1.5,10,76.7,86.0,100.0,True
+Govind Puri #2,15,Govind Puri,10,114.0,1.5,10,76.7,86.0,100.0,True
+Govind Puri #3,1,Govind Puri,16,140.2,1.5,16,90.6,99.2,100.0,True
 Govind Puri #3,2,Govind Puri,13,114.2,1.5,13,90.6,99.2,100.0,True
 Govind Puri #3,3,Govind Puri,13,114.2,1.5,13,90.6,99.2,100.0,True
 Govind Puri #3,4,Govind Puri,8,70.8,1.5,8,90.6,99.2,100.0,True
 Govind Puri #3,5,Govind Puri,12,105.5,1.5,12,90.6,99.2,100.0,True
-Guru Tegh Bahadur Nagar #1,1,Guru Tegh Bahadur Nagar,15,168.4,2.0,16,72.6,99.0,100.0,True
-Guru Tegh Bahadur Nagar #1,2,Guru Tegh Bahadur Nagar,15,168.4,2.0,16,72.6,99.0,100.0,True
-Guru Tegh Bahadur Nagar #1,3,Guru Tegh Bahadur Nagar,16,179.5,2.0,16,71.5,80.5,100.0,True
-Guru Tegh Bahadur Nagar #1,4,Guru Tegh Bahadur Nagar,13,146.3,2.0,14,74.8,99.0,100.0,True
-Guru Tegh Bahadur Nagar #1,5,Guru Tegh Bahadur Nagar,14,157.4,2.0,14,73.7,82.6,100.0,True
+Guru Tegh Bahadur Nagar #1,1,Guru Tegh Bahadur Nagar,16,179.5,2.0,16,71.5,80.5,100.0,True
+Guru Tegh Bahadur Nagar #1,2,Guru Tegh Bahadur Nagar,16,179.5,2.0,16,71.5,80.5,100.0,True
+Guru Tegh Bahadur Nagar #1,3,Guru Tegh Bahadur Nagar,13,146.3,2.0,14,76.9,96.8,100.0,True
+Guru Tegh Bahadur Nagar #1,4,Guru Tegh Bahadur Nagar,14,157.4,2.0,14,73.7,82.6,100.0,True
+Guru Tegh Bahadur Nagar #1,5,Guru Tegh Bahadur Nagar,12,135.2,2.0,13,75.9,99.0,100.0,True
 Guru Tegh Bahadur Nagar #1,6,Guru Tegh Bahadur Nagar,15,168.4,2.0,15,72.6,81.6,100.0,True
-Guru Tegh Bahadur Nagar #1,7,Guru Tegh Bahadur Nagar,10,113.0,2.0,10,78.0,87.0,100.0,True
+Guru Tegh Bahadur Nagar #1,7,Guru Tegh Bahadur Nagar,14,157.4,2.0,14,73.7,82.6,100.0,True
 Guru Tegh Bahadur Nagar #1,8,Guru Tegh Bahadur Nagar,10,113.0,2.0,10,78.0,87.0,100.0,True
 Guru Tegh Bahadur Nagar #1,9,Guru Tegh Bahadur Nagar,10,113.0,2.0,10,78.0,87.0,100.0,True
-Guru Tegh Bahadur Nagar #1,10,Guru Tegh Bahadur Nagar,12,135.2,2.0,13,79.1,95.7,100.0,True
-Guru Tegh Bahadur Nagar #1,11,Guru Tegh Bahadur Nagar,14,157.4,2.0,14,73.7,82.6,100.0,True
-Guru Tegh Bahadur Nagar #1,12,Guru Tegh Bahadur Nagar,14,157.4,2.0,14,73.7,82.6,100.0,True
-Guru Tegh Bahadur Nagar #2,1,Guru Tegh Bahadur Nagar,20,191.3,2.0,20,89.5,99.0,100.0,True
-Guru Tegh Bahadur Nagar #2,2,Guru Tegh Bahadur Nagar,19,181.8,2.0,19,89.5,99.0,100.0,True
-Guru Tegh Bahadur Nagar #2,3,Guru Tegh Bahadur Nagar,17,162.9,2.0,17,89.5,99.0,100.0,True
-Guru Tegh Bahadur Nagar #3,1,Guru Tegh Bahadur Nagar,15,199.1,2.0,15,41.9,50.9,100.0,True
-Guru Tegh Bahadur Nagar #3,2,Guru Tegh Bahadur Nagar,15,199.1,2.0,15,41.9,50.9,100.0,True
-Guru Tegh Bahadur Nagar #3,3,Guru Tegh Bahadur Nagar,15,199.1,2.0,15,41.9,50.9,100.0,True
-Guru Tegh Bahadur Nagar #3,4,Guru Tegh Bahadur Nagar,13,172.8,2.0,13,48.2,57.2,100.0,True
-RK Ashram Marg #1,1,RK Ashram Marg,17,176.7,11.8,17,84.4,93.3,100.0,True
-RK Ashram Marg #1,2,RK Ashram Marg,13,137.9,11.8,13,84.4,92.1,100.0,True
-RK Ashram Marg #1,3,RK Ashram Marg,15,157.3,11.8,15,84.4,92.7,100.0,True
-RK Ashram Marg #1,4,RK Ashram Marg,12,128.2,11.8,12,84.4,91.8,100.0,True
-RK Ashram Marg #1,5,RK Ashram Marg,13,137.9,11.8,13,84.4,92.1,100.0,True
-RK Ashram Marg #1,6,RK Ashram Marg,14,147.6,11.8,14,84.4,92.4,100.0,True
-RK Ashram Marg #1,7,RK Ashram Marg,12,128.2,11.8,12,84.4,91.8,100.0,True
-RK Ashram Marg #1,8,RK Ashram Marg,9,99.1,11.8,9,84.4,90.9,100.0,True
-RK Ashram Marg #1,9,RK Ashram Marg,13,137.9,11.8,13,84.4,92.1,100.0,True
-RK Ashram Marg #1,10,RK Ashram Marg,13,137.9,11.8,13,84.4,92.1,100.0,True
-RK Ashram Marg #1,11,RK Ashram Marg,13,137.9,11.8,13,84.4,92.1,100.0,True
-RK Ashram Marg #1,12,RK Ashram Marg,11,118.5,11.8,11,84.4,91.5,100.0,True
-RK Ashram Marg #1,13,RK Ashram Marg,11,118.5,11.8,11,84.4,91.5,100.0,True
-Central Secretariat #1,1,Central Secretariat,22,132.7,8.4,22,90.1,95.8,100.0,True
-Central Secretariat #1,2,Central Secretariat,23,138.4,8.4,23,90.1,95.8,100.0,True
-Central Secretariat #1,3,Central Secretariat,24,144.0,8.4,24,90.1,95.8,100.0,True
-Central Secretariat #1,4,Central Secretariat,14,87.5,8.4,14,90.1,95.8,100.0,True
-Anand Vihar #1,1,Anand Vihar,17,177.1,1.5,17,83.6,92.9,100.0,True
-Anand Vihar #1,2,Anand Vihar,17,177.1,1.5,17,83.6,92.9,100.0,True
+Guru Tegh Bahadur Nagar #1,10,Guru Tegh Bahadur Nagar,10,113.0,2.0,10,78.0,87.0,100.0,True
+Guru Tegh Bahadur Nagar #1,11,Guru Tegh Bahadur Nagar,12,135.2,2.0,13,75.9,99.0,100.0,True
+Guru Tegh Bahadur Nagar #1,12,Guru Tegh Bahadur Nagar,12,135.2,2.0,13,75.9,99.0,100.0,True
+Guru Tegh Bahadur Nagar #1,13,Guru Tegh Bahadur Nagar,13,146.3,2.0,13,74.8,83.7,100.0,True
+Guru Tegh Bahadur Nagar #2,1,Guru Tegh Bahadur Nagar,16,153.4,2.0,16,89.5,99.0,100.0,True
+Guru Tegh Bahadur Nagar #2,2,Guru Tegh Bahadur Nagar,17,162.9,2.0,17,89.5,99.0,100.0,True
+Guru Tegh Bahadur Nagar #2,3,Guru Tegh Bahadur Nagar,11,106.1,2.0,11,89.5,99.0,100.0,True
+Guru Tegh Bahadur Nagar #2,4,Guru Tegh Bahadur Nagar,16,153.4,2.0,16,89.5,99.0,100.0,True
+RK Ashram Marg #1,1,RK Ashram Marg,30,121.1,11.8,30,90.4,94.1,100.0,True
+RK Ashram Marg #1,2,RK Ashram Marg,30,121.1,11.8,30,90.4,94.1,100.0,True
+Central Secretariat #1,1,Central Secretariat,19,123.9,8.4,19,89.7,95.8,100.0,True
+Central Secretariat #1,2,Central Secretariat,22,142.2,8.4,22,89.7,95.8,100.0,True
+Central Secretariat #1,3,Central Secretariat,16,105.7,8.4,16,89.7,95.8,100.0,True
+Central Secretariat #1,4,Central Secretariat,15,99.6,8.4,15,89.7,95.8,100.0,True
+Central Secretariat #1,5,Central Secretariat,17,111.8,8.4,17,89.7,95.8,100.0,True
+Shastri Nagar #1,1,Shastri Nagar,24,132.3,8.2,24,90.7,95.9,100.0,True
+Shastri Nagar #1,2,Shastri Nagar,23,127.1,8.2,23,90.7,95.9,100.0,True
+Shastri Nagar #1,3,Shastri Nagar,20,111.6,8.2,20,90.7,95.9,100.0,True
+Anand Vihar #1,1,Anand Vihar,12,125.4,1.5,12,85.3,94.6,100.0,True
+Anand Vihar #1,2,Anand Vihar,14,146.1,1.5,14,84.6,93.9,100.0,True
 Anand Vihar #1,3,Anand Vihar,15,156.4,1.5,15,84.3,93.6,100.0,True
 Anand Vihar #1,4,Anand Vihar,15,156.4,1.5,15,84.3,93.6,100.0,True
-Anand Vihar #1,5,Anand Vihar,16,166.8,1.5,16,84.0,93.2,100.0,True
+Anand Vihar #1,5,Anand Vihar,15,156.4,1.5,15,84.3,93.6,100.0,True
 Anand Vihar #1,6,Anand Vihar,15,156.4,1.5,15,84.3,93.6,100.0,True
-Anand Vihar #1,7,Anand Vihar,10,104.8,1.5,10,86.0,95.2,100.0,True
-Anand Vihar #1,8,Anand Vihar,15,156.4,1.5,15,84.3,93.6,100.0,True
-Janak Puri West #1,1,Janak Puri West,11,136.3,6.0,12,66.7,97.0,100.0,True
-Janak Puri West #1,2,Janak Puri West,11,136.3,6.0,12,66.7,97.0,100.0,True
-Janak Puri West #1,3,Janak Puri West,11,136.3,6.0,12,66.7,97.0,100.0,True
-Janak Puri West #1,4,Janak Puri West,10,124.4,6.0,11,77.8,87.8,100.0,True
-Janak Puri West #1,5,Janak Puri West,10,124.4,6.0,11,77.8,87.8,100.0,True
-Janak Puri West #1,6,Janak Puri West,11,136.3,6.0,12,66.7,97.0,100.0,True
-Janak Puri West #1,7,Janak Puri West,10,124.4,6.0,11,72.3,93.3,100.0,True
-Janak Puri West #1,8,Janak Puri West,10,124.4,6.0,11,72.3,93.3,100.0,True
-Janak Puri West #1,9,Janak Puri West,11,136.3,6.0,11,66.7,73.7,100.0,True
-Janak Puri West #1,10,Janak Puri West,10,124.4,6.0,11,68.6,97.0,100.0,True
-Janak Puri West #1,11,Janak Puri West,10,124.4,6.0,11,68.6,97.0,100.0,True
-Janak Puri West #1,12,Janak Puri West,8,100.8,6.0,8,72.3,79.2,100.0,True
-Janak Puri West #1,13,Janak Puri West,8,100.8,6.0,8,72.3,79.2,100.0,True
-Janak Puri West #1,14,Janak Puri West,8,100.8,6.0,8,72.3,79.2,100.0,True
-Janak Puri West #1,15,Janak Puri West,7,88.9,6.0,7,74.1,81.1,100.0,True
+Anand Vihar #1,7,Anand Vihar,12,125.4,1.5,12,85.3,94.6,100.0,True
+Anand Vihar #1,8,Anand Vihar,13,135.8,1.5,13,85.0,94.2,100.0,True
+Janak Puri West #1,1,Janak Puri West,14,171.8,6.0,15,61.2,97.0,100.0,True
+Janak Puri West #1,2,Janak Puri West,14,171.8,6.0,14,61.2,68.2,100.0,True
+Janak Puri West #1,3,Janak Puri West,11,136.3,6.0,12,70.4,93.3,100.0,True
+Janak Puri West #1,4,Janak Puri West,11,136.3,6.0,12,70.4,93.3,100.0,True
+Janak Puri West #1,5,Janak Puri West,15,183.6,6.0,15,59.4,66.4,100.0,True
+Janak Puri West #1,6,Janak Puri West,8,100.8,6.0,9,79.6,89.6,100.0,True
+Janak Puri West #1,7,Janak Puri West,8,100.8,6.0,9,79.6,89.6,100.0,True
+Janak Puri West #1,8,Janak Puri West,8,100.8,6.0,9,79.6,89.6,100.0,True
+Janak Puri West #1,9,Janak Puri West,8,100.8,6.0,9,79.6,89.6,100.0,True
+Janak Puri West #1,10,Janak Puri West,9,112.6,6.0,10,79.6,87.8,100.0,True
+Janak Puri West #1,11,Janak Puri West,13,160.0,6.0,13,63.1,70.0,100.0,True
+Janak Puri West #1,12,Janak Puri West,13,160.0,6.0,13,63.1,70.0,100.0,True
+Janak Puri West #1,13,Janak Puri West,13,160.0,6.0,13,63.1,70.0,100.0,True
+Janak Puri West #1,14,Janak Puri West,13,160.0,6.0,13,63.1,70.0,100.0,True
 Janak Puri West #2,1,Janak Puri West,11,148.5,6.0,13,66.4,97.0,100.0,True
-Janak Puri West #2,2,Janak Puri West,12,161.5,6.0,12,51.5,58.5,100.0,True
-Janak Puri West #2,3,Janak Puri West,9,122.6,6.0,10,66.3,91.1,100.0,True
-Janak Puri West #2,4,Janak Puri West,10,135.6,6.0,11,57.5,97.0,100.0,True
-Janak Puri West #2,5,Janak Puri West,10,135.6,6.0,11,57.5,97.0,100.0,True
-Janak Puri West #2,6,Janak Puri West,8,109.7,6.0,9,75.2,82.2,100.0,True
-Janak Puri West #2,7,Janak Puri West,7,96.7,6.0,8,78.1,85.2,100.0,True
-Janak Puri West #2,8,Janak Puri West,7,96.7,6.0,8,78.1,85.2,100.0,True
+Janak Puri West #2,2,Janak Puri West,11,148.5,6.0,13,66.4,97.0,100.0,True
+Janak Puri West #2,3,Janak Puri West,10,135.6,6.0,11,72.2,82.2,100.0,True
+Janak Puri West #2,4,Janak Puri West,9,122.6,6.0,10,75.2,82.2,100.0,True
+Janak Puri West #2,5,Janak Puri West,10,135.6,6.0,11,63.4,91.1,100.0,True
+Janak Puri West #2,6,Janak Puri West,11,148.5,6.0,11,54.5,61.5,100.0,True
+Janak Puri West #2,7,Janak Puri West,10,135.6,6.0,11,57.5,97.0,100.0,True
+Janak Puri West #2,8,Janak Puri West,8,109.7,6.0,9,75.2,82.2,100.0,True
 Seelam Pur #1,1,Seelam Pur,15,210.5,8.0,15,33.5,39.5,100.0,True
-Seelam Pur #1,2,Seelam Pur,15,210.5,8.0,15,33.5,39.5,100.0,True
+Seelam Pur #1,2,Seelam Pur,14,197.0,8.0,14,37.0,43.0,100.0,True
 Seelam Pur #1,3,Seelam Pur,14,197.0,8.0,14,37.0,43.0,100.0,True
 Seelam Pur #1,4,Seelam Pur,12,170.0,8.0,12,44.0,50.0,100.0,True
-Seelam Pur #2,1,Seelam Pur,14,151.9,8.0,14,82.1,88.1,100.0,True
-Seelam Pur #2,2,Seelam Pur,18,193.0,8.0,18,81.0,87.0,100.0,True
-Seelam Pur #2,3,Seelam Pur,16,172.4,8.0,16,81.6,87.6,100.0,True
-Seelam Pur #2,4,Seelam Pur,15,162.1,8.0,15,81.9,87.9,100.0,True
-Tughlakabad Station #1,1,Tughlakabad Station,22,221.2,5.1,22,87.6,97.4,100.0,True
-Tughlakabad Station #1,2,Tughlakabad Station,21,211.4,5.1,21,87.6,97.4,100.0,True
-Tughlakabad Station #1,3,Tughlakabad Station,18,181.9,5.1,18,87.6,97.4,100.0,True
+Seelam Pur #2,1,Seelam Pur,16,177.4,8.0,16,76.6,82.6,100.0,True
+Seelam Pur #2,2,Seelam Pur,16,177.4,8.0,16,76.6,82.6,100.0,True
+Seelam Pur #2,3,Seelam Pur,13,145.6,8.0,13,78.4,84.4,100.0,True
+Seelam Pur #2,4,Seelam Pur,13,145.6,8.0,13,78.4,84.4,100.0,True
+Barakhamba #1,1,Barakhamba,22,136.6,6.6,22,90.8,96.7,100.0,True
+Barakhamba #1,2,Barakhamba,18,112.9,6.6,18,90.8,96.7,100.0,True
+Barakhamba #1,3,Barakhamba,19,118.8,6.6,19,90.8,96.7,100.0,True
+Tughlakabad Station #1,1,Tughlakabad Station,19,191.8,5.1,19,87.6,97.4,100.0,True
+Tughlakabad Station #1,2,Tughlakabad Station,16,162.3,5.1,16,87.6,97.4,100.0,True
+Tughlakabad Station #1,3,Tughlakabad Station,20,201.6,5.1,20,87.6,97.4,100.0,True
 Tughlakabad Station #2,1,Tughlakabad Station,13,155.3,5.1,14,76.6,88.1,100.0,True
-Tughlakabad Station #2,2,Tughlakabad Station,18,213.0,5.1,18,59.6,67.0,100.0,True
-Tughlakabad Station #2,3,Tughlakabad Station,16,189.9,5.1,16,62.6,70.1,100.0,True
-Tughlakabad Station #2,4,Tughlakabad Station,14,166.8,5.1,15,65.7,97.4,100.0,True
-Sarojini Nagar #1,1,Sarojini Nagar,27,136.3,1.4,27,94.3,99.3,100.0,True
-Sarojini Nagar #1,2,Sarojini Nagar,25,126.3,1.4,25,94.3,99.3,100.0,True
-Sarojini Nagar #1,3,Sarojini Nagar,26,131.3,1.4,26,94.3,99.3,100.0,True
-Vishwavidyalaya #1,1,Vishwavidyalaya,15,194.8,2.7,15,46.6,55.2,100.0,True
-Vishwavidyalaya #1,2,Vishwavidyalaya,15,194.8,2.7,15,46.6,55.2,100.0,True
-Vishwavidyalaya #1,3,Vishwavidyalaya,14,182.0,2.7,14,49.4,58.0,100.0,True
-Vishwavidyalaya #1,4,Vishwavidyalaya,12,156.4,2.7,12,55.0,63.6,100.0,True
-Vishwavidyalaya #2,1,Vishwavidyalaya,20,155.5,2.7,20,91.0,98.6,100.0,True
-Vishwavidyalaya #2,2,Vishwavidyalaya,22,170.8,2.7,22,91.0,98.6,100.0,True
-Vishwavidyalaya #2,3,Vishwavidyalaya,19,147.9,2.7,19,91.0,98.6,100.0,True
-Vishwavidyalaya #2,4,Vishwavidyalaya,18,140.2,2.7,18,91.0,98.6,100.0,True
-Vishwavidyalaya #2,5,Vishwavidyalaya,16,125.0,2.7,16,91.0,98.6,100.0,True
-Vishwavidyalaya #2,6,Vishwavidyalaya,18,140.2,2.7,18,91.0,98.6,100.0,True
+Tughlakabad Station #2,2,Tughlakabad Station,17,201.5,5.1,17,61.1,68.5,100.0,True
+Tughlakabad Station #2,3,Tughlakabad Station,13,155.3,5.1,14,67.3,97.4,100.0,True
+Tughlakabad Station #2,4,Tughlakabad Station,15,178.4,5.1,15,64.2,71.6,100.0,True
+Vishwavidyalaya #1,1,Vishwavidyalaya,21,163.2,2.7,21,91.0,98.6,100.0,True
+Vishwavidyalaya #1,2,Vishwavidyalaya,19,147.9,2.7,19,91.0,98.6,100.0,True
+Vishwavidyalaya #1,3,Vishwavidyalaya,18,140.2,2.7,18,91.0,98.6,100.0,True
+Vishwavidyalaya #1,4,Vishwavidyalaya,18,140.2,2.7,18,91.0,98.6,100.0,True
+Vishwavidyalaya #1,5,Vishwavidyalaya,17,132.6,2.7,17,91.0,98.6,100.0,True
+Vishwavidyalaya #1,6,Vishwavidyalaya,15,117.3,2.7,15,91.0,98.6,100.0,True
+Vishwavidyalaya #2,1,Vishwavidyalaya,15,194.8,2.7,15,46.6,55.2,100.0,True
+Vishwavidyalaya #2,2,Vishwavidyalaya,14,182.0,2.7,14,49.4,58.0,100.0,True
+Vishwavidyalaya #2,3,Vishwavidyalaya,14,182.0,2.7,14,49.4,58.0,100.0,True
+Vishwavidyalaya #2,4,Vishwavidyalaya,12,156.4,2.7,12,55.0,63.6,100.0,True
 Vishwavidyalaya #3,1,Vishwavidyalaya,18,178.5,2.7,18,88.9,98.6,100.0,True
 Vishwavidyalaya #3,2,Vishwavidyalaya,18,178.5,2.7,18,88.9,98.6,100.0,True
 Vishwavidyalaya #3,3,Vishwavidyalaya,18,178.5,2.7,18,88.9,98.6,100.0,True
 Vishwavidyalaya #3,4,Vishwavidyalaya,16,158.9,2.7,16,88.9,98.6,100.0,True
 Vishwavidyalaya #3,5,Vishwavidyalaya,15,149.2,2.7,15,88.9,98.6,100.0,True
 Vishwavidyalaya #3,6,Vishwavidyalaya,15,149.2,2.7,15,88.9,98.6,100.0,True
-Vishwavidyalaya #3,7,Vishwavidyalaya,15,149.2,2.7,15,88.9,98.6,100.0,True
-Vishwavidyalaya #3,8,Vishwavidyalaya,9,90.6,2.7,9,88.9,98.6,100.0,True
-Vishwavidyalaya #3,9,Vishwavidyalaya,15,149.2,2.7,15,88.9,98.6,100.0,True
+Vishwavidyalaya #3,7,Vishwavidyalaya,10,100.4,2.7,10,88.9,98.6,100.0,True
+Vishwavidyalaya #3,8,Vishwavidyalaya,15,149.2,2.7,15,88.9,98.6,100.0,True
+Vishwavidyalaya #3,9,Vishwavidyalaya,13,129.7,2.7,13,88.9,98.6,100.0,True
 Vishwavidyalaya #3,10,Vishwavidyalaya,13,129.7,2.7,13,88.9,98.6,100.0,True
 Vishwavidyalaya #3,11,Vishwavidyalaya,15,149.2,2.7,15,88.9,98.6,100.0,True
-Rohini East #1,1,Rohini East,15,206.0,3.7,15,35.8,44.0,100.0,True
+Rohini East #1,1,Rohini East,16,219.5,3.7,16,32.4,40.5,100.0,True
 Rohini East #1,2,Rohini East,15,206.0,3.7,15,35.8,44.0,100.0,True
-Rohini East #1,3,Rohini East,14,192.5,3.7,14,39.3,47.5,100.0,True
-Rohini East #1,4,Rohini East,12,165.6,3.7,12,46.3,54.4,100.0,True
-Maujpur - Babarpur #1,1,Maujpur - Babarpur,20,175.1,2.9,20,90.0,98.6,100.0,True
-Maujpur - Babarpur #1,2,Maujpur - Babarpur,19,166.5,2.9,19,90.0,98.6,100.0,True
-Maujpur - Babarpur #1,3,Maujpur - Babarpur,17,149.3,2.9,17,90.0,98.6,100.0,True
-Durgabai Deshmukh South Campus #1,1,Durgabai Deshmukh South Campus,16,214.6,6.7,16,38.7,45.4,100.0,True
-Durgabai Deshmukh South Campus #1,2,Durgabai Deshmukh South Campus,16,214.6,6.7,16,38.7,45.4,100.0,True
-Durgabai Deshmukh South Campus #1,3,Durgabai Deshmukh South Campus,15,201.6,6.7,15,41.7,48.4,100.0,True
-Durgabai Deshmukh South Campus #1,4,Durgabai Deshmukh South Campus,14,188.6,6.7,14,44.7,51.4,100.0,True
-Durgabai Deshmukh South Campus #1,5,Durgabai Deshmukh South Campus,8,110.6,6.7,10,74.7,96.7,100.0,True
-Durgabai Deshmukh South Campus #1,6,Durgabai Deshmukh South Campus,12,162.6,6.7,13,50.7,96.7,100.0,True
-Durgabai Deshmukh South Campus #1,7,Durgabai Deshmukh South Campus,12,162.6,6.7,13,50.7,96.7,100.0,True
-Inderlok #1,1,Inderlok,20,176.4,6.8,20,88.1,96.6,100.0,True
-Inderlok #1,2,Inderlok,20,176.4,6.8,20,88.1,96.6,100.0,True
-Inderlok #1,3,Inderlok,17,150.9,6.8,17,88.1,96.6,100.0,True
-Inderlok #2,1,Inderlok,17,144.6,6.8,17,88.5,96.6,100.0,True
-Inderlok #2,2,Inderlok,18,152.7,6.8,18,88.5,96.6,100.0,True
-Inderlok #2,3,Inderlok,12,104.0,6.8,12,88.5,96.6,100.0,True
-Inderlok #2,4,Inderlok,17,144.6,6.8,17,88.5,96.6,100.0,True
+Rohini East #1,3,Rohini East,13,179.1,3.7,14,55.1,63.3,100.0,True
+Rohini East #1,4,Rohini East,13,179.1,3.7,13,42.8,50.9,100.0,True
+Maujpur - Babarpur #1,1,Maujpur - Babarpur,17,160.9,2.9,17,89.3,98.6,100.0,True
+Maujpur - Babarpur #1,2,Maujpur - Babarpur,20,188.8,2.9,20,89.3,98.6,100.0,True
+Maujpur - Babarpur #1,3,Maujpur - Babarpur,19,179.5,2.9,19,89.3,98.6,100.0,True
+Maujpur - Babarpur #1,4,Maujpur - Babarpur,17,160.9,2.9,17,89.3,98.6,100.0,True
+Maujpur - Babarpur #1,5,Maujpur - Babarpur,16,151.6,2.9,16,89.3,98.6,100.0,True
+Maujpur - Babarpur #1,6,Maujpur - Babarpur,11,105.1,2.9,11,89.3,98.6,100.0,True
+Maujpur - Babarpur #1,7,Maujpur - Babarpur,11,105.1,2.9,11,89.3,98.6,100.0,True
+Maujpur - Babarpur #2,1,Maujpur - Babarpur,19,166.5,2.9,19,90.0,98.6,100.0,True
+Maujpur - Babarpur #2,2,Maujpur - Babarpur,13,114.8,2.9,13,90.0,98.6,100.0,True
+Maujpur - Babarpur #2,3,Maujpur - Babarpur,15,132.1,2.9,15,90.0,98.6,100.0,True
+Maujpur - Babarpur #2,4,Maujpur - Babarpur,15,132.1,2.9,15,90.0,98.6,100.0,True
+Durgabai Deshmukh South Campus #1,1,Durgabai Deshmukh South Campus,13,180.9,6.7,14,42.4,96.7,100.0,True
+Durgabai Deshmukh South Campus #1,2,Durgabai Deshmukh South Campus,14,194.3,6.7,14,39.0,45.7,100.0,True
+Durgabai Deshmukh South Campus #1,3,Durgabai Deshmukh South Campus,9,127.3,6.7,11,69.6,96.7,100.0,True
+Durgabai Deshmukh South Campus #1,4,Durgabai Deshmukh South Campus,12,167.5,6.7,12,45.8,52.5,100.0,True
+Durgabai Deshmukh South Campus #1,5,Durgabai Deshmukh South Campus,12,167.5,6.7,12,45.8,52.5,100.0,True
+Durgabai Deshmukh South Campus #1,6,Durgabai Deshmukh South Campus,12,167.5,6.7,12,45.8,52.5,100.0,True
+Durgabai Deshmukh South Campus #1,7,Durgabai Deshmukh South Campus,10,140.7,6.7,11,52.6,96.7,100.0,True
+Inderlok #1,1,Inderlok,15,207.7,6.8,15,35.7,42.3,100.0,True
+Inderlok #1,2,Inderlok,15,207.7,6.8,15,35.7,42.3,100.0,True
+Inderlok #1,3,Inderlok,14,194.3,6.8,14,39.1,45.7,100.0,True
+Inderlok #1,4,Inderlok,12,167.5,6.8,12,45.9,52.5,100.0,True
+Inderlok #2,1,Inderlok,20,176.4,6.8,20,88.1,96.6,100.0,True
+Inderlok #2,2,Inderlok,20,176.4,6.8,20,88.1,96.6,100.0,True
+Inderlok #2,3,Inderlok,17,150.9,6.8,17,88.1,96.6,100.0,True
+Bhikaji Cama Place #1,1,Bhikaji Cama Place,32,161.3,1.4,32,94.3,99.3,100.0,True
+Bhikaji Cama Place #1,2,Bhikaji Cama Place,32,161.3,1.4,32,94.3,99.3,100.0,True
 Shadipur #1,1,Shadipur,14,137.2,0.5,14,90.0,99.7,100.0,True
-Shadipur #1,2,Shadipur,13,127.5,0.5,13,90.0,99.7,100.0,True
-Shadipur #1,3,Shadipur,15,147.0,0.5,15,90.0,99.7,100.0,True
-Shadipur #1,4,Shadipur,15,147.0,0.5,15,90.0,99.7,100.0,True
-Moti Nagar #1,1,Moti Nagar,21,118.4,3.7,21,92.7,98.1,100.0,True
-Moti Nagar #1,2,Moti Nagar,23,129.4,3.7,23,92.7,98.1,100.0,True
-Moti Nagar #1,3,Moti Nagar,21,118.4,3.7,21,92.7,98.1,100.0,True
-Tis Hazari #1,1,Tis Hazari,15,174.3,10.8,15,71.1,75.7,100.0,True
-Tis Hazari #1,2,Tis Hazari,15,174.3,10.8,15,71.1,75.7,100.0,True
-Tis Hazari #1,3,Tis Hazari,14,163.4,10.8,14,72.0,76.6,100.0,True
+Shadipur #1,2,Shadipur,18,176.3,0.5,18,90.0,99.7,100.0,True
+Shadipur #1,3,Shadipur,16,156.8,0.5,16,90.0,99.7,100.0,True
+Shadipur #1,4,Shadipur,10,98.2,0.5,10,90.0,99.7,100.0,True
+Moti Nagar #1,1,Moti Nagar,15,167.0,3.7,15,74.9,83.0,100.0,True
+Moti Nagar #1,2,Moti Nagar,16,177.8,3.7,16,74.0,82.2,100.0,True
+Moti Nagar #1,3,Moti Nagar,13,145.2,3.7,14,76.7,98.1,100.0,True
+Moti Nagar #1,4,Moti Nagar,10,112.6,3.7,10,79.3,87.4,100.0,True
+Tis Hazari #1,1,Tis Hazari,14,163.4,10.8,14,72.0,76.6,100.0,True
+Tis Hazari #1,2,Tis Hazari,14,163.4,10.8,14,72.0,76.6,100.0,True
+Tis Hazari #1,3,Tis Hazari,13,152.5,10.8,13,72.9,77.5,100.0,True
 Tis Hazari #1,4,Tis Hazari,12,141.6,10.8,12,73.8,78.4,100.0,True
 Nangloi #1,1,Nangloi,24,161.3,3.3,24,91.8,98.4,100.0,True
 Nangloi #1,2,Nangloi,24,161.3,3.3,24,91.8,98.4,100.0,True
-Nangloi #1,3,Nangloi,20,135.0,3.3,20,91.8,98.4,100.0,True
-Nangloi #2,1,Nangloi,15,185.5,3.3,15,56.2,64.5,100.0,True
-Nangloi #2,2,Nangloi,15,185.5,3.3,15,56.2,64.5,100.0,True
+Nangloi #2,1,Nangloi,12,149.0,3.3,13,73.3,87.6,100.0,True
+Nangloi #2,2,Nangloi,16,197.6,3.3,16,54.0,62.4,100.0,True
 Nangloi #2,3,Nangloi,14,173.3,3.3,14,58.3,66.7,100.0,True
-Nangloi #2,4,Nangloi,12,149.0,3.3,12,62.6,71.0,100.0,True
-Nangloi #3,1,Nangloi,28,151.7,3.3,28,93.1,98.4,100.0,True
-Nangloi #3,2,Nangloi,28,151.7,3.3,28,93.1,98.4,100.0,True
-Patel Chowk #1,1,Patel Chowk,10,138.4,9.3,12,75.4,89.5,100.0,True
-Patel Chowk #1,2,Patel Chowk,10,138.4,9.3,12,75.4,89.5,100.0,True
-Patel Chowk #1,3,Patel Chowk,11,151.3,9.3,12,53.3,95.4,100.0,True
-Patel Chowk #1,4,Patel Chowk,9,125.5,9.3,11,69.6,95.4,100.0,True
+Nangloi #2,4,Nangloi,14,173.3,3.3,14,58.3,66.7,100.0,True
+Nangloi #3,1,Nangloi,18,193.9,3.3,18,77.7,86.1,100.0,True
+Nangloi #3,2,Nangloi,18,193.9,3.3,18,77.7,86.1,100.0,True
+Nangloi #3,3,Nangloi,17,183.4,3.3,17,78.3,86.6,100.0,True
+Patel Chowk #1,1,Patel Chowk,11,151.3,9.3,12,53.3,95.4,100.0,True
+Patel Chowk #1,2,Patel Chowk,10,138.4,9.3,12,69.6,95.4,100.0,True
+Patel Chowk #1,3,Patel Chowk,10,138.4,9.3,12,69.6,95.4,100.0,True
+Patel Chowk #1,4,Patel Chowk,9,125.5,9.3,11,70.8,95.4,100.0,True
 Patel Chowk #1,5,Patel Chowk,10,138.4,9.3,11,56.2,95.4,100.0,True
-Patel Chowk #1,6,Patel Chowk,10,138.4,9.3,11,56.2,95.4,100.0,True
-Patel Chowk #1,7,Patel Chowk,10,138.4,9.3,11,56.2,95.4,100.0,True
-Patel Chowk #1,8,Patel Chowk,10,138.4,9.3,11,56.2,95.4,100.0,True
-Patel Chowk #1,9,Patel Chowk,8,112.6,9.3,9,75.4,80.8,100.0,True
-Patel Chowk #1,10,Patel Chowk,8,112.6,9.3,9,75.4,80.8,100.0,True
+Patel Chowk #1,6,Patel Chowk,9,125.5,9.3,10,65.0,89.5,100.0,True
+Patel Chowk #1,7,Patel Chowk,9,125.5,9.3,10,65.0,89.5,100.0,True
+Patel Chowk #1,8,Patel Chowk,10,138.4,9.3,10,56.2,61.6,100.0,True
+Patel Chowk #1,9,Patel Chowk,9,125.5,9.3,10,59.1,95.4,100.0,True
+Patel Chowk #1,10,Patel Chowk,9,125.5,9.3,10,59.1,95.4,100.0,True
 Patel Chowk #1,11,Patel Chowk,8,112.6,9.3,9,75.4,80.8,100.0,True
-Patel Chowk #1,12,Patel Chowk,6,86.7,9.3,7,76.6,86.6,100.0,True
-Patel Chowk #1,13,Patel Chowk,6,86.7,9.3,7,76.6,86.6,100.0,True
-Supreme Court #1,1,Supreme Court,15,190.7,1.8,15,50.2,59.3,100.0,True
-Supreme Court #1,2,Supreme Court,13,165.5,1.8,13,55.4,64.5,100.0,True
-Supreme Court #1,3,Supreme Court,15,190.7,1.8,15,50.2,59.3,100.0,True
-Supreme Court #1,4,Supreme Court,13,165.5,1.8,13,55.4,64.5,100.0,True
-Jama Masjid #1,1,Jama Masjid,46,102.9,4.3,46,95.7,97.8,100.0,True
-Jama Masjid #1,2,Jama Masjid,39,87.9,4.3,39,95.7,97.8,100.0,True
-Patel Nagar #1,1,Patel Nagar,30,190.0,3.7,30,91.9,98.1,100.0,True
-Patel Nagar #1,2,Patel Nagar,29,183.7,3.7,29,91.9,98.1,100.0,True
-Netaji Subash Place #1,1,Netaji Subash Place,15,183.8,0.6,15,56.5,66.2,100.0,True
-Netaji Subash Place #1,2,Netaji Subash Place,13,159.4,0.6,13,60.9,70.6,100.0,True
-Netaji Subash Place #1,3,Netaji Subash Place,14,171.6,0.6,14,58.7,68.4,100.0,True
-Netaji Subash Place #1,4,Netaji Subash Place,13,159.4,0.6,13,60.9,70.6,100.0,True
-Udyog Bhawan #1,1,Udyog Bhawan,21,171.9,8.0,21,88.2,96.0,100.0,True
-Udyog Bhawan #1,2,Udyog Bhawan,21,171.9,8.0,21,88.2,96.0,100.0,True
-Udyog Bhawan #1,3,Udyog Bhawan,20,164.1,8.0,20,88.2,96.0,100.0,True
+Patel Chowk #1,12,Patel Chowk,8,112.6,9.3,9,75.4,80.8,100.0,True
+Patel Chowk #1,13,Patel Chowk,8,112.6,9.3,9,75.4,80.8,100.0,True
+Jama Masjid #1,1,Jama Masjid,39,87.9,4.3,39,95.7,97.8,100.0,True
+Jama Masjid #1,2,Jama Masjid,33,75.0,4.3,33,95.7,97.8,100.0,True
+Patel Nagar #1,1,Patel Nagar,27,171.3,3.7,27,91.9,98.1,100.0,True
+Patel Nagar #1,2,Patel Nagar,27,171.3,3.7,27,91.9,98.1,100.0,True
+Netaji Subash Place #1,1,Netaji Subash Place,17,182.2,0.6,17,78.1,87.8,100.0,True
+Netaji Subash Place #1,2,Netaji Subash Place,16,171.5,0.6,16,78.8,88.5,100.0,True
+Netaji Subash Place #1,3,Netaji Subash Place,13,139.4,0.6,13,80.9,90.6,100.0,True
+Netaji Subash Place #1,4,Netaji Subash Place,14,150.1,0.6,14,80.2,89.9,100.0,True
+Udyog Bhawan #1,1,Udyog Bhawan,16,132.9,8.0,16,88.2,96.0,100.0,True
+Udyog Bhawan #1,2,Udyog Bhawan,14,117.3,8.0,14,88.2,96.0,100.0,True
+Udyog Bhawan #1,3,Udyog Bhawan,12,101.7,8.0,12,88.2,96.0,100.0,True
 Udyog Bhawan #1,4,Udyog Bhawan,13,109.5,8.0,13,88.2,96.0,100.0,True
-Jawahar Lal Nehru Stadium #1,1,Jawahar Lal Nehru Stadium,17,141.1,0.1,17,91.6,99.9,100.0,True
-Jawahar Lal Nehru Stadium #1,2,Jawahar Lal Nehru Stadium,16,132.8,0.1,16,91.6,99.9,100.0,True
-Jawahar Lal Nehru Stadium #1,3,Jawahar Lal Nehru Stadium,17,141.1,0.1,17,91.6,99.9,100.0,True
+Udyog Bhawan #1,5,Udyog Bhawan,13,109.5,8.0,13,88.2,96.0,100.0,True
+Jawahar Lal Nehru Stadium #1,1,Jawahar Lal Nehru Stadium,14,116.2,0.1,14,91.6,99.9,100.0,True
+Jawahar Lal Nehru Stadium #1,2,Jawahar Lal Nehru Stadium,14,116.2,0.1,14,91.6,99.9,100.0,True
+Jawahar Lal Nehru Stadium #1,3,Jawahar Lal Nehru Stadium,18,149.3,0.1,18,91.6,99.9,100.0,True
 Jawahar Lal Nehru Stadium #1,4,Jawahar Lal Nehru Stadium,10,83.0,0.1,10,91.6,99.9,100.0,True
-Jawahar Lal Nehru Stadium #1,5,Jawahar Lal Nehru Stadium,16,132.8,0.1,16,91.6,99.9,100.0,True
-Jawahar Lal Nehru Stadium #2,1,Jawahar Lal Nehru Stadium,16,223.5,0.1,16,26.6,36.5,100.0,True
-Jawahar Lal Nehru Stadium #2,2,Jawahar Lal Nehru Stadium,13,181.6,0.1,14,50.4,60.4,100.0,True
-Jawahar Lal Nehru Stadium #2,3,Jawahar Lal Nehru Stadium,15,209.5,0.1,15,30.6,40.5,100.0,True
-Jawahar Lal Nehru Stadium #2,4,Jawahar Lal Nehru Stadium,13,181.6,0.1,13,38.5,48.4,100.0,True
-Jawahar Lal Nehru Stadium #3,1,Jawahar Lal Nehru Stadium,32,172.4,0.1,32,94.5,99.9,100.0,True
-Jawahar Lal Nehru Stadium #3,2,Jawahar Lal Nehru Stadium,32,172.4,0.1,32,94.5,99.9,100.0,True
-Azadpur #1,1,Azadpur,23,176.6,7.0,23,89.1,96.5,100.0,True
-Azadpur #1,2,Azadpur,23,176.6,7.0,23,89.1,96.5,100.0,True
-Azadpur #1,3,Azadpur,19,147.1,7.0,19,89.1,96.5,100.0,True
-Pitampura #1,1,Pitampura,16,201.5,5.4,16,51.2,58.5,100.0,True
-Pitampura #1,2,Pitampura,16,201.5,5.4,16,51.2,58.5,100.0,True
-Pitampura #1,3,Pitampura,15,189.2,5.4,15,53.5,60.8,100.0,True
-Pitampura #1,4,Pitampura,14,177.0,5.4,14,55.7,63.0,100.0,True
-Mayapuri #1,1,Mayapuri,11,145.0,0.2,12,70.9,84.1,100.0,True
-Mayapuri #1,2,Mayapuri,11,145.0,0.2,12,55.1,99.9,100.0,True
-Mayapuri #1,3,Mayapuri,13,171.3,0.2,13,48.8,58.7,100.0,True
-Mayapuri #1,4,Mayapuri,12,158.2,0.2,12,52.0,61.8,100.0,True
-Mayapuri #1,5,Mayapuri,11,145.0,0.2,11,55.1,65.0,100.0,True
-Jahangirpuri #1,1,Jahangirpuri,17,128.0,1.0,17,92.0,99.5,100.0,True
-Jahangirpuri #1,2,Jahangirpuri,17,128.0,1.0,17,92.0,99.5,100.0,True
-Jahangirpuri #1,3,Jahangirpuri,19,142.9,1.0,19,92.0,99.5,100.0,True
-Jahangirpuri #1,4,Jahangirpuri,20,150.4,1.0,20,92.0,99.5,100.0,True
-Jahangirpuri #1,5,Jahangirpuri,17,128.0,1.0,17,92.0,99.5,100.0,True
-Jahangirpuri #1,6,Jahangirpuri,19,142.9,1.0,19,92.0,99.5,100.0,True
-Jahangirpuri #1,7,Jahangirpuri,18,135.4,1.0,18,92.0,99.5,100.0,True
-Jahangirpuri #2,1,Jahangirpuri,16,198.7,1.0,16,51.8,61.3,100.0,True
-Jahangirpuri #2,2,Jahangirpuri,16,198.7,1.0,16,51.8,61.3,100.0,True
-Jahangirpuri #2,3,Jahangirpuri,15,186.3,1.0,15,54.2,63.7,100.0,True
-Jahangirpuri #2,4,Jahangirpuri,13,161.6,1.0,13,58.9,68.4,100.0,True
-Preet Vihar #1,1,Preet Vihar,16,184.3,3.1,16,67.2,75.7,100.0,True
-Preet Vihar #1,2,Preet Vihar,16,184.3,3.1,16,67.2,75.7,100.0,True
-Preet Vihar #1,3,Preet Vihar,15,173.0,3.1,15,68.6,77.0,100.0,True
-Preet Vihar #1,4,Preet Vihar,10,116.4,3.1,10,75.2,83.6,100.0,True
-Adarsh Nagar #1,1,Adarsh Nagar,12,154.4,2.3,13,72.8,82.8,100.0,True
+Jawahar Lal Nehru Stadium #1,5,Jawahar Lal Nehru Stadium,17,141.1,0.1,17,91.6,99.9,100.0,True
+Jawahar Lal Nehru Stadium #2,1,Jawahar Lal Nehru Stadium,13,181.6,0.1,13,38.5,48.4,100.0,True
+Jawahar Lal Nehru Stadium #2,2,Jawahar Lal Nehru Stadium,12,167.6,0.1,13,54.4,64.3,100.0,True
+Jawahar Lal Nehru Stadium #2,3,Jawahar Lal Nehru Stadium,10,139.7,0.1,11,70.1,80.1,100.0,True
+Jawahar Lal Nehru Stadium #2,4,Jawahar Lal Nehru Stadium,11,153.7,0.1,11,46.4,56.3,100.0,True
+Jawahar Lal Nehru Stadium #2,5,Jawahar Lal Nehru Stadium,10,139.7,0.1,11,50.4,99.9,100.0,True
+Jawahar Lal Nehru Stadium #3,1,Jawahar Lal Nehru Stadium,30,161.6,0.1,30,94.5,99.9,100.0,True
+Jawahar Lal Nehru Stadium #3,2,Jawahar Lal Nehru Stadium,29,156.2,0.1,29,94.5,99.9,100.0,True
+Azadpur #1,1,Azadpur,22,169.3,7.0,22,89.1,96.5,100.0,True
+Azadpur #1,2,Azadpur,21,161.9,7.0,21,89.1,96.5,100.0,True
+Azadpur #1,3,Azadpur,18,139.8,7.0,18,89.1,96.5,100.0,True
+ITO #1,1,ITO,14,188.9,2.8,15,42.4,98.6,100.0,True
+ITO #1,2,ITO,15,202.2,2.8,15,39.1,47.8,100.0,True
+ITO #1,3,ITO,15,202.2,2.8,15,39.1,47.8,100.0,True
+ITO #1,4,ITO,12,162.4,2.8,12,49.0,57.6,100.0,True
+Pitampura #1,1,Pitampura,33,116.1,5.4,33,93.9,97.3,100.0,True
+Pitampura #1,2,Pitampura,33,116.1,5.4,33,93.9,97.3,100.0,True
+Pitampura #1,3,Pitampura,24,85.9,5.4,24,93.9,97.3,100.0,True
+Pitampura #1,4,Pitampura,27,96.0,5.4,27,93.9,97.3,100.0,True
+Pitampura #1,5,Pitampura,15,55.7,5.4,15,93.9,97.3,100.0,True
+Pitampura #1,6,Pitampura,27,96.0,5.4,27,93.9,97.3,100.0,True
+Mayapuri #1,1,Mayapuri,10,131.8,0.2,12,70.9,99.9,100.0,True
+Mayapuri #1,2,Mayapuri,13,171.3,0.2,13,48.8,58.7,100.0,True
+Mayapuri #1,3,Mayapuri,12,158.2,0.2,13,58.3,93.6,100.0,True
+Mayapuri #1,4,Mayapuri,9,118.7,0.2,10,74.2,84.1,100.0,True
+Mayapuri #1,5,Mayapuri,13,171.3,0.2,13,48.8,58.7,100.0,True
+Mayapuri #1,6,Mayapuri,11,145.0,0.2,12,55.1,99.9,100.0,True
+Jahangirpuri #1,1,Jahangirpuri,17,211.0,1.0,17,49.5,59.0,100.0,True
+Jahangirpuri #1,2,Jahangirpuri,16,198.7,1.0,16,51.8,61.3,100.0,True
+Jahangirpuri #1,3,Jahangirpuri,14,174.0,1.0,14,56.5,66.0,100.0,True
+Jahangirpuri #1,4,Jahangirpuri,12,149.3,1.0,13,61.3,99.5,100.0,True
+Jahangirpuri #2,1,Jahangirpuri,18,135.4,1.0,18,92.0,99.5,100.0,True
+Jahangirpuri #2,2,Jahangirpuri,16,120.5,1.0,16,92.0,99.5,100.0,True
+Jahangirpuri #2,3,Jahangirpuri,13,98.1,1.0,13,92.0,99.5,100.0,True
+Jahangirpuri #2,4,Jahangirpuri,18,135.4,1.0,18,92.0,99.5,100.0,True
+Jahangirpuri #2,5,Jahangirpuri,15,113.0,1.0,15,92.0,99.5,100.0,True
+Jahangirpuri #2,6,Jahangirpuri,14,105.6,1.0,14,92.0,99.5,100.0,True
+Jahangirpuri #2,7,Jahangirpuri,10,75.7,1.0,10,92.0,99.5,100.0,True
+Jahangirpuri #2,8,Jahangirpuri,14,105.6,1.0,14,92.0,99.5,100.0,True
+Jahangirpuri #3,1,Jahangirpuri,13,128.6,1.0,13,89.7,99.5,100.0,True
+Jahangirpuri #3,2,Jahangirpuri,15,148.2,1.0,15,89.7,99.5,100.0,True
+Jahangirpuri #3,3,Jahangirpuri,15,148.2,1.0,15,89.7,99.5,100.0,True
+Jahangirpuri #3,4,Jahangirpuri,15,148.2,1.0,15,89.7,99.5,100.0,True
+Jahangirpuri #3,5,Jahangirpuri,8,79.5,1.0,8,89.7,99.5,100.0,True
+Jahangirpuri #3,6,Jahangirpuri,12,118.8,1.0,12,89.7,99.5,100.0,True
+Jahangirpuri #3,7,Jahangirpuri,10,99.1,1.0,10,89.7,99.5,100.0,True
+Jahangirpuri #3,8,Jahangirpuri,10,99.1,1.0,10,89.7,99.5,100.0,True
+Jahangirpuri #3,9,Jahangirpuri,9,89.3,1.0,9,89.7,99.5,100.0,True
+Preet Vihar #1,1,Preet Vihar,18,170.0,3.1,18,89.2,98.4,100.0,True
+Preet Vihar #1,2,Preet Vihar,13,123.6,3.1,13,89.2,98.4,100.0,True
+Preet Vihar #1,3,Preet Vihar,16,151.4,3.1,16,89.2,98.4,100.0,True
+Preet Vihar #1,4,Preet Vihar,16,151.4,3.1,16,89.2,98.4,100.0,True
+Preet Vihar #1,5,Preet Vihar,15,142.2,3.1,15,89.2,98.4,100.0,True
+Preet Vihar #1,6,Preet Vihar,13,123.6,3.1,13,89.2,98.4,100.0,True
+Adarsh Nagar #1,1,Adarsh Nagar,11,141.7,2.3,12,72.8,85.5,100.0,True
 Adarsh Nagar #1,2,Adarsh Nagar,15,192.4,2.3,15,48.8,57.6,100.0,True
-Adarsh Nagar #1,3,Adarsh Nagar,13,167.1,2.3,13,54.1,62.9,100.0,True
+Adarsh Nagar #1,3,Adarsh Nagar,14,179.7,2.3,14,51.4,60.3,100.0,True
 Adarsh Nagar #1,4,Adarsh Nagar,14,179.7,2.3,14,51.4,60.3,100.0,True
 Adarsh Nagar #1,5,Adarsh Nagar,14,179.7,2.3,14,51.4,60.3,100.0,True
-Adarsh Nagar #1,6,Adarsh Nagar,10,129.1,2.3,11,75.5,85.5,100.0,True
+Adarsh Nagar #1,6,Adarsh Nagar,9,116.4,2.3,11,75.5,98.8,100.0,True
 Adarsh Nagar #1,7,Adarsh Nagar,13,167.1,2.3,13,54.1,62.9,100.0,True
-Adarsh Nagar #1,8,Adarsh Nagar,13,167.1,2.3,13,54.1,62.9,100.0,True
-Adarsh Nagar #1,9,Adarsh Nagar,10,129.1,2.3,11,67.5,93.5,100.0,True
-Adarsh Nagar #1,10,Adarsh Nagar,11,141.7,2.3,12,59.4,98.8,100.0,True
-Adarsh Nagar #1,11,Adarsh Nagar,11,141.7,2.3,12,59.4,98.8,100.0,True
-Peera Garhi #1,1,Peera Garhi,18,179.6,1.4,18,89.4,99.3,100.0,True
-Peera Garhi #1,2,Peera Garhi,13,130.1,1.4,13,89.4,99.3,100.0,True
-Peera Garhi #1,3,Peera Garhi,15,149.9,1.4,15,89.4,99.3,100.0,True
+Adarsh Nagar #1,8,Adarsh Nagar,10,129.1,2.3,11,67.5,93.5,100.0,True
+Adarsh Nagar #1,9,Adarsh Nagar,11,141.7,2.3,12,59.4,98.8,100.0,True
+Adarsh Nagar #1,10,Adarsh Nagar,12,154.4,2.3,12,56.8,65.6,100.0,True
+Adarsh Nagar #1,11,Adarsh Nagar,12,154.4,2.3,12,56.8,65.6,100.0,True
+Adarsh Nagar #2,1,Adarsh Nagar,27,199.8,2.3,27,91.5,98.8,100.0,True
+Adarsh Nagar #2,2,Adarsh Nagar,26,192.5,2.3,26,91.5,98.8,100.0,True
+Delhi Gate #1,1,Delhi Gate,15,119.7,3.2,15,90.6,98.4,100.0,True
+Delhi Gate #1,2,Delhi Gate,15,119.7,3.2,15,90.6,98.4,100.0,True
+Delhi Gate #1,3,Delhi Gate,12,96.4,3.2,12,90.6,98.4,100.0,True
+Delhi Gate #1,4,Delhi Gate,13,104.1,3.2,13,90.6,98.4,100.0,True
+Delhi Gate #2,1,Delhi Gate,30,105.9,3.2,30,95.0,98.4,100.0,True
+Delhi Gate #2,2,Delhi Gate,29,102.5,3.2,29,95.0,98.4,100.0,True
+Peera Garhi #1,1,Peera Garhi,14,140.0,1.4,14,89.4,99.3,100.0,True
+Peera Garhi #1,2,Peera Garhi,14,140.0,1.4,14,89.4,99.3,100.0,True
+Peera Garhi #1,3,Peera Garhi,18,179.6,1.4,18,89.4,99.3,100.0,True
 Peera Garhi #1,4,Peera Garhi,13,130.1,1.4,13,89.4,99.3,100.0,True
 Peera Garhi #1,5,Peera Garhi,13,130.1,1.4,13,89.4,99.3,100.0,True
-Peera Garhi #1,6,Peera Garhi,9,90.5,1.4,9,89.4,99.3,100.0,True
-Peera Garhi #1,7,Peera Garhi,9,90.5,1.4,9,89.4,99.3,100.0,True
-Peera Garhi #1,8,Peera Garhi,13,130.1,1.4,13,89.4,99.3,100.0,True
-Peera Garhi #1,9,Peera Garhi,14,140.0,1.4,14,89.4,99.3,100.0,True
-Peera Garhi #1,10,Peera Garhi,14,140.0,1.4,14,89.4,99.3,100.0,True
-Peera Garhi #2,1,Peera Garhi,11,134.0,1.4,12,77.0,89.0,100.0,True
-Peera Garhi #2,2,Peera Garhi,13,158.1,1.4,13,62.6,71.9,100.0,True
-Peera Garhi #2,3,Peera Garhi,14,170.1,1.4,14,60.6,69.9,100.0,True
-Peera Garhi #2,4,Peera Garhi,8,97.8,1.4,9,72.9,99.3,100.0,True
-Peera Garhi #2,5,Peera Garhi,13,158.1,1.4,13,62.6,71.9,100.0,True
-Peera Garhi #2,6,Peera Garhi,12,146.0,1.4,12,64.7,74.0,100.0,True
-Peera Garhi #3,1,Peera Garhi,31,149.9,1.4,31,94.5,99.3,100.0,True
-Peera Garhi #3,2,Peera Garhi,31,149.9,1.4,31,94.5,99.3,100.0,True
-Dhansa Bus Stand #1,1,Dhansa Bus Stand,15,209.6,4.9,15,32.8,40.4,100.0,True
-Dhansa Bus Stand #1,2,Dhansa Bus Stand,15,209.6,4.9,15,32.8,40.4,100.0,True
-Dhansa Bus Stand #1,3,Dhansa Bus Stand,15,209.6,4.9,15,32.8,40.4,100.0,True
-Dhansa Bus Stand #1,4,Dhansa Bus Stand,13,182.3,4.9,13,40.1,47.7,100.0,True
-Dhansa Bus Stand #2,1,Dhansa Bus Stand,15,184.4,4.9,16,58.1,97.6,100.0,True
-Dhansa Bus Stand #2,2,Dhansa Bus Stand,17,208.3,4.9,17,54.2,61.7,100.0,True
-Dhansa Bus Stand #2,3,Dhansa Bus Stand,16,196.3,4.9,16,56.1,63.7,100.0,True
-Dhansa Bus Stand #2,4,Dhansa Bus Stand,13,160.4,4.9,14,62.0,97.6,100.0,True
-Dhansa Bus Stand #2,5,Dhansa Bus Stand,10,124.5,4.9,11,78.2,85.8,100.0,True
-Dhansa Bus Stand #3,1,Dhansa Bus Stand,27,176.6,4.9,27,91.2,97.6,100.0,True
-Dhansa Bus Stand #3,2,Dhansa Bus Stand,27,176.6,4.9,27,91.2,97.6,100.0,True
-Dhansa Bus Stand #3,3,Dhansa Bus Stand,13,87.6,4.9,13,91.2,97.6,100.0,True
+Peera Garhi #1,6,Peera Garhi,16,159.8,1.4,16,89.4,99.3,100.0,True
+Peera Garhi #1,7,Peera Garhi,15,149.9,1.4,15,89.4,99.3,100.0,True
+Peera Garhi #1,8,Peera Garhi,9,90.5,1.4,9,89.4,99.3,100.0,True
+Peera Garhi #1,9,Peera Garhi,9,90.5,1.4,9,89.4,99.3,100.0,True
+Peera Garhi #1,10,Peera Garhi,15,149.9,1.4,15,89.4,99.3,100.0,True
+Peera Garhi #1,11,Peera Garhi,14,140.0,1.4,14,89.4,99.3,100.0,True
+Peera Garhi #1,12,Peera Garhi,12,120.2,1.4,12,89.4,99.3,100.0,True
+Peera Garhi #2,1,Peera Garhi,11,134.0,1.4,12,66.7,99.3,100.0,True
+Peera Garhi #2,2,Peera Garhi,10,121.9,1.4,11,79.0,89.0,100.0,True
+Peera Garhi #2,3,Peera Garhi,10,121.9,1.4,11,79.0,89.0,100.0,True
+Peera Garhi #2,4,Peera Garhi,10,121.9,1.4,11,72.9,95.2,100.0,True
+Peera Garhi #2,5,Peera Garhi,12,146.0,1.4,12,64.7,74.0,100.0,True
+Peera Garhi #2,6,Peera Garhi,11,134.0,1.4,11,66.7,76.0,100.0,True
+Peera Garhi #2,7,Peera Garhi,10,121.9,1.4,11,68.8,99.3,100.0,True
+Peera Garhi #3,1,Peera Garhi,22,155.9,1.4,22,92.3,99.3,100.0,True
+Peera Garhi #3,2,Peera Garhi,21,148.8,1.4,21,92.3,99.3,100.0,True
+Peera Garhi #3,3,Peera Garhi,19,134.8,1.4,19,92.3,99.3,100.0,True
+Dhansa Bus Stand #1,1,Dhansa Bus Stand,13,182.3,4.9,13,40.1,47.7,100.0,True
+Dhansa Bus Stand #1,2,Dhansa Bus Stand,12,168.7,4.9,13,43.8,97.6,100.0,True
+Dhansa Bus Stand #1,3,Dhansa Bus Stand,10,141.4,4.9,11,69.3,79.3,100.0,True
+Dhansa Bus Stand #1,4,Dhansa Bus Stand,11,155.0,4.9,11,47.4,55.0,100.0,True
+Dhansa Bus Stand #1,5,Dhansa Bus Stand,12,168.7,4.9,12,43.8,51.3,100.0,True
+Dhansa Bus Stand #2,1,Dhansa Bus Stand,12,148.5,4.9,12,64.0,71.5,100.0,True
+Dhansa Bus Stand #2,2,Dhansa Bus Stand,14,172.4,4.9,14,60.0,67.6,100.0,True
+Dhansa Bus Stand #2,3,Dhansa Bus Stand,14,172.4,4.9,14,60.0,67.6,100.0,True
+Dhansa Bus Stand #2,4,Dhansa Bus Stand,8,100.6,4.9,8,71.8,79.4,100.0,True
+Dhansa Bus Stand #2,5,Dhansa Bus Stand,12,148.5,4.9,12,64.0,71.5,100.0,True
+Dhansa Bus Stand #3,1,Dhansa Bus Stand,22,144.8,4.9,22,91.2,97.6,100.0,True
+Dhansa Bus Stand #3,2,Dhansa Bus Stand,24,157.6,4.9,24,91.2,97.6,100.0,True
+Dhansa Bus Stand #3,3,Dhansa Bus Stand,21,138.5,4.9,21,91.2,97.6,100.0,True

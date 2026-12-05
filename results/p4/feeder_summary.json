@@ -1,31 +1,31 @@
 {
  "strategy": "ours",
- "stations_with_routes": 58,
- "routes": 91,
- "loops": 4,
+ "stations_with_routes": 55,
+ "routes": 90,
+ "loops": 5,
  "buses_peak": 500,
- "people_within_400m_of_feeder_stop": 7910422,
- "people_newly_served": 729321,
- "share_of_unserved_now_served_%": 12.44,
- "mean_wait_min": 5.62,
+ "people_within_400m_of_feeder_stop": 7891655,
+ "people_newly_served": 724832,
+ "share_of_unserved_now_served_%": 12.36,
+ "mean_wait_min": 5.94,
  "all_range_ok": true,
- "chargers_total": 118,
+ "chargers_total": 120,
  "chargers_max_per_station": 4,
- "chargers_total_uncapped": 119,
- "chargers_sum_of_route_peaks": 119,
- "stations_over_charger_cap_before_capping": 1,
- "min_km_left_incl_depot": 26.6,
+ "chargers_total_uncapped": 123,
+ "chargers_sum_of_route_peaks": 121,
+ "stations_over_charger_cap_before_capping": 3,
+ "min_km_left_incl_depot": 27.5,
  "route_km_driven_against_oneway_%": 0.0,
- "routes_respecting_oneway": 91,
- "riders_daily_existing": 11335,
- "riders_daily_induced_mid": 11422,
- "riders_daily_total_mid": 22757,
- "riders_per_bus_mid": 45.5,
- "mean_wait_riders_min": 3.68,
- "mean_wait_newly_served_min": 6.14,
- "max_peak_load_factor": 0.356,
- "floor_buses": 305,
- "demand_buses": 195,
+ "routes_respecting_oneway": 90,
+ "riders_daily_existing": 9204,
+ "riders_daily_induced_mid": 11584,
+ "riders_daily_total_mid": 20788,
+ "riders_per_bus_mid": 41.6,
+ "mean_wait_riders_min": 3.8,
+ "mean_wait_newly_served_min": 6.38,
+ "max_peak_load_factor": 0.327,
+ "floor_buses": 312,
+ "demand_buses": 188,
  "routes_under_50_riders": 46,
  "buses_on_low_rider_routes": 145,
  "low_rider_routes_at_floor": 46,
@@ -33,24 +33,24 @@
  "fleet_iterations": [
   {
    "iteration": 1,
-   "riders_total_before": 20227,
-   "riders_induced_before": 8892,
-   "routes_changed": 70,
-   "abs_bus_change": 198
+   "riders_total_before": 18434,
+   "riders_induced_before": 9229,
+   "routes_changed": 68,
+   "abs_bus_change": 178
   },
   {
    "iteration": 2,
-   "riders_total_before": 22683,
-   "riders_induced_before": 11348,
-   "routes_changed": 11,
+   "riders_total_before": 20708,
+   "riders_induced_before": 11504,
+   "routes_changed": 12,
    "abs_bus_change": 12
   },
   {
    "iteration": 3,
-   "riders_total_before": 22737,
-   "riders_induced_before": 11402,
-   "routes_changed": 2,
-   "abs_bus_change": 2
+   "riders_total_before": 20788,
+   "riders_induced_before": 11584,
+   "routes_changed": 0,
+   "abs_bus_change": 0
   }
  ],
  "stations_considered": 96,
@@ -92,6 +92,14 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
+   "station": "Karol Bagh",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Shahdara",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Sarai Kale Khan - Nizamuddin",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
@@ -104,6 +112,14 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "New Delhi",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Hauz Khas",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Dwarka Sector - 10",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
@@ -112,8 +128,16 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
+   "station": "Lal Quila",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Badarpur Border",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Uttam Nagar East",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "Palam",
@@ -122,10 +146,6 @@
   {
    "station": "AIIMS",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Shastri Nagar",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "Tilak Nagar",
@@ -144,10 +164,6 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Barakhamba",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Laxmi Nagar",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
@@ -164,6 +180,10 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "Sarojini Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Kashmere Gate",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
@@ -176,10 +196,6 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Bhikaji Cama Place",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "South Extension",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
@@ -188,12 +204,12 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Kalkaji Mandir",
-   "reason": "使ってよい道で 1500 m 以上先に行けない"
+   "station": "Supreme Court",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "ITO",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+   "station": "Kalkaji Mandir",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
    "station": "Munirka",
@@ -202,29 +218,25 @@
   {
    "station": "Dabri Mor - Janakpuri South",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Delhi Gate",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   }
  ],
  "fleet": 500,
  "route_km_median": 5.76,
- "departures_per_weekday": 7830,
+ "departures_per_weekday": 7423,
  "delhi_people_without_bus_within_400m": 5864686,
  "all_constraints_met": true,
  "headway_median_min": {
-  "early 6-8": 15.2,
+  "early 6-8": 14.3,
   "am peak 8-11": 13.3,
-  "midday 11-16": 15.1,
-  "pm peak 16-20": 15.0,
-  "evening 20-22": 15.4
+  "midday 11-16": 15.649999999999999,
+  "pm peak 16-20": 15.45,
+  "evening 20-22": 15.45
  },
- "charging_events": 7934,
+ "charging_events": 7520,
  "buses_within_range_incl_depot": 500,
  "buses_total": 500,
  "depot_km_per_bus_day": {
-  "median": 4.6,
+  "median": 4.2,
   "max": 13.8
  },
  "assumptions": {
@@ -242,6 +254,9 @@
    20.0
   ],
   "respect_oneway": true,
+  "trip_time_from_route_roads_gps": true,
+  "trip_time_by_direction": true,
+  "trip_time_slow_day": "buffer",
   "max_chargers_per_station_end": 4,
   "depot_runs": "2 x nearest bus depot (GTFS stop named 'Depot') straight-line x 1.3 road factor, per bus per day"
  }
