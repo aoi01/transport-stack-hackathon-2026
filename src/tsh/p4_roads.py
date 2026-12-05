@@ -55,6 +55,16 @@ GPS_MAX_DIST_M = 12
 GPS_MIN_VEHICLES = 3
 GPS_SAMPLE_EVERY = 5         # GPS の点を 5 つに 1 つだけ使う（1 日あたり数百万点あるため）
 GPS = C.GPS
+# 衛星画像で 81 路線の道を確かめた結果（docs/p4_route_width_check.md、2026-12-05）で厳しくした規則:
+#  - 細い道の分類ではバスの GPS だけを根拠にしない（住宅地の道は見えた 6 地点すべて狭く、並行するバス通りの
+#    GPS の点が紛れ込む例もあった）
+#  - 三次・分類なしの道では、PWD は ROW 30 m 以上かつ 6 車線以上のときだけ使う（15 地点で広いのは 1 地点）
+#  - OSM の secondary は、バスの GPS が 1 台でも通った道だけ幹線とみなす（バスの通らない secondary は狭かった）
+GPS_SKIP = {"residential", "unclassified", "living_street", "service", "track", "road"}
+PWD_MINOR = {"tertiary", "tertiary_link", "unclassified"}
+PWD_MINOR_ROW_M = 30.0
+PWD_MINOR_LANES = 6
+SECONDARY = {"secondary", "secondary_link"}
 
 
 def _as_list(v) -> list[str]:
@@ -95,17 +105,35 @@ def pwd_ok(row_m, lanes) -> pd.Series:
     return by_lanes.where(lanes.notna(), by_row).fillna(False).astype(bool)
 
 
-def classify(edges: pd.DataFrame) -> pd.DataFrame:
-    """道ごとの判定。edges: highway, lanes, papli_ft, papli_n, bus（任意で bus_gps, pwd_row_m, pwd_lanes）。
-    eligible と reason を足して返す。"""
+def _only(h, classes: set) -> bool:
+    """道の分類（リストのこともある）がすべて classes に入るか。"""
+    hs = _as_list(h)
+    return bool(hs) and all(x in classes for x in hs)
+
+
+def classify(edges: pd.DataFrame, strict: bool = True) -> pd.DataFrame:
+    """道ごとの判定。edges: highway, lanes, papli_ft, papli_n, bus
+    （任意で bus_gps, bus_gps_vehicles, pwd_row_m, pwd_lanes）。eligible と reason を足して返す。
+    strict=False は衛星画像で確かめる前の規則（比べるため）。"""
+    hw = edges.highway
     measured = edges.papli_n.fillna(0) >= MIN_PAPLI_POINTS
-    major = edges.highway.map(lambda h: any(x in MAJOR for x in _as_list(h)))
     lanes = edges.lanes.map(_max_lanes) >= MIN_LANES
     bus = _col(edges, "bus", False).fillna(False).astype(bool)
     gps = _col(edges, "bus_gps", False).fillna(False).astype(bool)
     pwd_row = _col(edges, "pwd_row_m", np.nan)
-    skip = edges.highway.map(lambda h: bool(_as_list(h)) and all(x in PWD_SKIP for x in _as_list(h)))
-    ok_pwd = pwd_ok(pwd_row.to_numpy(), _col(edges, "pwd_lanes", np.nan).to_numpy()).to_numpy()
+    pwd_lanes = _col(edges, "pwd_lanes", np.nan)
+    skip = hw.map(lambda h: _only(h, PWD_SKIP))
+    ok_pwd = pwd_ok(pwd_row.to_numpy(), pwd_lanes.to_numpy()).to_numpy()
+    major = hw.map(lambda h: any(x in MAJOR for x in _as_list(h)))
+    if strict:
+        gps = gps & ~hw.map(lambda h: _only(h, GPS_SKIP))
+        minor = hw.map(lambda h: _only(h, PWD_MINOR)).to_numpy()
+        row = pd.to_numeric(pwd_row, errors="coerce").to_numpy()
+        strong = (row >= PWD_MINOR_ROW_M) & (pd.to_numeric(pwd_lanes, errors="coerce").to_numpy() >= PWD_MINOR_LANES)
+        ok_pwd = ok_pwd & (~minor | strong)
+        seen = _col(edges, "bus_gps_vehicles", 0).fillna(0).to_numpy() >= 1
+        secondary_only = hw.map(lambda h: _only(h, SECONDARY)).to_numpy()
+        major = major & ~(secondary_only & ~seen)
     # PWD は「広い」ときだけ使う。PWD で狭い道は OSM に任せる（衛星画像で見ると、PWD で狭い幹線は半分以上が
     # 実際は広かった。車線数が片方向の数で入っているなど、台帳の値が粗いため）
     pwd = pd.to_numeric(pwd_row, errors="coerce").notna().to_numpy() & ~skip.to_numpy() & ok_pwd
@@ -118,7 +146,7 @@ def classify(edges: pd.DataFrame) -> pd.DataFrame:
 
 def classify_legacy(edges: pd.DataFrame) -> pd.DataFrame:
     """前の判定（実測 → GTFS のバス路線 → OSM）。比べるために残す。"""
-    return classify(edges.assign(bus_gps=False, pwd_row_m=np.nan, pwd_lanes=np.nan))
+    return classify(edges.assign(bus_gps=False, pwd_row_m=np.nan, pwd_lanes=np.nan), strict=False)
 
 
 def evaluate(e: pd.DataFrame) -> dict:
@@ -298,6 +326,8 @@ def build() -> tuple[pd.DataFrame, dict]:
     summary["osm_rule_false_ok_%"] = round(float(((m_osm.eligible) & (~m.eligible)).mean() * 100), 1)
     summary["eval"] = evaluate(e)
     summary["km_eligible_legacy"] = round(float(e[classify_legacy(e).eligible].length.sum() / 1000))
+    loose = classify(e, strict=False).eligible
+    summary["km_eligible_before_satellite_check"] = round(float(e[loose].length.sum() / 1000))
     return e, summary
 
 

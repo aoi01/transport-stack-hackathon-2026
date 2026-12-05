@@ -1,82 +1,96 @@
-route,buses,range_ok,min_km_left,range_km,km_per_bus_max,km_per_bus_min,chargers_at_station_end
-Akshardham #1,7,True,90.0,160.0,220.0,137.5,2
-Mayur Vihar-I #2,5,True,109.6,160.0,190.4,101.5,2
-Arjan Garh #3,6,True,153.4,160.0,170.8,111.7,1
-Dwarka Sector - 14 #2,4,True,152.0,160.0,168.9,104.5,1
-Dwarka Sector - 14 #3,4,True,90.8,160.0,209.2,167.3,1
-Samaypur Badli #1,11,True,94.2,160.0,205.8,109.8,2
-Samaypur Badli #2,6,True,116.8,160.0,203.2,119.5,2
-Chandni Chowk #3,7,True,155.3,160.0,127.3,94.3,1
-Lajpat Nagar #2,4,True,117.0,160.0,183.0,158.6,2
-Lajpat Nagar #3,8,True,132.3,160.0,150.9,92.9,2
-New Ashok Nagar #3,5,True,104.9,160.0,188.6,134.7,2
-Dashrath Puri #3,5,True,114.3,160.0,155.7,129.7,2
-Rithala #2,7,True,140.0,160.0,190.0,105.6,2
-Rithala #3,8,True,103.3,160.0,180.6,125.0,2
-Chhattarpur #1,16,True,111.9,160.0,158.1,105.4,2
-Chhattarpur #2,7,True,154.4,160.0,151.2,95.2,1
-Chhattarpur #3,6,True,150.6,160.0,149.8,93.6,1
-Kalindi Kunj #1,5,True,109.6,160.0,190.4,126.9,2
-Kalindi Kunj #2,7,True,152.4,160.0,151.8,98.7,1
-Kalindi Kunj #3,5,True,150.8,160.0,192.3,82.4,1
-Green Park #2,6,True,108.8,160.0,151.2,123.7,2
-Karol Bagh #3,6,True,106.8,160.0,153.2,97.5,2
-Shahdara #1,6,True,153.1,160.0,164.8,116.8,1
-Sarai Kale Khan - Nizamuddin #1,4,True,91.4,160.0,218.6,191.3,2
-Sarai Kale Khan - Nizamuddin #2,5,True,104.8,160.0,215.2,126.6,2
-Karkarduma #2,3,True,150.9,160.0,173.3,164.2,1
-Karkarduma #3,4,True,120.3,160.0,179.7,155.7,1
-Uttam Nagar West #2,6,True,151.5,160.0,145.3,102.5,1
-New Delhi #1,8,True,154.1,160.0,159.7,118.3,1
-New Delhi #3,9,True,134.1,160.0,155.9,111.3,2
-Hauz Khas #2,6,True,128.1,160.0,141.9,118.2,2
-Hauz Khas #3,6,True,131.3,160.0,138.7,115.6,2
-Nawada #1,9,True,120.4,160.0,159.6,98.2,2
-Saket #1,7,True,154.6,160.0,119.2,65.0,1
-Saket #2,9,True,118.5,160.0,161.5,86.9,2
-Malviya Nagar #2,7,True,151.7,160.0,132.6,82.9,1
-Dwarka Mor #1,13,True,104.7,160.0,175.3,107.9,2
-Rajiv Chowk #1,5,True,153.3,160.0,127.0,86.9,1
-Rajiv Chowk #2,6,True,153.1,160.0,124.5,90.0,1
-Dwarka Sector - 21 #1,10,True,93.6,160.0,216.4,135.3,2
-Dwarka Sector - 21 #2,7,True,109.6,160.0,200.4,125.2,2
-Dwarka Sector - 10 #2,3,True,153.2,160.0,149.6,122.4,1
-Rohini Sector 18-19 #2,6,True,100.8,160.0,179.2,124.0,2
-Badarpur Border #1,7,True,153.4,160.0,212.6,93.0,2
-Badarpur Border #2,8,True,110.6,160.0,199.4,99.7,2
-Badarpur Border #3,8,True,135.0,160.0,195.0,108.4,2
-Govind Puri #1,7,True,113.2,160.0,156.8,78.4,2
-Palam #1,9,True,114.5,160.0,165.5,89.1,2
-Palam #3,6,True,104.2,160.0,165.8,124.4,2
-Guru Tegh Bahadur Nagar #2,13,True,128.1,160.0,181.9,113.7,2
-Shastri Nagar #2,5,True,105.2,160.0,164.8,151.1,2
-Tilak Nagar #3,5,True,121.0,160.0,159.0,134.5,2
-Anand Vihar #3,5,True,99.2,160.0,180.8,139.0,2
-Tughlakabad Station #2,3,True,153.9,160.0,177.2,110.0,1
-Tughlakabad Station #3,6,True,153.2,160.0,210.6,95.1,1
-Dilli Haat - INA #1,11,True,121.0,160.0,167.7,90.3,2
-Dilshad Garden #1,4,True,125.5,160.0,194.5,114.4,2
-Dilshad Garden #2,5,True,152.3,160.0,177.5,84.9,1
-Dilshad Garden #3,4,True,150.8,160.0,183.1,128.2,1
-Rohini East #1,3,True,152.4,160.0,174.0,151.3,1
-Maujpur - Babarpur #2,4,True,138.1,160.0,181.9,149.8,1
-Maujpur - Babarpur #3,3,True,153.0,160.0,161.0,133.0,1
-Durgabai Deshmukh South Campus #1,5,True,140.6,160.0,199.4,136.4,2
-Durgabai Deshmukh South Campus #2,5,True,153.3,160.0,175.4,107.9,1
-Durgabai Deshmukh South Campus #3,4,True,152.1,160.0,189.0,141.7,1
-Shadipur #2,7,True,125.8,160.0,154.2,94.9,2
-Janak Puri East #3,4,True,150.3,160.0,165.4,126.4,1
-Nangloi #2,6,True,128.0,160.0,172.0,91.7,2
-Nangloi #3,6,True,108.1,160.0,161.9,134.9,2
-Jama Masjid #2,3,True,152.3,160.0,153.2,130.3,1
-Kalkaji Mandir #2,3,True,156.2,160.0,129.5,95.2,1
-Netaji Subash Place #1,7,True,153.1,160.0,152.7,83.3,1
-Netaji Subash Place #2,8,True,120.0,160.0,150.0,100.0,2
-Azadpur #1,5,True,98.4,160.0,181.6,139.7,2
-Azadpur #3,6,True,133.9,160.0,176.1,110.0,2
-Mayapuri #1,6,True,140.7,160.0,169.3,84.7,2
-Mayapuri #2,5,True,151.2,160.0,140.3,96.4,1
-Mayapuri #3,5,True,106.1,160.0,163.9,150.2,2
-Jahangirpuri #1,4,True,103.3,160.0,196.7,170.5,1
-Munirka #1,6,True,114.2,160.0,168.8,129.9,2
-Peera Garhi #2,5,True,151.7,160.0,165.5,99.3,1
+route,buses,range_ok,min_km_left,range_km,km_per_bus_max,km_per_bus_min,chargers_at_station_end,depot_km_per_bus_day,charger_allowance
+Akshardham #1,2,True,91.6,100.0,186.2,186.2,1,5.2,
+Mayur Vihar-I #1,6,True,73.6,100.0,189.1,102.6,2,5.3,
+Mayur Vihar-I #2,5,True,61.5,100.0,181.1,122.5,2,5.3,
+Samaypur Badli #1,8,True,45.0,100.0,207.1,131.0,2,4.2,
+Samaypur Badli #2,3,True,95.2,100.0,130.5,78.3,1,4.2,
+Dashrath Puri #1,2,True,93.5,100.0,141.5,141.5,1,4.9,
+Dashrath Puri #2,2,True,94.5,100.0,127.1,127.1,1,4.9,
+Dwarka #1,6,True,83.5,100.0,196.9,124.6,1,0.7,
+Dwarka #2,2,True,94.6,100.0,198.4,193.3,1,0.7,
+Rithala #1,9,True,63.3,100.0,187.1,117.3,2,0.9,
+Rithala #2,3,True,93.1,100.0,200.3,116.7,1,0.9,
+Chhattarpur #1,13,True,53.8,100.0,175.6,100.9,2,13.8,
+Chhattarpur #2,9,True,84.4,100.0,179.1,83.4,1,13.8,
+Chhattarpur #3,7,True,88.1,100.0,144.0,78.9,1,13.8,
+Kalindi Kunj #1,8,True,87.6,100.0,194.1,94.1,1,9.4,
+Kalindi Kunj #2,5,True,86.7,100.0,198.0,112.3,1,9.4,
+Kalindi Kunj #3,3,True,91.1,100.0,160.8,114.6,1,9.4,
+Shahdara #1,1,True,94.1,100.0,105.6,105.6,1,8.0,
+Subash Nagar #1,3,True,93.5,100.0,122.2,104.7,1,4.3,
+Jamia Millia Islamia #1,3,True,94.1,100.0,140.0,85.0,1,4.4,
+Uttam Nagar West #1,5,True,38.7,100.0,184.9,143.8,2,7.1,
+Nawada #1,6,True,53.3,100.0,179.5,117.4,2,5.7,
+Saket #1,7,True,89.5,100.0,142.6,81.8,1,7.5,
+Saket #2,4,True,94.0,100.0,111.0,52.5,1,7.5,
+Saket #3,8,True,62.7,100.0,161.0,102.0,2,7.5,
+Malviya Nagar #1,6,True,90.2,100.0,140.7,89.7,1,6.9,
+Malviya Nagar #2,4,True,91.7,100.0,122.8,93.8,1,6.9,
+Dwarka Mor #1,15,True,51.8,100.0,179.6,116.4,2,2.7,
+Rohini West #1,6,True,90.1,100.0,164.9,87.5,1,0.5,
+Rohini West #2,4,True,59.2,100.0,191.0,167.2,2,0.5,
+Rajiv Chowk #1,14,True,76.4,100.0,147.7,83.3,2,8.2,
+Dwarka Sector - 21 #1,10,True,48.7,100.0,201.8,126.5,2,1.0,2.0
+Dwarka Sector - 21 #2,7,True,59.4,100.0,191.1,108.0,1,1.0,1.0
+Dwarka Sector - 21 #3,5,True,30.9,100.0,229.6,135.5,1,1.0,1.0
+Rajouri Garden #1,3,True,93.3,100.0,131.1,84.1,1,4.1,
+Rajouri Garden #2,3,True,93.2,100.0,147.8,71.2,1,4.1,
+Rohini Sector 18-19 #1,6,True,48.4,100.0,172.6,106.9,2,1.9,
+Rohini Sector 18-19 #2,4,True,93.0,100.0,141.8,123.6,1,1.9,
+Lal Quila #1,2,True,92.7,100.0,138.7,134.3,1,5.8,
+Govind Puri #1,7,True,90.9,100.0,134.4,68.0,1,1.5,1.0
+Govind Puri #2,6,True,74.2,100.0,136.5,114.0,2,1.5,2.0
+Govind Puri #3,6,True,79.6,100.0,141.2,87.5,1,1.5,1.0
+Guru Tegh Bahadur Nagar #1,12,True,71.5,100.0,179.5,113.0,2,2.0,
+Guru Tegh Bahadur Nagar #2,5,True,89.5,100.0,181.8,106.1,1,2.0,
+Guru Tegh Bahadur Nagar #3,4,True,93.3,100.0,166.0,92.5,1,2.0,
+Anand Vihar #1,7,True,83.6,100.0,177.1,104.8,1,1.5,
+Janak Puri West #1,9,True,64.9,100.0,148.1,100.8,2,6.0,
+Janak Puri West #2,8,True,51.5,100.0,161.5,96.7,2,6.0,
+Seelam Pur #1,5,True,37.0,100.0,197.0,143.0,2,8.0,
+Seelam Pur #2,3,True,81.0,100.0,193.0,193.0,1,8.0,
+Tughlakabad Station #1,7,True,87.6,100.0,211.4,103.3,1,5.1,
+Tughlakabad Station #2,5,True,59.6,100.0,213.0,97.5,2,5.1,
+Laxmi Nagar #1,7,True,47.5,100.0,182.6,114.6,2,5.7,
+Dilshad Garden #1,6,True,85.9,100.0,185.9,94.8,1,3.7,
+Vishwavidyalaya #1,5,True,91.0,100.0,170.8,140.2,1,2.7,
+Vishwavidyalaya #2,4,True,88.9,100.0,178.5,158.9,1,2.7,
+Rohini East #1,4,True,35.8,100.0,206.0,165.6,1,3.7,
+Kashmere Gate #1,6,True,88.1,100.0,160.8,96.0,1,9.5,
+Maujpur - Babarpur #1,3,True,90.0,100.0,175.1,149.3,1,2.9,
+Jhandewalan #1,2,True,91.9,100.0,115.9,99.3,1,11.5,
+Durgabai Deshmukh South Campus #1,5,True,38.7,100.0,214.6,110.6,2,6.7,
+Inderlok #1,4,True,88.1,100.0,167.9,83.1,1,6.8,
+Inderlok #2,3,True,88.5,100.0,177.0,144.6,1,6.8,
+Bhikaji Cama Place #1,3,True,94.3,100.0,151.3,71.3,1,1.4,
+Shadipur #1,7,True,90.2,100.0,153.3,96.0,1,0.5,
+Moti Nagar #1,4,True,89.7,100.0,171.9,87.8,1,3.7,
+Tis Hazari #1,4,True,71.1,100.0,174.3,141.6,1,10.8,
+Nangloi #1,4,True,91.8,100.0,161.3,88.9,1,3.3,
+Nangloi #2,5,True,58.3,100.0,173.3,136.9,2,3.3,
+Patel Chowk #1,6,True,50.4,100.0,164.2,138.4,2,9.3,
+Supreme Court #1,5,True,50.2,100.0,190.7,102.6,2,1.8,
+Jama Masjid #1,4,True,95.7,100.0,87.9,57.9,1,4.3,
+Patel Nagar #1,3,True,91.9,100.0,165.1,109.3,1,3.7,
+Netaji Subash Place #1,8,True,63.1,100.0,147.2,98.3,2,0.6,
+Udyog Bhawan #1,4,True,90.3,100.0,207.3,99.1,1,8.0,
+Udyog Bhawan #2,3,True,88.2,100.0,195.3,164.1,1,8.0,
+Jawahar Lal Nehru Stadium #1,7,True,91.6,100.0,157.6,83.0,1,0.1,
+Jawahar Lal Nehru Stadium #2,8,True,46.4,100.0,181.6,111.8,2,0.1,
+Jawahar Lal Nehru Stadium #3,2,True,94.5,100.0,172.4,172.4,1,0.1,
+Azadpur #1,4,True,89.1,100.0,147.1,132.4,1,7.0,
+Azadpur #2,3,True,90.8,100.0,160.8,98.1,1,7.0,
+Mayapuri #1,7,True,90.3,100.0,133.9,76.6,1,0.2,
+Mayapuri #2,4,True,73.7,100.0,186.4,153.6,1,0.2,
+Mayapuri #3,2,True,95.8,100.0,140.1,140.1,1,0.2,
+Jahangirpuri #1,6,True,92.0,100.0,157.8,128.0,1,1.0,
+Jahangirpuri #2,7,True,54.2,100.0,186.3,99.8,2,1.0,
+Preet Vihar #1,4,True,67.2,100.0,184.3,116.4,1,3.1,
+Adarsh Nagar #1,4,True,48.8,100.0,192.4,167.1,1,2.3,
+Delhi Gate #1,4,True,90.6,100.0,166.2,80.8,1,3.2,
+Peera Garhi #1,6,True,89.4,100.0,179.6,100.4,1,1.4,
+Peera Garhi #2,4,True,58.5,100.0,182.2,158.1,1,1.4,
+Peera Garhi #3,2,True,94.5,100.0,149.9,149.9,1,1.4,
+Dhansa Bus Stand #1,7,True,36.5,100.0,196.0,127.7,2,4.9,2.0
+Dhansa Bus Stand #2,4,True,54.2,100.0,208.3,148.5,1,4.9,1.0
+Dhansa Bus Stand #3,3,True,91.2,100.0,176.6,87.6,1,4.9,1.0

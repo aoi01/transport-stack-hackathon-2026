@@ -77,3 +77,37 @@ def test_candidate_loops_within_length_and_closed():
         assert 3000 <= P.path_length(g, p) <= 7000
     # 7 km を超える組は作らない
     assert P.candidate_loops(g, origin=0, targets=[1, 2, 3], max_m=5000, min_m=3000) == []
+
+
+def _one_way_square():
+    # 駅 0 → 1 → 2 は一方通行（逆は通れない）。帰りは 2 → 3 → 0 の別の道（両方向）
+    g = nx.DiGraph()
+    g.add_edge(0, 1, length=1000.0)
+    g.add_edge(1, 2, length=1000.0)
+    for a, b in ((2, 3), (3, 0)):
+        g.add_edge(a, b, length=1500.0)
+        g.add_edge(b, a, length=1500.0)
+    return g
+
+
+def test_round_trip_returns_by_a_legal_path_on_one_way_streets():
+    g = _one_way_square()
+    trips = P.candidate_round_trips(g, origin=0, max_m=7000, min_m=1500, targets=[2])
+    assert trips == [([0, 1, 2], [2, 3, 0])]
+    for out, back in trips:
+        full = out + back[1:]
+        lengths = np.array([g[a][b]["length"] for a, b in zip(full[:-1], full[1:], strict=True)])
+        assert P.wrong_way_m(g, full, lengths) == 0.0
+    # 向きを持たない網なら帰りは行きの逆（前の版）。それを向きを持つ網で走ると 2 km が逆走
+    ug = g.to_undirected()
+    (out, back), = P.candidate_round_trips(ug, origin=0, max_m=7000, min_m=1500, targets=[2])
+    assert back == [2, 1, 0]
+    full = out + back[1:]
+    lengths = np.array([ug[a][b]["length"] for a, b in zip(full[:-1], full[1:], strict=True)])
+    assert P.wrong_way_m(g, full, lengths) == pytest.approx(2000.0)
+
+
+def test_directed_loops_go_the_legal_way_round():
+    g = _one_way_square()
+    loops = P.candidate_loops(g, origin=0, targets=[1, 2], max_m=7000, min_m=3000)
+    assert loops == [[0, 1, 2, 3, 0]]                    # 逆回り（0 → 3 → 2 → 1）は 2 → 1 が通れない

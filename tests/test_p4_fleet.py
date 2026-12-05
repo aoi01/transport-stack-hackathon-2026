@@ -17,9 +17,11 @@ def test_square_root_rule_buses_proportional_to_sqrt_demand_times_cycle():
 
 def test_allocation_respects_headway_bounds():
     r = pd.DataFrame({"route": ["a", "b"], "demand": [10_000.0, 1.0], "cycle_min": [40.0, 40.0]})
-    n = F.allocate_buses(r, fleet=30, min_headway=5, max_headway=20)
+    n = F.allocate_buses(r, fleet=10, min_headway=5, max_headway=20)
     # a は 5 分間隔の上限（40/5 = 8 台）、b は 20 分間隔の下限（40/20 = 2 台）
     assert n.tolist() == [8, 2]
+    # 台数が上限の合計（16 台）より多ければ、どの路線も 5 分間隔まで増やす（待ち時間の合計が最小）
+    assert F.allocate_buses(r, fleet=30, min_headway=5, max_headway=20).tolist() == [8, 8]
 
 
 def test_allocation_raises_when_fleet_cannot_meet_minimum_service():
@@ -62,3 +64,18 @@ def test_select_routes_cover_respects_budget_and_ratio():
     keep, _ = F.select_routes_cover(cands, w, budget=5)
     # 1 台あたり: big 1.2、small 2 → small が先。残り 4 台に big（5 台）は入らない
     assert keep == ["small"]
+
+
+def test_allocate_buses_never_exceeds_fleet_when_minimum_uses_most_of_it():
+    import numpy as np
+    rng = np.random.default_rng(0)
+    for _ in range(200):
+        n = int(rng.integers(3, 40))
+        routes = pd.DataFrame({"demand": rng.lognormal(3, 1.5, n), "cycle_min": rng.uniform(25, 120, n)})
+        lo = int(np.ceil(routes.cycle_min / F.MAX_HEADWAY).sum())
+        fleet = int(lo + rng.integers(0, max(2, lo // 3)))
+        out = F.allocate_buses(routes, fleet=fleet)
+        assert out.sum() <= fleet
+        assert (out >= np.ceil(routes.cycle_min / F.MAX_HEADWAY)).all()
+        hi = np.maximum(np.floor(routes.cycle_min / F.MIN_HEADWAY), np.ceil(routes.cycle_min / F.MAX_HEADWAY))
+        assert (out <= hi).all()

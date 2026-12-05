@@ -1,4 +1,5 @@
-"""問題4: 計画に使うデータの読み込み（人口、使ってよい道の網、道を通る既存の路線、駅の時間帯ごとの需要）。"""
+"""問題4: 計画に使うデータの読み込み（人口、使ってよい道の網（一方通行の向きつき）、道を通る既存の路線、
+駅の時間帯ごとの需要、車庫の位置）。"""
 from __future__ import annotations
 
 import geopandas as gpd
@@ -19,6 +20,11 @@ ROADS = C.PROCESSED / "p4" / "roads.parquet"
 def to_utm(lon, lat) -> np.ndarray:
     g = gpd.GeoSeries(gpd.points_from_xy(lon, lat), crs="EPSG:4326").to_crs(UTM)
     return np.c_[g.x.to_numpy(), g.y.to_numpy()]
+
+
+def to_utm_geom(geom):
+    """緯度経度の図形（shapely）を UTM に。"""
+    return gpd.GeoSeries([geom], crs="EPSG:4326").to_crs(UTM).iloc[0]
 
 
 def load_population() -> pd.DataFrame:
@@ -60,26 +66,56 @@ def routes_on_edges(e: gpd.GeoDataFrame) -> list[set]:
     return out
 
 
-def road_graph() -> tuple[nx.Graph, dict]:
-    """使ってよい道だけの、向きを持たない網（一方通行は無視する。技術ノートに書く）と、節点の座標。
-    道には長さ、既存のバスが走るか（bus）、そこを通る既存の路線（routes）を持たせる。"""
-    e = gpd.read_parquet(ROADS)
-    e = e[e.eligible].reset_index(drop=True)
+def _merge_edge(g: nx.Graph, a, b, length: float, bus: bool, rs: set, **attrs) -> None:
+    """同じ 2 点を結ぶ道が複数あれば、短い方の長さ・bus を使い、通る既存の路線は合わせる。"""
+    if g.has_edge(a, b):
+        g[a][b]["routes"] |= rs
+        if g[a][b]["length"] > length:
+            g[a][b].update(length=length, bus=bus, **attrs)
+    else:
+        g.add_edge(a, b, length=length, bus=bus, routes=set(rs), **attrs)
+
+
+def directed_edges(e: pd.DataFrame) -> pd.DataFrame:
+    """向きを持つ網に入れる道（OSM の drive の網では、通ってよい向きにだけ u → v の道がある）。
+    使ってよい道に加え、その逆向きの道も OSM にあれば入れる（道幅は道そのものの性質で、向きによらない。
+    向きで変わるのはバスの GPS・路線という「広い」とする証拠の方なので、どちらかの向きが広ければ両方を使う）。
+    elig = その向きの道そのものが使ってよい道か（向きを持たない網は、これまでどおり elig の道だけで作る）。"""
+    ok = e[e.eligible]
+    pairs = set(zip(ok.u, ok.v, strict=True))
+    rev = np.fromiter(((v, u) in pairs for u, v in zip(e.u, e.v, strict=True)), bool, count=len(e))
+    return e[e.eligible.to_numpy() | rev].assign(elig=lambda d: d.eligible.astype(bool)).reset_index(drop=True)
+
+
+def road_digraph() -> tuple[nx.DiGraph, dict]:
+    """使ってよい道だけの、向きを持つ網（一方通行は逆に走らない）と、節点の座標。
+    道には長さ、既存のバスが走るか（bus）、そこを通る既存の路線（routes）、その向き自体が使ってよい道か（elig）。"""
+    e = directed_edges(gpd.read_parquet(ROADS))
     on = routes_on_edges(e)
-    g = nx.Graph()
+    g = nx.DiGraph()
     xy = {}
     for r, rs in zip(e.itertuples(index=False), on, strict=True):
         cs = r.geometry.coords
         xy.setdefault(r.u, cs[0])
         xy.setdefault(r.v, cs[-1])
-        if g.has_edge(r.u, r.v):
-            g[r.u][r.v]["routes"] |= rs
-            if g[r.u][r.v]["length"] <= r.length:
-                continue
-            g[r.u][r.v].update(length=float(r.length), bus=bool(r.bus))
-        else:
-            g.add_edge(r.u, r.v, length=float(r.length), bus=bool(r.bus), routes=set(rs))
+        _merge_edge(g, r.u, r.v, float(r.length), bool(r.bus), rs, elig=bool(r.elig))
     return g, xy
+
+
+def undirected(dg: nx.DiGraph) -> nx.Graph:
+    """向きを持つ網から、これまでの向きを持たない網（一方通行を無視する。比べるため）を作る。"""
+    g = nx.Graph()
+    g.add_nodes_from(dg.nodes)
+    for a, b, d in dg.edges(data=True):
+        if d.get("elig", True):
+            _merge_edge(g, a, b, d["length"], d["bus"], d["routes"])
+    return g
+
+
+def road_graph() -> tuple[nx.Graph, dict]:
+    """使ってよい道だけの、向きを持たない網（一方通行は無視する）と、節点の座標。前の版との比較用。"""
+    dg, xy = road_digraph()
+    return undirected(dg), xy
 
 
 def hourly_demand(stop_ids: list[int]) -> pd.DataFrame:
@@ -90,3 +126,19 @@ def hourly_demand(stop_ids: list[int]) -> pd.DataFrame:
     ff, _, _ = E.load_inputs(gtfs)
     ent, ext = E.weekday_margins(ff, stop_ids)
     return ent + ext
+
+
+DEPOT_EXCLUDE = ("metro", "dmrc", "train", "ordinance", "supply", "crossing", "x-ing")
+
+
+def depot_stops(stops: pd.DataFrame) -> pd.DataFrame:
+    """GTFS の停留所のうち、バスの車庫（名前に Depot を含む。地下鉄の車両基地・軍の倉庫・「車庫前の交差点」は除く）。"""
+    name = stops.stop_name.str.lower()
+    keep = name.str.contains("depot") & ~name.str.contains("|".join(DEPOT_EXCLUDE))
+    return stops[keep]
+
+
+def depot_xy() -> np.ndarray:
+    """バスの車庫の座標（UTM）。"""
+    d = depot_stops(C.stops())
+    return to_utm(d.stop_lon.to_numpy(), d.stop_lat.to_numpy())

@@ -2,38 +2,38 @@
  "edges": 506200,
  "km_total": 33302,
  "km_by_reason": {
-  "bus_gps": 3245,
+  "bus_gps": 1204,
   "bus_route": 2875,
   "measured": 405,
-  "osm_lanes": 11,
-  "osm_major": 110,
-  "osm_minor": 26574,
-  "pwd": 99
+  "osm_lanes": 14,
+  "osm_major": 67,
+  "osm_minor": 28731,
+  "pwd": 23
  },
  "km_eligible_by_reason": {
-  "bus_gps": 3245,
+  "bus_gps": 1204,
   "bus_route": 2875,
   "measured": 303,
-  "osm_lanes": 11,
-  "osm_major": 110,
-  "pwd": 99
+  "osm_lanes": 14,
+  "osm_major": 67,
+  "pwd": 23
  },
- "km_eligible": 6639,
+ "km_eligible": 4483,
  "papli_points_used": 72605,
  "papli_edges": 2373,
  "measured_edges_wide_%": 71.4,
  "osm_rule_vs_measured_agree_%": 63.0,
- "osm_rule_false_ok_%": 13.0,
+ "osm_rule_false_ok_%": 12.9,
  "eval": {
   "measured_edges": 2373,
   "measured_km": 404.5,
   "measured_wide_%": 74.9,
   "all_new": {
    "km": 404.5,
-   "accuracy_%": 72.6,
-   "precision_%": 76.6,
-   "recall_%": 91.4,
-   "false_ok_%": 83.3,
+   "accuracy_%": 71.5,
+   "precision_%": 77.7,
+   "recall_%": 87.0,
+   "false_ok_%": 74.5,
    "wide_share_%": 74.9
   },
   "all_legacy": {
@@ -54,23 +54,23 @@
     "wide_share_%": 77.4
    },
    "bus_gps": {
-    "km": 86.4,
-    "accuracy_%": 74.2,
-    "precision_%": 74.2,
+    "km": 64.0,
+    "accuracy_%": 79.2,
+    "precision_%": 79.2,
     "recall_%": 100.0,
     "false_ok_%": 100.0,
-    "wide_share_%": 74.2
+    "wide_share_%": 79.2
    },
    "pwd": {
-    "km": 0.0,
-    "accuracy_%": 0.0,
-    "precision_%": 0.0,
-    "recall_%": null,
-    "false_ok_%": 100.0,
-    "wide_share_%": 0.0
+    "km": 0.2,
+    "accuracy_%": 100.0,
+    "precision_%": 100.0,
+    "recall_%": 100.0,
+    "false_ok_%": null,
+    "wide_share_%": 100.0
    },
    "osm_major": {
-    "km": 1.9,
+    "km": 1.8,
     "accuracy_%": 99.0,
     "precision_%": 99.0,
     "recall_%": 100.0,
@@ -86,12 +86,12 @@
     "wide_share_%": 0.0
    },
    "osm_minor": {
-    "km": 43.0,
-    "accuracy_%": 39.4,
+    "km": 65.2,
+    "accuracy_%": 39.7,
     "precision_%": null,
     "recall_%": 0.0,
     "false_ok_%": 0.0,
-    "wide_share_%": 60.6
+    "wide_share_%": 60.3
    }
   },
   "by_source": {
@@ -112,7 +112,7 @@
     "wide_share_%": 76.6
    },
    "osm_major_or_lanes": {
-    "km": 288.3,
+    "km": 288.0,
     "accuracy_%": 79.6,
     "precision_%": 79.6,
     "recall_%": 100.0,
@@ -219,5 +219,6 @@
    }
   }
  },
- "km_eligible_legacy": 3766
+ "km_eligible_legacy": 3766,
+ "km_eligible_before_satellite_check": 6639
 }

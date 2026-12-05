@@ -7,12 +7,18 @@
 
 ■ 配車と電池（1 台ずつ、1 日を時間帯ごとに計算する）
   - 各時間帯の始まりに、電池の残りが多いバスから n_b 台を走らせ、残りは駅の端で休んで充電する
+    （満充電まで IDLE_TOPUP_KM 以上減っているバスだけ）
   - 走るバスは 1 周ごとに cycle_km を使い、駅の端の折り返しで station_charge_min 分充電する
   - 充電器 CHARGER_KW（1 分で CHARGER_KW / 60 km 分）。満充電（RANGE_KM）を超えては貯まらない
   - どれかのバスの残りが 0 を下回るなら、需要の少ない時間帯から 1 台ずつ減らして休ませる（間隔の上限まで）。
     それでも足りなければ ok = False
   - 充電器の数 = 各時間帯で、折り返しで充電中のバス（n_b × station_charge_min / C_b）と、休むバスの充電の分数の
     合計 ÷ 時間帯の長さ（順番に使う）の和の最大
+  - 充電器の数に上限 max_chargers があるとき（駅の端の充電器を路線どうしで分ける。tsh.p4_plan）:
+    折り返しの充電は max_chargers 基を順番に使う（1 便あたりの充電の分数が減る）。休むバスは残りの充電器の
+    分数を、電池の少ないバスから使う。電池が足りなければ上と同じく台数を減らす
+  - 車庫との回送（depot_km、1 日の合計。朝と夜で半分ずつ）: 朝は車庫で満充電して駅の端まで回送してから
+    走り始め、夜は最後の便のあと駅の端から車庫へ回送できるだけ残す。min_km_left はこの回送も含めた残りの最小
 """
 from __future__ import annotations
 
@@ -20,6 +26,10 @@ import math
 from dataclasses import dataclass, replace
 
 from .p4_fleet import CHARGER_KW, CONSUMPTION_KWH_PER_KM, MAX_HEADWAY, RANGE_KM
+
+# 休むバスは、満充電まで IDLE_TOPUP_KM 以上減っているときだけ充電器につなぐ（5 分ぶん。数 km の継ぎ足しのために
+# 充電器を 1 基ふやさない。朝、車庫からの回送で少し減っただけのバスなど）
+IDLE_TOPUP_KM = 10.0
 
 
 @dataclass(frozen=True)
@@ -32,6 +42,18 @@ class Band:
 
 
 @dataclass(frozen=True)
+class ChargeEvent:
+    """1 回の充電（駅の端の充電器）。時刻は 0 時からの分、電池は残りの km。"""
+    bus: int
+    start_min: float
+    end_min: float
+    km_added: float
+    km_before: float
+    km_after: float
+    kind: str                                     # layover: 折り返しの充電、idle: 休むバスの充電
+
+
+@dataclass(frozen=True)
 class RoutePlan:
     ok: bool
     bands: tuple[Band, ...]
@@ -39,6 +61,12 @@ class RoutePlan:
     min_km_left: float
     km_per_bus: tuple[float, ...]
     chargers: int
+    chargers_by_band: tuple[int, ...] = ()       # 時間帯ごとの充電器の数（駅の端で路線を合わせるのに使う）
+    depot_km: float = 0.0                        # 1 台・1 日の車庫との回送（朝 + 夜）
+    max_chargers: int | None = None              # この路線が使ってよい充電器の数（None なら上限なし）
+    charge_events: tuple[ChargeEvent, ...] = ()  # バスごとの充電（いつ・どれだけ）
+    bus_min_km_left: tuple[float, ...] = ()      # バスごとの 1 日の電池の残りの最小（車庫への回送を含む）
+    bus_end_km: tuple[float, ...] = ()           # バスごとの、夜に車庫に着いたときの残り
 
 
 def band_buses(n_peak: int, d_peak: float, c_peak: float, d_band: float, c_band: float,
@@ -48,14 +76,40 @@ def band_buses(n_peak: int, d_peak: float, c_peak: float, d_band: float, c_band:
     return int(min(max(round(n_peak * ratio), lo), max(n_peak, lo)))
 
 
+def _idle_slots(idle: list[int], soc: list[float], free_at: list[float], b: Band, k: int, rate: float,
+                range_km: float) -> tuple[list[tuple[int, float, float]], bool]:
+    """休むバスの充電を k 基の充電器に順番に割り当てる（駅に戻った順、同じなら電池の少ない順）。
+    返り値: (バス, 始まり, 分) の並びと、時間帯の終わりまでに充電しきれなかったバスがあるか。"""
+    free = [b.start_min] * k
+    out, short = [], False
+    for bus in sorted(idle, key=lambda i: (max(free_at[i], b.start_min), soc[i])):
+        need = (range_km - soc[bus]) / rate
+        if range_km - soc[bus] < IDLE_TOPUP_KM:
+            continue
+        if not free:
+            short = True
+            continue
+        c = min(range(k), key=lambda j: free[j])
+        start = max(free[c], free_at[bus], b.start_min)
+        m = min(need, b.end_min - start)
+        if m < need - 1e-9:
+            short = True
+        if m <= 1e-9:
+            continue
+        out.append((bus, start, m))
+        free[c] = start + m
+    return out, short
+
+
 def _simulate(cycle_km: float, bands: tuple[Band, ...], buses: int, station_charge_min: float,
-              range_km: float) -> RoutePlan:
+              range_km: float, max_chargers: int | None = None, depot_km: float = 0.0) -> RoutePlan:
     rate = CHARGER_KW / CONSUMPTION_KWH_PER_KM / 60.0
-    soc = [range_km] * buses
-    km = [0.0] * buses
-    low = range_km
+    soc = [range_km - depot_km / 2] * buses                       # 朝、車庫から駅の端まで回送した後
+    km = [depot_km] * buses
+    blow = list(soc)                                              # バスごとの残りの最小
     deps: list[tuple[int, float]] = []
-    chargers = 0
+    events: list[ChargeEvent] = []
+    by_band: list[int] = []
     free_at = [0.0] * buses                                       # 駅に戻ってくる時刻
     for b in bands:
         n = min(b.buses, buses)
@@ -65,6 +119,10 @@ def _simulate(cycle_km: float, bands: tuple[Band, ...], buses: int, station_char
         active, idle = order[:n], order[n:]
         length = b.end_min - b.start_min
         head = b.cycle_min / n if n else length
+        # 折り返しの充電: 充電器に上限があれば、max_chargers 基を n 台で順番に使う（1 便あたりの分数が減る）
+        charge_min = station_charge_min
+        if max_chargers is not None and n:
+            charge_min = min(station_charge_min, max_chargers * b.cycle_min / n)
         # 発車時刻を等間隔に決め、その時刻に駅にいる走らせるバスのうち電池の多いものを出す。
         # 時間帯の終わりより前に出る便は出す（1 周が次の時間帯にまたがってもよい）
         t = b.start_min
@@ -77,30 +135,53 @@ def _simulate(cycle_km: float, bands: tuple[Band, ...], buses: int, station_char
             deps.append((bus, t))
             soc[bus] -= cycle_km
             km[bus] += cycle_km
-            low = min(low, soc[bus])
-            soc[bus] = min(range_km, soc[bus] + station_charge_min * rate)
+            blow[bus] = min(blow[bus], soc[bus])
+            # 折り返しの充電は 1 周の最後（駅の端に着いてから次に出るまで）
+            before = soc[bus]
+            soc[bus] = min(range_km, soc[bus] + charge_min * rate)
+            if charge_min > 0:
+                end = t + b.cycle_min
+                events.append(ChargeEvent(bus, end - charge_min, end, soc[bus] - before, before, soc[bus], "layover"))
             free_at[bus] = t + b.cycle_min
             t += head
-        # 休むバスは、駅に戻ってから満充電まで充電する。充電器は順番に使うので、要る数 = 充電の分数の合計 ÷ 時間帯の長さ
-        idle_min = 0.0
-        for bus in idle:
-            avail = max(0.0, b.end_min - max(b.start_min, free_at[bus]))
-            need = min((range_km - soc[bus]) / rate, avail)
-            idle_min += need
-            soc[bus] = min(range_km, soc[bus] + need * rate)
-        at_layover = math.ceil(n * station_charge_min / b.cycle_min) if station_charge_min > 0 else 0
-        chargers = max(chargers, at_layover + math.ceil(idle_min / length - 1e-9))
+        # 休むバスは、駅に戻ってから満充電まで充電する。充電器は順番に使う。上限が無ければ、全部のバスが時間帯の
+        # うちに満充電できる最小の数（充電の分数の合計 ÷ 時間帯の長さ から増やす）。上限があれば、折り返しで
+        # 使う残りの充電器だけを使う
+        at_layover = math.ceil(n * charge_min / b.cycle_min - 1e-9) if charge_min > 0 else 0
+        if max_chargers is None:
+            total = sum((range_km - soc[i]) / rate for i in idle if range_km - soc[i] >= IDLE_TOPUP_KM)
+            k = math.ceil(total / length - 1e-9)
+            slots, short = _idle_slots(idle, soc, free_at, b, k, rate, range_km)
+            while short and k < len(idle):
+                k += 1
+                slots, short = _idle_slots(idle, soc, free_at, b, k, rate, range_km)
+        else:
+            k = max(0, max_chargers - at_layover)
+            slots, _ = _idle_slots(idle, soc, free_at, b, k, rate, range_km)
+        for bus, start, m in slots:
+            before = soc[bus]
+            soc[bus] = min(range_km, soc[bus] + m * rate)
+            events.append(ChargeEvent(bus, start, start + m, soc[bus] - before, before, soc[bus], "idle"))
+        by_band.append(at_layover + min(k, len(slots)))
+    # 夜、最後の便のあと駅の端から車庫へ回送する分が残っているか
+    end_km = [x - depot_km / 2 for x in soc]
+    blow = [min(a, e) for a, e in zip(blow, end_km, strict=True)]
+    low = min(blow, default=range_km)
     deps.sort(key=lambda d: d[1])
-    return RoutePlan(low >= 0, bands, tuple(deps), low, tuple(km), chargers)
+    events.sort(key=lambda e: (e.start_min, e.bus))
+    return RoutePlan(low >= 0, bands, tuple(deps), low, tuple(km), max(by_band, default=0), tuple(by_band),
+                     depot_km, max_chargers, tuple(events), tuple(blow), tuple(end_km))
 
 
 def schedule_route(cycle_km: float, bands: list[Band], buses: int, station_charge_min: float = 5.0,
                    range_km: float = RANGE_KM, max_headway: float = MAX_HEADWAY,
-                   band_demand: list[float] | None = None) -> RoutePlan:
-    """路線の 1 日の時刻表と電池の計算。電池が足りなければ、需要の少ない時間帯から台数を減らす。"""
+                   band_demand: list[float] | None = None, max_chargers: int | None = None,
+                   depot_km: float = 0.0) -> RoutePlan:
+    """路線の 1 日の時刻表と電池の計算。電池が足りなければ、需要の少ない時間帯から台数を減らす。
+    max_chargers: 駅の端でこの路線が使ってよい充電器の数（None なら上限なし）。depot_km: 1 台・1 日の車庫との回送。"""
     cur = tuple(bands)
     demand = band_demand if band_demand is not None else [b.buses / max(b.cycle_min, 1) for b in bands]
-    plan = _simulate(cycle_km, cur, buses, station_charge_min, range_km)
+    plan = _simulate(cycle_km, cur, buses, station_charge_min, range_km, max_chargers, depot_km)
     while not plan.ok:
         lo = [math.ceil(b.cycle_min / max_headway) for b in cur]
         can = [i for i, b in enumerate(cur) if b.buses > lo[i]]
@@ -108,5 +189,5 @@ def schedule_route(cycle_km: float, bands: list[Band], buses: int, station_charg
             return plan
         i = min(can, key=lambda j: demand[j] / cur[j].buses)     # 1 台あたりの需要が最も小さい時間帯から
         cur = cur[:i] + (replace(cur[i], buses=cur[i].buses - 1),) + cur[i + 1:]
-        plan = _simulate(cycle_km, cur, buses, station_charge_min, range_km)
+        plan = _simulate(cycle_km, cur, buses, station_charge_min, range_km, max_chargers, depot_km)
     return plan

@@ -20,36 +20,37 @@ wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of sta
 |---|---|
 | Route paths as GeoJSON, with the stops of each route | [`results/p4/feeder_routes.geojson`](results/p4/feeder_routes.geojson) |
 | Fleet plan and timetable: buses per route, how often by time of day, trip times | [`feeder_timetable.csv`](results/p4/feeder_timetable.csv) (route × period), [`feeder_departures.csv`](results/p4/feeder_departures.csv) (every departure, every bus) |
-| Charging schedule, with a check that every bus stays within range | [`feeder_charging.csv`](results/p4/feeder_charging.csv); method in the technical note, section 7 |
+| Charging schedule, with a check that every bus stays within range | [`feeder_charging_events.csv`](results/p4/feeder_charging_events.csv) (when and where each bus charges), [`feeder_bus_day.csv`](results/p4/feeder_bus_day.csv) (each bus's day and lowest charge), [`feeder_charging.csv`](results/p4/feeder_charging.csv) (per route) |
 | Coverage numbers | [`feeder_summary.json`](results/p4/feeder_summary.json) and per route in the GeoJSON |
 | A check that every route meets every constraint | [`feeder_constraint_check.csv`](results/p4/feeder_constraint_check.csv) |
 | Code and a short technical note; rerun for a different set of stations | [`docs/p4_technical_note.md`](docs/p4_technical_note.md); [Run](#run-problem-4) below |
-| Why this method is better (with formulas) | Technical note, sections 5–6 and 8 ([comparison](#compared-with-simpler-methods)) |
+| Why this method is better (with formulas) | Technical note, sections 5–6, 8 and 9 ([comparison](#compared-with-simpler-methods)) |
 | Map demo | [`docs/p4/index.html`](docs/p4/index.html) — routes, stops, headways, charging, and why each station did or did not get a feeder |
 
 ### In one paragraph
 
 We decide which road segments a 12 m bus can use from the strongest evidence available — Papli AI measured widths,
-roads that buses use today (GTFS shapes and October 2026 GPS), the Delhi PWD road register, then OpenStreetMap class —
-and get **6,639 km** of usable road. Around each of the 96 busiest Delhi metro stations we build out-and-back and loop
-routes up to 7 km that aim at people who live more than 400 m from any bus stop today (WorldPop 2025), drop routes that
-copy an existing bus route, and choose routes **across the whole network** by newly reached people per bus
-(greedy maximum coverage, (1 − 1/e) guarantee). Buses are shared with the **square-root rule**
-N_r ∝ √(d_r C_r), which minimises total waiting time, also period by period through the day; trip times use bus
-speeds around each station by hour. Finally every bus is simulated through the day to make the timetable and the
-charging plan at the station ends.
+roads that buses use today (GTFS shapes, and October 2026 GPS on major roads), the Delhi PWD road register, then
+OpenStreetMap class — and tighten the rules where a satellite check of our own routes found narrow roads, leaving
+**4,483 km** of usable road. Around each of the 96 busiest Delhi metro stations we build out-and-back and loop routes
+up to 7 km on a **directed** road graph (legal on one-way streets) that aim at people who live more than 400 m from
+any bus stop today (WorldPop 2025), drop routes that copy an existing bus route, and choose routes **across the whole
+network with an integer programme** (budgeted maximum coverage, solved to proven optimality). Buses are shared with
+the **square-root rule** N_r ∝ √(d_r C_r), which minimises total waiting time, also period by period through the day;
+trip times use bus speeds around each station by hour. Finally every bus is simulated through the day, depot runs
+included, to make the timetable and to say **when and where each bus charges**, with at most 4 chargers per station.
 
 ### Results
 
 | | |
 |---|---|
-| Stations served / routes | **52 stations, 81 routes** (75 out-and-back, 6 loops), median 5.9 km, all ≤ 7 km |
-| People newly within 400 m of a feeder stop (no bus stop within 400 m today) | **990,284** — 9.2% of the 10.8 million such people in Delhi |
-| Average wait, weighted by riders | **4.5 min** |
-| Median headway 6–8 / 8–11 / 11–16 / 16–20 / 20–22 h | 15.4 / 10.8 / 13.6 / 12.4 / 14.0 min (every route ≤ 20 min all day) |
-| Departures per weekday | 7,048 |
-| Every bus within its 160 km range all day | **yes** — the lowest charge any bus reaches is 90 km; 128 chargers at station ends |
-| Every route meets every constraint | **yes** |
+| Stations served / routes | **57 stations, 95 routes** (91 out-and-back, 4 loops), median 5.5 km, every leg ≤ 7 km |
+| People newly within 400 m of a feeder stop (no bus stop within 400 m today, inside Delhi) | **763,791** — 13.0% of the 5.86 million such people in Delhi |
+| Average wait, weighted by riders | **5.0 min** |
+| Median headway 6–8 / 8–11 / 11–16 / 16–20 / 20–22 h | 14.4 / 10.9 / 13.8 / 12.4 / 14.6 min (every route ≤ 20 min all day) |
+| Departures per weekday | 7,921 |
+| Every bus within its 100 km range all day, depot runs included | **yes** — the lowest charge any bus reaches is 30.9 km; 123 chargers, at most 4 per station end |
+| Every route meets every constraint (incl. one-way streets) | **yes** |
 
 #### Compared with simpler methods
 
@@ -57,14 +58,25 @@ Same 500 buses and constraints (`python -m tsh.p4_compare`):
 
 | Method | Newly served | Avg wait |
 |---|---|---|
-| **Ours** | **990,284** | **4.54 min** |
-| Radial routes (population ignored) | 566,723 (−43%) | 5.05 min |
-| Same number of buses on every route | 990,284 | 5.37 min (+18%) |
-| Stations fixed in advance: top 62 by demand | 928,883 (−6%) | 4.59 min |
-| No loop routes | 976,154 (−1.4%) | 4.91 min (+8%) |
+| **Ours** | **763,791** | **4.99 min** |
+| Previous route choice (3 per station, then greedy) | 687,043 (−10%) | 4.88 min |
+| Radial routes (population ignored) | 387,795 (−49%) | 4.37 min |
+| Same number of buses on every route | 763,791 | 6.36 min (+27%) |
+| Stations fixed in advance: top 62 by demand | 675,246 (−12%) | 4.99 min |
 
-Assumptions and limitations (road width is the largest uncertainty; 15% feeder share; e-bus specs) are listed in the
-technical note, section 9.
+#### How we checked it
+
+| Check | Result | Details |
+|---|---|---|
+| Is the route choice optimal? | Proven optimal (integer programme); our earlier greedy reached 83% of it | [`docs/p4_optimality.md`](docs/p4_optimality.md) |
+| Are the roads really ≥ 12 m? | Satellite check of 102 points; road rules tightened where roads were narrow | [`docs/p4_route_width_check.md`](docs/p4_route_width_check.md) |
+| One-way streets, chargers per station, depot runs | Measured, then built into the plan | [`docs/p4_operations.md`](docs/p4_operations.md) |
+| How many would ride? | Conservative estimate of metro riders using the feeders | [`docs/p4_ridership.md`](docs/p4_ridership.md) |
+| What if the assumptions are wrong? | Plan rerun with each assumption changed | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
+
+Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 15% feeder share, 400 m walk, 12 m roads) were
+confirmed as fair by the mentors on 5 Dec; all are parameters. Limitations (road width is the largest uncertainty)
+are listed in the technical note, section 10.
 
 ### Run (Problem 4)
 

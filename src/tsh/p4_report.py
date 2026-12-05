@@ -4,6 +4,9 @@
   feeder_timetable.csv        路線 × 時間帯の台数・1 周の時間・運行間隔
   feeder_departures.csv       便ごとの発車時刻（駅を出る時刻、バスの番号）
   feeder_charging.csv         路線ごとの電池（1 台ずつ計算したいちばん少ない残り、1 日の距離、充電器の数）
+  feeder_charging_events.csv  バスごとの充電（いつ・どこで・何分・何 km 分、充電の前後の残り）
+  feeder_bus_day.csv          バスごとの 1 日（走る km、車庫との回送、残りの最小、夜に車庫に着いたときの残り）
+  feeder_station_chargers.csv 駅の端ごとの充電器の数（上限をかける前・後、時間帯ごと）
   feeder_constraint_check.csv 路線ごとの制約の確認
   feeder_summary.json         全体の集計と仮定
 """
@@ -33,12 +36,38 @@ def _features(net: dict) -> list[dict]:
             stops = gpd.GeoSeries.from_xy(r["stops"][:, 0], r["stops"][:, 1], crs=P.DATA.UTM).to_crs("EPSG:4326")
             feats.append({"type": "Feature", "properties": {
                 "route": r["name"], "station": p["station"], "kind": r["kind"],
-                "length_km": round(r["length_m"] / 1000, 2), "overlap_any_bus": round(r["overlap"], 2),
+                "length_km": round(r["length_m"] / 1000, 2), "cycle_km": round(r["cycle_m"] / 1000, 2),
+                "wrong_way_km": round(r["wrong_way_m"] / 1000, 3), "overlap_any_bus": round(r["overlap"], 2),
                 "copy_of_one_route": round(r["copy"], 2), "new_people": round(r["new_pop"]),
                 "people_reached": round(r["pop_reached"]), "buses_peak": int(buses.get(r["name"], 0)),
                 "stops": [[round(q.x, 6), round(q.y, 6)] for q in stops]},
                 "geometry": {"type": "LineString", "coordinates": [[round(q.x, 6), round(q.y, 6)] for q in line]}})
     return feats
+
+
+def _route_station(net: dict) -> dict[str, str]:
+    return {r["name"]: p["station"] for p in net["plans"] for r in p["routes"]}
+
+
+def _bus_tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """バスごとの充電（いつ・どこで）と、バスごとの 1 日の電池の確認。"""
+    station = _route_station(net)
+    ev, day = [], []
+    for route, sch in net["sched"].items():
+        ev += [{"route": route, "bus": e.bus + 1, "station_end": station.get(route, ""), "start": _hhmm(e.start_min),
+                "end": _hhmm(e.end_min), "minutes": round(e.end_min - e.start_min, 1),
+                "km_added": round(e.km_added, 1), "km_before": round(e.km_before, 1),
+                "km_after": round(e.km_after, 1), "kind": e.kind} for e in sch.charge_events]
+        trips = pd.Series([b for b, _ in sch.departures]).value_counts()
+        for i, km in enumerate(sch.km_per_bus):
+            low = sch.bus_min_km_left[i] if sch.bus_min_km_left else sch.min_km_left
+            day.append({"route": route, "bus": i + 1, "station_end": station.get(route, ""),
+                        "trips": int(trips.get(i, 0)), "km_driven_incl_depot": round(km, 1),
+                        "depot_km": round(sch.depot_km, 1), "charges": sum(e.bus == i for e in sch.charge_events),
+                        "min_km_left_incl_depot": round(low, 1),
+                        "km_left_at_depot_night": round(sch.bus_end_km[i], 1) if sch.bus_end_km else None,
+                        "range_km": F.RANGE_KM, "within_range": bool(low >= 0)})
+    return pd.DataFrame(ev), pd.DataFrame(day)
 
 
 def _tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -51,13 +80,15 @@ def _tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         ch.append({"route": route, "buses": len(sch.km_per_bus), "range_ok": sch.ok,
                    "min_km_left": round(sch.min_km_left, 1), "range_km": F.RANGE_KM,
                    "km_per_bus_max": round(max(sch.km_per_bus), 1), "km_per_bus_min": round(min(sch.km_per_bus), 1),
-                   "chargers_at_station_end": sch.chargers})
+                   "chargers_at_station_end": sch.chargers, "depot_km_per_bus_day": round(sch.depot_km, 1),
+                   "charger_allowance": sch.max_chargers})
     return pd.DataFrame(tt), pd.DataFrame(deps), pd.DataFrame(ch)
 
 
-def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame) -> pd.DataFrame:
+def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
     worst = tt.groupby("route").headway_min.max()
     ok = ch.set_index("route").range_ok
+    cap_ok = st.set_index("station").within_cap if len(st) else pd.Series(dtype=bool)
     return pd.DataFrame([{
         "route": f["properties"]["route"],
         "length_le_7km": f["properties"]["length_km"] <= 7.0,
@@ -68,6 +99,12 @@ def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame) -> pd.DataFra
         # 1 周の時間は駅の周りの時間帯ごとのバスの速度から
         "traffic_aware_trip_times": True,
         "every_bus_within_range": bool(ok.get(f["properties"]["route"], False)),
+        # 一方通行を逆に走らない（往復は行き・帰りとも、循環は回る向きで）
+        "respects_oneway": f["properties"]["wrong_way_km"] <= 1e-6,
+        # 駅の端の充電器が上限（MAX_CHARGERS_PER_STATION）以下
+        "station_chargers_within_cap": bool(cap_ok.get(f["properties"]["station"], False)),
+        # 朝・夜の車庫との回送を含めて、どのバスも電池が足りる
+        "within_range_including_depot_runs": bool(ok.get(f["properties"]["route"], False)),
     } for f in feats])
 
 
@@ -75,12 +112,17 @@ def write(ctx, net: dict) -> dict:
     P.RESULTS.mkdir(parents=True, exist_ok=True)
     feats = _features(net)
     tt, deps, ch = _tables(net)
-    checks = _checks(feats, tt, ch)
+    ev, day = _bus_tables(net)
+    st = net["stations"]
+    checks = _checks(feats, tt, ch, st)
     (P.RESULTS / "feeder_routes.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": feats}, ensure_ascii=False), encoding="utf-8")
     tt.to_csv(P.RESULTS / "feeder_timetable.csv", index=False)
     deps.to_csv(P.RESULTS / "feeder_departures.csv", index=False)
     ch.to_csv(P.RESULTS / "feeder_charging.csv", index=False)
+    ev.to_csv(P.RESULTS / "feeder_charging_events.csv", index=False)
+    day.to_csv(P.RESULTS / "feeder_bus_day.csv", index=False)
+    st.to_csv(P.RESULTS / "feeder_station_chargers.csv", index=False)
     checks.to_csv(P.RESULTS / "feeder_constraint_check.csv", index=False)
     m = P.metrics(ctx, net)
     no_route = [{"station": p["station"], "reason": p.get("reason")} for p in net["plans"] if not p["routes"]]
@@ -91,9 +133,19 @@ def write(ctx, net: dict) -> dict:
         "delhi_people_without_bus_within_400m": round(float(ctx.pop["pop"][~ctx.pop.served].sum())),
         "all_constraints_met": bool(checks.drop(columns="route").all(axis=None)),
         "headway_median_min": {b: float(tt[tt.band == b].headway_min.median()) for b in P.BANDS},
+        "charging_events": int(len(ev)), "buses_within_range_incl_depot": int(day.within_range.sum()),
+        "buses_total": int(len(day)),
+        "depot_km_per_bus_day": {"median": round(float(st.depot_km_per_bus_day.median()), 1),
+                                 "max": round(float(st.depot_km_per_bus_day.max()), 1)} if len(st) else {},
         "assumptions": {"feeder_share": P.FEEDER_SHARE, "range_km": F.RANGE_KM, "charger_kw": F.CHARGER_KW,
                         "layover_charge_min": P.LAYOVER_MIN, "walk_m": R.WALK_M, "stop_spacing_m": R.STOP_SPACING_M,
-                        "max_copy_of_one_route": P.MAX_COPY, "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY]},
+                        "max_copy_of_one_route": P.MAX_COPY, "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY],
+                        "respect_oneway": net["strategy"].oneway,
+                        "max_chargers_per_station_end": net["strategy"].charger_cap,
+                        "depot_runs": "2 x nearest bus depot (GTFS stop named 'Depot') straight-line x "
+                                      f"{P.DEPOT_DETOUR} road factor, per bus per day"
+                        if net["strategy"].depot and P.DEPOT_KM_PER_DAY is None else
+                        (f"{P.DEPOT_KM_PER_DAY} km per bus per day" if net["strategy"].depot else "none")},
     }
     (P.RESULTS / "feeder_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1),
                                                    encoding="utf-8")

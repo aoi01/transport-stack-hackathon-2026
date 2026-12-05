@@ -5,6 +5,8 @@
   2. 実測が無く、今のバスが走っている道（GTFS の路線か、バスの GPS）→ 可
   3. PWD の台帳で広い道（車線 4 以上、車線が無ければ ROW 24 m 以上）→ 可。PWD で狭い道は 4. に任せる
   4. どれも無い → OSM の幹線（trunk / primary / secondary とそのランプ）か、車線 4 以上なら可
+衛星画像で確かめたあとの規則（strict）: 住宅地などの細い道は GPS だけでは可にしない、三次の道の PWD は
+ROW 30 m・6 車線以上だけ、バスの GPS が 1 台も通らない secondary は幹線とみなさない
 """
 from __future__ import annotations
 
@@ -26,18 +28,22 @@ def _edges(**cols) -> pd.DataFrame:
     ({"papli_ft": 15.0, "papli_n": 5, "highway": "secondary", "bus": True}, False, "measured"),  # 実測が最優先
     ({"papli_ft": 24.0, "papli_n": 1}, False, "osm_minor"),          # 実測が少なすぎると使わない
     ({"bus": True}, True, "bus_route"),
-    ({"highway": "secondary"}, True, "osm_major"),
+    ({"highway": "secondary"}, False, "osm_minor"),            # バスの GPS が無い secondary は不可
+    ({"highway": "secondary", "bus_gps_vehicles": 1}, True, "osm_major"),
     ({"highway": "primary_link"}, True, "osm_major"),
     ({"highway": "tertiary", "lanes": "4"}, True, "osm_lanes"),
     ({"highway": "tertiary", "lanes": "2"}, False, "osm_minor"),
     ({"highway": "residential"}, False, "osm_minor"),
-    ({"bus_gps": True}, True, "bus_gps"),
+    ({"bus_gps": True, "highway": "tertiary"}, True, "bus_gps"),
+    ({"bus_gps": True}, False, "osm_minor"),                   # 住宅地の道は GPS だけでは可にしない
     ({"bus_gps": True, "bus": True}, True, "bus_route"),
     ({"pwd_row_m": 30.0, "pwd_lanes": 6, "highway": "tertiary"}, True, "pwd"),
-    ({"pwd_row_m": 30.0, "pwd_lanes": 2, "highway": "secondary"}, True, "osm_major"),  # PWD で狭くても不可にしない
+    ({"pwd_row_m": 30.0, "pwd_lanes": 2, "highway": "secondary", "bus_gps_vehicles": 1},
+     True, "osm_major"),  # PWD で狭くても不可にしない
     ({"pwd_row_m": 18.0, "pwd_lanes": np.nan, "highway": "tertiary"}, False, "osm_minor"),  # 車線が無ければ ROW
-    ({"pwd_row_m": 24.0, "pwd_lanes": 0, "highway": "tertiary"}, True, "pwd"),                            # 車線 0 は欠け扱い
-    ({"pwd_row_m": 30.0, "pwd_lanes": 2, "bus_gps": True}, True, "bus_gps"),          # バスが走る道が優先
+    ({"pwd_row_m": 24.0, "pwd_lanes": 0, "highway": "secondary"}, True, "pwd"),
+    ({"pwd_row_m": 24.0, "pwd_lanes": 4, "highway": "tertiary"}, False, "osm_minor"),  # 三次は 30 m・6 車線
+    ({"pwd_row_m": 30.0, "pwd_lanes": 2, "bus_gps": True, "highway": "tertiary"}, True, "bus_gps"),  # バス優先
     ({"pwd_row_m": 30.0, "pwd_lanes": 6, "highway": "service"}, False, "osm_minor"),  # 並行する側道には PWD を使わない
 ])
 def test_classify(cols, ok, reason):
@@ -71,6 +77,13 @@ def test_parse_papli_coordinates_from_image_url():
     assert out.width_ft.iloc[0] == 21.5
 
 
+def test_strict_false_keeps_rules_before_satellite_check():
+    assert R.classify(_edges(highway="secondary"), strict=False).iloc[0].eligible
+    assert R.classify(_edges(bus_gps=True), strict=False).iloc[0].reason == "bus_gps"
+    e = _edges(highway="tertiary", pwd_row_m=24.0, pwd_lanes=4)
+    assert R.classify(e, strict=False).iloc[0].eligible and not R.classify(e).iloc[0].eligible
+
+
 def test_classify_legacy_ignores_pwd_and_gps():
     e = _edges(highway="tertiary", pwd_row_m=30.0, pwd_lanes=6, bus_gps=False)
     assert R.classify(e).iloc[0].eligible
@@ -82,7 +95,7 @@ def test_evaluate_scores_each_source_against_measured():
         "highway": ["primary", "tertiary", "tertiary", "residential"],
         "lanes": np.nan, "papli_ft": [25.0, 25.0, 12.0, 12.0], "papli_n": 5,
         "bus": False, "bus_gps": False,
-        "pwd_row_m": [np.nan, 30.0, 18.0, np.nan], "pwd_lanes": np.nan, "length": 1000.0})
+        "pwd_row_m": [np.nan, 30.0, 18.0, np.nan], "pwd_lanes": [np.nan, 6, np.nan, np.nan], "length": 1000.0})
     out = R.evaluate(e)
     assert out["measured_km"] == 4.0 and out["measured_wide_%"] == 50.0
     assert out["all_new"]["accuracy_%"] == 100.0           # PWD が 2 本目の tertiary を可にする

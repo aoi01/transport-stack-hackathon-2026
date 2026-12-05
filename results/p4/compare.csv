@@ -1,7 +1,9 @@
-strategy,stations_with_routes,routes,loops,buses_peak,people_within_400m_of_feeder_stop,people_newly_served,share_of_unserved_now_served_%,mean_wait_min,all_range_ok,chargers_total,newly_served_vs_ours_%,wait_vs_ours_%
-ours,52,81,6,500,6550929,990284,9.18,4.54,True,128,0.0,0.0
-gap_62,46,78,5,500,6355699,925348,8.58,4.47,True,129,-6.6,-1.5
-demand_62,42,77,5,500,6433250,928883,8.61,4.59,True,132,-6.2,1.1
-radial,47,66,0,500,7065694,566723,5.25,5.05,True,127,-42.8,11.2
-equal_fleet,52,81,6,500,6550929,990284,9.18,5.37,True,133,0.0,18.3
-no_loops,54,79,0,500,6605767,976154,9.05,4.91,True,128,-1.4,8.1
+strategy,stations_with_routes,routes,loops,buses_peak,people_within_400m_of_feeder_stop,people_newly_served,share_of_unserved_now_served_%,mean_wait_min,all_range_ok,chargers_total,chargers_max_per_station,chargers_total_uncapped,chargers_sum_of_route_peaks,stations_over_charger_cap_before_capping,min_km_left_incl_depot,route_km_driven_against_oneway_%,routes_respecting_oneway,newly_served_vs_ours_%,wait_vs_ours_%
+ours,57,95,4,500,7671063,763791,13.02,4.99,True,123,4,127,123,3,90.9,0.0,95,0.0,0.0
+greedy_two_stage,52,82,0,500,7413829,687043,11.71,4.88,True,115,4,120,115,4,90.9,0.0,82,-10.0,-2.2
+gap_62,39,91,4,500,7392626,667113,11.38,4.97,True,116,4,126,116,7,90.9,0.0,91,-12.7,-0.4
+demand_62,42,90,2,500,7553766,675246,11.51,4.99,True,119,4,128,119,7,90.9,0.0,90,-11.6,0.0
+radial,44,70,0,500,7970934,387795,6.61,4.37,True,120,4,132,121,7,89.4,0.0,70,-49.2,-12.4
+equal_fleet,57,95,4,500,7671063,763791,13.02,6.36,True,131,4,134,133,2,90.6,0.0,95,0.0,27.5
+no_loops,56,95,0,500,7663826,761296,12.98,5.04,True,121,4,125,121,3,90.9,0.0,95,-0.3,1.0
+ignore_operations,60,103,7,500,7020506,977936,16.67,5.0,True,131,6,131,131,0,92.4,42.49,0,28.0,0.2
