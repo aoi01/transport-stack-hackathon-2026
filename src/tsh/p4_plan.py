@@ -140,8 +140,10 @@ def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame) -> dict 
             "stops": stops, "line": pts, "mask": R.covered(lp, stops)}
 
 
-def plan_station(ctx: Context, st, s: Strategy) -> dict:
-    """1 駅: 出発点、候補の路線（往復・循環）、選んだ路線。"""
+def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -> dict:
+    """1 駅: 出発点、候補の路線（往復・循環）、選んだ路線。
+    keep_candidates=True なら、選ぶ前の候補すべて（種類・長さ・カバーする人口のマスの全体での番号）と、
+    駅ごとの貪欲法で選んだ候補の番号も返す（tsh.p4_optimality で最適解と比べるため）。"""
     sx, sy = DATA.to_utm([st.stop_lon], [st.stop_lat])[0]
     d, i = ctx.tree.query([sx, sy], k=1)
     out = {"station": st.stop_name, "stop_id": int(st.stop_id), "routes": []}
@@ -166,6 +168,10 @@ def plan_station(ctx: Context, st, s: Strategy) -> dict:
         infos += [x for p in R.candidate_loops(ctx.g, origin, targets[:LOOP_TARGETS])
                   if (x := _route_info(ctx, p, "loop", lp))]
     chosen = list(range(min(R.MAX_ROUTES, len(infos)))) if radial else R.greedy(lp, [x["mask"] for x in infos])
+    if keep_candidates:
+        out["candidates"] = [{"kind": x["kind"], "length_m": x["length_m"],
+                              "gcov": gidx[x["mask"]].astype(np.int32)} for x in infos]
+        out["chosen_idx"] = list(chosen)
     done = lp.served.to_numpy().copy()
     w = lp["pop"].to_numpy()
     for c in chosen:
