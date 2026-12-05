@@ -161,7 +161,7 @@ station demand.
 2. *Sustainability* 11(16), 4295, 2019 (Delhi metro walking access distance, 85th percentile 1.2–1.4 km; threshold
    ~1.2 km).
 3. Switch Mobility EiV12, 12 m low-floor e-bus supplied to Delhi: up to 63 passengers (39 seated + 24 standing).
-4. On-board survey of Delhi metro users, Feb–Mar 2021: e-rickshaw 34.75% of access/egress trips (ResearchGate,
-   confirmed).
+4. On-board survey of Delhi metro users, Feb–Mar 2021: e-rickshaw 34.75% average share of access/egress trips (study on ResearchGate;
+   exact citation still to be confirmed).
 5. Business Standard, 5 Sep 2017, "Delhi Metro plans better last-mile connectivity": 291 feeder buses, 42 routes,
    ~2 lakh passengers a day.
