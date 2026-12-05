@@ -153,7 +153,7 @@
     const add = (k, v) => { kv.append(el("span", {}, k), el("b", {}, v)); };
     add("People within 400 m of a stop", fmt.format(p.people_reached));
     add("…of whom newly served", fmt.format(p.new_people));
-    add("Shared with the most similar existing route", `${Math.round(p.copy_of_one_route * 100)}%`);
+    add("Shared with the most similar existing bus line (both directions)", `${Math.round((p.copy_of_one_line ?? p.copy_of_one_route) * 100)}%`);
     if (p.service) add("Service (departures from the station)", `${p.service.first}–${p.service.last}, ${p.service.departures} trips`);
     if (p.charging) {
       add("Most km run by one bus in a day", `${p.charging.km_per_bus_max} km`);

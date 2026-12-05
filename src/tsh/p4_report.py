@@ -38,7 +38,8 @@ def _features(net: dict) -> list[dict]:
                 "route": r["name"], "station": p["station"], "kind": r["kind"],
                 "length_km": round(r["length_m"] / 1000, 2), "cycle_km": round(r["cycle_m"] / 1000, 2),
                 "wrong_way_km": round(r["wrong_way_m"] / 1000, 3), "overlap_any_bus": round(r["overlap"], 2),
-                "copy_of_one_route": round(r["copy"], 2), "new_people": round(r["new_pop"]),
+                "copy_of_one_route": round(r["copy"], 2), "copy_of_one_line": round(r["copy_line"], 2),
+                "new_people": round(r["new_pop"]),
                 "people_reached": round(r["pop_reached"]), "buses_peak": int(buses.get(r["name"], 0)),
                 "stops": [[round(q.x, 6), round(q.y, 6)] for q in stops]},
                 "geometry": {"type": "LineString", "coordinates": [[round(q.x, 6), round(q.y, 6)] for q in line]}})
@@ -94,7 +95,8 @@ def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame, st: pd.DataFr
         "length_le_7km": f["properties"]["length_km"] <= 7.0,
         # 使ってよい道（片側 6 m 以上とみなした道）だけの網で探すので、必ず満たす
         "only_roads_wider_than_6m_per_side": True,
-        "not_a_copy_of_one_route_le_70%": f["properties"]["copy_of_one_route"] <= P.MAX_COPY,
+        # 既存の 1 系統（GTFS の上り・下りをまとめる）と同じ道を通る割合が 70% 以下
+        "not_a_copy_of_one_line_both_directions_le_70%": f["properties"]["copy_of_one_line"] <= P.MAX_COPY,
         "headway_le_20min_all_day": bool(worst.get(f["properties"]["route"], 99) <= F.MAX_HEADWAY + 1e-9),
         # 1 周の時間は駅の周りの時間帯ごとのバスの速度から
         "traffic_aware_trip_times": True,
@@ -137,9 +139,12 @@ def write(ctx, net: dict) -> dict:
         "buses_total": int(len(day)),
         "depot_km_per_bus_day": {"median": round(float(st.depot_km_per_bus_day.median()), 1),
                                  "max": round(float(st.depot_km_per_bus_day.max()), 1)} if len(st) else {},
-        "assumptions": {"feeder_share": P.FEEDER_SHARE, "range_km": F.RANGE_KM, "charger_kw": F.CHARGER_KW,
+        "assumptions": {"fleet_demand": net["strategy"].fleet_demand, "feeder_share": P.FEEDER_SHARE,
+                        "range_km": F.RANGE_KM, "charger_kw": F.CHARGER_KW,
                         "layover_charge_min": P.LAYOVER_MIN, "walk_m": R.WALK_M, "stop_spacing_m": R.STOP_SPACING_M,
-                        "max_copy_of_one_route": P.MAX_COPY, "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY],
+                        "max_copy_of_one_line_both_directions": P.MAX_COPY,
+                        "copy_rule_merges_up_and_down": net["strategy"].copy_merge_directions,
+                        "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY],
                         "respect_oneway": net["strategy"].oneway,
                         "max_chargers_per_station_end": net["strategy"].charger_cap,
                         "depot_runs": "2 x nearest bus depot (GTFS stop named 'Depot') straight-line x "

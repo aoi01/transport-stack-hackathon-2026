@@ -57,3 +57,35 @@ def test_outside_delhi_counts_as_served():
     pop = pd.DataFrame({"x": [0.5, 2.0], "y": [0.5, 2.0], "pop": [10.0, 20.0], "served": [False, False]})
     out = P.outside_as_served(pop, box(0, 0, 1, 1))
     assert out.served.tolist() == [False, True] and out.in_delhi.tolist() == [True, False]
+
+
+def _two_way_street():
+    """0 - 1 - 2 の一直線（各 1 km、両方向）。行きの向きは既存の系統 102A の下り（route_id 1）、
+    帰りの向きは上り（route_id 4）が走る。"""
+    import networkx as nx
+    from types import SimpleNamespace
+    g = nx.DiGraph()
+    for a in range(2):
+        g.add_edge(a, a + 1, length=1000.0, bus=True, routes={"1"})
+        g.add_edge(a + 1, a, length=1000.0, bus=True, routes={"4"})
+    xy = {0: (0.0, 0.0), 1: (1000.0, 0.0), 2: (2000.0, 0.0)}
+    lp = pd.DataFrame({"x": [500.0], "y": [100.0], "pop": [10.0], "served": [False]})
+    return SimpleNamespace(g=g, xy=xy), lp
+
+
+def test_copy_rule_can_merge_up_and_down_directions(monkeypatch):
+    monkeypatch.setattr(P, "line_of", lambda: {"1": "102A", "4": "102A"})
+    ctx, lp = _two_way_street()
+    info = P._route_info(ctx, [0, 1, 2], "out-and-back", lp, back=[2, 1, 0])
+    # 上り・下りを別に数えると、どの 1 路線とも半分（≤ 70%）なので残る。まとめると 100% で外れる
+    assert info is not None
+    assert info["copy"] == pytest.approx(0.5)
+    assert info["copy_line"] == pytest.approx(1.0)
+    assert P._route_info(ctx, [0, 1, 2], "out-and-back", lp, back=[2, 1, 0], merge_directions=True) is None
+
+
+def test_copy_rule_merges_directions_by_default_and_old_rule_is_compared():
+    from tsh import p4_compare
+    assert P.Strategy().copy_merge_directions is True
+    old = [s for s in p4_compare.VARIANTS if s.name == "copy_per_direction"]
+    assert len(old) == 1 and old[0].copy_merge_directions is False

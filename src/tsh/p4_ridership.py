@@ -223,12 +223,11 @@ def _bands() -> pd.DataFrame:
     return tt.assign(start_h=hrs[0], end_h=hrs[1])
 
 
-def load_inputs() -> dict:
-    """駅・人口・路線と、マスごとのいちばん近い駅、駅の u_s、歩く割合の d0、路線ごとのマス。"""
+def load_base() -> dict:
+    """路線によらない部分: 駅・人口、マスごとのいちばん近い駅、駅の u_s、歩く割合の d0（計画の中からも呼ぶ）。"""
     from . import p4_data as DATA
     st = pd.read_parquet(STATION_TABLE)
     pop = pd.read_parquet(POP)
-    routes = load_routes()
     sxy = DATA.to_utm(st.stop_lon, st.stop_lat)
     pxy = np.c_[pop.x.to_numpy(), pop.y.to_numpy()]
     d_near, i_near = cKDTree(sxy).query(pxy, k=1)
@@ -238,15 +237,27 @@ def load_inputs() -> dict:
     vor = pd.Series(np.bincount(i_near, weights=w * in_catch, minlength=len(st)), index=st.stop_id.to_numpy())
     delhi = st.in_delhi.to_numpy()[i_near] & in_catch
     d0 = calibrate_walk(d_near[delhi], w[delhi])
-    ptree = cKDTree(pxy)
-    cells = {}
-    for r in routes.itertuples():
-        stops = np.array(r.stops)
-        hit = ptree.query_ball_point(DATA.to_utm(stops[:, 0], stops[:, 1]), r=WALK_M)
-        cells[r.route] = np.array(sorted({c for ix in hit for c in ix}), int)
-    return {"st": st, "pop": pop, "routes": routes, "sxy": sxy, "d_near": d_near, "w": w, "ptree": ptree,
+    return {"st": st, "pop": pop, "sxy": sxy, "d_near": d_near, "w": w, "ptree": cKDTree(pxy),
             "station_of_cell": station_of_cell, "u": station_rates(st.set_index("stop_id").demand, vor),
-            "d0": d0, "cells": cells, "unserved": ~pop.served.to_numpy()}
+            "d0": d0, "unserved": ~pop.served.to_numpy()}
+
+
+def cells_of_stops(base: dict, stops_utm: dict[str, np.ndarray], walk_m: float = WALK_M) -> dict[str, np.ndarray]:
+    """路線ごとの、バス停から walk_m 以内のマスの番号。stops_utm: 路線 → バス停の UTM 座標。"""
+    cells = {}
+    for name, xy in stops_utm.items():
+        hit = base["ptree"].query_ball_point(np.asarray(xy, float), r=walk_m)
+        cells[name] = np.array(sorted({c for ix in hit for c in ix}), int)
+    return cells
+
+
+def load_inputs() -> dict:
+    """駅・人口・路線と、マスごとのいちばん近い駅、駅の u_s、歩く割合の d0、路線ごとのマス（results/p4 の計画）。"""
+    from . import p4_data as DATA
+    base = load_base()
+    routes = load_routes()
+    stops = {r.route: DATA.to_utm(np.array(r.stops)[:, 0], np.array(r.stops)[:, 1]) for r in routes.itertuples()}
+    return base | {"routes": routes, "cells": cells_of_stops(base, stops)}
 
 
 def _potential(ctx: dict, cells: np.ndarray, wt: np.ndarray, sx: np.ndarray, rate: float,
