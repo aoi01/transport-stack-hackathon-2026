@@ -37,7 +37,7 @@ from . import common as C
 from . import p4_fleet as F
 from . import p4_routes as R
 
-DUMP_DIR = C.PROCESSED / "p4" / "optimality"
+DUMP_DIR = C.PROCESSED / "p4_final_oneway" / "optimality"   # 道の網（一方通行 6 m）ごとに別の候補
 DUMP = DUMP_DIR / "candidates.pkl"
 OUT = C.RESULTS / "p4" / "optimality"
 TIME_LIMIT_S = 600.0
