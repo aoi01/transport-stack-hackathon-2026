@@ -1,0 +1,103 @@
+id,lat,lon,routes,reason,highway,lanes,pwd_row_m,pwd_lanes,judgement,note
+p000,28.642882,77.146464,Karol Bagh #3;Shadipur #2,bus_route,secondary,,30.48,6.0,borderline,open dusty area beside buildings; asphalt edge unclear; roughly 10-12 m
+p001,28.628561,77.27145,Akshardham #1,measured,trunk,3,,,wide,divided road; each carriageway about 10 m
+p002,28.623455,77.0534,Palam #3,bus_gps,residential,,,,narrow,lane between dense housing; about 4-6 m
+p003,28.534635,77.290636,Badarpur Border #2,pwd,tertiary,,24.14,4.0,narrow,road mostly under trees; visible part about 7 m
+p004,28.720205,77.159849,Rohini Sector 18-19 #2,bus_gps,tertiary,,,,borderline,undivided road; about 10-12 m curb to curb
+p005,28.711691,77.194428,Netaji Subash Place #2,pwd,tertiary,,24.0,4.0,borderline,unpaved track through scrub; about 11 m of dirt
+p006,28.662601,77.260475,Akshardham #1,pwd,tertiary,,30.0,4.0,narrow,old-city street between buildings; about 8 m
+p007,28.693768,77.100184,Nangloi #3,bus_route,secondary,,30.0,2.0,wide,two-way road with centre line; about 18-20 m
+p008,28.558696,77.237658,,measured_narrow,secondary,,,,wide,one carriageway about 12-13 m incl. parked cars
+p009,28.675442,77.290579,Dilshad Garden #3;Shahdara #1,bus_gps,primary,2,,,wide,route on divided arterial/flyover; OSM line offset onto service lane
+p010,28.584301,77.125764,Palam #1,bus_gps,tertiary,,,,borderline,road through park with parked cars; about 10-11 m
+p011,28.619086,77.032475,Nawada #1,bus_gps,secondary,,,,not_visible,road under elevated metro station roof
+p012,28.65566,77.264035,Akshardham #1,measured,tertiary,,,,wide,service road along expressway; about 15 m
+p013,28.709018,77.225459,Guru Tegh Bahadur Nagar #2,bus_gps,residential,,,,narrow,dirt track along drain; about 6 m (z18 context: the real bus road runs 15-25 m south in parallel)
+p014,28.754326,77.156735,Jahangirpuri #1;Samaypur Badli #1,osm_major,secondary,,18.0,2.0,narrow,unpaved road between walls; about 9 m
+p015,28.653816,77.211178,New Delhi #1;Rajiv Chowk #1,bus_gps,tertiary,,26.0,4.0,borderline,unpaved road in informal settlement; edges unclear; roughly 10-12 m
+p016,28.647406,77.217834,Rajiv Chowk #1,pwd,secondary,,25.0,4.0,borderline,dusty road with parked vehicles; about 12 m incl. parking strip
+p017,28.645785,77.300959,Karkarduma #3,bus_gps,secondary,2,,,not_visible,road beside/under elevated metro viaduct; trees hide one side
+p018,28.578049,77.221273,Dilli Haat - INA #1;Sarai Kale Khan - Nizamuddin #1,osm_major,trunk_link,2,,,wide,divided road; each carriageway about 12 m
+p019,28.552946,77.204934,,measured_narrow,trunk,3,,,narrow,dirt track through scrub; about 5-8 m
+p020,28.574995,77.238461,Lajpat Nagar #2;Lajpat Nagar #3,measured,secondary,3,,,wide,divided road; carriageways about 9 m and 14 m
+p021,28.685958,77.142478,Mayapuri #3;Shastri Nagar #2,bus_gps,tertiary,,26.0,4.0,wide,road with centre line; about 20 m between buildings
+p022,28.561785,77.232261,,measured_narrow,secondary_link,2,,,wide,divided road; each carriageway about 10-12 m
+p023,28.690363,77.144926,Netaji Subash Place #1,pwd,tertiary,,18.5,4.0,narrow,lane under trees with vehicles; about 5-7 m
+p024,28.608741,77.012892,Dwarka Sector - 14 #3,bus_gps,unclassified,,,,narrow,road along canal through trees; about 6-7 m
+p025,28.536371,77.293917,Badarpur Border #2,pwd,tertiary,,23.81,4.0,not_visible,colony road mostly under trees; visible part about 9 m
+p026,28.602538,77.288474,Mayur Vihar-I #2,osm_major,trunk,3,,,wide,road below metro viaduct and flyover; about 13 m
+p027,28.581778,77.251779,Lajpat Nagar #3;Sarai Kale Khan - Nizamuddin #2,measured,primary,2,60.0,6.0,borderline,divided road; each carriageway only about 6-7 m
+p028,28.68098,77.292324,Maujpur - Babarpur #3;Shahdara #1,bus_route,trunk,2,45.0,6.0,borderline,market road with centre line; about 11-12 m incl. parking
+p029,28.48233,77.160309,Chhattarpur #1,bus_gps,tertiary,,24.4,2.0,narrow,tree-lined track; about 8-10 m incl. shoulders
+p030,28.586958,77.249958,Dilli Haat - INA #1;Lajpat Nagar #2,measured,trunk,3,,,wide,divided bridge road; carriageways about 7.5 m and 10 m
+p031,28.6752,77.279959,Dilshad Garden #3,osm_major,secondary,2,,,wide,divided road; each carriageway about 10-12 m
+p032,28.495805,77.188238,Chhattarpur #2,bus_gps,residential,,,,narrow,lane between wall/trees and houses; about 8 m
+p033,28.584492,77.239651,Dilli Haat - INA #1;Sarai Kale Khan - Nizamuddin #1,bus_gps,trunk_link,2,,,wide,divided multi-lane arterial; each carriageway over 12 m
+p034,28.521347,77.1906,Saket #2,bus_gps,residential,,,,narrow,dirt track through woodland; about 3-5 m
+p035,28.587425,77.154091,Durgabai Deshmukh South Campus #2,osm_major,secondary,,,,borderline,two-lane road with centre line; about 11 m
+p036,28.635913,77.146827,Mayapuri #2,bus_route,tertiary,,30.48,6.0,borderline,road edged by trees; visible asphalt about 9-10 m
+p037,28.598275,77.183479,Durgabai Deshmukh South Campus #3,osm_major,secondary,,,,wide,road with centre line and buses parked; about 12-13 m
+p038,28.573953,77.215537,Sarai Kale Khan - Nizamuddin #1,bus_route,trunk,3,,,wide,two-way road with centre markings; about 16-18 m
+p039,28.550835,77.238503,,measured_narrow,tertiary,,,,borderline,street between park and houses; about 11-12 m incl. parked cars
+p040,28.755882,77.162946,Jahangirpuri #1;Samaypur Badli #1,osm_major,secondary,,18.0,2.0,borderline,unpaved road between walls in industrial/rural area; about 10-12 m
+p041,28.649418,77.269312,Anand Vihar #3,bus_gps,tertiary,,,,borderline,road edged by trees; visible asphalt about 9-10 m
+p042,28.703943,77.170385,Azadpur #3;Netaji Subash Place #2;Rohini Sector 18-19 #2,bus_gps,tertiary,,,,wide,divided arterial; each carriageway about 12 m; OSM line on the edge
+p043,28.694185,77.127334,Rohini East #1,bus_gps,tertiary,,24.0,4.0,not_visible,colony road under tree canopy
+p044,28.69233,77.117134,Rohini East #1,pwd,tertiary,,24.0,4.0,borderline,colony road partly under trees; about 10-12 m with parked cars
+p045,28.582298,77.256737,Dilli Haat - INA #1;Lajpat Nagar #2,measured,trunk,3,,,wide,twin bridge; each carriageway about 9-10 m
+p046,28.639674,77.107741,Mayapuri #1,pwd,tertiary,,18.3,4.0,borderline,road with centre line edged by trees; about 11-12 m
+p047,28.689355,77.295165,Dilshad Garden #1;Shahdara #1,pwd,secondary,2,30.0,6.0,narrow,residential street; carriageway about 8-9 m beside a tree strip
+p048,28.70378,77.260791,Maujpur - Babarpur #2,bus_gps,trunk,2,,,not_visible,OSM line falls on railway tracks; cannot tell which parallel road (wide dusty road south or narrow lane north)
+p049,28.757488,77.174672,Jahangirpuri #1;Samaypur Badli #1,osm_major,secondary,,18.0,2.0,narrow,unpaved road through scrub; about 9 m
+p050,28.645601,77.318169,Dilshad Garden #2,osm_major,secondary_link,,,,wide,road under metro viaduct by a station; about 15 m with parked autos
+p051,28.525864,77.184344,Saket #1,bus_route,tertiary,,,,narrow,track through scrub; about 5 m; mostly hidden
+p052,28.656718,77.218692,New Delhi #1;Rajiv Chowk #2,pwd,tertiary,,22.0,4.0,wide,street with centre line; about 14-15 m between buildings incl. parking
+p053,28.712364,77.182367,Netaji Subash Place #2,pwd,tertiary,,24.0,4.0,borderline,unpaved village road; edges unclear; about 10-12 m
+p054,28.573232,77.232895,Lajpat Nagar #2;Lajpat Nagar #3,measured,residential,,,,not_visible,under tree canopy
+p055,28.595664,77.274942,Mayur Vihar-I #2,osm_major,trunk,3,,,wide,new concrete road about 20 m beside a structure under construction (may not be open yet)
+p056,28.585128,77.152364,Durgabai Deshmukh South Campus #2,osm_major,secondary,,,,narrow,dirt track through woodland; about 5-7 m
+p057,28.757815,77.180823,Jahangirpuri #1;Samaypur Badli #1,bus_route,secondary,,18.0,2.0,narrow,unpaved road between fields and walls; about 9 m
+p058,28.592644,77.272932,Mayur Vihar-I #2,osm_major,trunk,3,,,wide,cable-stayed bridge; each carriageway over 12 m
+p059,28.574852,77.256537,Mayur Vihar-I #2;Sarai Kale Khan - Nizamuddin #2,measured,primary,2,60.0,6.0,wide,divided road; each carriageway about 10-12 m
+p060,28.497331,77.288517,Tughlakabad Station #3,pwd,secondary,2,31.0,4.0,borderline,asphalt about 8 m plus wide dirt shoulder used for parking
+p061,28.5779,77.070815,Dwarka Sector - 10 #2,bus_gps,secondary,,,,not_visible,open dusty lot with trees and parked cars; no clear carriageway
+p062,28.724351,77.102254,Rithala #2,bus_gps,residential,,,,narrow,dirt road beside a structure; about 7-9 m
+p063,28.568234,77.199355,Green Park #2,measured_narrow,tertiary,2,24.0,4.0,not_visible,road under tree canopy beside a colony
+p064,28.561965,77.285395,Sarai Kale Khan - Nizamuddin #2,bus_route,secondary,,,,not_visible,road under elevated rail viaduct and trees
+p065,28.583694,77.268494,Mayur Vihar-I #2,osm_major,trunk_link,3,,,wide,one-way flyover ramp; carriageway about 11-12 m
+p066,28.606678,77.12395,Tilak Nagar #3,bus_gps,unclassified,,,,not_visible,service road under trees beside a highway
+p067,28.615597,77.082106,Dashrath Puri #3;Palam #3,bus_route,primary,,,,wide,road about 15 m incl. parking; OSM line on the dusty shoulder
+p068,28.653825,77.216461,Rajiv Chowk #1,pwd,secondary,,25.0,4.0,narrow,dirt road through trees and settlement; about 8-9 m
+p069,28.559868,77.170746,,measured_narrow,primary,3,,,wide,divided road; each carriageway about 10 m
+p070,28.565594,77.249298,,measured_narrow,primary,"['2', '3']",,,wide,divided arterial; each carriageway about 9-10 m
+p071,28.5818,77.149008,Durgabai Deshmukh South Campus #2,osm_major,secondary,,,,borderline,tree-lined two-lane road with edge lines; about 10 m
+p072,28.635952,77.126198,Mayapuri #1,pwd,tertiary,,18.3,4.0,narrow,rural two-lane road with centre line; about 9 m
+p073,28.627178,76.993349,Dwarka Mor #1,bus_gps,residential,,,,narrow,dirt track among fields; about 5-8 m
+p074,28.52315,77.232804,Malviya Nagar #2,pwd,tertiary,,14.5,4.0,narrow,unpaved strip between trees and settlement; about 9 m
+p075,28.760743,77.146751,Samaypur Badli #2,bus_gps,secondary,2,,,narrow,unpaved service track beside an expressway; separated by a hedge; about 8-10 m (z18 context: buses run on the expressway 25 m east)
+p076,28.576896,77.251777,Lajpat Nagar #3,osm_major,secondary,2,,,wide,curving road with buses parked; carriageway about 12-14 m
+p077,28.582481,77.160021,Munirka #1,osm_major,secondary,,,,narrow,dirt track through scrub; about 5-7 m
+p078,28.657065,77.231862,Chandni Chowk #3,pwd,unclassified,,30.0,6.0,borderline,dusty road with parked cars and trees; about 12 m incl. parking; edges unclear
+p079,28.501356,77.300173,Badarpur Border #2,bus_route,primary,2,,,wide,flyover carriageway; about 12-14 m
+p080,28.588775,77.269438,Mayur Vihar-I #2,osm_major,trunk,3,,,wide,bus terminal apron beside a carriageway of about 12-15 m
+p081,28.72736,77.212719,Azadpur #1;Guru Tegh Bahadur Nagar #2,bus_gps,tertiary,2,,,borderline,concrete strip about 9 m plus dirt verge with parked cars
+p082,28.500696,77.170501,Chhattarpur #1,bus_route,tertiary,,24.4,2.0,narrow,track through woodland; about 6-8 m
+p083,28.689524,77.298273,Dilshad Garden #1;Shahdara #1,bus_gps,secondary,2,30.0,6.0,wide,divided street; each carriageway about 7-8 m
+p084,28.61462,77.107723,Tilak Nagar #3,bus_gps,tertiary,,,,wide,divided road; each carriageway about 8-10 m
+p085,28.618251,77.012828,Dwarka Mor #1;Dwarka Sector - 14 #3,bus_gps,secondary,,,,not_visible,road beside elevated metro in deep shadow; open lot on one side
+p086,28.742952,77.067898,Rithala #2,bus_gps,tertiary,,,,wide,divided concrete road; each carriageway about 10-11 m
+p087,28.510708,77.180986,Saket #2,bus_route,trunk,3,,,narrow,road through woodland; about 7-9 m (z18 context: single visible road; OSM maps a twin carriageway 16 m away that trees would hide - if one-way this would pass)
+p088,28.586297,77.158132,Munirka #1,osm_major,secondary,,,,narrow,dirt track beside woodland; about 8 m
+p089,28.565065,77.238958,,measured_narrow,primary,2,,,narrow,track through overgrown settlement; about 5 m
+p090,28.686728,77.309328,Dilshad Garden #1,bus_route,secondary,2,,,wide,undivided road; about 12-13 m kerb to kerb
+p091,28.575404,77.159836,Durgabai Deshmukh South Campus #1,bus_route,tertiary,1,,,not_visible,OSM line over open ground between a flyover and a slip road; cannot tell which road
+p092,28.702866,77.132612,Rohini East #1,bus_route,secondary,,,,not_visible,road under elevated metro station roof
+p093,28.681238,77.07992,Nangloi #3,bus_route,trunk,4,,,borderline,road beside elevated metro; visible part about 10 m and more hidden under the viaduct
+p094,28.590596,77.157896,Durgabai Deshmukh South Campus #2;Munirka #1,bus_route,trunk,6,,,wide,divided road; carriageway about 12 m
+p095,28.676251,77.316893,Dilshad Garden #1;Dilshad Garden #3,bus_route,trunk,3,,,wide,road about 12 m plus parking on both sides
+p096,28.630282,77.137928,Karol Bagh #3;Mayapuri #2;Shadipur #2,bus_route,secondary,,30.48,6.0,narrow,unpaved colony road under trees; about 8-10 m
+p097,28.611002,77.084219,Dashrath Puri #3;Palam #3,bus_route,primary,,25.15,4.0,not_visible,road filled with parked cars (car market); no clear carriageway
+p098,28.645514,77.168641,Karol Bagh #3,bus_route,secondary,,36.57,6.0,not_visible,under metro station roof and rail
+p099,28.579634,77.230125,Dilli Haat - INA #1;Sarai Kale Khan - Nizamuddin #1,bus_route,trunk,3,,,wide,divided road; carriageways about 9 m and 10 m
+p100,28.559964,77.20496,Green Park #2,bus_route,tertiary,2,24.0,4.0,not_visible,overgrown; no road visible
+p101,28.580082,77.190112,Green Park #2,bus_route,secondary,3,,,wide,divided road; each carriageway about 10-11 m

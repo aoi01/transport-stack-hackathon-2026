@@ -1,0 +1,199 @@
+{
+ "points": 102,
+ "share": [
+  {
+   "reason": "bus_gps",
+   "wide": 7,
+   "borderline": 5,
+   "narrow": 9,
+   "not_visible": 7,
+   "wide_%": 33.0,
+   "borderline_%": 24.0,
+   "narrow_%": 43.0,
+   "visible": 21
+  },
+  {
+   "reason": "bus_route",
+   "wide": 9,
+   "borderline": 4,
+   "narrow": 5,
+   "not_visible": 6,
+   "wide_%": 50.0,
+   "borderline_%": 22.0,
+   "narrow_%": 28.0,
+   "visible": 18
+  },
+  {
+   "reason": "measured",
+   "wide": 6,
+   "borderline": 1,
+   "narrow": 0,
+   "not_visible": 1,
+   "wide_%": 86.0,
+   "borderline_%": 14.0,
+   "narrow_%": 0.0,
+   "visible": 7
+  },
+  {
+   "reason": "measured_narrow",
+   "wide": 4,
+   "borderline": 1,
+   "narrow": 2,
+   "not_visible": 1,
+   "wide_%": 57.0,
+   "borderline_%": 14.0,
+   "narrow_%": 29.0,
+   "visible": 7
+  },
+  {
+   "reason": "osm_major",
+   "wide": 10,
+   "borderline": 3,
+   "narrow": 5,
+   "not_visible": 0,
+   "wide_%": 56.0,
+   "borderline_%": 17.0,
+   "narrow_%": 28.0,
+   "visible": 18
+  },
+  {
+   "reason": "pwd",
+   "wide": 1,
+   "borderline": 7,
+   "narrow": 7,
+   "not_visible": 1,
+   "wide_%": 7.0,
+   "borderline_%": 47.0,
+   "narrow_%": 47.0,
+   "visible": 15
+  }
+ ],
+ "route_km_by_reason": {
+  "bus_gps": 118.9,
+  "bus_route": 254.1,
+  "measured": 34.4,
+  "osm_major": 19.3,
+  "pwd": 20.3
+ },
+ "narrow_km": [
+  {
+   "reason": "bus_gps",
+   "route_km": 118.9,
+   "visible": 21.0,
+   "narrow_km": 51.0,
+   "narrow_or_border_km": 79.3
+  },
+  {
+   "reason": "bus_route",
+   "route_km": 254.1,
+   "visible": 18.0,
+   "narrow_km": 70.6,
+   "narrow_or_border_km": 127.0
+  },
+  {
+   "reason": "osm_major",
+   "route_km": 19.3,
+   "visible": 18.0,
+   "narrow_km": 5.4,
+   "narrow_or_border_km": 8.6
+  },
+  {
+   "reason": "pwd",
+   "route_km": 20.3,
+   "visible": 15.0,
+   "narrow_km": 9.5,
+   "narrow_or_border_km": 18.9
+  },
+  {
+   "reason": "all",
+   "route_km": 412.6,
+   "visible": 72.0,
+   "narrow_km": 136.5,
+   "narrow_or_border_km": 233.8
+  }
+ ],
+ "narrow_km_ci90": {
+  "narrow_km": [
+   87.2,
+   186.7
+  ],
+  "narrow_or_border_km": [
+   178.3,
+   286.8
+  ]
+ },
+ "narrow_km_by_stratum": [
+  {
+   "reason": "bus_gps/major",
+   "route_km": 49.6,
+   "visible": 4.0,
+   "narrow_km": 12.4,
+   "narrow_or_border_km": 12.4
+  },
+  {
+   "reason": "bus_gps/minor",
+   "route_km": 69.3,
+   "visible": 17.0,
+   "narrow_km": 32.6,
+   "narrow_or_border_km": 53.0
+  },
+  {
+   "reason": "bus_route/major",
+   "route_km": 188.4,
+   "visible": 15.0,
+   "narrow_km": 37.7,
+   "narrow_or_border_km": 75.3
+  },
+  {
+   "reason": "bus_route/minor",
+   "route_km": 65.7,
+   "visible": 3.0,
+   "narrow_km": 43.8,
+   "narrow_or_border_km": 65.7
+  },
+  {
+   "reason": "osm_major/major",
+   "route_km": 19.3,
+   "visible": 18.0,
+   "narrow_km": 5.4,
+   "narrow_or_border_km": 8.6
+  },
+  {
+   "reason": "pwd/major",
+   "route_km": 2.8,
+   "visible": 4.0,
+   "narrow_km": 1.4,
+   "narrow_or_border_km": 2.8
+  },
+  {
+   "reason": "pwd/minor",
+   "route_km": 17.5,
+   "visible": 11.0,
+   "narrow_km": 7.9,
+   "narrow_or_border_km": 15.9
+  },
+  {
+   "reason": "all",
+   "route_km": 412.6,
+   "visible": 72.0,
+   "narrow_km": 141.2,
+   "narrow_or_border_km": 233.7
+  }
+ ],
+ "narrow_km_by_stratum_ci90": {
+  "narrow_km": [
+   89.4,
+   188.9
+  ],
+  "narrow_or_border_km": [
+   191.7,
+   278.7
+  ]
+ },
+ "suspect_km_total": {
+  "gps_minor": 25.9,
+  "pwd": 20.3,
+  "major_nobus": 16.4,
+  "suspect_km": 62.5
+ }
+}
