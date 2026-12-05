@@ -77,3 +77,14 @@ def test_nodes_from_coords_maps_back_to_nodes_and_rejects_far_points():
     assert O.nodes_from_coords(np.array([[0.1, 0.0], [199.9, 0.2]]), tree, ids) == ["a", "c"]
     with pytest.raises(ValueError):
         O.nodes_from_coords(np.array([[50.0, 0.0]]), tree, ids)
+
+
+def test_net_overlap_summarises_plan_routes():
+    routes = [{"cycle_m": 1000.0, "overlap": 0.5, "copy": 0.3, "copy_line": 0.6},
+              {"cycle_m": 3000.0, "overlap": 1.0, "copy": 0.5, "copy_line": 0.8}]
+    m = O.net_overlap(routes)
+    assert m["overlap_any_bus_mean"] == pytest.approx(0.75)
+    assert m["route_km_on_roads_without_existing_bus_%"] == pytest.approx(12.5)   # 0.5 km / 4 km
+    assert m["copy_of_one_route_max"] == pytest.approx(0.5)
+    assert m["copy_of_one_line_both_directions_max"] == pytest.approx(0.8)
+    assert m["routes_over_max_copy_both_directions"] == 1

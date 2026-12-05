@@ -285,6 +285,18 @@ dropping them would cost 10.5% of the newly served.
 | Shared with the single most similar GTFS route (plan rule ≤ 70%) | 36.6% | 36.5% | 31.6–41.5% | 67.0% | 9 / −6.8% |
 | Same, UP and DOWN of a line merged | 54.7% | 54.9% | 40.3–64.9% | 93.1% | 54 / −45.8% |
 
+We also rebuilt the plan with the 70% copy rule applied to merged UP+DOWN lines (`Strategy(copy_merge_directions=True)`,
+off by default; `python -m tsh.p4_overlap copy_merged`, `results/p4/overlap/variant_copy_merged.json`). The rerun of the
+current plan reproduces the deliverables exactly (763,791).
+
+| | Current plan | Copy rule on merged UP+DOWN lines |
+|---|---|---|
+| Newly served | 763,791 | 731,121 (−4.3%) |
+| Routes / stations / peak buses | 95 / 57 / 500 | 91 / 53 / 500 |
+| Avg wait | 4.99 min | 4.89 min |
+| Mean share on roads with any bus | 72.7% | 71.1% |
+| Max share on one merged line (routes > 70%) | 93.1% (16) | 69.8% (0) |
+
 ## 10. Assumptions and limitations
 
 - **Road width** is the largest uncertainty: measured only in central Delhi; elsewhere we rely on existing buses

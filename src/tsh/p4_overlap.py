@@ -11,13 +11,14 @@
 全体: 割合の分布、既存のバスの走らない道の km の割合、上限を下げたら失う人（路線を除くだけ。計画は作り直さない）。
 python -m tsh.p4_overlap variant 0.5 0.3 は、「どれかの既存バスが走る道」の割合に上限をかけて計画を作り直す
 （tsh.p4_plan.Strategy.max_any_bus。重い）→ results/p4/overlap/variant_any_bus.json
+python -m tsh.p4_overlap copy_merged は、70% のコピーの判定を上り・下りをまとめた 1 系統で数えて作り直し、今の計画と
+並べる（tsh.p4_plan.Strategy.copy_merge_directions。重い）→ results/p4/overlap/variant_copy_merged.json
 
 座標は UTM 43N（メートル）。データを読まない関数（下の「純粋な関数」）は tests/test_p4_overlap.py で確かめる。
 """
 from __future__ import annotations
 
 import json
-import re
 
 import numpy as np
 import pandas as pd
@@ -49,14 +50,8 @@ def best_share(lengths: np.ndarray, keys_on_edge: list[set]) -> tuple[str | None
     return k, shared[k] / total
 
 
-def line_name(short_name: str) -> str:
-    """GTFS の route_short_name から上り・下りの別を外す（'102ADOWN' → '102A'、'534UP' → '534'）。"""
-    return re.sub(r"(UP|DOWN)$", "", str(short_name).strip(), flags=re.IGNORECASE) or str(short_name)
-
-
-def to_lines(keys_on_edge: list[set], line_of: dict) -> list[set]:
-    """道ごとの route_id の集合を、系統（上り・下りをまとめたもの）の集合に変える。"""
-    return [{line_of.get(k, k) for k in ks} for ks in keys_on_edge]
+line_name = R.line_name     # 上り・下りをまとめた系統の名前（tsh.p4_routes に置く。計画の変種でも使う）
+to_lines = R.to_lines
 
 
 def far_share(stops: np.ndarray, existing: np.ndarray, radius_m: float = R.WALK_M) -> float:
@@ -204,11 +199,55 @@ def variant(caps: list[float]) -> list[dict]:
     return rows
 
 
+def net_overlap(routes: list[dict]) -> dict:
+    """計画の路線（tsh.p4_plan の route info: cycle_m, overlap, copy, copy_line）の重なりの集計。"""
+    km = np.array([r["cycle_m"] for r in routes], float) / 1000
+    ov = np.array([r["overlap"] for r in routes], float)
+    return {"overlap_any_bus_mean": round(float(ov.mean()), 4),
+            "route_km_on_roads_without_existing_bus_%": round(float((km * (1 - ov)).sum() / km.sum() * 100), 1),
+            "copy_of_one_route_max": round(max(r["copy"] for r in routes), 4),
+            "copy_of_one_line_both_directions_mean": round(float(np.mean([r["copy_line"] for r in routes])), 4),
+            "copy_of_one_line_both_directions_max": round(max(r["copy_line"] for r in routes), 4),
+            "routes_over_max_copy_both_directions": int(sum(r["copy_line"] > 0.7 + 1e-9 for r in routes))}
+
+
+COMPARE_KEYS = ("people_newly_served", "routes", "stations_with_routes", "buses_peak", "mean_wait_min",
+                "all_range_ok", "routes_respecting_oneway", "min_km_left_incl_depot")
+
+
+def variant_copy_merged() -> dict:
+    """「1 本の既存路線のコピー」（70%）を上り・下りをまとめた 1 系統で数える変種と、今の計画を並べる
+    （tsh.p4_compare の VARIANTS と同じやり方）→ results/p4/overlap/variant_copy_merged.json。"""
+    from . import p4_plan as P
+    variants = [P.Strategy(name="ours"), P.Strategy(name="copy_merge_directions", copy_merge_directions=True)]
+    ctx = P.load_context()
+    rows = []
+    for s in variants:
+        net = P.build(ctx, s)
+        m = P.metrics(ctx, net)
+        row = {k: m[k] for k in COMPARE_KEYS} | {"strategy": s.name}
+        row |= net_overlap([r for p in net["plans"] for r in p["routes"]])
+        rows.append(row)
+        print(json.dumps(row, ensure_ascii=False), flush=True)
+    base = rows[0]
+    for r in rows:
+        r["newly_served_vs_ours_%"] = round(r["people_newly_served"] / base["people_newly_served"] * 100 - 100, 1)
+        r["wait_vs_ours_%"] = round(r["mean_wait_min"] / base["mean_wait_min"] * 100 - 100, 1)
+    out = {"max_copy": P.MAX_COPY, "variants": rows,
+           "note": "copy_merge_directions: the 70% copy rule counts a GTFS line's UP and DOWN route_ids as one line"}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "variant_copy_merged.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
+
+
 def main() -> None:
     import sys
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:2] == ["variant"]:
         variant([float(x) for x in sys.argv[2:]] or [0.5])
+        return
+    if sys.argv[1:2] == ["copy_merged"]:
+        variant_copy_merged()
         return
     from . import p4_plan as P
     from . import p4_stations as ST

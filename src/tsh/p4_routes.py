@@ -16,6 +16,8 @@
 """
 from __future__ import annotations
 
+import re
+
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -82,6 +84,16 @@ def copy_share(lengths: np.ndarray, routes_on_edge: list[set]) -> float:
         for r in rs:
             shared[r] = shared.get(r, 0.0) + float(length)
     return max(shared.values(), default=0.0) / total
+
+
+def line_name(short_name: str) -> str:
+    """GTFS の route_short_name から上り・下りの別を外す（'102ADOWN' → '102A'、'534UP' → '534'）。"""
+    return re.sub(r"(UP|DOWN)$", "", str(short_name).strip(), flags=re.IGNORECASE) or str(short_name)
+
+
+def to_lines(keys_on_edge: list[set], line_of: dict) -> list[set]:
+    """道ごとの route_id の集合を、系統（上り・下りをまとめたもの）の集合に変える。"""
+    return [{line_of.get(k, k) for k in ks} for ks in keys_on_edge]
 
 
 def path_length(g: nx.Graph, path: list) -> float:
