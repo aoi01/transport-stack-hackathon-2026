@@ -1,5 +1,7 @@
 # Problem 4: do the planned routes really run on roads ≥ 12 m wide? (satellite check, 2026-12-05)
 
+> **Note (2026-12-05):** fixes 1–3 below were applied (technical note, section 2) and the plan was rebuilt: eligible road 6,639 → 4,483 km. Existing GTFS bus roads are still treated as eligible and remain the main risk.
+
 The problem says feeder buses may use only roads wider than 6 m on each side (a carriageway of about 12 m). There is
 no width layer for Delhi, so `tsh.p4_roads` decides each road segment from the strongest evidence it has (technical
 note, section 2). Road width is the biggest uncertainty in our plan. Here we check **the road segments our 81 routes

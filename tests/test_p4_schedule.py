@@ -39,7 +39,7 @@ def test_long_route_needs_idle_charging_and_reduces_midday_service():
     # 1 周 14 km・40 分、折り返しの充電なし → 1 日走ると 160 km を超える。昼の台数を減らして休ませて充電する
     bands = [S.Band("am", 6 * 60, 11 * 60, 4, 40.0), S.Band("midday", 11 * 60, 16 * 60, 4, 40.0),
              S.Band("pm", 16 * 60, 22 * 60, 4, 40.0)]
-    plan = S.schedule_route(cycle_km=14.0, bands=bands, buses=4, station_charge_min=0, max_headway=20)
+    plan = S.schedule_route(cycle_km=14.0, bands=bands, buses=4, station_charge_min=0, max_headway=20, range_km=160)
     assert plan.ok and plan.min_km_left >= 0
     assert plan.bands[1].buses < 4                        # 昼を減らした
     assert plan.bands[1].buses >= 2                       # 20 分間隔（40 / 20 = 2 台）は守る

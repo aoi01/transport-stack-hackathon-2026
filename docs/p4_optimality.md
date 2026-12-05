@@ -1,5 +1,7 @@
 # Problem 4: how close is our greedy route choice to the true optimum?
 
+> **Note (2026-12-05):** following this analysis the production plan now solves the integer programme over all candidates (technical note, section 5). On the final plan this reaches 11% more people than the previous two-stage greedy (763,791 vs 687,043, `results/p4/compare.csv`).
+
 The technical note (section 5) quotes the classical guarantee that greedy maximum coverage reaches at least
 (1 − 1/e) ≈ 63% of the optimum. That is a worst-case bound. Here we instead **solve the same selection problem
 exactly** as an integer programme (ILP) and measure the actual gap on our Delhi data.

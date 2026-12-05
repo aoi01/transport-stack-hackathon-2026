@@ -9,7 +9,8 @@
   収まらない路線は端に固定して、残りの台数で同じ式を解き直す。台数は整数に丸め、余りは大きい順に配る。
 
 ■ 電気バスの仮定（要項 2.1「バスの性能・車庫・充電器は適当に仮定」。計算は tsh.p4_schedule）
-  RANGE_KM: 満充電から使える距離（エアコン込み、2 割の余裕を残す）。CONSUMPTION_KWH_PER_KM: 電費。
+  RANGE_KM: 満充電から使える距離。メンターの答え（2026-12-05「range can be assumed between 100-120 km」）の
+  厳しいほうの 100 km。CONSUMPTION_KWH_PER_KM: 電費。
   充電器 CHARGER_KW は駅の端（折り返し）に置く。夜は車庫で満充電。
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-RANGE_KM = 160.0
+RANGE_KM = 100.0
 CONSUMPTION_KWH_PER_KM = 1.0
 CHARGER_KW = 120.0
 MIN_HEADWAY = 5.0

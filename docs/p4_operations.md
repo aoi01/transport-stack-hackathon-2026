@@ -1,5 +1,7 @@
 # Problem 4: making the feeder plan operationally realistic
 
+> **Note (2026-12-05):** this note describes the change on the previous plan. The final plan (stricter road rules and integer-programme route choice on top of these fixes) is in the technical note, section 8: 57 stations, 95 routes, 0% wrong-way, 123 chargers (at most 4 per station end), lowest charge 90.9 km with depot runs.
+
 This note covers three checks on the feeder plan: one-way streets, how many chargers each station end needs, and the depot runs at the start and end of the day. It also covers the new per-bus charging schedule. For each check we measured the plan first and then fixed it where the problem was real. The code is in `src/tsh/p4_data.py`, `p4_routes.py`, `p4_schedule.py` and `p4_plan.py`. The outputs are in `results/p4/`.
 
 ## Headline numbers

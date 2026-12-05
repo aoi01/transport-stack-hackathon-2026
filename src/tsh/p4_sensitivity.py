@@ -52,7 +52,7 @@ VARIANTS = [
     Variant("baseline"),
     Variant("alpha_0.10", "feeder_share", 0.10), Variant("alpha_0.25", "feeder_share", 0.25),
     Variant("range_80", "range_km", 80.0), Variant("range_120", "range_km", 120.0),
-    Variant("range_200", "range_km", 200.0),
+    Variant("range_160", "range_km", 160.0),
     Variant("charger_60", "charger_kw", 60.0), Variant("charger_150", "charger_kw", 150.0),
     Variant("walk_300", "walk_m", 300.0), Variant("walk_500", "walk_m", 500.0),
     Variant("copy_0.5", "max_copy", 0.5), Variant("copy_0.9", "max_copy", 0.9),

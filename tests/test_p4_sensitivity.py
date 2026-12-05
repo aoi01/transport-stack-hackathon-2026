@@ -58,8 +58,8 @@ def test_range_patch_reaches_schedule_route():
         low = S.schedule_route(20.0, band, 1, station_charge_min=0.0)
         assert F.RANGE_KM == 120.0
     assert S.schedule_route is orig
-    # 10 周 × 20 km = 200 km: 160 km では足りず、120 km ではさらに足りない
-    assert low.min_km_left == pytest.approx(base.min_km_left - 40.0)
+    # 10 周 × 20 km = 200 km: どちらの航続距離でも足りず、残りの差は航続距離の差と同じ
+    assert low.min_km_left == pytest.approx(base.min_km_left + (120.0 - F.RANGE_KM))
 
 
 def test_walk_patch_changes_covered_radius():
