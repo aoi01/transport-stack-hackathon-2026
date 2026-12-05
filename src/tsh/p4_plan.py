@@ -5,7 +5,7 @@
 
 1. 駅: デリー市内・需要 2 万以上の駅を、不足の度合い gap（または需要だけ）の順に候補にする
 2. 路線: 駅ごとに往復（片道 ≤ 7 km）と循環（1 周 ≤ 7 km）の候補を作り、新しくカバーする人の多い順に 3 本まで
-   （または人口を見ない放射状の 3 本）。既存の 1 路線と 70% 以上同じ道を通る候補は外す
+   （または人口を見ない放射状の 3 本）。既存の 1 系統（上り・下りをまとめる）と 70% を超えて同じ道を通る候補は外す
 3. 路線網: 新しくカバーする人 ÷ 最低限の台数 の大きい順に、最低限の運行が 500 台の 60% に収まるまで入れる
    （路線を作れない駅は自然に外れる）
 4. 台数: 夕方 18 時（いちばん遅い）で平方根の法則（または均等）。時間帯ごとの台数も同じ λ の平方根の法則
@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import networkx as nx
 import numpy as np
@@ -47,7 +48,7 @@ CATCHMENT_M = 3500
 N_TARGETS = 40
 LOOP_TARGETS = 12
 TARGET_SPACING_M = 700
-MAX_COPY = 0.7      # どの 1 本の既存路線とも、道のりの 70% 以上は同じ道を通らない
+MAX_COPY = 0.7      # どの 1 本の既存系統（上り・下りをまとめる）とも、道のりの 70% を超えて同じ道を通らない
 BASE_SHARE = 0.6    # 最低限の運行（20 分間隔）に使う台数の上限（残りは利用者の多い路線の本数を増やすのに）
 LAYOVER_MIN = 5.0
 RADIAL_SECTORS = 6
@@ -74,6 +75,10 @@ class Strategy:
     oneway: bool = True                # False: 一方通行を無視する（前の版。比べるため）
     charger_cap: int | None = MAX_CHARGERS_PER_STATION   # 駅の端の充電器の上限（None なら上限なし）
     depot: bool = True                 # 車庫との回送を電池の計算に入れる
+    max_any_bus: float | None = None   # どれかの既存バスが走る道の割合の上限（None: 使わない。tsh.p4_overlap）
+    # True（本番）: 「1 本の既存路線のコピー」（MAX_COPY）を、GTFS の上り・下りを 1 系統にまとめて数える。
+    # False: 上り・下りを別の路線として数える前のルール（比べるため。docs/p4_overlap.md）
+    copy_merge_directions: bool = True
 
 
 @dataclass
@@ -89,6 +94,13 @@ class Context:
     demand_h: pd.DataFrame
     g_undirected: nx.Graph | None = None      # 一方通行を無視した網（Strategy.oneway = False で使う）
     depots: np.ndarray | None = None          # バスの車庫の座標（UTM）
+
+
+@lru_cache(maxsize=1)
+def line_of() -> dict:
+    """GTFS の route_id → 上り・下りをまとめた系統の名前（route_short_name の末尾の UP / DOWN を外す）。"""
+    rt = C.routes()
+    return {k: R.line_name(v) for k, v in zip(rt.route_id, rt.route_short_name.astype(str), strict=True)}
 
 
 def outside_as_served(pop: pd.DataFrame, boundary) -> pd.DataFrame:
@@ -180,7 +192,8 @@ def _legs(g: nx.Graph, nodes: list) -> tuple[list, np.ndarray]:
 
 
 def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame, back: list | None = None,
-                g: nx.Graph | None = None) -> dict | None:
+                g: nx.Graph | None = None, max_any_bus: float | None = None,
+                merge_directions: bool = False) -> dict | None:
     """路線の情報。往復は nodes = 行き、back = 帰り（無ければ行きの逆）。循環は nodes = 1 周。
     length_m は要項の「路線の長さ」（往復は行き・帰りの長い方、循環は 1 周）、cycle_m は 1 周で走る道のり。"""
     g = ctx.g if g is None else g
@@ -195,8 +208,10 @@ def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame, back: li
         out_m = float(lengths[:len(nodes) - 1].sum())
         back_m = float(lengths[len(nodes) - 1:].sum())
     length = float(lengths.sum()) if kind == "loop" else max(out_m, back_m)
-    cp = R.copy_share(lengths, [g[a][b]["routes"] for a, b in pairs])
-    if cp > MAX_COPY or length > R.MAX_M + 1e-6:
+    rs = [g[a][b]["routes"] for a, b in pairs]
+    cp = R.copy_share(lengths, rs)                          # 上り・下りは別の路線（GTFS の route_id）
+    cp_line = R.copy_share(lengths, R.to_lines(rs, line_of()))   # 上り・下りを 1 系統にまとめる
+    if (cp_line if merge_directions else cp) > MAX_COPY or length > R.MAX_M + 1e-6:
         return None
     # 一方通行の逆を走る道のり（向きを持つ網 ctx.g で数える）。循環は逆を走る道のりの少ない向きに回る
     ww = R.wrong_way_m(ctx.g, full, lengths) if ctx.g.is_directed() else 0.0
@@ -206,6 +221,9 @@ def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame, back: li
         if ww_rev < ww:
             full, nodes, lengths, ww = rev, rev, lengths[::-1], ww_rev
             pairs = list(zip(rev[:-1], rev[1:], strict=True))
+    ov = R.overlap_share(lengths, np.array([g[a][b]["bus"] for a, b in pairs]))
+    if max_any_bus is not None and ov > max_any_bus:
+        return None
     pts = np.array([ctx.xy[n] for n in full])
     s_out = R.stops_along(np.array([ctx.xy[n] for n in nodes]))
     if kind == "loop" or back == list(reversed(nodes)):
@@ -215,8 +233,8 @@ def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame, back: li
         d, _ = cKDTree(s_out).query(s_back, k=1)
         stops = np.r_[s_out, s_back[d > STOP_DEDUP_M]]
     return {"kind": kind, "nodes": full, "length_m": length, "cycle_m": float(lengths.sum()),
-            "out_m": out_m, "back_m": back_m, "copy": cp, "wrong_way_m": ww,
-            "overlap": R.overlap_share(lengths, np.array([g[a][b]["bus"] for a, b in pairs])),
+            "out_m": out_m, "back_m": back_m, "copy": cp, "copy_line": cp_line, "wrong_way_m": ww,
+            "overlap": ov,
             "stops": stops, "line": pts, "mask": R.covered(lp, stops)}
 
 
@@ -247,10 +265,12 @@ def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -
     radial = s.target_rule == "radial"
     targets = _radial_targets(ctx, dist, sx, sy) if radial else _coverage_targets(ctx, cand, lp)
     infos = [x for p, b in R.candidate_round_trips(g, origin, targets=targets)
-             if (x := _route_info(ctx, p, "out-and-back", lp, back=b, g=g))]
+             if (x := _route_info(ctx, p, "out-and-back", lp, back=b, g=g, max_any_bus=s.max_any_bus,
+                                             merge_directions=s.copy_merge_directions))]
     if s.loops and not radial:
         infos += [x for p in R.candidate_loops(g, origin, targets[:LOOP_TARGETS])
-                  if (x := _route_info(ctx, p, "loop", lp, g=g))]
+                  if (x := _route_info(ctx, p, "loop", lp, g=g, max_any_bus=s.max_any_bus,
+                                            merge_directions=s.copy_merge_directions))]
     if radial:
         chosen = list(range(min(R.MAX_ROUTES, len(infos))))
     elif s.select == "ilp":            # 駅ごとには絞らず、全候補を路線網の段（整数計画）に渡す

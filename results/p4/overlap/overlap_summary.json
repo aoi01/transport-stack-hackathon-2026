@@ -1,0 +1,258 @@
+{
+ "routes": 91,
+ "overlap_any_bus": {
+  "n": 91,
+  "mean": 0.7111,
+  "median": 0.7212,
+  "q1": 0.6383,
+  "q3": 0.8142,
+  "min": 0.312,
+  "max": 0.9307,
+  "hist_edges": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ],
+  "hist_counts": [
+   0,
+   0,
+   0,
+   1,
+   4,
+   11,
+   21,
+   29,
+   24,
+   1
+  ]
+ },
+ "copy_of_one_route": {
+  "n": 91,
+  "mean": 0.3485,
+  "median": 0.3546,
+  "q1": 0.2949,
+  "q3": 0.3931,
+  "min": 0.1295,
+  "max": 0.5871,
+  "hist_edges": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ],
+  "hist_counts": [
+   0,
+   3,
+   21,
+   47,
+   14,
+   6,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "copy_of_one_line_both_directions": {
+  "n": 91,
+  "mean": 0.4937,
+  "median": 0.4784,
+  "q1": 0.3991,
+  "q3": 0.6148,
+  "min": 0.2048,
+  "max": 0.6984,
+  "hist_edges": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ],
+  "hist_counts": [
+   0,
+   0,
+   4,
+   19,
+   25,
+   15,
+   28,
+   0,
+   0,
+   0
+  ]
+ },
+ "far_stop_share": {
+  "n": 91,
+  "mean": 0.0632,
+  "median": 0.0345,
+  "q1": 0.0,
+  "q3": 0.1062,
+  "min": 0.0,
+  "max": 0.4444,
+  "hist_edges": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ],
+  "hist_counts": [
+   67,
+   17,
+   4,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "route_km_total": 851.6,
+ "route_km_on_roads_without_existing_bus_%": 28.2,
+ "road_km_distinct": 648.8,
+ "road_km_distinct_without_existing_bus_%": 27.2,
+ "feeder_stops_total": 2068,
+ "feeder_stops_farther_than_400m_from_existing_stop_%": 6.3,
+ "routes_with_any_bus_overlap_gt_0.5": 86,
+ "routes_with_copy_of_one_route_gt_0.5": 6,
+ "people_newly_served_all_routes": 730933,
+ "cap_any_bus_overlap": [
+  {
+   "max_share": 0.7,
+   "routes_removed": 54,
+   "routes_kept": 37,
+   "newly_served_kept": 330732,
+   "newly_served_lost": 400200,
+   "lost_%": 54.8
+  },
+  {
+   "max_share": 0.5,
+   "routes_removed": 86,
+   "routes_kept": 5,
+   "newly_served_kept": 61454,
+   "newly_served_lost": 669479,
+   "lost_%": 91.6
+  },
+  {
+   "max_share": 0.3,
+   "routes_removed": 91,
+   "routes_kept": 0,
+   "newly_served_kept": 0,
+   "newly_served_lost": 730933,
+   "lost_%": 100.0
+  },
+  {
+   "max_share": 0.2,
+   "routes_removed": 91,
+   "routes_kept": 0,
+   "newly_served_kept": 0,
+   "newly_served_lost": 730933,
+   "lost_%": 100.0
+  }
+ ],
+ "cap_copy_of_one_route": [
+  {
+   "max_share": 0.7,
+   "routes_removed": 0,
+   "routes_kept": 91,
+   "newly_served_kept": 730933,
+   "newly_served_lost": 0,
+   "lost_%": 0.0
+  },
+  {
+   "max_share": 0.5,
+   "routes_removed": 6,
+   "routes_kept": 85,
+   "newly_served_kept": 684715,
+   "newly_served_lost": 46218,
+   "lost_%": 6.3
+  },
+  {
+   "max_share": 0.3,
+   "routes_removed": 67,
+   "routes_kept": 24,
+   "newly_served_kept": 245254,
+   "newly_served_lost": 485679,
+   "lost_%": 66.4
+  },
+  {
+   "max_share": 0.2,
+   "routes_removed": 88,
+   "routes_kept": 3,
+   "newly_served_kept": 28714,
+   "newly_served_lost": 702219,
+   "lost_%": 96.1
+  }
+ ],
+ "cap_copy_of_one_line_both_directions": [
+  {
+   "max_share": 0.7,
+   "routes_removed": 0,
+   "routes_kept": 91,
+   "newly_served_kept": 730933,
+   "newly_served_lost": 0,
+   "lost_%": 0.0
+  },
+  {
+   "max_share": 0.5,
+   "routes_removed": 43,
+   "routes_kept": 48,
+   "newly_served_kept": 451518,
+   "newly_served_lost": 279415,
+   "lost_%": 38.2
+  },
+  {
+   "max_share": 0.3,
+   "routes_removed": 87,
+   "routes_kept": 4,
+   "newly_served_kept": 37854,
+   "newly_served_lost": 693079,
+   "lost_%": 94.8
+  },
+  {
+   "max_share": 0.2,
+   "routes_removed": 91,
+   "routes_kept": 0,
+   "newly_served_kept": 0,
+   "newly_served_lost": 730933,
+   "lost_%": 100.0
+  }
+ ],
+ "plan_values_match_%": 100.0,
+ "notes": {
+  "existing_bus_roads": "road edges matched to GTFS shapes within 20 m (same road network as the plan)",
+  "copy_of_one_route": "GTFS route_id; up and down directions are separate route_ids (the previous rule)",
+  "copy_of_one_line_both_directions": "route_short_name without trailing UP/DOWN (the plan's rule, <= 70%)",
+  "far_stop": "feeder stop farther than 400 m from every GTFS stop",
+  "cap_*": "routes over the cap are removed; the plan is not rebuilt (an upper bound on the loss for removal only; a rebuild could replace some routes)"
+ }
+}

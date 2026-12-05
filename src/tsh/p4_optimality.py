@@ -173,7 +173,9 @@ def dump(path=DUMP) -> dict:
     from . import p4_plan as P
     from . import p4_speed as V
     ctx = P.load_context()
-    s = P.Strategy()
+    # 候補は本番と同じ。select="greedy" にするのは、比べる相手の「駅ごとに 3 本へ絞る」前の方法の絞り込み
+    # （shortlist_rank）を作るため（本番の select="ilp" では全候補が残り、(a) と (b) が同じになってしまう）
+    s = P.Strategy(select="greedy")
     stations = list(P.candidate_stations(ctx, s).itertuples())
     w = ctx.pop["pop"].where(~ctx.pop.served, 0.0).to_numpy(float)
     cands = []

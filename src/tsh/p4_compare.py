@@ -1,6 +1,6 @@
 """問題4: 今回の方法を、単純な方法と比べる（python -m tsh.p4_compare → results/p4/compare.{json,csv}）。
 
-どれも同じ 500 台・同じ制約（7 km、片側 6 m の道、既存の 1 路線をなぞらない、20 分間隔、航続距離）。
+どれも同じ 500 台・同じ制約（7 km、片側 6 m の道、既存の 1 系統をなぞらない、20 分間隔、航続距離）。
 比べるもの: 新しくバスが使えるようになる人（今は 400 m 以内にバス停の無い人）と、需要で重みをつけた平均の待ち時間。
 
   ours                 駅は不足の度合い（候補すべて）、行き先は新しくカバーする人、台数は平方根の法則、循環あり
@@ -9,6 +9,7 @@
   equal_fleet          台数をどの路線にも同じにする（平方根の法則の効果）
   no_loops             循環の路線を使わない
   ignore_operations    前の版（一方通行を無視・駅の充電器に上限なし・車庫との回送なし）
+  copy_per_direction   前のコピーの判定（既存の路線の上り・下りを別に数えて 70%）
 """
 from __future__ import annotations
 
@@ -29,6 +30,8 @@ VARIANTS = [
     P.Strategy(name="no_loops", loops=False),
     # 前の版: 一方通行を無視し、駅の充電器に上限なし、車庫との回送なし（docs/p4_operations.md）
     P.Strategy(name="ignore_operations", oneway=False, charger_cap=None, depot=False),
+    # 前のコピーの判定: 上り・下りを別の路線として数える（docs/p4_overlap.md）
+    P.Strategy(name="copy_per_direction", copy_merge_directions=False),
 ]
 
 

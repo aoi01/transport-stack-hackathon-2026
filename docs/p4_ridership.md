@@ -1,6 +1,6 @@
 # Problem 4 — How many people will ride the feeders? (ridership estimate)
 
-> **Note (2026-12-05):** the tables below were computed on the previous plan (81 routes). On the final plan (95 routes, stricter road rules, one-way streets, integer-programme route choice) the same model gives **8,642 riders per weekday** (4,849–15,054), 17.3 per bus, and 58% of the 57 feeder stations' home-end demand within 400 m of a feeder stop. Current numbers: `results/p4/ridership/` and the technical note, section 9.3. New metro trips the feeders create (not counted here): `docs/p4_induced_demand.md`.
+> **Note (2026-12-05):** the tables below were computed on the previous plan (81 routes). On the final plan (91 routes at 53 stations: stricter road rules, one-way streets, integer-programme route choice, and the copy rule counting a bus line's UP and DOWN together) the same model gives **8,510 riders per weekday** (4,779–14,828), 17.0 per bus, and 56% of the 53 feeder stations' home-end demand within 400 m of a feeder stop. Current numbers: `results/p4/ridership/` and the technical note, section 9.3. New metro trips the feeders create (not counted here): `docs/p4_induced_demand.md`.
 
 Team **Promon** · Transport Stack Hackathon 2026, Phase 2 · module `tsh.p4_ridership`
 (`python -m tsh.p4_ridership`, with `PYTHONPATH=src`; reads the committed plan in `results/p4/` and the cached

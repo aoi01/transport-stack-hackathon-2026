@@ -9,7 +9,7 @@
   range_km       p4_schedule.schedule_route の range_km（既定の引数は定義の時に決まるので、包んで渡す）
   charger_kw     p4_schedule.CHARGER_KW（_simulate が実行時に読む）
   walk_m         p4_routes.WALK_M と covered の半径。既存のバス停から歩ける人（served）も同じ距離で数え直す
-  max_copy       p4_plan.MAX_COPY（既存の 1 路線と同じ道を通ってよい割合の上限）
+  max_copy       p4_plan.MAX_COPY（既存の 1 系統（上り・下りをまとめる）と同じ道を通ってよい割合の上限）
   fleet          p4_plan.FLEET（バスの台数）
   base_share     p4_plan.BASE_SHARE（路線網の段で、最低限の 20 分間隔の運行に使ってよい台数の割合）
 
@@ -149,12 +149,14 @@ def summarise(ctx: P.Context, net: dict, v: Variant, in_delhi: np.ndarray | None
     m = P.metrics(ctx, net)
     buses = net["peak"].set_index("route").buses
     routes = {r["name"]: {"sig": _sig(r["nodes"]), "buses": int(buses.get(r["name"], 0)),
-                          "length_km": round(r["length_m"] / 1000, 3), "copy": round(r["copy"], 3)}
+                          "length_km": round(r["length_m"] / 1000, 3), "copy": round(r["copy"], 3),
+                          "copy_line": round(r["copy_line"], 3)}
               for p in net["plans"] for r in p["routes"]}
     worst_head = max((b.cycle_min / max(b.buses, 1) for s in net["sched"].values() for b in s.bands), default=0.0)
     # 台数（ピーク）が FLEET に収まるかも確かめる（p4_fleet.allocate_buses は端に固定した路線が多いと超えることがある）
+    copy_key = "copy_line" if net["strategy"].copy_merge_directions else "copy"
     ok = (m["all_range_ok"] and worst_head <= F.MAX_HEADWAY + 1e-9 and m["buses_peak"] <= P.FLEET
-          and all(r["length_km"] <= R.MAX_M / 1000 + 1e-6 and r["copy"] <= P.MAX_COPY + 1e-9
+          and all(r["length_km"] <= R.MAX_M / 1000 + 1e-6 and r[copy_key] <= P.MAX_COPY + 1e-9
                   for r in routes.values()))
     unserved = float(ctx.pop["pop"][~ctx.pop.served].sum())
     w = ctx.pop["pop"].to_numpy()
