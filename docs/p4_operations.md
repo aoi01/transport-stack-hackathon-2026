@@ -1,6 +1,6 @@
 # Problem 4: making the feeder plan operationally realistic
 
-> **Note (2026-12-05):** this note describes the change on the previous plan. The final plan (stricter road rules, integer-programme route choice, the copy rule on whole bus lines, and buses shared by estimated riders on top of these fixes) is in the technical note, section 8: 53 stations, 91 routes, 0% wrong-way, 118 chargers (at most 4 per station end), lowest charge 26.6 km of a 100 km range with depot runs.
+> **Note (2026-12-05):** this note describes the change on the previous plan. The final plan (stricter road rules, integer-programme route choice, the copy rule on whole bus lines, and buses shared by estimated riders on top of these fixes) is in the technical note, section 8. Since 2026-12-06 trip times use each route's own roads' GPS speeds by hour and direction, with recovery time for the 85th-percentile weekday (`docs/p4_route_speed.md`): 55 stations, 90 routes, 0% wrong-way, 120 chargers (at most 4 per station end), lowest charge 27.5 km of a 100 km range with depot runs.
 
 This note covers three checks on the feeder plan: one-way streets, how many chargers each station end needs, and the depot runs at the start and end of the day. It also covers the new per-bus charging schedule. For each check we measured the plan first and then fixed it where the problem was real. The code is in `src/tsh/p4_data.py`, `p4_routes.py`, `p4_schedule.py` and `p4_plan.py`. The outputs are in `results/p4/`.
 
