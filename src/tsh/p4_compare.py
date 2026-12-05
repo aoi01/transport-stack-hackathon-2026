@@ -20,6 +20,7 @@ from . import p4_plan as P
 
 VARIANTS = [
     P.Strategy(name="ours"),
+    P.Strategy(name="greedy_two_stage", select="greedy"),   # 前の選び方（駅ごとに 3 本へ絞ってから比の貪欲法）
     P.Strategy(name="gap_62", n_stations=62),
     P.Strategy(name="demand_62", station_rule="demand", n_stations=62),
     P.Strategy(name="radial", target_rule="radial", loops=False),

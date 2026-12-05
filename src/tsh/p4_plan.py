@@ -26,6 +26,7 @@ from scipy.spatial import cKDTree
 from . import common as C
 from . import p4_data as DATA
 from . import p4_fleet as F
+from . import p4_optimality as OPT
 from . import p4_routes as R
 from . import p4_schedule as S
 from . import p4_speed as V
@@ -56,6 +57,7 @@ class Strategy:
     loops: bool = True
     n_stations: int | None = None      # None なら候補の駅すべて（路線網の段で台数に入るものが残る）
     stations: tuple[str, ...] = ()     # 駅名で指定する（要項「どの駅の組でも動くこと」）。空なら候補から選ぶ
+    select: str = "ilp"                # ilp: 全候補から整数計画で選ぶ、greedy: 駅ごとに 3 本へ絞ってから比の貪欲法
 
 
 @dataclass
@@ -167,7 +169,12 @@ def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -
     if s.loops and not radial:
         infos += [x for p in R.candidate_loops(ctx.g, origin, targets[:LOOP_TARGETS])
                   if (x := _route_info(ctx, p, "loop", lp))]
-    chosen = list(range(min(R.MAX_ROUTES, len(infos)))) if radial else R.greedy(lp, [x["mask"] for x in infos])
+    if radial:
+        chosen = list(range(min(R.MAX_ROUTES, len(infos))))
+    elif s.select == "ilp":            # 駅ごとには絞らず、全候補を路線網の段（整数計画）に渡す
+        chosen = list(range(len(infos)))
+    else:
+        chosen = R.greedy(lp, [x["mask"] for x in infos])
     if keep_candidates:
         out["candidates"] = [{"kind": x["kind"], "length_m": x["length_m"],
                               "gcov": gidx[x["mask"]].astype(np.int32)} for x in infos]
@@ -206,15 +213,36 @@ def route_rows(ctx: Context, p: dict, st) -> list[dict]:
     return rows
 
 
-def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame) -> dict[str, float]:
+def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select: str = "greedy") -> dict[str, float]:
     """路線網全体で、まだカバーされていない人だけを数えながら、新しくカバーする人 ÷ 最低限（20 分間隔）の台数 の
     大きい路線から、最低限の運行が 500 台の BASE_SHARE に収まるまで入れる。返り値: 路線 → 新しくカバーする人。
     （駅ごとに数えると、近い駅の路線が同じ人を二重に数え、重なりの多い路線を選んでしまう）"""
     peak = rows[rows.hour == PEAK_HOUR].set_index("route").cycle_min
     w = ctx.pop["pop"].where(~ctx.pop.served, 0.0).to_numpy()
-    cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"])
-             for p in plans for r in p["routes"]]
-    _, gain = F.select_routes_cover(cands, w, budget=int(FLEET * BASE_SHARE))
+    cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"], i)
+             for i, p in enumerate(plans) for r in p["routes"]]
+    budget = int(FLEET * BASE_SHARE)
+    if select == "ilp":
+        return _select_ilp(cands, w, budget)
+    _, gain = F.select_routes_cover([c[:3] for c in cands], w, budget=budget)
+    return gain
+
+
+def _select_ilp(cands: list, w: np.ndarray, budget: int) -> dict[str, float]:
+    """予算つき最大被覆の整数計画（tsh.p4_optimality.solve_ilp、HiGHS）で、全候補から 1 駅 3 本以下で選ぶ。
+    駅ごとに先に 3 本へ絞ると、人の多い長い路線（台数が多い）ばかり残り、最適の 83% にとどまっていた
+    （docs/p4_optimality.md）。返り値の「新しくカバーする人」は、単独でカバーする人の多い順に、まだ数えていない
+    人だけを足していく（路線ごとの内訳を出すため。合計は整数計画の目的関数と同じ）。"""
+    inst = OPT.Instance(w, [np.asarray(c[2]) for c in cands], np.array([c[1] for c in cands]),
+                        np.array([c[3] for c in cands]), budget)
+    res = OPT.solve_ilp(inst, time_limit=120.0, mip_rel_gap=1e-4)
+    chosen = sorted(res["chosen"], key=lambda r: -float(w[inst.cov[r]].sum()))
+    done = np.zeros(len(w), bool)
+    gain = {}
+    for r in chosen:
+        idx = inst.cov[r]
+        gain[cands[r][0]] = float(w[idx[~done[idx]]].sum())
+        done[idx] = True
     return gain
 
 
@@ -246,12 +274,14 @@ def build(ctx: Context, s: Strategy = Strategy()) -> dict:
     stations = list(candidate_stations(ctx, s).itertuples())
     plans = [plan_station(ctx, st, s) for st in stations]
     rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st)])
-    gain = _select_network(ctx, plans, rows)
+    use_ilp = s.select == "ilp" and s.target_rule != "radial"
+    gain = _select_network(ctx, plans, rows, "ilp" if use_ilp else "greedy")
     for p in plans:
         dropped = [r["name"] for r in p["routes"] if r["name"] not in gain]
-        p["routes"] = [r for r in p["routes"] if r["name"] in gain]
-        for r in p["routes"]:
+        p["routes"] = sorted([r for r in p["routes"] if r["name"] in gain], key=lambda r: -gain[r["name"]])
+        for k, r in enumerate(p["routes"], 1):
             r["new_pop"] = gain[r["name"]]          # 路線網全体で見た、この路線で新しくカバーする人
+            r["name"] = f"{p['station']} #{k}"      # 選んだ路線だけで番号を振り直す
         if dropped and not p["routes"] and "reason" not in p:
             p["reason"] = "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
     # 利用者の見積もりは、路線網で数え直した新しくカバーする人で作り直す

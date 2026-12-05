@@ -23,3 +23,12 @@ def test_candidate_stations_by_rule_and_by_name():
 def test_cycle_minutes_out_and_back_vs_loop():
     assert P.cycle_minutes("out-and-back", 6.0, 12.0) == (2 * (30 + P.LAYOVER_MIN), 12.0)
     assert P.cycle_minutes("loop", 6.0, 12.0) == (30 + P.LAYOVER_MIN, 6.0)
+
+
+def test_select_ilp_beats_ratio_greedy_and_splits_gain():
+    import numpy as np
+    # 人口のマス 0..5。A は 1 台で 3 人、B・C は 2 台でそれぞれ 4 人（重ならない）。予算 4 台なら B + C（8 人）が最適
+    w = np.array([1.0, 1.0, 1.0, 2.0, 2.0, 4.0])
+    cands = [("A", 1, np.array([0, 1, 2]), 0), ("B", 2, np.array([3, 4]), 1), ("C", 2, np.array([5]), 2)]
+    gain = P._select_ilp(cands, w, budget=4)
+    assert set(gain) == {"B", "C"} and sum(gain.values()) == 8.0
