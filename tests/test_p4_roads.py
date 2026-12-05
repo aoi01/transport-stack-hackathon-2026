@@ -1,0 +1,103 @@
+"""tsh.p4_roads のテスト（フィーダーバスが使ってよい道の判定）。
+
+判定（上が優先）:
+  1. Papli の実測が十分ある道 → 実測の中央値が片側 6 m（19.7 ft）以上なら可、未満なら不可
+  2. 実測が無く、今のバスが走っている道（GTFS の路線か、バスの GPS）→ 可
+  3. PWD の台帳で広い道（車線 4 以上、車線が無ければ ROW 24 m 以上）→ 可。PWD で狭い道は 4. に任せる
+  4. どれも無い → OSM の幹線（trunk / primary / secondary とそのランプ）か、車線 4 以上なら可
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from tsh import p4_roads as R
+
+
+def _edges(**cols) -> pd.DataFrame:
+    base = {"highway": "residential", "lanes": np.nan, "papli_ft": np.nan, "papli_n": 0, "bus": False}
+    base.update(cols)
+    return pd.DataFrame([base])
+
+
+@pytest.mark.parametrize("cols, ok, reason", [
+    ({"papli_ft": 24.0, "papli_n": 5}, True, "measured"),
+    ({"papli_ft": 15.0, "papli_n": 5, "highway": "secondary", "bus": True}, False, "measured"),  # 実測が最優先
+    ({"papli_ft": 24.0, "papli_n": 1}, False, "osm_minor"),          # 実測が少なすぎると使わない
+    ({"bus": True}, True, "bus_route"),
+    ({"highway": "secondary"}, True, "osm_major"),
+    ({"highway": "primary_link"}, True, "osm_major"),
+    ({"highway": "tertiary", "lanes": "4"}, True, "osm_lanes"),
+    ({"highway": "tertiary", "lanes": "2"}, False, "osm_minor"),
+    ({"highway": "residential"}, False, "osm_minor"),
+    ({"bus_gps": True}, True, "bus_gps"),
+    ({"bus_gps": True, "bus": True}, True, "bus_route"),
+    ({"pwd_row_m": 30.0, "pwd_lanes": 6, "highway": "tertiary"}, True, "pwd"),
+    ({"pwd_row_m": 30.0, "pwd_lanes": 2, "highway": "secondary"}, True, "osm_major"),  # PWD で狭くても不可にしない
+    ({"pwd_row_m": 18.0, "pwd_lanes": np.nan, "highway": "tertiary"}, False, "osm_minor"),  # 車線が無ければ ROW
+    ({"pwd_row_m": 24.0, "pwd_lanes": 0, "highway": "tertiary"}, True, "pwd"),                            # 車線 0 は欠け扱い
+    ({"pwd_row_m": 30.0, "pwd_lanes": 2, "bus_gps": True}, True, "bus_gps"),          # バスが走る道が優先
+    ({"pwd_row_m": 30.0, "pwd_lanes": 6, "highway": "service"}, False, "osm_minor"),  # 並行する側道には PWD を使わない
+])
+def test_classify(cols, ok, reason):
+    out = R.classify(_edges(**cols)).iloc[0]
+    assert bool(out.eligible) is ok
+    assert out.reason == reason
+
+
+def test_classify_handles_list_tags_from_osm():
+    # OSM の簡略化した道は highway や lanes が ['secondary', 'tertiary'] のようなリストになる
+    e = _edges(highway="['secondary', 'tertiary']", lanes="['2', '4']")
+    out = R.classify(e).iloc[0]
+    assert out.eligible and out.reason == "osm_major"
+    e = _edges(highway="['tertiary', 'residential']", lanes="['4', '6']")
+    assert R.classify(e).iloc[0].reason == "osm_lanes"
+
+
+def test_papli_per_edge_median_and_count():
+    pts = pd.DataFrame({"edge": [0, 0, 0, 1], "width_ft": [20.0, 24.0, 22.0, 10.0], "dist_m": [3, 4, 30, 2]})
+    out = R.papli_per_edge(pts, max_dist_m=15)
+    assert out.loc[0, "papli_ft"] == pytest.approx(22.0) and out.loc[0, "papli_n"] == 2   # 30 m 離れた点は使わない
+    assert out.loc[1, "papli_ft"] == pytest.approx(10.0) and out.loc[1, "papli_n"] == 1
+
+
+def test_parse_papli_coordinates_from_image_url():
+    df = pd.DataFrame({
+        "lat": [1.0], "long": [2.0], "road_width_ft": [21.5],
+        "image_url": ["https://app.paplilabs.com/image/28.6305504/77.2145538/e59f532d"]})
+    out = R.papli_points(df)
+    assert out.lat.iloc[0] == pytest.approx(28.6305504) and out.lon.iloc[0] == pytest.approx(77.2145538)
+    assert out.width_ft.iloc[0] == 21.5
+
+
+def test_classify_legacy_ignores_pwd_and_gps():
+    e = _edges(highway="tertiary", pwd_row_m=30.0, pwd_lanes=6, bus_gps=False)
+    assert R.classify(e).iloc[0].eligible
+    assert not R.classify_legacy(e).iloc[0].eligible
+
+
+def test_evaluate_scores_each_source_against_measured():
+    e = pd.DataFrame({
+        "highway": ["primary", "tertiary", "tertiary", "residential"],
+        "lanes": np.nan, "papli_ft": [25.0, 25.0, 12.0, 12.0], "papli_n": 5,
+        "bus": False, "bus_gps": False,
+        "pwd_row_m": [np.nan, 30.0, 18.0, np.nan], "pwd_lanes": np.nan, "length": 1000.0})
+    out = R.evaluate(e)
+    assert out["measured_km"] == 4.0 and out["measured_wide_%"] == 50.0
+    assert out["all_new"]["accuracy_%"] == 100.0           # PWD が 2 本目の tertiary を可にする
+    assert out["all_legacy"]["accuracy_%"] == 75.0         # 前の判定は 2 本目を誤って不可にする
+    assert out["by_source"]["pwd"]["accuracy_%"] == 100.0
+
+
+def test_pwd_per_edge_matches_parallel_line_not_crossing():
+    import geopandas as gpd
+    from shapely.geometry import LineString
+    edges = gpd.GeoDataFrame(geometry=[LineString([(0, 0), (100, 0)]), LineString([(50, -50), (50, 50)]),
+                                       LineString([(0, 200), (100, 200)])], crs="EPSG:32643")
+    pwd = gpd.GeoDataFrame({"row_m": [30.0], "lanes": [6]}, geometry=[LineString([(-50, 5), (150, 5)])],
+                           crs="EPSG:32643")
+    out = R.pwd_per_edge(edges, pwd)
+    assert out.pwd_row_m.iloc[0] == 30.0 and out.pwd_lanes.iloc[0] == 6
+    assert np.isnan(out.pwd_row_m.iloc[1])   # 交差する道（向きが 90 度違う）には当てない
+    assert np.isnan(out.pwd_row_m.iloc[2])   # 遠い道には当てない

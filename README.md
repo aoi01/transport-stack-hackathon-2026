@@ -1,12 +1,98 @@
-# Delhi bus journey planner from observed GPS — Transport Stack Hackathon 2026
+# Transport Stack Hackathon 2026 — Team Promon
 
-Team **Promon** (Doshisha University, Miyazaki Seminar) · Phase 1 submission for
-**Problem 1: Real-time bus traffic model and journey planner**
-([Transport Stack Hackathon 2026](https://delhi.transportstack.in/hackathon/)).
+Team **Promon** (Doshisha University, Miyazaki Seminar) ·
+[Transport Stack Hackathon 2026](https://delhi.transportstack.in/hackathon/), Delhi.
+
+| Phase | Problem | Jump to |
+|---|---|---|
+| **Phase 2 (finale)** | **Problem 4: Feeder bus routes for metro stations** (500 electric buses) | [Phase 2 — Problem 4](#phase-2--problem-4-feeder-bus-routes-for-metro-stations) |
+| Phase 1 (shortlisted) | Problem 1: Real-time bus traffic model and journey planner | [Phase 1 — Problem 1](#phase-1--problem-1-journey-planner-from-observed-gps) |
+| Also explored | Problem 5: metro and bus crowding by segment and hour | `src/tsh/metro*.py`, `crowding.py`, `results/p5_*` |
+
+## Phase 2 — Problem 4: Feeder bus routes for metro stations
+
+A feeder route network, fleet plan, per-bus timetable and charging plan for about **500 electric buses**, on roads
+wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of stations.
+
+### At a glance
+
+| What the brief asks for | Where it is |
+|---|---|
+| Route paths as GeoJSON, with the stops of each route | [`results/p4/feeder_routes.geojson`](results/p4/feeder_routes.geojson) |
+| Fleet plan and timetable: buses per route, how often by time of day, trip times | [`feeder_timetable.csv`](results/p4/feeder_timetable.csv) (route × period), [`feeder_departures.csv`](results/p4/feeder_departures.csv) (every departure, every bus) |
+| Charging schedule, with a check that every bus stays within range | [`feeder_charging.csv`](results/p4/feeder_charging.csv); method in the technical note, section 7 |
+| Coverage numbers | [`feeder_summary.json`](results/p4/feeder_summary.json) and per route in the GeoJSON |
+| A check that every route meets every constraint | [`feeder_constraint_check.csv`](results/p4/feeder_constraint_check.csv) |
+| Code and a short technical note; rerun for a different set of stations | [`docs/p4_technical_note.md`](docs/p4_technical_note.md); [Run](#run-problem-4) below |
+| Why this method is better (with formulas) | Technical note, sections 5–6 and 8 ([comparison](#compared-with-simpler-methods)) |
+| Map demo | [`docs/p4/index.html`](docs/p4/index.html) — routes, stops, headways, charging, and why each station did or did not get a feeder |
+
+### In one paragraph
+
+We decide which road segments a 12 m bus can use from the strongest evidence available — Papli AI measured widths,
+roads that buses use today (GTFS shapes and October 2026 GPS), the Delhi PWD road register, then OpenStreetMap class —
+and get **6,639 km** of usable road. Around each of the 96 busiest Delhi metro stations we build out-and-back and loop
+routes up to 7 km that aim at people who live more than 400 m from any bus stop today (WorldPop 2025), drop routes that
+copy an existing bus route, and choose routes **across the whole network** by newly reached people per bus
+(greedy maximum coverage, (1 − 1/e) guarantee). Buses are shared with the **square-root rule**
+N_r ∝ √(d_r C_r), which minimises total waiting time, also period by period through the day; trip times use bus
+speeds around each station by hour. Finally every bus is simulated through the day to make the timetable and the
+charging plan at the station ends.
+
+### Results
+
+| | |
+|---|---|
+| Stations served / routes | **52 stations, 81 routes** (75 out-and-back, 6 loops), median 5.9 km, all ≤ 7 km |
+| People newly within 400 m of a feeder stop (no bus stop within 400 m today) | **990,284** — 9.2% of the 10.8 million such people in Delhi |
+| Average wait, weighted by riders | **4.5 min** |
+| Median headway 6–8 / 8–11 / 11–16 / 16–20 / 20–22 h | 15.4 / 10.8 / 13.6 / 12.4 / 14.0 min (every route ≤ 20 min all day) |
+| Departures per weekday | 7,048 |
+| Every bus within its 160 km range all day | **yes** — the lowest charge any bus reaches is 90 km; 128 chargers at station ends |
+| Every route meets every constraint | **yes** |
+
+#### Compared with simpler methods
+
+Same 500 buses and constraints (`python -m tsh.p4_compare`):
+
+| Method | Newly served | Avg wait |
+|---|---|---|
+| **Ours** | **990,284** | **4.54 min** |
+| Radial routes (population ignored) | 566,723 (−43%) | 5.05 min |
+| Same number of buses on every route | 990,284 | 5.37 min (+18%) |
+| Stations fixed in advance: top 62 by demand | 928,883 (−6%) | 4.59 min |
+| No loop routes | 976,154 (−1.4%) | 4.91 min (+8%) |
+
+Assumptions and limitations (road width is the largest uncertainty; 15% feeder share; e-bus specs) are listed in the
+technical note, section 9.
+
+### Run (Problem 4)
+
+```bash
+pip install -r requirements.txt
+export PYTHONPATH=src
+python -m tsh.p4_pwd          # download the public Delhi PWD road register
+python -m tsh.p4_roads        # roads wider than 6 m per side
+python -m tsh.p4_stations     # station demand and existing bus supply
+python -m tsh.p4_report       # the plan and all deliverables -> results/p4/
+python -m tsh.p4_report "Mayur Vihar-I" "Dwarka Sector - 14"   # same, for stations you choose
+python -m tsh.p4_compare      # comparison with simpler methods
+python -m tsh.p4_demo         # data for the map -> docs/p4/data.json
+python -m http.server -d docs 8765   # map at http://localhost:8765/p4/
+```
+
+Data needed under `data/raw/` (not committed): OSM drive network and Delhi boundary (`osm/`, downloaded by osmnx),
+Papli AI road widths (`papli_road/`, Delhi Transport Stack), DMRC hourly footfall (`metro_footfall/`) and metro GTFS
+(`metro_gtfs/`), bus GTFS (`gtfs_static/`), WorldPop 2025 100 m population (`worldpop/`), and the Phase 1 bus GPS
+products (link speeds by hour, `data/processed_v2/`).
+
+## Phase 1 — Problem 1: Journey planner from observed GPS
+
+Phase 1 submission for **Problem 1: Real-time bus traffic model and journey planner**.
 
 ![Journey planner: route list and the steps of one route](docs/img/planner.jpg)
 
-## Submission at a glance
+### Submission at a glance
 
 | What the brief asks for | Where it is |
 |---|---|
@@ -14,12 +100,12 @@ Team **Promon** (Doshisha University, Miyazaki Seminar) · Phase 1 submission fo
 | A documented API that returns journey options as JSON | `GET /journeys` — [API](#api) below; interactive docs at `/docs` when running |
 | A simple map-based screen to inspect the results | `http://localhost:8000/` (screenshot above); stop-passage inspector at `/passages` |
 | Short technical note: linking GPS to routes, travel time per stretch, combining live and historical data | [`docs/technical_note.md`](docs/technical_note.md), sections 2–4 |
-| Validation report: estimates vs actual bus trip times **and vs Google Maps** for the same pairs and times | [Results](#results) below; method and details in the technical note, sections 5–7 |
+| Validation report: estimates vs actual bus trip times **and vs Google Maps** for the same pairs and times | [Results](#results-1) below; method and details in the technical note, sections 5–7 |
 | Code and instructions that let someone else run the system | [Run](#run) below; code in `app/` and `src/tsh/` |
 | Short demo video | uploaded with the submission form |
 | Full lab notebook, every experiment including failures (Japanese) | [`docs/phase1_prototype.md`](docs/phase1_prototype.md) |
 
-## In one paragraph
+### In one paragraph
 
 Delhi's GTFS timetable does not describe what buses do: ride times are off by 25%, and leaving at the latest time the
 timetable allows gets you there on time only 30% of the time. We rebuilt **when every bus passed every stop** from the
@@ -28,7 +114,7 @@ you leave now, and **replay every recommended journey on past days** to give a m
 "safe arrival" (85th percentile). Everything is validated on a held-out week by replaying the recommended journey on
 that week's real GPS, and compared with Google Maps on the same trips.
 
-## Results
+### Results
 
 Held-out test week 25–31 Oct 2026, never used while building. Models trained on 1–24 Oct; every tuned value was
 chosen on 18–24 Oct only. "Actual" = what happened when the recommended journey is followed on the test week's GPS.
@@ -60,7 +146,7 @@ API does not accept past departures, so it was asked about the same weekday and 
 Why the remaining error is mostly waiting (short-turning, line switching, missed trips) and what did not work:
 [`docs/technical_note.md`](docs/technical_note.md), section 7.
 
-## API
+### API
 
 `GET /journeys` returns up to 6 journey options (direct or one transfer, walking up to 800 m).
 
@@ -100,7 +186,7 @@ Example: `GET /journeys?from=28.6676,77.2285&to=28.5494,77.2510&depart=2026-11-1
   time for comparison; `crowding` comes from e-tickets.
 - Other endpoints: `GET /stops?q=nehru` (stop search), `GET /live` (status of the live feed), `GET /health`.
 
-## Run
+### Run
 
 ```bash
 pip install -r requirements.txt
@@ -141,7 +227,7 @@ Code map: `src/tsh/passages*.py` (stop passages), `traveltime.py`, `seg_ml.py` (
 `app/` (API and screens), `experiments/` (one folder per investigation), `results/` (metrics JSON). Code comments
 are in Japanese; all user-facing text, the API and the documents above are in English.
 
-## Data
+### Data
 
 Data comes from [Delhi Transport Stack](https://delhi.transportstack.in) and is **not** committed (see `.gitignore`).
 Place downloaded files under `data/raw/`:
@@ -155,7 +241,7 @@ Place downloaded files under `data/raw/`:
 
 Details: [`docs/data.md`](docs/data.md).
 
-## Also in this repository: crowding (Problem 2 work)
+### Also in this repository: crowding (Problem 2 work)
 
 The planner also shows expected crowding per leg (seat / standing / crowded probabilities) estimated from e-tickets:
 91.4% of tickets matched to both stops on the GTFS route; week-to-week error 31% at route × segment × hour, of which
@@ -163,12 +249,15 @@ The planner also shows expected crowding per leg (seat / standing / crowded prob
 
 ## Credits
 
-- Open-source libraries: DuckDB, pandas, NumPy, Polars, PyArrow, LightGBM, SciPy, RapidFuzz, FastAPI, Uvicorn,
+- Open-source libraries: GeoPandas, OSMnx, NetworkX, Shapely, Rasterio, pyxlsb, DuckDB, pandas, NumPy, Polars, PyArrow, LightGBM, SciPy, RapidFuzz, FastAPI, Uvicorn,
   Matplotlib, gtfs-realtime-bindings, py7zr, Playwright (demo recording), Leaflet, Material Symbols icons; map tiles
   © OpenStreetMap contributors.
-- Data: Delhi Transport Stack (DTC bus GPS, GTFS static, GTFS-RT via Open Transit Data).
+- Data: Delhi Transport Stack (DTC bus GPS, GTFS static, GTFS-RT via Open Transit Data, DMRC hourly footfall and
+  metro GTFS, Papli AI road widths); WorldPop 2025 population (CC BY 4.0); OpenStreetMap (ODbL); Delhi PWD road
+  register (public website).
 - Comparison baseline: Google Maps Platform Routes API (only aggregate error statistics are stored in this repository).
 - AI tools: code, analyses and documents were developed with **Claude Code (Anthropic)** as an AI pair-programmer and
   research assistant. All reported numbers come from running the code in this repository on the hackathon data.
 - Methods we build on are cited in the technical note and the lab notebook (e.g. quantile recalibration,
-  Kuleshov et al. 2018; robust routing from past days, Böhmová et al. 2013/2015; optimizer's curse, Smith & Winkler 2006).
+  Kuleshov et al. 2018; robust routing from past days, Böhmová et al. 2013/2015; optimizer's curse, Smith & Winkler 2006; for Problem 4, greedy maximum coverage, Nemhauser, Wolsey & Fisher 1978 and Khuller, Moss &
+  Naor 1999; square-root frequency rule).

@@ -1,0 +1,223 @@
+{
+ "edges": 506200,
+ "km_total": 33302,
+ "km_by_reason": {
+  "bus_gps": 3245,
+  "bus_route": 2875,
+  "measured": 405,
+  "osm_lanes": 11,
+  "osm_major": 110,
+  "osm_minor": 26574,
+  "pwd": 99
+ },
+ "km_eligible_by_reason": {
+  "bus_gps": 3245,
+  "bus_route": 2875,
+  "measured": 303,
+  "osm_lanes": 11,
+  "osm_major": 110,
+  "pwd": 99
+ },
+ "km_eligible": 6639,
+ "papli_points_used": 72605,
+ "papli_edges": 2373,
+ "measured_edges_wide_%": 71.4,
+ "osm_rule_vs_measured_agree_%": 63.0,
+ "osm_rule_false_ok_%": 13.0,
+ "eval": {
+  "measured_edges": 2373,
+  "measured_km": 404.5,
+  "measured_wide_%": 74.9,
+  "all_new": {
+   "km": 404.5,
+   "accuracy_%": 72.6,
+   "precision_%": 76.6,
+   "recall_%": 91.4,
+   "false_ok_%": 83.3,
+   "wide_share_%": 74.9
+  },
+  "all_legacy": {
+   "km": 404.5,
+   "accuracy_%": 70.0,
+   "precision_%": 78.3,
+   "recall_%": 82.9,
+   "false_ok_%": 68.4,
+   "wide_share_%": 74.9
+  },
+  "by_reason_new": {
+   "bus_route": {
+    "km": 272.5,
+    "accuracy_%": 77.4,
+    "precision_%": 77.4,
+    "recall_%": 100.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 77.4
+   },
+   "bus_gps": {
+    "km": 86.4,
+    "accuracy_%": 74.2,
+    "precision_%": 74.2,
+    "recall_%": 100.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 74.2
+   },
+   "pwd": {
+    "km": 0.0,
+    "accuracy_%": 0.0,
+    "precision_%": 0.0,
+    "recall_%": null,
+    "false_ok_%": 100.0,
+    "wide_share_%": 0.0
+   },
+   "osm_major": {
+    "km": 1.9,
+    "accuracy_%": 99.0,
+    "precision_%": 99.0,
+    "recall_%": 100.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 99.0
+   },
+   "osm_lanes": {
+    "km": 0.7,
+    "accuracy_%": 0.0,
+    "precision_%": 0.0,
+    "recall_%": null,
+    "false_ok_%": 100.0,
+    "wide_share_%": 0.0
+   },
+   "osm_minor": {
+    "km": 43.0,
+    "accuracy_%": 39.4,
+    "precision_%": null,
+    "recall_%": 0.0,
+    "false_ok_%": 0.0,
+    "wide_share_%": 60.6
+   }
+  },
+  "by_source": {
+   "bus_route": {
+    "km": 272.5,
+    "accuracy_%": 77.4,
+    "precision_%": 77.4,
+    "recall_%": 100.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 77.4
+   },
+   "bus_gps": {
+    "km": 355.3,
+    "accuracy_%": 76.6,
+    "precision_%": 76.6,
+    "recall_%": 100.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 76.6
+   },
+   "osm_major_or_lanes": {
+    "km": 288.3,
+    "accuracy_%": 79.6,
+    "precision_%": 79.6,
+    "recall_%": 100.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 79.6
+   },
+   "pwd": {
+    "km": 55.5,
+    "accuracy_%": 87.1,
+    "precision_%": 88.4,
+    "recall_%": 98.4,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   }
+  },
+  "pwd_threshold_sweep": {
+   "row>=18": {
+    "km": 55.5,
+    "accuracy_%": 88.5,
+    "precision_%": 88.6,
+    "recall_%": 99.9,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   },
+   "row>=20": {
+    "km": 55.5,
+    "accuracy_%": 88.1,
+    "precision_%": 88.5,
+    "recall_%": 99.5,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   },
+   "row>=22": {
+    "km": 55.5,
+    "accuracy_%": 81.5,
+    "precision_%": 87.7,
+    "recall_%": 92.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   },
+   "row>=24": {
+    "km": 55.5,
+    "accuracy_%": 81.5,
+    "precision_%": 87.7,
+    "recall_%": 92.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   },
+   "row>=26": {
+    "km": 55.5,
+    "accuracy_%": 71.1,
+    "precision_%": 93.0,
+    "recall_%": 72.8,
+    "false_ok_%": 42.6,
+    "wide_share_%": 88.6
+   },
+   "row>=28": {
+    "km": 55.5,
+    "accuracy_%": 65.0,
+    "precision_%": 92.3,
+    "recall_%": 66.0,
+    "false_ok_%": 42.6,
+    "wide_share_%": 88.6
+   },
+   "row>=30": {
+    "km": 55.5,
+    "accuracy_%": 65.0,
+    "precision_%": 92.3,
+    "recall_%": 66.0,
+    "false_ok_%": 42.6,
+    "wide_share_%": 88.6
+   },
+   "lanes>=2": {
+    "km": 55.5,
+    "accuracy_%": 88.6,
+    "precision_%": 88.6,
+    "recall_%": 100.0,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   },
+   "lanes>=3": {
+    "km": 55.5,
+    "accuracy_%": 87.1,
+    "precision_%": 88.4,
+    "recall_%": 98.4,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   },
+   "lanes>=4": {
+    "km": 55.5,
+    "accuracy_%": 87.1,
+    "precision_%": 88.4,
+    "recall_%": 98.4,
+    "false_ok_%": 100.0,
+    "wide_share_%": 88.6
+   },
+   "lanes>=6": {
+    "km": 55.5,
+    "accuracy_%": 78.5,
+    "precision_%": 96.2,
+    "recall_%": 78.8,
+    "false_ok_%": 23.9,
+    "wide_share_%": 88.6
+   }
+  }
+ },
+ "km_eligible_legacy": 3766
+}

@@ -20,3 +20,5 @@ results/*.pkl
 
 # テストの網羅率の出力
 .coverage
+# osmnx のキャッシュ（既定の場所に作られたとき）
+cache/

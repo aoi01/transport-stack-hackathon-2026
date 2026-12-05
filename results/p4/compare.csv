@@ -1,0 +1,7 @@
+strategy,stations_with_routes,routes,loops,buses_peak,people_within_400m_of_feeder_stop,people_newly_served,share_of_unserved_now_served_%,mean_wait_min,all_range_ok,chargers_total,newly_served_vs_ours_%,wait_vs_ours_%
+ours,52,81,6,500,6550929,990284,9.18,4.54,True,128,0.0,0.0
+gap_62,46,78,5,500,6355699,925348,8.58,4.47,True,129,-6.6,-1.5
+demand_62,42,77,5,500,6433250,928883,8.61,4.59,True,132,-6.2,1.1
+radial,47,66,0,500,7065694,566723,5.25,5.05,True,127,-42.8,11.2
+equal_fleet,52,81,6,500,6550929,990284,9.18,5.37,True,133,0.0,18.3
+no_loops,54,79,0,500,6605767,976154,9.05,4.91,True,128,-1.4,8.1

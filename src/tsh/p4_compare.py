@@ -1,0 +1,52 @@
+"""問題4: 今回の方法を、単純な方法と比べる（python -m tsh.p4_compare → results/p4/compare.{json,csv}）。
+
+どれも同じ 500 台・同じ制約（7 km、片側 6 m の道、既存の 1 路線をなぞらない、20 分間隔、航続距離）。
+比べるもの: 新しくバスが使えるようになる人（今は 400 m 以内にバス停の無い人）と、需要で重みをつけた平均の待ち時間。
+
+  ours                 駅は不足の度合い（候補すべて）、行き先は新しくカバーする人、台数は平方根の法則、循環あり
+  gap_62 / demand_62   駅を不足の度合いの順 / 需要だけの順に 62 駅にそろえる（駅の選び方の効果）
+  radial               行き先を人口を見ずに 6 方向の最も遠い交差点にする（路線の選び方の効果）
+  equal_fleet          台数をどの路線にも同じにする（平方根の法則の効果）
+  no_loops             循環の路線を使わない
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+import pandas as pd
+
+from . import p4_plan as P
+
+VARIANTS = [
+    P.Strategy(name="ours"),
+    P.Strategy(name="gap_62", n_stations=62),
+    P.Strategy(name="demand_62", station_rule="demand", n_stations=62),
+    P.Strategy(name="radial", target_rule="radial", loops=False),
+    P.Strategy(name="equal_fleet", fleet_rule="equal"),
+    P.Strategy(name="no_loops", loops=False),
+]
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    ctx = P.load_context()
+    rows = []
+    for s in VARIANTS:
+        m = P.metrics(ctx, P.build(ctx, s))
+        rows.append(m)
+        print(json.dumps(m, ensure_ascii=False), flush=True)
+    df = pd.DataFrame(rows)
+    base = df.set_index("strategy").loc["ours"]
+    df["newly_served_vs_ours_%"] = (df.people_newly_served / base.people_newly_served * 100 - 100).round(1)
+    df["wait_vs_ours_%"] = (df.mean_wait_min / base.mean_wait_min * 100 - 100).round(1)
+    P.RESULTS.mkdir(parents=True, exist_ok=True)
+    df.to_csv(P.RESULTS / "compare.csv", index=False)
+    (P.RESULTS / "compare.json").write_text(df.to_json(orient="records", force_ascii=False, indent=1),
+                                            encoding="utf-8")
+    print(df[["strategy", "stations_with_routes", "routes", "people_newly_served", "newly_served_vs_ours_%",
+              "mean_wait_min", "wait_vs_ours_%", "all_range_ok"]].to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
