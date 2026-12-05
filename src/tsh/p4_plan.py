@@ -90,6 +90,11 @@ class Strategy:
     # 路線を名前（"駅 #k"。plan_station の候補の並び）で決め打ちする（tsh.p4_tradeoff で、カバーと利用者の兼ね合いの
     # 曲線上の点を最後まで計画するため）。空なら路線網の段で選ぶ（本番）
     fixed_routes: tuple[str, ...] = ()
+    # 路線の選び方の 2 段目（select="ilp" のとき。tsh.p4_tradeoff.two_stage）: (1) 新しくカバーする人の最大 C* を求め、
+    # (2) カバー ≥ (1 − coverage_slack) C* を保ったまま、候補ごとの推定利用者（最低限の運行での値）の合計を最大にする。
+    # 0 なら (1) だけ（前の版。tsh.p4_compare の max_coverage_only）。0.25% はカバーと利用者の兼ね合いの曲線の
+    # 「中間」（docs/p4_tradeoff.md）: カバーをほとんど減らさずに利用者を増やせる
+    coverage_slack: float = 0.0025
 
 
 @dataclass
@@ -334,7 +339,7 @@ def route_rows(ctx: Context, p: dict, st) -> list[dict]:
 
 
 def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select: str = "greedy",
-                    fixed: tuple[str, ...] = ()) -> dict[str, float]:
+                    fixed: tuple[str, ...] = (), slack: float = 0.0) -> dict[str, float]:
     """路線網全体で、まだカバーされていない人だけを数えながら、新しくカバーする人 ÷ 最低限（20 分間隔）の台数 の
     大きい路線から、最低限の運行が 500 台の BASE_SHARE に収まるまで入れる。返り値: 路線 → 新しくカバーする人。
     （駅ごとに数えると、近い駅の路線が同じ人を二重に数え、重なりの多い路線を選んでしまう）"""
@@ -345,6 +350,8 @@ def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select:
     budget = int(FLEET * BASE_SHARE)
     if select == "fixed":
         return _select_fixed(cands, w, fixed)
+    if select == "ilp" and slack > 0:
+        return _select_ilp_riders(plans, rows, cands, w, budget, slack)
     if select == "ilp":
         return _select_ilp(cands, w, budget)
     _, gain = F.select_routes_cover([c[:3] for c in cands], w, budget=budget)
@@ -359,6 +366,15 @@ def _select_ilp(cands: list, w: np.ndarray, budget: int) -> dict[str, float]:
     inst = OPT.Instance(w, [np.asarray(c[2]) for c in cands], np.array([c[1] for c in cands]),
                         np.array([c[3] for c in cands]), budget)
     res = OPT.solve_ilp(inst, time_limit=120.0, mip_rel_gap=1e-4)
+    return _gain_in_order(cands, w, res["chosen"])
+
+
+def _select_ilp_riders(plans: list[dict], rows: pd.DataFrame, cands: list, w: np.ndarray, budget: int,
+                       slack: float) -> dict[str, float]:
+    """2 段の整数計画（tsh.p4_tradeoff.two_stage）: カバーの最大の (1 − slack) 以上を保ち、推定利用者を最大にする。"""
+    from . import p4_tradeoff as T
+    inst = T.instance_from(w, cands, T.candidate_riders(plans, rows, cands), budget)
+    res = T.two_stage(inst, slack, time_limit=300.0, mip_rel_gap=1e-4)
     return _gain_in_order(cands, w, res["chosen"])
 
 
@@ -473,7 +489,7 @@ def build(ctx: Context, s: Strategy = Strategy()) -> dict:
     rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st)])
     use_ilp = s.select == "ilp" and s.target_rule != "radial"
     mode = "fixed" if s.fixed_routes else ("ilp" if use_ilp else "greedy")
-    gain = _select_network(ctx, plans, rows, mode, s.fixed_routes)
+    gain = _select_network(ctx, plans, rows, mode, s.fixed_routes, s.coverage_slack)
     for p in plans:
         dropped = [r["name"] for r in p["routes"] if r["name"] not in gain]
         p["routes"] = sorted([r for r in p["routes"] if r["name"] in gain], key=lambda r: -gain[r["name"]])

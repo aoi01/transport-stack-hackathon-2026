@@ -4,7 +4,9 @@
 比べるもの: 新しくバスが使えるようになる人（今は 400 m 以内にバス停の無い人）と、平均の待ち時間（人口ベースの需要・
 推定利用者・新しくカバーする人のそれぞれで重みをつけた 3 通り）。
 
-  ours                 駅は不足の度合い（候補すべて）、行き先は新しくカバーする人、台数は平方根の法則、循環あり
+  ours                 駅は不足の度合い（候補すべて）、行き先は新しくカバーする人、路線はカバーの最大の 99.75% 以上で
+                       推定利用者が最大の組（2 段の整数計画）、台数は平方根の法則、循環あり
+  max_coverage_only    前の版の路線の選び方（新しくカバーする人の最大だけ）
   gap_62 / demand_62   駅を不足の度合いの順 / 需要だけの順に 62 駅にそろえる（駅の選び方の効果）
   radial               行き先を人口を見ずに 6 方向の最も遠い交差点にする（路線の選び方の効果）
   equal_fleet          台数をどの路線にも同じにする（平方根の法則の効果）
@@ -24,6 +26,8 @@ from . import p4_plan as P
 
 VARIANTS = [
     P.Strategy(name="ours"),
+    # 前の本番の選び方: 新しくカバーする人の最大だけ（2 段目の利用者の最大化なし。docs/p4_tradeoff.md）
+    P.Strategy(name="max_coverage_only", coverage_slack=0.0),
     P.Strategy(name="greedy_two_stage", select="greedy"),   # 前の選び方（駅ごとに 3 本へ絞ってから比の貪欲法）
     P.Strategy(name="gap_62", n_stations=62),
     P.Strategy(name="demand_62", station_rule="demand", n_stations=62),

@@ -117,3 +117,34 @@ def test_knee_point_is_farthest_from_chord():
            {"point": "eps_3", "newly_served": 60, "ridership_position": 0.95},
            {"point": "riders_max", "newly_served": 50, "ridership_position": 1.0}]
     assert T.knee_point(pts) == "eps_2"
+
+
+def test_two_stage_keeps_coverage_and_maximises_riders():
+    # 路線 0: 100 人・利用者 1。路線 1: 99 人・利用者 10。路線 2: 50 人・利用者 50。予算 1 台
+    inst = _inst([100, 99, 50], [[0], [1], [2]], [[1.0], [10.0], [50.0]], [1, 1, 1], 1)
+    r0 = T.two_stage(inst, 0.0, mip_rel_gap=0.0)
+    assert r0["chosen"] == [0] and r0["cover_max"] == pytest.approx(100)
+    r1 = T.two_stage(inst, 0.02, mip_rel_gap=0.0)            # 98 人以上を保つ → 路線 1（利用者 10）
+    assert r1["chosen"] == [1] and r1["cover"] >= 98
+    r2 = T.two_stage(inst, 0.6, mip_rel_gap=0.0)             # 40 人以上 → 路線 2（利用者 50）
+    assert r2["chosen"] == [2]
+
+
+def test_instance_from_puts_outside_cells_into_rho0():
+    w = np.array([5.0, 0.0, 3.0])
+    cands = [("a #1", 2, np.array([0, 1]), 0), ("b #1", 1, np.array([2]), 1)]
+    riders = [{"rcells": np.array([0, 1]), "rho": np.array([1.5, 0.5])},
+              {"rcells": np.array([2]), "rho": np.array([2.0])}]
+    inst = T.instance_from(w, cands, riders, budget=3)
+    assert [list(c) for c in inst.cov] == [[0], [2]]          # 重み 0 のマスはカバーの数に入れない
+    assert inst.rho0 == pytest.approx([0.5, 0.0])              # その利用者は路線ごとの定数
+    assert list(inst.cost) == [2, 1] and list(inst.group) == [0, 1]
+    assert T.riders_split(inst, [0, 1]) == pytest.approx(4.0)
+
+
+def test_strategy_default_slack_and_old_rule_kept():
+    from tsh import p4_compare as CMP
+    from tsh import p4_plan as P
+    assert P.Strategy().coverage_slack == pytest.approx(0.0025)
+    old = next(s for s in CMP.VARIANTS if s.name == "max_coverage_only")
+    assert old.coverage_slack == 0.0 and old.select == "ilp"

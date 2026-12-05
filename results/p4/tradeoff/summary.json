@@ -16,10 +16,10 @@
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.33,
-   "routes_shared_with_current_plan": 85,
+   "routes_shared_with_current_plan": 82,
    "optimal": true,
    "mip_gap": 5.12795181024617e-05,
-   "solve_s": 19.85,
+   "solve_s": 23.64,
    "ridership_position": 0.0
   },
   {
@@ -34,10 +34,10 @@
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.29,
-   "routes_shared_with_current_plan": 79,
+   "routes_shared_with_current_plan": 86,
    "optimal": true,
    "mip_gap": 0.00015347201551682842,
-   "solve_s": 11.39,
+   "solve_s": 13.07,
    "ridership_position": 0.128
   },
   {
@@ -52,10 +52,10 @@
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.33,
-   "routes_shared_with_current_plan": 80,
+   "routes_shared_with_current_plan": 87,
    "optimal": true,
    "mip_gap": 3.435101652610565e-05,
-   "solve_s": 10.94,
+   "solve_s": 12.38,
    "ridership_position": 0.225
   },
   {
@@ -70,10 +70,10 @@
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.17,
-   "routes_shared_with_current_plan": 71,
+   "routes_shared_with_current_plan": 82,
    "optimal": true,
    "mip_gap": 0.0003280169420001026,
-   "solve_s": 14.44,
+   "solve_s": 16.75,
    "ridership_position": 0.334
   },
   {
@@ -88,10 +88,10 @@
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.32,
-   "routes_shared_with_current_plan": 78,
+   "routes_shared_with_current_plan": 89,
    "optimal": true,
    "mip_gap": 0.00028801176281055275,
-   "solve_s": 12.41,
+   "solve_s": 14.87,
    "ridership_position": 0.445
   },
   {
@@ -106,10 +106,10 @@
    "floor_buses": 300,
    "loops": 5,
    "mean_length_km": 5.21,
-   "routes_shared_with_current_plan": 72,
+   "routes_shared_with_current_plan": 84,
    "optimal": true,
    "mip_gap": 6.282643675362986e-05,
-   "solve_s": 12.2,
+   "solve_s": 14.25,
    "ridership_position": 0.557
   },
   {
@@ -124,10 +124,10 @@
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.13,
-   "routes_shared_with_current_plan": 67,
+   "routes_shared_with_current_plan": 79,
    "optimal": true,
    "mip_gap": 0.0001324047898395315,
-   "solve_s": 11.7,
+   "solve_s": 13.79,
    "ridership_position": 0.669
   },
   {
@@ -142,10 +142,10 @@
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.13,
-   "routes_shared_with_current_plan": 57,
+   "routes_shared_with_current_plan": 67,
    "optimal": true,
    "mip_gap": 0.00021958803244261408,
-   "solve_s": 8.84,
+   "solve_s": 10.41,
    "ridership_position": 0.779
   },
   {
@@ -160,10 +160,10 @@
    "floor_buses": 300,
    "loops": 3,
    "mean_length_km": 5.07,
-   "routes_shared_with_current_plan": 45,
+   "routes_shared_with_current_plan": 52,
    "optimal": true,
    "mip_gap": 0.0005063088842916818,
-   "solve_s": 8.64,
+   "solve_s": 9.95,
    "ridership_position": 0.889
   },
   {
@@ -178,21 +178,21 @@
    "floor_buses": 300,
    "loops": 2,
    "mean_length_km": 4.88,
-   "routes_shared_with_current_plan": 30,
+   "routes_shared_with_current_plan": 37,
    "optimal": true,
    "mip_gap": 0.0,
-   "solve_s": 10.85,
+   "solve_s": 11.28,
    "ridership_position": 1.0
   },
   {
    "point": "current_plan",
    "eps_riders_ilp": null,
-   "newly_served": 731121,
-   "riders_min_service_split": 13465.7,
-   "riders_min_service_ilp": 13813.1,
-   "riders_min_service_assign_cells": 13821.7,
+   "newly_served": 729321,
+   "riders_min_service_split": 16878.4,
+   "riders_min_service_ilp": 17526.5,
+   "riders_min_service_assign_cells": 17565.2,
    "routes": 91,
-   "stations": 53,
+   "stations": 58,
    "floor_buses": 300,
    "loops": 4,
    "mean_length_km": 5.31,
@@ -200,10 +200,38 @@
    "optimal": null,
    "mip_gap": null,
    "solve_s": null,
-   "ridership_position": 0.0
+   "ridership_position": 0.428
   }
  ],
  "full_plans": [
+  {
+   "plan": "our plan",
+   "curve_point": "current_plan",
+   "stations_with_routes": 58,
+   "routes": 91,
+   "buses_peak": 500,
+   "people_newly_served": 729321,
+   "riders_daily_existing": 11335,
+   "riders_daily_induced_mid": 11422,
+   "riders_daily_total_mid": 22757,
+   "riders_per_bus_mid": 45.5,
+   "mean_wait_min": 5.62,
+   "mean_wait_riders_min": 3.68,
+   "mean_wait_newly_served_min": 6.14,
+   "floor_buses": 305,
+   "demand_buses": 195,
+   "min_km_left_incl_depot": 26.6,
+   "chargers_total": 118,
+   "all_range_ok": true,
+   "routes_under_50_riders": 46,
+   "routes_per_station": 1.57,
+   "walker": {
+    "coverage_buses": 305,
+    "ridership_buses": 195,
+    "coverage_%": 61.0,
+    "ridership_%": 39.0
+   }
+  },
   {
    "plan": "cover_max",
    "curve_point": "cover_max",
@@ -321,5 +349,5 @@
    }
   }
  ],
- "current_plan_position": 0.0
+ "current_plan_position": 0.428
 }

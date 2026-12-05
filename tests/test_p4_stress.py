@@ -54,3 +54,14 @@ def test_max_consumption_is_threshold():
     assert not all(p.ok for p in X.network(routes, 1.4, 1.0).values())
     # lo で収まらなければ lo − step
     assert X.max_consumption([_route(cycle_km=20.0)], 1.0, lo=1.0, hi=2.0, step=0.1) == pytest.approx(0.9)
+
+
+def test_faster_charger_restores_battery_and_is_restored_after():
+    from tsh import p4_fleet as F
+    r = [_route(cycle_km=12.0)]
+    slow_ch = X.network(r, 1.3, 1.0)["A #1"].min_km_left
+    with X.charger_kw(150.0):
+        fast_ch = X.network(r, 1.3, 1.0)["A #1"].min_km_left
+        assert X.summarize(r, X.network(r, 1.3, 1.0), 1.3, 1.0)["charger_kw"] == 150.0
+    assert fast_ch > slow_ch
+    assert S.CHARGER_KW == F.CHARGER_KW

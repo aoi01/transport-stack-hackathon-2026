@@ -221,10 +221,60 @@ def cell_riders(b: dict, station: str, stops: np.ndarray, kind: str, length_km: 
     return c, (exist + ind) * b["svc_share"][s]
 
 
-def dump(path=DUMP) -> dict:
+def candidate_riders(plans: list[dict], rows: pd.DataFrame, cands: list) -> list[dict]:
+    """候補ごとの、最低限の運行（ピークの台数 c_r を終日）でのマスごとの 1 日の利用者（tsh.p4_plan の路線網の段から
+    呼ぶ）。cands は p4_plan._select_network と同じ (名前, c_r, gcov, 駅の番号)。返り値は cands と同じ並び。"""
     from . import p4_plan as P
     from . import p4_riders as RID
     from . import p4_schedule as S
+    bands = {}
+    for name, cost, _, _ in cands:
+        x = rows[rows.route == name]
+        bands[name] = [S.Band(b, h0 * 60, h1 * 60, cost, float(x[(x.hour >= h0) & (x.hour < h1)].cycle_min.max()))
+                       for b, (h0, h1) in P.BANDS.items()]
+    hw, sp = P._service(rows, bands)
+    b = RID.plan_base()
+    info = {r["name"]: (p["station"], r) for p in plans for r in p["routes"]}
+    out = []
+    for name, _, _, _ in cands:
+        station, r = info[name]
+        c, rho = cell_riders(b, station, np.asarray(r["stops"], float), r["kind"], r["length_m"] / 1000,
+                             float(hw[name]), float(sp[name]), R.WALK_M)
+        out.append({"rcells": c.astype(np.int64), "rho": rho, "headway_min": float(hw[name]),
+                    "speed_km_min": float(sp[name])})
+    return out
+
+
+def instance_from(w: np.ndarray, cands: list, riders: list[dict], budget: int) -> TradeoffInstance:
+    """ILP のマスは本番と同じ gcov（重み > 0）。利用者は gcov のマスに載せ、gcov に無いマスの分は rho0 に入れる。"""
+    w = np.asarray(w, float)
+    cov, rho, rho0 = [], [], []
+    for (_, _, gcov, _), rd in zip(cands, riders, strict=True):
+        g = np.asarray(gcov)
+        g = g[w[g] > 0]
+        val = pd.Series(np.asarray(rd["rho"], float), index=np.asarray(rd["rcells"]))
+        on = val.reindex(g).fillna(0.0).to_numpy()
+        cov.append(g)
+        rho.append(on)
+        rho0.append(float(val.sum() - on.sum()))
+    return TradeoffInstance(w, cov, rho, np.array(rho0), np.array([c[1] for c in cands], int),
+                            np.array([c[3] for c in cands], int), int(budget))
+
+
+def two_stage(inst: TradeoffInstance, slack: float, time_limit: float = TIME_LIMIT_S,
+              mip_rel_gap: float = 1e-4) -> dict:
+    """本番の選び方（Strategy.coverage_slack > 0）: (1) 新しくカバーする人の最大 C* を求め、(2) カバー ≥ (1 − slack) C*
+    を保ったまま推定利用者（整数計画の数え方）を最大にする。返り値は (2) の解に C* を足したもの。"""
+    first = solve(inst, "cover", time_limit=time_limit, mip_rel_gap=mip_rel_gap)
+    c_star = first["cover"]
+    second = solve(inst, "riders", min_cover=(1.0 - slack) * c_star, time_limit=time_limit,
+                   mip_rel_gap=mip_rel_gap)
+    return second | {"cover_max": c_star, "slack": slack}
+
+
+def dump(path=DUMP) -> dict:
+    """本番と同じ候補・重み・台数と、候補ごとのマスの利用者を書き出す（曲線を何度も解くため）。"""
+    from . import p4_plan as P
     ctx = P.load_context()
     s = P.Strategy()
     stations = list(P.candidate_stations(ctx, s).itertuples())
@@ -235,29 +285,22 @@ def dump(path=DUMP) -> dict:
     cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"], i)
              for i, p in enumerate(plans) for r in p["routes"]]
     budget = int(P.FLEET * P.BASE_SHARE)
-    prod = P._select_ilp(cands, w, budget)
-    # 最低限の運行の運行間隔と速さ（時間帯の 1 周は時間帯で最も長い時。台数は終日 c_r）
-    bands = {}
-    for name, cost, _, _ in cands:
-        x = rows[rows.route == name]
-        bands[name] = [S.Band(b, h0 * 60, h1 * 60, cost, float(x[(x.hour >= h0) & (x.hour < h1)].cycle_min.max()))
-                       for b, (h0, h1) in P.BANDS.items()]
-    hw, sp = P._service(rows, bands)
-    b = RID.plan_base()
+    riders = candidate_riders(plans, rows, cands)
+    prod_inst = instance_from(w, cands, riders, budget)
+    prod = {cands[k][0] for k in two_stage(prod_inst, s.coverage_slack)["chosen"]} if s.coverage_slack > 0 \
+        else set(P._select_ilp(cands, w, budget))
+    info = {r["name"]: (p["station"], r) for p in plans for r in p["routes"]}
     out = []
     mismatch = 0
-    for (name, cost, gcov, i), p in zip(cands, [q for q in plans for _ in q["routes"]], strict=True):
-        r = next(q for q in p["routes"] if q["name"] == name)
-        c, rho = cell_riders(b, p["station"], np.asarray(r["stops"], float), r["kind"], r["length_m"] / 1000,
-                             float(hw[name]), float(sp[name]), R.WALK_M)
-        g = np.asarray(gcov)
+    for (name, cost, gcov, i), rd in zip(cands, riders, strict=True):
+        station, r = info[name]
+        g, c = np.asarray(gcov), rd["rcells"]
         mismatch += len(set(g[w[g] > 0].tolist()) ^ set(c[w[c] > 0].tolist()))
-        out.append({"name": name, "station": p["station"], "station_idx": i, "kind": r["kind"],
-                    "length_km": r["length_m"] / 1000, "cost": cost, "gcov": g.astype(np.int64),
-                    "rcells": c.astype(np.int64), "rho": rho, "headway_min": float(hw[name]),
-                    "speed_km_min": float(sp[name]), "production": name in prod})
+        out.append({"name": name, "station": station, "station_idx": i, "kind": r["kind"],
+                    "length_km": r["length_m"] / 1000, "cost": cost, "gcov": g.astype(np.int64)} | rd
+                   | {"production": name in prod})
     d = {"weights": w, "cands": out, "budget": budget, "fleet": P.FLEET, "cell_set_mismatch": int(mismatch),
-         "production_routes": sorted(prod)}
+         "production_routes": sorted(prod), "coverage_slack": s.coverage_slack}
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "wb") as f:
         pickle.dump(d, f, protocol=pickle.HIGHEST_PROTOCOL)
@@ -266,22 +309,11 @@ def dump(path=DUMP) -> dict:
 
 
 def load_instance(path=DUMP) -> tuple[TradeoffInstance, pd.DataFrame, dict]:
-    """ILP のマスは本番と同じ gcov（重み > 0）。利用者は gcov のマスに載せ、gcov に無いマスの分は rho0 に入れる。"""
     with open(path, "rb") as f:
         d = pickle.load(f)
-    w = np.asarray(d["weights"], float)
-    cov, rho, rho0 = [], [], []
-    for c in d["cands"]:
-        g = np.asarray(c["gcov"])
-        g = g[w[g] > 0]
-        val = pd.Series(c["rho"], index=c["rcells"])
-        on = val.reindex(g).fillna(0.0).to_numpy()
-        cov.append(g)
-        rho.append(on)
-        rho0.append(float(val.sum() - on.sum()))
+    cands = [(c["name"], c["cost"], c["gcov"], c["station_idx"]) for c in d["cands"]]
+    inst = instance_from(d["weights"], cands, d["cands"], int(d["budget"]))
     meta = pd.DataFrame([{k: v for k, v in c.items() if k not in ("gcov", "rcells", "rho")} for c in d["cands"]])
-    inst = TradeoffInstance(w, cov, rho, np.array(rho0), meta.cost.to_numpy(int), meta.station_idx.to_numpy(int),
-                            int(d["budget"]))
     return inst, meta, d
 
 
@@ -383,11 +415,13 @@ def figure(pts: pd.DataFrame, plans: list[dict], path=IMG) -> None:
     ax.plot(fr.newly_served / 1e3, fr.riders_min_service_split, "-o", color="#1f5f8b", lw=2.2, ms=6,
             label="Best possible trade-off (ILP, ε-constraint)")
     ax.scatter([cur.newly_served / 1e3], [cur.riders_min_service_split], s=180, marker="*", color="#d1495b",
-               zorder=5, label="Our plan (route choice)")
+               zorder=5, label="Our plan: most riders within 0.25% of max coverage")
+    ax.annotate("Our plan", (cur.newly_served / 1e3, cur.riders_min_service_split), textcoords="offset points",
+                xytext=(-12, 4), ha="right", fontsize=10.5, color="#d1495b", weight="bold")
     labels = {"cover_max": ("Max coverage", -10, 8), "riders_max": ("Max ridership", 10, -18)}
     for p in plans:
-        if p["plan"] in ("middle", "knee"):
-            labels[p["curve_point"]] = (p["plan"].capitalize(), -10, -14)
+        if p["plan"] == "knee":
+            labels[p["curve_point"]] = ("Knee", -10, -14)
     for key, (txt, dx, dy) in labels.items():
         r = fr[fr.point == key].iloc[0]
         ax.annotate(txt, (r.newly_served / 1e3, r.riders_min_service_split), textcoords="offset points",
@@ -406,15 +440,26 @@ def figure(pts: pd.DataFrame, plans: list[dict], path=IMG) -> None:
         ax.text(0.01, 0.02, "Full plans (500 buses, riders re-estimated):\n" + "\n".join(lines),
                 transform=ax.transAxes, fontsize=8.5, va="bottom", color="#444",
                 bbox={"facecolor": "white", "alpha": 0.85, "edgecolor": "#ccc"})
-    ax.legend(loc="upper right", fontsize=9.5, frameon=False)
+    ax.legend(loc="center left", fontsize=9.5, frameon=False)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
     plt.close(fig)
 
 
+def production_plan(path=C.RESULTS / "p4" / "feeder_summary.json") -> dict | None:
+    """本番の計画（results/p4/feeder_summary.json）を、3 点の計画と同じ形にする。"""
+    if not path.exists():
+        return None
+    m = json.loads(path.read_text(encoding="utf-8"))
+    row = {"plan": "our plan", "curve_point": "current_plan"} | {k: m.get(k) for k in PLAN_KEYS}
+    row["routes_per_station"] = round(m["routes"] / max(m["stations_with_routes"], 1), 2)
+    return row
+
+
 def write_summary(pts: list[dict], d: dict | None = None) -> dict:
-    plans = []
+    prod = production_plan()
+    plans = [prod] if prod else []
     for label in PLAN_POINTS:
         f = OUT / "plans" / f"{label}.json"
         if f.exists():
