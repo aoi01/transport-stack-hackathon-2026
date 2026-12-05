@@ -1,5 +1,6 @@
 """問題4: フィーダーで「増える」地下鉄の利用（induced demand）と、台数の使い方の見せ方
-（python -m tsh.p4_induced で results/p4/induced に書き出す。報告だけで、路線や台数は変えない）。
+（python -m tsh.p4_induced [--ridership] で results/p4/induced に書き出し、文書の数字も書きかえる
+（tsh.p4_induced_docs）。報告だけで、路線や台数は変えない）。
 
 tsh.p4_ridership は「今地下鉄に乗っている人」のうちフィーダーに乗りかえる人だけを数える控えめな下限。
 ここでは、フィーダーで駅に行きやすくなった人が新しく地下鉄に乗る分を足す。
@@ -310,6 +311,8 @@ def summarize(df: pd.DataFrame, fit: dict, boot: np.ndarray, lam: dict, alloc: d
                                                             / max(df.induced_mid.sum(), 1e-9)) * 100, 1),
         "median_effective_distance_m_mid": round(float(df.median_eff_dist_m_mid.median())),
         "newly_served_people": round(float(df.new_people.sum())),
+        "plan": {"routes": int(len(df)), "stations": int(df.station.nunique()), "bus_km_per_day": round(bus_km)},
+        "low_riders_threshold": LOW_RIDERS,
         "decay": {"stations_used": fit["n"], "lambda_m_fit": round(fit["lam"]),
                   "cbd_coef_per_km": round(fit["beta"][1], 4),
                   "lambda_m_bootstrap_p10_p50_p90": [round(float(np.percentile(boot, q))) for q in (10, 50, 90)],
@@ -338,8 +341,14 @@ def summarize(df: pd.DataFrame, fit: dict, boot: np.ndarray, lam: dict, alloc: d
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    """python -m tsh.p4_induced [--ridership] [--no-docs]
+    --ridership: 先に tsh.p4_ridership を走らせて results/p4/ridership を今の計画で作り直す。
+    --no-docs:   文書（docs/p4_induced_demand.md、技術ノート 9.5 節、README の 3 行）を書きかえない。"""
+    args = sys.argv[1:] if argv is None else argv
     sys.stdout.reconfigure(encoding="utf-8")
+    if "--ridership" in args:
+        RD.main()
     ctx = RD.load_inputs()
     P, D, mid, dcbd = decay_inputs(ctx)
     fit = fit_decay(P, D, mid, dcbd)
@@ -364,6 +373,10 @@ def main() -> None:
     df[cols].sort_values("total_mid", ascending=False).round(3).to_csv(OUT / "route_induced.csv", index=False)
     (OUT / "induced_summary.json").write_text(json.dumps(s, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(s, ensure_ascii=False, indent=1))
+    if "--no-docs" not in args:
+        from . import p4_induced_docs as DOCS
+        for p in DOCS.update_docs(s):
+            print("updated", p)
 
 
 if __name__ == "__main__":

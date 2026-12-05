@@ -267,18 +267,19 @@ reran the whole plan with one changed at a time (`python -m tsh.p4_sensitivity`,
 - **Coverage against frequency:** spending the whole fleet on more routes at 20-minute headways reaches 13.5% more
   people but raises the average wait by 68%. We keep 60% as the balance; the slider is a single parameter.
 
+<!-- p4-induced:tech -->
 ### 9.5 Riders the feeders create (induced demand) and how the 500 buses are used
 The estimate above counts only today's metro users. Feeders also shorten the trip to the station for the 763,791
 newly served people, and people who live closer to a station use the metro more. We estimate that distance decay
 from our own data — per-resident station use (DMRC footfall / WorldPop catchment) regressed on how far each
-station's residents live, controlling for distance from Rajiv Chowk: g(d) = exp(−d/λ), **λ = 696 m** (bootstrap
-10–90%: 431–1,238 m, 182 stations). The feeder's generalised access time (walk to stop + wait at half the headway +
-ride + boarding penalty, weights from UK DfT TAG M3.2 Table 1; Wardman 2004) is converted to the walking distance
-that feels the same, and each newly served cell gets the use rate of that distance instead of its own
-(`python -m tsh.p4_induced`, `docs/p4_induced_demand.md`, `results/p4/induced/`). Of the 500 buses, **303 are the
-floor** needed to run every route every 20 minutes all day and 197 follow demand. Sharing the 197 by estimated riders
-instead of population (same `allocate_buses`) leaves the low-ridership routes at the floor and moves about 100 buses
-to the busy ones.
+station's residents live, controlling for distance from Rajiv Chowk: g(d) = exp(−d/λ), **λ = 696 m**
+(bootstrap 10–90%: 431–1,238 m, 182 stations). The feeder's generalised access time
+(walk to stop + wait at half the headway + ride + boarding penalty, weights from UK DfT TAG M3.2 Table 1;
+Wardman 2004) is converted to the walking distance that feels the same, and each newly served cell gets the use
+rate of that distance instead of its own (`python -m tsh.p4_induced`, `docs/p4_induced_demand.md`,
+`results/p4/induced/`). Of the 500 buses, **303 are the floor** needed to run every route every 20 minutes
+all day and 197 follow demand. Sharing them by estimated riders instead of population (same `allocate_buses`)
+puts 50 of the 53 low-ridership routes at the floor and moves 94 buses to the busy ones.
 
 | | Low | Mid | High |
 |---|---|---|---|
@@ -290,13 +291,14 @@ to the busy ones.
 | Fleet shared by (daily demand, approximation) | Population (α = 15%, as planned) | Estimated riders (mid) |
 |---|---|---|
 | 53 routes with < 50 riders/day: buses (of which floor) | 255 (158) | **161 (158)**, 50 of 53 at the floor |
-| Extra buses on the top 20 routes (79% of riders) | 70 | 146 |
+| Extra buses on the top 20 routes (78.9% of riders) | 70 | 146 |
 | Average wait, weighted by estimated riders | 4.75 min | **3.41 min** |
 | Fullest bus at the peak (share of 63 places) | 0.276 | 0.276 |
 
 The decay is fitted across stations, so central stations (residents close by, many non-resident users) may still
 make it look steeper than it is; the range shows this. The wait comparison uses estimated riders as weights, which
 favours the rider-based allocation by construction.
+<!-- /p4-induced:tech -->
 
 ## 10. Assumptions and limitations
 

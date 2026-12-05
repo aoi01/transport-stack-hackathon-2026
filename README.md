@@ -47,7 +47,7 @@ included, to make the timetable and to say **when and where each bus charges**, 
 | Stations served / routes | **57 stations, 95 routes** (91 out-and-back, 4 loops), median 5.5 km, every leg ≤ 7 km |
 | People newly within 400 m of a feeder stop (no bus stop within 400 m today, inside Delhi) | **763,791** — 13.0% of the 5.86 million such people in Delhi |
 | Average wait, weighted by riders | **5.0 min** |
-| Riders per weekday (estimate) | **16,540** (10,853–27,159 over the range of new trips): 8,642 existing metro users switching + 7,898 new metro trips the feeders create (2,211–18,517); **33 per bus** (22–54), 0.21 per bus-km |
+| Riders per weekday (estimate) | **16,540** (10,853–27,159 over the range of new trips): 8,642 existing metro users switching + 7,898 new metro trips the feeders create (2,211–18,517); **33.1 per bus** (21.7–54.3), 0.214 per bus-km |
 | How the 500 buses are used | 303 run every route every 20 min all day (the floor); 197 follow demand |
 | Median headway 6–8 / 8–11 / 11–16 / 16–20 / 20–22 h | 14.4 / 10.9 / 13.8 / 12.4 / 14.6 min (every route ≤ 20 min all day) |
 | Departures per weekday | 7,921 |
@@ -74,7 +74,7 @@ Same 500 buses and constraints (`python -m tsh.p4_compare`):
 | Are the roads really ≥ 12 m? | Satellite check of 102 points; road rules tightened where roads were narrow | [`docs/p4_route_width_check.md`](docs/p4_route_width_check.md) |
 | One-way streets, chargers per station, depot runs | Measured, then built into the plan | [`docs/p4_operations.md`](docs/p4_operations.md) |
 | How many would ride? | Conservative estimate of metro riders using the feeders | [`docs/p4_ridership.md`](docs/p4_ridership.md) |
-| New riders the feeders create? | Distance decay of metro use fitted on our data (λ ≈ 700 m) + TAG M3.2 weights for walk, wait and ride: +7,898 per weekday (2,211–18,517). Sharing buses by estimated riders instead of population keeps low-ridership routes at the 20-min floor and cuts the rider-weighted wait from 4.75 to 3.41 min | [`docs/p4_induced_demand.md`](docs/p4_induced_demand.md) |
+| New riders the feeders create? | Distance decay of metro use fitted on our data (λ = 696 m) + TAG M3.2 weights for walk, wait and ride: +7,898 per weekday (2,211–18,517). Sharing buses by estimated riders instead of population puts 50 of 53 low-ridership routes at the 20-min floor and cuts the rider-weighted wait from 4.75 to 3.41 min | [`docs/p4_induced_demand.md`](docs/p4_induced_demand.md) |
 | What if the assumptions are wrong? | Plan rerun with each assumption changed | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
 
 Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 15% feeder share, 400 m walk, 12 m roads) were
@@ -92,8 +92,7 @@ python -m tsh.p4_stations     # station demand and existing bus supply
 python -m tsh.p4_report       # the plan and all deliverables -> results/p4/
 python -m tsh.p4_report "Mayur Vihar-I" "Dwarka Sector - 14"   # same, for stations you choose
 python -m tsh.p4_compare      # comparison with simpler methods
-python -m tsh.p4_ridership    # riders per route -> results/p4/ridership/
-python -m tsh.p4_induced      # riders the feeders create, fleet floor vs demand -> results/p4/induced/
+python -m tsh.p4_induced --ridership  # riders (existing + created), fleet floor vs demand -> results/p4/ridership, induced/; rewrites the induced numbers in the docs
 python -m tsh.p4_demo         # data for the map -> docs/p4/data.json
 python -m http.server -d docs 8765   # map at http://localhost:8765/p4/
 ```

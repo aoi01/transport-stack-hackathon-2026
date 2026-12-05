@@ -30,6 +30,12 @@
  "top_10_routes_share_of_induced_mid_%": 76.6,
  "median_effective_distance_m_mid": 1506,
  "newly_served_people": 763791,
+ "plan": {
+  "routes": 95,
+  "stations": 57,
+  "bus_km_per_day": 77419
+ },
+ "low_riders_threshold": 50,
  "decay": {
   "stations_used": 182,
   "lambda_m_fit": 696,
