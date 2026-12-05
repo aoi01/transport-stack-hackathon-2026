@@ -80,6 +80,8 @@ Waits are compared within the same routes; across route choices they are weighte
 | How many would ride? | Conservative estimate of metro riders using the feeders | [`docs/p4_ridership.md`](docs/p4_ridership.md) |
 | New riders the feeders create? | Distance decay of metro use fitted on our data (λ = 696 m) + TAG M3.2 weights for walk, wait and ride: +9,910 per weekday (3,107–21,205). Buses are shared by these riders: rider-weighted wait 5.05 → 3.69 min (population-weighted 4.89 → 5.82 min) | [`docs/p4_induced_demand.md`](docs/p4_induced_demand.md) |
 | What if the assumptions are wrong? | Plan rerun with each assumption changed | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
+| Coverage vs ridership? | ε-constraint on the route-choice ILP: our plan is at the coverage end (61% of buses on the 20-min floor, 39% shared by riders); giving up 1.4% of coverage would add 43% riders | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
+| Hotter, fuller, slower days? | Timetable fixed: every bus stays in range up to 1.11 kWh/km (plan 1.0); at 1.2 kWh/km 18 buses fall short | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
 | Do routes just copy existing buses? | No route shares > 70% with one bus line (both directions; max 69.8%); 28.2% of feeder km on roads with no bus today | [`docs/p4_overlap.md`](docs/p4_overlap.md) |
 
 Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 400 m walk, 12 m roads) were

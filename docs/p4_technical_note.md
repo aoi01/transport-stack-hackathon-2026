@@ -378,6 +378,59 @@ three. The decay is fitted across stations, so central stations (residents close
 still make it look steeper than it is; the range shows this.
 <!-- /p4-induced:tech -->
 
+### 9.7 Coverage vs ridership (Jarrett Walker's trade-off)
+We added one constraint to the production route-selection ILP — "estimated riders of the chosen routes ≥ ε" — and
+maximised people newly served for 10 values of ε between the two ends (ε-constraint method; same 1,817 candidates,
+300-bus base budget, ≤ 3 routes per station; every point solved to ≤ 0.05% gap). A candidate's riders are fixed before
+selection: riders per day if it alone ran the minimum service (existing transfers + induced, mid; same formulas as
+`tsh.p4_riders`). Where routes overlap, the plan splits a cell's people equally (`cover_weights`); the ILP instead
+assigns each group of identically covered cells to one chosen route, which counts coverage exactly as the production
+ILP but overstates riders by 2.5–7.1% on these points, so the curve's vertical axis is recounted with the plan's
+splitting (`python -m tsh.p4_tradeoff`, `results/p4/tradeoff/`, `docs/p4_tradeoff.md`, figure
+`docs/img/p4_tradeoff.png`). Four points were then planned in full (500 buses, rider-based sharing, battery, chargers).
+
+| | Plan (production) | Max coverage | Middle (ε4) | Knee (ε7) | Max ridership |
+|---|---|---|---|---|---|
+| People newly served | 731,121 | 731,121 | 729,293 | 721,013 | 580,093 |
+| Riders/day at the base service, before sharing buses | 13,466 | 13,650 | 16,611 | 19,688 | 21,171 |
+| Riders/day in the full plan (existing + induced, mid) | 18,433 | 18,578 | 22,546 | **26,448** | 26,997 |
+| Riders per bus | 36.9 | 37.2 | 45.1 | 52.9 | 54.0 |
+| Wait ① / ② / ③ (min) | 5.82 / 3.69 / 6.21 | 5.86 / 3.73 / 6.23 | 5.62 / 3.72 / 6.15 | 5.40 / 3.76 / 6.09 | 4.93 / 4.09 / 5.61 |
+| Routes / stations | 91 / 53 | 91 / 54 | 91 / 57 | 92 / 54 | 93 / 55 |
+| Floor / rider-led buses | 305 / 195 | 305 / 195 | 305 / 195 | 302 / 198 | 303 / 197 |
+| Lowest charge / chargers | 26.6 km / 118 | 26.6 km / 118 | 26.6 km / 118 | 26.6 km / 119 | 34.4 km / 117 |
+
+**Where our plan sits:** at the coverage end of the curve for route choice, and — in Walker's terms — spending 61% of
+the fleet (305 buses, the 20-minute floor on every route) on coverage and 39% (195 buses shared by riders) on
+ridership. The curve is very steep near that end: giving up 1.4% of coverage (10,108 people, the knee) raises riders
+per day by 43% (18,433 → 26,448); going on to maximum ridership adds only 2% more riders and loses another 140,920
+people. Rider-weighted waits barely move (3.7–4.1 min) because buses are re-shared by riders at every point. We kept
+the production plan at the coverage end (the brief asks to extend coverage); the knee is a policy option.
+
+### 9.8 E-bus stress test (timetable fixed, conditions worse)
+Same routes, buses per band, depot runs and 4-charger cap; only energy use and trip times are made worse, and every
+bus is re-simulated (`python -m tsh.p4_stress`, `results/p4/stress/`). Energy use e kWh/km keeps the 100 kWh battery
+and 120 kW chargers, so range becomes 100/e km; a slow day multiplies the driving part of each trip by 1.2.
+
+| kWh/km | Trip time | Range | All buses in range | Buses (routes) short | Lowest charge left | Chargers | Longest headway |
+|---|---|---|---|---|---|---|---|
+| 1.0 (plan) | ×1.0 | 100 km | yes | 0 | 26.6 kWh | 118 | 20.0 min |
+| 1.0 | ×1.2 | 100 km | yes | 0 | 38.5 kWh | 113 | 23.3 min |
+| 1.1 | ×1.0 | 90.9 km | yes | 0 | 4.2 kWh | 130 | 20.0 min |
+| 1.1 | ×1.2 | 90.9 km | yes | 0 | 20.3 kWh | 126 | 23.3 min |
+| 1.2 | ×1.0 | 83.3 km | **no** | **18 (9)** | −18.1 kWh | 133 | 20.0 min |
+| 1.2 | ×1.2 | 83.3 km | yes | 0 | 2.2 kWh | 130 | 23.3 min |
+| 1.3 | ×1.0 | 76.9 km | **no** | **66 (21)** | −40.4 kWh | 135 | 20.0 min |
+| 1.3 | ×1.2 | 76.9 km | **no** | **27 (11)** | −16.0 kWh | 132 | 23.3 min |
+
+The fixed timetable keeps every bus in range up to **1.11 kWh/km** (1.21 on a slow day, which drives fewer km but
+stretches headways to 23.3 min). Resting buses in quiet bands, as the planner does, does not rescue 1.2 kWh/km: the routes
+that fall short already run at the 20-minute floor. References: ICCT measured **0.85 kWh/km** for 49 e-buses in Indore
+(median 148 km/day; checked on the ICCT page, Oct 2026). NREL's Surat report (NREL/TP-5400-73600, 2019) gives
+0.56–0.93 kWh/km for 25→40 °C depending on mass — we could not open the PDF from our environment and took these
+values from a search excerpt, which also quotes about 1.08 for a 14 t bus at 35 °C. Our 1.0 kWh/km is therefore above
+the measured Indian averages, but not a worst case for a full, air-conditioned 12 m bus in a Delhi summer.
+
 ## 10. Assumptions and limitations
 
 - **Road width** is the largest uncertainty: measured only in central Delhi; elsewhere we rely on existing buses
