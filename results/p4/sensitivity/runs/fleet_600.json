@@ -7,20 +7,56 @@
  "people_within_400m_of_feeder_stop": 8533630,
  "people_newly_served": 768916,
  "share_of_unserved_now_served_%": 13.11,
- "mean_wait_min": 4.74,
+ "mean_wait_min": 5.8,
  "all_range_ok": true,
- "chargers_total": 141,
+ "chargers_total": 138,
  "chargers_max_per_station": 4,
- "chargers_total_uncapped": 146,
+ "chargers_total_uncapped": 143,
  "chargers_sum_of_route_peaks": 141,
- "stations_over_charger_cap_before_capping": 4,
- "min_km_left_incl_depot": 34.4,
+ "stations_over_charger_cap_before_capping": 3,
+ "min_km_left_incl_depot": 26.6,
  "route_km_driven_against_oneway_%": 0.0,
  "routes_respecting_oneway": 110,
+ "riders_daily_existing": 8870,
+ "riders_daily_induced_mid": 10459,
+ "riders_daily_total_mid": 19329,
+ "riders_per_bus_mid": 32.2,
+ "mean_wait_riders_min": 3.61,
+ "mean_wait_newly_served_min": 6.17,
+ "max_peak_load_factor": 0.301,
+ "floor_buses": 365,
+ "demand_buses": 235,
+ "routes_under_50_riders": 64,
+ "buses_on_low_rider_routes": 206,
+ "low_rider_routes_at_floor": 61,
+ "fleet_demand": "riders",
+ "fleet_iterations": [
+  {
+   "iteration": 1,
+   "riders_total_before": 17087,
+   "riders_induced_before": 8217,
+   "routes_changed": 80,
+   "abs_bus_change": 230
+  },
+  {
+   "iteration": 2,
+   "riders_total_before": 19180,
+   "riders_induced_before": 10310,
+   "routes_changed": 19,
+   "abs_bus_change": 20
+  },
+  {
+   "iteration": 3,
+   "riders_total_before": 19323,
+   "riders_induced_before": 10453,
+   "routes_changed": 2,
+   "abs_bus_change": 2
+  }
+ ],
  "variant": "fleet_600",
  "param": "fleet",
  "value": 600.0,
- "min_km_left": 34.4,
+ "min_km_left": 26.6,
  "worst_headway_min": 20.0,
  "all_constraints_met": true,
  "delhi_people_without_bus": 5864686,
@@ -29,7 +65,7 @@
  "routes_detail": {
   "Akshardham #1": {
    "sig": "f5f963c1e0e5",
-   "buses": 3,
+   "buses": 6,
    "length_km": 3.892,
    "copy": 0.468,
    "copy_line": 0.5
@@ -43,21 +79,21 @@
   },
   "Mayur Vihar-I #1": {
    "sig": "f14d20d370b8",
-   "buses": 7,
+   "buses": 3,
    "length_km": 6.101,
    "copy": 0.35,
    "copy_line": 0.478
   },
   "Mayur Vihar-I #2": {
    "sig": "f526ce27cafb",
-   "buses": 7,
+   "buses": 10,
    "length_km": 6.585,
    "copy": 0.295,
    "copy_line": 0.308
   },
   "Samaypur Badli #1": {
    "sig": "04776a29569e",
-   "buses": 10,
+   "buses": 4,
    "length_km": 6.96,
    "copy": 0.214,
    "copy_line": 0.333
@@ -85,56 +121,56 @@
   },
   "Dwarka #1": {
    "sig": "821c0d1184eb",
-   "buses": 7,
+   "buses": 11,
    "length_km": 5.449,
    "copy": 0.388,
    "copy_line": 0.404
   },
   "Dwarka #2": {
    "sig": "79c431be844f",
-   "buses": 2,
+   "buses": 5,
    "length_km": 5.069,
    "copy": 0.2,
    "copy_line": 0.299
   },
   "Dwarka #3": {
    "sig": "ba3ad8746430",
-   "buses": 3,
+   "buses": 10,
    "length_km": 5.043,
    "copy": 0.645,
    "copy_line": 0.684
   },
   "Rithala #1": {
    "sig": "0c4924c8cf79",
-   "buses": 10,
+   "buses": 13,
    "length_km": 6.363,
    "copy": 0.318,
    "copy_line": 0.624
   },
   "Rithala #2": {
    "sig": "f4e9a21f785f",
-   "buses": 3,
+   "buses": 4,
    "length_km": 3.183,
    "copy": 0.383,
    "copy_line": 0.676
   },
   "Rithala #3": {
    "sig": "c0c410210e9a",
-   "buses": 4,
+   "buses": 7,
    "length_km": 6.264,
    "copy": 0.369,
    "copy_line": 0.654
   },
   "Chhattarpur #1": {
    "sig": "922277982315",
-   "buses": 11,
+   "buses": 10,
    "length_km": 4.952,
    "copy": 0.478,
    "copy_line": 0.581
   },
   "Chhattarpur #2": {
    "sig": "8d7473ec244e",
-   "buses": 8,
+   "buses": 4,
    "length_km": 5.615,
    "copy": 0.587,
    "copy_line": 0.626
@@ -148,7 +184,7 @@
   },
   "Kalindi Kunj #2": {
    "sig": "e938db776936",
-   "buses": 7,
+   "buses": 4,
    "length_km": 6.54,
    "copy": 0.256,
    "copy_line": 0.455
@@ -162,7 +198,7 @@
   },
   "Subash Nagar #1": {
    "sig": "e545f8f7aebd",
-   "buses": 4,
+   "buses": 2,
    "length_km": 2.726,
    "copy": 0.321,
    "copy_line": 0.611
@@ -176,7 +212,7 @@
   },
   "Uttam Nagar West #1": {
    "sig": "7737496a1af0",
-   "buses": 6,
+   "buses": 8,
    "length_km": 6.983,
    "copy": 0.551,
    "copy_line": 0.551
@@ -190,154 +226,154 @@
   },
   "Hauz Khas #1": {
    "sig": "d8730d4c52fc",
-   "buses": 5,
+   "buses": 8,
    "length_km": 6.073,
    "copy": 0.537,
    "copy_line": 0.537
   },
   "Nawada #1": {
    "sig": "66a7e9986de6",
-   "buses": 7,
+   "buses": 12,
    "length_km": 6.34,
    "copy": 0.325,
    "copy_line": 0.344
   },
   "Saket #1": {
    "sig": "f1c266a68e8c",
-   "buses": 8,
+   "buses": 10,
    "length_km": 3.507,
    "copy": 0.367,
    "copy_line": 0.654
   },
   "Saket #2": {
    "sig": "f81b016c19dc",
-   "buses": 4,
+   "buses": 2,
    "length_km": 1.873,
    "copy": 0.317,
    "copy_line": 0.625
   },
   "Malviya Nagar #1": {
    "sig": "9ce7f5012d09",
-   "buses": 4,
+   "buses": 2,
    "length_km": 2.554,
    "copy": 0.329,
    "copy_line": 0.641
   },
   "Dwarka Mor #1": {
    "sig": "e7aaf74401ee",
-   "buses": 15,
+   "buses": 4,
    "length_km": 6.561,
    "copy": 0.294,
    "copy_line": 0.587
   },
   "Rohini West #1": {
    "sig": "172f33e6bb80",
-   "buses": 7,
+   "buses": 11,
    "length_km": 4.942,
    "copy": 0.276,
    "copy_line": 0.353
   },
   "Rohini West #2": {
    "sig": "eb4c6bc46b50",
-   "buses": 5,
+   "buses": 4,
    "length_km": 6.663,
    "copy": 0.184,
    "copy_line": 0.268
   },
   "Rohini West #3": {
    "sig": "7463e20550c0",
-   "buses": 2,
+   "buses": 3,
    "length_km": 3.437,
    "copy": 0.401,
    "copy_line": 0.584
   },
   "Rajiv Chowk #1": {
    "sig": "536873fa95b4",
-   "buses": 14,
+   "buses": 13,
    "length_km": 6.976,
    "copy": 0.355,
    "copy_line": 0.451
   },
   "Rajiv Chowk #2": {
    "sig": "498fffa242ca",
-   "buses": 5,
+   "buses": 2,
    "length_km": 2.486,
    "copy": 0.307,
    "copy_line": 0.428
   },
   "Dwarka Sector - 21 #1": {
    "sig": "4fefdda865b0",
-   "buses": 11,
+   "buses": 5,
    "length_km": 6.579,
    "copy": 0.379,
    "copy_line": 0.53
   },
   "Dwarka Sector - 21 #2": {
    "sig": "249bc2819aef",
-   "buses": 8,
+   "buses": 3,
    "length_km": 6.816,
    "copy": 0.379,
    "copy_line": 0.401
   },
   "Dwarka Sector - 21 #3": {
    "sig": "d0ee4f3b2b14",
-   "buses": 6,
+   "buses": 11,
    "length_km": 6.772,
    "copy": 0.408,
    "copy_line": 0.593
   },
   "Rajouri Garden #1": {
    "sig": "868139c0a2c0",
-   "buses": 6,
+   "buses": 4,
    "length_km": 5.836,
    "copy": 0.393,
    "copy_line": 0.401
   },
   "Rohini Sector 18-19 #1": {
    "sig": "47c400228c4a",
-   "buses": 7,
+   "buses": 4,
    "length_km": 6.663,
    "copy": 0.282,
    "copy_line": 0.519
   },
   "Rohini Sector 18-19 #2": {
    "sig": "c93dc50128da",
-   "buses": 4,
+   "buses": 7,
    "length_km": 3.244,
    "copy": 0.21,
    "copy_line": 0.393
   },
   "Rohini Sector 18-19 #3": {
    "sig": "c7b5a0ad59c2",
-   "buses": 4,
+   "buses": 2,
    "length_km": 2.503,
    "copy": 0.359,
    "copy_line": 0.594
   },
   "Lal Quila #1": {
    "sig": "7e43fd3a1819",
-   "buses": 5,
+   "buses": 4,
    "length_km": 5.802,
    "copy": 0.335,
    "copy_line": 0.633
   },
   "Lal Quila #2": {
    "sig": "aafb97a6741a",
-   "buses": 3,
+   "buses": 2,
    "length_km": 2.49,
    "copy": 0.325,
    "copy_line": 0.615
   },
   "Uttam Nagar East #1": {
    "sig": "0f988a6d6601",
-   "buses": 5,
+   "buses": 4,
    "length_km": 6.094,
    "copy": 0.244,
    "copy_line": 0.487
   },
   "Govind Puri #1": {
    "sig": "5c9b516ca185",
-   "buses": 8,
+   "buses": 16,
    "length_km": 6.32,
    "copy": 0.345,
    "copy_line": 0.644
@@ -351,7 +387,7 @@
   },
   "Govind Puri #3": {
    "sig": "a3c703d37d10",
-   "buses": 5,
+   "buses": 6,
    "length_km": 4.915,
    "copy": 0.204,
    "copy_line": 0.362
@@ -365,49 +401,49 @@
   },
   "Guru Tegh Bahadur Nagar #2": {
    "sig": "206cfc3196b3",
-   "buses": 6,
+   "buses": 3,
    "length_km": 5.077,
    "copy": 0.344,
    "copy_line": 0.513
   },
   "Guru Tegh Bahadur Nagar #3": {
    "sig": "219a0b69ba34",
-   "buses": 6,
+   "buses": 4,
    "length_km": 6.941,
    "copy": 0.374,
    "copy_line": 0.617
   },
   "Anand Vihar #1": {
    "sig": "53ebc4b69582",
-   "buses": 8,
+   "buses": 11,
    "length_km": 6.96,
    "copy": 0.358,
    "copy_line": 0.441
   },
   "Janak Puri West #1": {
    "sig": "90721c38201b",
-   "buses": 11,
+   "buses": 15,
    "length_km": 6.973,
    "copy": 0.13,
    "copy_line": 0.205
   },
   "Janak Puri West #2": {
    "sig": "4246b9d9af48",
-   "buses": 9,
+   "buses": 10,
    "length_km": 6.852,
    "copy": 0.396,
    "copy_line": 0.478
   },
   "Seelam Pur #1": {
    "sig": "b96751b09be2",
-   "buses": 6,
+   "buses": 4,
    "length_km": 6.987,
    "copy": 0.272,
    "copy_line": 0.398
   },
   "Seelam Pur #2": {
    "sig": "d53caabbf384",
-   "buses": 4,
+   "buses": 6,
    "length_km": 5.633,
    "copy": 0.361,
    "copy_line": 0.644
@@ -421,14 +457,14 @@
   },
   "Tughlakabad Station #1": {
    "sig": "940f26b5cc2b",
-   "buses": 9,
+   "buses": 3,
    "length_km": 6.948,
    "copy": 0.407,
    "copy_line": 0.572
   },
   "Tughlakabad Station #2": {
    "sig": "7ee517692faa",
-   "buses": 6,
+   "buses": 4,
    "length_km": 6.166,
    "copy": 0.433,
    "copy_line": 0.433
@@ -442,14 +478,14 @@
   },
   "Vishwavidyalaya #1": {
    "sig": "c8918adca6f6",
-   "buses": 6,
+   "buses": 4,
    "length_km": 6.427,
    "copy": 0.435,
    "copy_line": 0.435
   },
   "Vishwavidyalaya #2": {
    "sig": "7bba7c71c764",
-   "buses": 5,
+   "buses": 11,
    "length_km": 5.269,
    "copy": 0.241,
    "copy_line": 0.39
@@ -470,7 +506,7 @@
   },
   "Rohini East #3": {
    "sig": "27279e5d7f99",
-   "buses": 3,
+   "buses": 4,
    "length_km": 4.399,
    "copy": 0.287,
    "copy_line": 0.367
@@ -498,35 +534,35 @@
   },
   "Durgabai Deshmukh South Campus #1": {
    "sig": "b66e0dc16351",
-   "buses": 6,
+   "buses": 8,
    "length_km": 6.955,
    "copy": 0.407,
    "copy_line": 0.629
   },
   "Inderlok #1": {
    "sig": "f3274a6d04e2",
-   "buses": 7,
+   "buses": 5,
    "length_km": 6.85,
    "copy": 0.37,
    "copy_line": 0.614
   },
   "Inderlok #2": {
    "sig": "08102c7d335f",
-   "buses": 5,
+   "buses": 3,
    "length_km": 5.804,
    "copy": 0.372,
    "copy_line": 0.409
   },
   "Inderlok #3": {
    "sig": "7990177aa534",
-   "buses": 3,
+   "buses": 5,
    "length_km": 5.431,
    "copy": 0.514,
    "copy_line": 0.514
   },
   "Bhikaji Cama Place #1": {
    "sig": "3fe9e73e4675",
-   "buses": 3,
+   "buses": 2,
    "length_km": 3.591,
    "copy": 0.322,
    "copy_line": 0.525
@@ -540,21 +576,21 @@
   },
   "Shadipur #1": {
    "sig": "087ac30a3b92",
-   "buses": 10,
+   "buses": 4,
    "length_km": 5.323,
    "copy": 0.502,
    "copy_line": 0.528
   },
   "Moti Nagar #1": {
    "sig": "a2573bb6f89c",
-   "buses": 7,
+   "buses": 4,
    "length_km": 6.632,
    "copy": 0.245,
    "copy_line": 0.466
   },
   "Moti Nagar #2": {
    "sig": "921eadc73461",
-   "buses": 4,
+   "buses": 3,
    "length_km": 4.993,
    "copy": 0.368,
    "copy_line": 0.432
@@ -568,7 +604,7 @@
   },
   "Janak Puri East #1": {
    "sig": "61883b1c577e",
-   "buses": 3,
+   "buses": 4,
    "length_km": 4.146,
    "copy": 0.208,
    "copy_line": 0.376
@@ -582,14 +618,14 @@
   },
   "Nangloi #1": {
    "sig": "3bfa710f2126",
-   "buses": 5,
+   "buses": 3,
    "length_km": 4.449,
    "copy": 0.374,
    "copy_line": 0.469
   },
   "Nangloi #2": {
    "sig": "0528da19ac8b",
-   "buses": 6,
+   "buses": 4,
    "length_km": 6.364,
    "copy": 0.385,
    "copy_line": 0.643
@@ -603,56 +639,56 @@
   },
   "Patel Chowk #1": {
    "sig": "53bd1a81bc63",
-   "buses": 7,
+   "buses": 15,
    "length_km": 6.556,
    "copy": 0.328,
    "copy_line": 0.389
   },
   "Patel Chowk #2": {
    "sig": "ca3f9245f957",
-   "buses": 2,
+   "buses": 7,
    "length_km": 2.404,
    "copy": 0.316,
    "copy_line": 0.471
   },
   "Supreme Court #1": {
    "sig": "e87fff58140c",
-   "buses": 6,
+   "buses": 4,
    "length_km": 6.626,
    "copy": 0.376,
    "copy_line": 0.376
   },
   "Jama Masjid #1": {
    "sig": "20f1793ce118",
-   "buses": 4,
+   "buses": 2,
    "length_km": 1.652,
    "copy": 0.312,
    "copy_line": 0.312
   },
   "Patel Nagar #1": {
    "sig": "837dcd6733d3",
-   "buses": 4,
+   "buses": 3,
    "length_km": 6.207,
    "copy": 0.304,
    "copy_line": 0.592
   },
   "Netaji Subash Place #1": {
    "sig": "4309fb826852",
-   "buses": 5,
+   "buses": 4,
    "length_km": 5.432,
    "copy": 0.311,
    "copy_line": 0.607
   },
   "Udyog Bhawan #1": {
    "sig": "5e6f5c14593c",
-   "buses": 4,
+   "buses": 3,
    "length_km": 5.693,
    "copy": 0.38,
    "copy_line": 0.403
   },
   "Udyog Bhawan #2": {
    "sig": "1e808daf2aac",
-   "buses": 4,
+   "buses": 5,
    "length_km": 4.184,
    "copy": 0.295,
    "copy_line": 0.549
@@ -666,28 +702,28 @@
   },
   "Jawahar Lal Nehru Stadium #1": {
    "sig": "db1903829523",
-   "buses": 9,
+   "buses": 6,
    "length_km": 4.248,
    "copy": 0.436,
    "copy_line": 0.648
   },
   "Jawahar Lal Nehru Stadium #2": {
    "sig": "653367633466",
-   "buses": 9,
+   "buses": 4,
    "length_km": 6.997,
    "copy": 0.352,
    "copy_line": 0.559
   },
   "Jawahar Lal Nehru Stadium #3": {
    "sig": "de10bbf4a4bc",
-   "buses": 3,
+   "buses": 2,
    "length_km": 3.577,
    "copy": 0.263,
    "copy_line": 0.263
   },
   "Azadpur #1": {
    "sig": "1886607a64cf",
-   "buses": 5,
+   "buses": 4,
    "length_km": 6.177,
    "copy": 0.356,
    "copy_line": 0.511
@@ -708,21 +744,21 @@
   },
   "Mayapuri #1": {
    "sig": "1eda5e95945e",
-   "buses": 5,
+   "buses": 6,
    "length_km": 6.707,
    "copy": 0.418,
    "copy_line": 0.474
   },
   "Jahangirpuri #1": {
    "sig": "8a1940c0ad1f",
-   "buses": 7,
+   "buses": 9,
    "length_km": 5.809,
    "copy": 0.305,
    "copy_line": 0.305
   },
   "Jahangirpuri #2": {
    "sig": "72f4d0a5ec40",
-   "buses": 8,
+   "buses": 4,
    "length_km": 6.4,
    "copy": 0.411,
    "copy_line": 0.64
@@ -736,35 +772,35 @@
   },
   "Adarsh Nagar #1": {
    "sig": "a5498a4bbfb0",
-   "buses": 3,
+   "buses": 7,
    "length_km": 3.659,
    "copy": 0.449,
    "copy_line": 0.449
   },
   "Adarsh Nagar #2": {
    "sig": "3a8a4594ac70",
-   "buses": 4,
+   "buses": 14,
    "length_km": 6.913,
    "copy": 0.331,
    "copy_line": 0.435
   },
   "Delhi Gate #1": {
    "sig": "61ed1b28f13a",
-   "buses": 5,
+   "buses": 3,
    "length_km": 3.985,
    "copy": 0.398,
    "copy_line": 0.677
   },
   "Peera Garhi #1": {
    "sig": "2e91beb4feb8",
-   "buses": 8,
+   "buses": 12,
    "length_km": 5.72,
    "copy": 0.202,
    "copy_line": 0.374
   },
   "Peera Garhi #2": {
    "sig": "7ee80e0778a1",
-   "buses": 4,
+   "buses": 8,
    "length_km": 6.243,
    "copy": 0.312,
    "copy_line": 0.423
@@ -778,21 +814,21 @@
   },
   "Dhansa Bus Stand #1": {
    "sig": "5c872ed22a3f",
-   "buses": 8,
+   "buses": 4,
    "length_km": 6.919,
    "copy": 0.278,
    "copy_line": 0.436
   },
   "Dhansa Bus Stand #2": {
    "sig": "0ce486722893",
-   "buses": 5,
+   "buses": 6,
    "length_km": 6.491,
    "copy": 0.524,
    "copy_line": 0.614
   },
   "Dhansa Bus Stand #3": {
    "sig": "977ce8ced0c2",
-   "buses": 3,
+   "buses": 4,
    "length_km": 3.283,
    "copy": 0.429,
    "copy_line": 0.698

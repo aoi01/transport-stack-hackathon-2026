@@ -17,6 +17,7 @@ list is an input, so the plan can be rerun for any set of stations.
 | Traffic-aware speeds by hour around each station | `tsh.p4_speed` | used by the planner |
 | Candidate routes (out-and-back with a legal return leg, loops), coverage | `tsh.p4_routes`, `tsh.p4_data` | used by the planner |
 | Route choice (integer programme) and buses by period | `tsh.p4_plan`, `tsh.p4_optimality`, `tsh.p4_fleet` | used by the report |
+| Estimated riders per route (switching + new trips), used to share the buses | `tsh.p4_riders` (`tsh.p4_ridership`, `tsh.p4_induced`) | used by the planner; reports in `results/p4/{ridership,induced}/` |
 | Timetable, charging and battery, bus by bus | `tsh.p4_schedule` | used by the report |
 | Deliverables | `tsh.p4_report` | `results/p4/feeder_routes.geojson`, `feeder_timetable.csv`, `feeder_departures.csv`, `feeder_charging.csv`, `feeder_charging_events.csv`, `feeder_bus_day.csv`, `feeder_station_chargers.csv`, `feeder_constraint_check.csv`, `feeder_summary.json` |
 | Comparison with simpler methods | `tsh.p4_compare` | `results/p4/compare.csv` |
@@ -144,10 +145,18 @@ slowest hour (18:00).
 **Through the day** we use the same λ, so in period *b* a route runs *N_rb* = *N_r* √(*d_rb C_rb* / (*d_r C_r*)) buses
 (at least enough for a 20-minute headway, at most *N_r*). Quiet periods get fewer buses, and the buses left over charge.
 
-Route demand: *d_r(h)* = α × (entries + exits at *s*, hour *h*) × (people newly reached by *r* / people within
-3.5 km of *s*), with feeder share α = 15% (assumption; demand is taken as fixed, as agreed at the AMA). α scales all
-routes alike, so it does not change which routes are chosen or how buses are shared — verified by rerunning the plan
-with α = 10% and 25% (section 9.4).
+**Route demand *d_r* = estimated riders.** The buses are shared by each route's estimated daily riders *R_r* —
+today's metro users who would switch the home-to-station leg to the feeder plus the new metro trips the feeder
+creates, middle estimate (sections 9.3 and 9.6; `tsh.p4_riders`, computed inside the plan from the routes' stops and
+headways): *d_r(h)* = *R_r* × *s_r(h)*. The shape over the day *s_r(h)* is that of the station's entries + exits,
+(entries + exits at *s*, hour *h*) / Σ_h (entries + exits). New trips depend on the headway (a shorter wait brings
+the station closer), so the plan iterates buses → riders → buses, at most three times, until no route's bus count
+changes. The route choice (section 5) does not use riders and is unchanged.
+
+The previous version used a population-based demand, *d_r(h)* = α × (entries + exits at *s*, hour *h*) × (people
+newly reached by *r* / people within 3.5 km of *s*) with feeder share α = 15%. That plan is kept for comparison
+(`fleet_by_population` in `tsh.p4_compare`; section 9.6). α scales all routes alike, so it never changed how buses
+were shared.
 
 ## 7. Timetable and charging, bus by bus
 
@@ -173,17 +182,18 @@ end and period (`feeder_station_chargers.csv`).
 ## 8. Results
 
 From 96 candidate stations, the plan serves **53 stations with 91 routes** (87 out-and-back, 4 loops; median length
-5.8 km, every leg ≤ 7 km) using **500 buses** at the evening peak and **7,610 departures** per weekday.
+5.8 km, every leg ≤ 7 km) using **500 buses** at the evening peak and **7,833 departures** per weekday.
 
 | | |
 |---|---|
 | People newly within 400 m of a stop (today > 400 m from any bus stop, inside Delhi NCT) | **731,121** — 12.5% of the 5.86 million such people in Delhi |
 | People within 400 m of a feeder stop (incl. already served) | 7.70 million |
-| Average wait, weighted by riders | **4.9 min** |
-| Median headway: 6–8 / 8–11 / 11–16 / 16–20 / 20–22 | 14.7 / 11.4 / 13.8 / 12.7 / 14.9 min |
+| Average wait (half the headway) | **3.69 min** weighted by estimated riders; 5.82 min weighted by the population-based demand; 6.21 min weighted by newly served people (section 9.6) |
+| Estimated riders per weekday (existing + new trips, middle) | 18,433, 36.9 per bus; the fullest bus at the peak carries 30% of its 63 places |
+| Median headway: 6–8 / 8–11 / 11–16 / 16–20 / 20–22 | 15.2 / 12.9 / 14.5 / 14.2 / 15.3 min |
 | Every route ≤ 7 km, only eligible roads, legal on one-way streets, not a copy of an existing bus line (≤ 70%, both directions together), ≤ 20-min headway all day, traffic-aware | **yes** (`feeder_constraint_check.csv`) |
-| Every bus within its 100 km range all day, depot runs included | **yes** (500 of 500); the lowest charge any bus reaches is 30.9 km |
-| Chargers at station ends | 122, at most 4 at any station end |
+| Every bus within its 100 km range all day, depot runs included | **yes** (500 of 500); the lowest charge any bus reaches is 26.6 km |
+| Chargers at station ends | 118, at most 4 at any station end |
 
 Stations without a feeder (43), with the reason given for each: 21 did not fit in the fleet (few new people per bus),
 18 have eligible roads that do not allow a legal 1.5 km out-and-back, 3 have no eligible road within 300 m, and 1 has
@@ -193,17 +203,21 @@ no candidate that both reaches new people and avoids tracing an existing bus lin
 
 Same 500 buses, same constraints (`python -m tsh.p4_compare`, `results/p4/compare.csv`):
 
-| Method | Newly served | vs ours | Avg wait |
-|---|---|---|---|
-| **Ours** (integer programme over all candidates) | **731,121** | — | **4.89 min** |
-| Previous route choice (3 per station, then ratio-greedy) | 666,135 | −8.9% | 4.86 min |
-| Radial routes (6 directions, farthest node, population ignored) | 421,440 | **−42%** | 4.38 min |
-| Same number of buses on every route | 731,121 | 0% | 6.18 min (**+26%**) |
-| Stations fixed in advance: top 62 by demand | 649,802 | −11% | 4.78 min |
-| Stations fixed in advance: top 62 by gap | 639,298 | −13% | 4.76 min |
-| No loop routes | 728,741 | −0.3% | 5.01 min |
-| *Not allowed:* ignoring one-way streets, the charger cap and depot runs | *942,706* | *+29%* | *5.01 min* |
-| *Not allowed:* previous copy rule (UP and DOWN of a line counted separately) | *763,791* | *+4.5%* | *4.99 min* |
+| Method | Newly served | vs ours | Avg wait ② (riders) | Avg wait ① (population-based demand) |
+|---|---|---|---|---|
+| **Ours** (integer programme over all candidates; buses shared by estimated riders) | **731,121** | — | **3.69 min** | 5.82 min |
+| Same routes, buses shared by population-based demand (previous version) | 731,121 | 0% | 5.05 min | 4.89 min |
+| Same routes, same number of buses on every route | 731,121 | 0% | 5.99 min | 6.27 min |
+| Previous route choice (3 per station, then ratio-greedy) | 666,135 | −8.9% | 3.35 min | 5.96 min |
+| Radial routes (6 directions, farthest node, population ignored) | 421,440 | **−42%** | 3.28 min | 5.87 min |
+| Stations fixed in advance: top 62 by demand | 649,802 | −11% | 3.44 min | 5.66 min |
+| Stations fixed in advance: top 62 by gap | 639,298 | −13% | 3.51 min | 5.73 min |
+| No loop routes | 728,741 | −0.3% | 3.67 min | 5.74 min |
+| *Not allowed:* ignoring one-way streets, the charger cap and depot runs | *942,706* | *+29%* | *3.64 min* | *5.93 min* |
+| *Not allowed:* previous copy rule (UP and DOWN of a line counted separately) | *763,791* | *+4.5%* | *3.69 min* | *5.94 min* |
+
+Each wait is weighted by that variant's own riders or demand, so waits compare cleanly only between rows with the
+same routes (the first three).
 
 The last two rows show what the rules cost: routes that ran against one-way streets (42% of route length in that
 variant) reached 29% more people, but they are not drivable; counting a bus line's two directions separately would
@@ -211,7 +225,10 @@ reach 4.5% more people, but 16 of its 95 routes would trace one existing line fo
 
 - **Route choice** matters most: aiming routes at people without a bus reaches about 1.7 times as many people as radial
   routes, and solving the choice exactly reaches 10% more than our earlier greedy with the same buses.
-- **The square-root rule** cuts the average wait by 21% compared with sharing buses equally, with the same coverage.
+- **The square-root rule** with estimated riders cuts the riders' average wait by 38% compared with sharing buses
+  equally (3.69 vs 5.99 min) and by 27% compared with sharing them by population-based demand (5.05 min), with the
+  same routes; weighted by population-based demand, it is 7% better than equal sharing and 19% worse than the
+  population-based sharing (section 9.6).
 - **Letting the network pick stations** beats a fixed list: choosing among all 96 candidates reaches 12.5% more people
   than the top 62 by demand. Our station score (gap) is no better than demand alone when the list is fixed in
   advance — the network-level choice is what helps, and we report that plainly.
@@ -245,30 +262,37 @@ of Delhi metro access surveys); of the rest, about 20% take a bus (survey mode s
 - **Conservative estimate: about 8,500 riders per weekday** (8,510; 4,779–14,828 depending on the bus share), 17 per bus.
   Only the home end of metro trips by people who have no bus stop today is counted — not the work/college end, not
   people already near a bus stop (76,531 per day if they also used the feeders), and not trips the new service
-  creates (those are estimated in section 9.5).
+  creates (those are estimated in section 9.6).
 - **Share of station demand near a feeder stop:** for the 53 stations with feeders, 56% of their home-end metro demand
   lives within 400 m of a feeder stop (48% over all 96 candidates); weighted by the share who do not walk to the
   metro, 22%.
-- Loads are low (the fullest bus reaches about 20% of a 63-person 12 m bus), so riders alone would not justify the
-  frequency above a 20-minute service; we keep it because waiting time is the users' main cost and the jury asked
-  for user benefit. Reallocating it to more routes is a policy choice we quantify in section 9.4.
+- Loads are low: counting these riders only, the fullest bus carries 9% of a 63-person 12 m bus (30% with the new
+  trips of section 9.6). Buses above the 20-minute floor are therefore shared by estimated riders (sections 6 and
+  9.6): low-ridership routes run at the floor and the rest goes where riders are. Reallocating buses to more routes
+  is a policy choice we quantify in section 9.4.
 
 ### 9.4 What if our assumptions are wrong?
 The mentors asked that assumptions be reasonable and treated as variables. Every assumption is a parameter; we
 reran the whole plan with one changed at a time (`python -m tsh.p4_sensitivity`, `results/p4/sensitivity/`):
 
-| Change (baseline) | Newly served | Avg wait | Lowest charge left | Chargers | All constraints met |
-|---|---|---|---|---|---|
-| Baseline | 731,121 | 4.89 min | 30.9 km | 122 | yes |
-| Feeder share α 10% / 25% (15%) | same, same routes and buses | 4.89 | 30.9 | 122 | yes |
-| Bus range 80 / 120 / 160 km (100) | same, same routes and buses | 4.89 | 10.9 / 50.9 / 90.9 km | 122 | yes |
-| Charger 60 / 150 kW (120) | same / same | 5.28 / 4.89 | **−34.2** / 68.7 km | 157 / 99 | **no** / yes |
-| Walking distance 300 / 500 m (400) | 1,026,824 / 523,457 | 5.41 / 4.70 | 30.9 / 32.2 | 129 / 120 | yes |
-| Max copy of one bus line, both directions, 50% / 90% (70%) | −13.9% / +4.3% | 4.91 / 4.97 | 29.7 / 30.9 | 120 / 121 | yes |
-| Fleet 400 / 600 (500) | −7.1% / +5.2% | 5.23 / 4.74 | 30.9 / 34.4 | 98 / 141 | yes |
-| Fleet share for the 20-min minimum service 80% / 100% (60%) | +7.7% / +12.6% | 6.21 / 8.30 | 33.5 / 26.6 | 147 / 169 | yes |
+Waits: ② weighted by estimated riders, ① weighted by population-based demand (section 9.6).
 
-- **α does not change the plan** — same routes, same buses — as the formula says.
+| Change (baseline) | Newly served | Avg wait ② / ① | Riders per day (mid) | Lowest charge left | Chargers | All constraints met |
+|---|---|---|---|---|---|---|
+| Baseline | 731,121 | 3.69 / 5.82 min | 18,433 | 26.6 km | 118 | yes |
+| Feeder share α 10% / 25% (15%) | same, same routes and buses | 3.69 / 5.82 | 18,433 | 26.6 | 118 | yes |
+| Bus range 80 / 120 / 160 km (100) | same, same routes and buses | 3.69 / 5.82 | 18,433 | 6.6 / 46.6 / 86.6 km | 118 | yes |
+| Charger 60 / 150 kW (120) | same / same | 3.98 / 6.01; 3.69 / 5.82 | 17,896 / 18,433 | **−48.4** / 64.1 km | 151 / 101 | **no** / yes |
+| Walking distance 300 / 500 m (400) | 1,026,824 / 523,457 | 3.33 / 6.45; 3.76 / 6.30 | 10,780 / 25,208* | 26.6 / 26.6 | 119 / 117 | yes |
+| Max copy of one bus line, both directions, 50% / 90% (70%) | −13.9% / +4.3% | 3.34 / 6.08; 3.75 / 5.89 | 15,055 / 19,331 | 29.7 / 26.6 | 116 / 117 | yes |
+| Fleet 400 / 600 (500) | −7.1% / +5.2% | 3.76 / 6.10; 3.61 / 5.80 | 16,881 / 19,329 | 26.6 / 26.6 | 95 / 138 | yes |
+| Fleet share for the 20-min minimum service 80% / 100% (60%) | +7.7% / +12.6% | 4.84 / 6.99; 8.36 / 8.30 | 17,792 / 13,564 | 26.6 / 26.6 | 145 / 169 | yes |
+
+\* Riders change with the walking radius around stops, but who counts as "already served" stays at 400 m in the
+rider model, so this row's rider numbers are indicative only.
+
+- **α does not change the plan** — same routes, same buses: buses are shared by estimated riders, and α no longer
+  enters (it only set the population-based demand of the previous version).
 - **Range is not binding:** the same timetable works from 80 to 160 km of range; only the margin changes. **Charger
   power is:** with 100 km of range, 60 kW chargers cannot put back enough during 5-minute layovers and some buses
   would run out even after service is cut, so the plan needs 120 kW (or more) chargers at the station ends.
@@ -276,7 +300,9 @@ reran the whole plan with one changed at a time (`python -m tsh.p4_sensitivity`,
   9.0 million people have no bus stop within 300 m, 3.9 million within 500 m); the share reached is 11.3% / 12.5% /
   13.3% at 300 / 400 / 500 m.
 - **Coverage against frequency:** spending the whole fleet on the 20-minute minimum service (more routes) reaches
-  12.6% more people but raises the average wait by 70% (80%: +7.7% people, +27% wait). We keep 60% as the balance; the slider is a single parameter.
+  12.6% more people but more than doubles the riders' average wait (3.69 → 8.36 min) and carries fewer riders
+  (13,564 vs 18,433 a day); at 80%, +7.7% people and a 31% longer riders' wait. We keep 60% as the balance; the slider
+  is a single parameter.
 - **The copy limit is the strongest of the route rules:** at 50% of one bus line (both directions) the plan reaches
   13.9% fewer people; at 90%, 4.3% more.
 
@@ -305,13 +331,13 @@ than 70% of their length (max 93.1%). The comparison (`python -m tsh.p4_overlap 
 |---|---|---|
 | Newly served | 731,121 | 763,791 (+4.5%) |
 | Routes / stations / peak buses | 91 / 53 / 500 | 95 / 57 / 500 |
-| Avg wait | 4.89 min | 4.99 min |
+| Avg wait (riders / population-based demand) | 3.69 / 5.82 min | 3.68 / 5.94 min |
 | Mean share on roads with any bus | 71.1% | 72.7% |
 | Max share on one line, UP + DOWN (routes > 70%) | 69.8% (0) | 93.1% (16) |
 
 <!-- p4-induced:tech -->
-### 9.5 Riders the feeders create (induced demand) and how the 500 buses are used
-The estimate above counts only today's metro users. Feeders also shorten the trip to the station for the 763,791
+### 9.6 Riders the feeders create (induced demand), and buses shared by riders
+The estimate above counts only today's metro users. Feeders also shorten the trip to the station for the 731,121
 newly served people, and people who live closer to a station use the metro more. We estimate that distance decay
 from our own data — per-resident station use (DMRC footfall / WorldPop catchment) regressed on how far each
 station's residents live, controlling for distance from Rajiv Chowk: g(d) = exp(−d/λ), **λ = 696 m**
@@ -319,27 +345,37 @@ station's residents live, controlling for distance from Rajiv Chowk: g(d) = exp(
 (walk to stop + wait at half the headway + ride + boarding penalty, weights from UK DfT TAG M3.2 Table 1;
 Wardman 2004) is converted to the walking distance that feels the same, and each newly served cell gets the use
 rate of that distance instead of its own (`python -m tsh.p4_induced`, `docs/p4_induced_demand.md`,
-`results/p4/induced/`). Of the 500 buses, **303 are the floor** needed to run every route every 20 minutes
-all day and 197 follow demand. Sharing them by estimated riders instead of population (same `allocate_buses`)
-puts 50 of the 53 low-ridership routes at the floor and moves 94 buses to the busy ones.
+`results/p4/induced/`).
+
+**The plan now shares the buses by these estimated riders** (existing + induced, mid; `tsh.p4_riders`) instead of
+the population-based demand (α = 15%); the square-root rule, the 20-minute floor and the route choice are unchanged.
+Induced riders depend on the headway, so we iterate buses → riders → buses (at most 3 times): round 1: 192 buses changed; round 2: 10 buses changed; round 3: 0 buses changed.
+Of the 500 buses, **305 are the floor** needed to run every route every 20 minutes all day and
+195 follow demand; 48 of the 49 routes with fewer than 50 riders a day run at
+the floor.
 
 | | Low | Mid | High |
 |---|---|---|---|
-| Induced riders per weekday | 2,211 | **7,898** | 18,517 |
-| Total with the conservative 8,642 | 10,853 | **16,540** | 27,159 |
-| Riders per bus / per bus-km | 21.7 / 0.140 | **33.1 / 0.214** | 54.3 / 0.351 |
+| Induced riders per weekday | 3,107 | **9,910** | 21,205 |
+| Total with the conservative 8,510 | 11,617 | **18,420** | 29,715 |
+| Riders per bus / per bus-km | 23.2 / 0.143 | **36.8 / 0.227** | 59.4 / 0.367 |
 | Weights walk / wait / bus ride, boarding penalty, λ | 1.5 / 2.5 / 1.4, 10 min, 1,238 m | 1.75 / 2.0 / 1.2, 5 min, 696 m | 2.0 / 1.5 / 1.0, 2 min, 431 m |
 
-| Fleet shared by (daily demand, approximation) | Population (α = 15%, as planned) | Estimated riders (mid) |
+| Buses shared by (same routes) | Population, α = 15% (previous) | **Estimated riders (plan)** |
 |---|---|---|
-| 53 routes with < 50 riders/day: buses (of which floor) | 255 (158) | **161 (158)**, 50 of 53 at the floor |
-| Extra buses on the top 20 routes (78.9% of riders) | 70 | 146 |
-| Average wait, weighted by estimated riders | 4.75 min | **3.41 min** |
-| Fullest bus at the peak (share of 63 places) | 0.276 | 0.276 |
+| Floor / demand-led buses | 306 / 194 | 305 / 195 |
+| Routes with < 50 riders/day: routes, buses, at the floor | 48, 233, 15 | **49, 157, 48** |
+| Average wait ① weighted by population-based demand (previous definition) | 4.89 min | 5.82 min |
+| Average wait ② weighted by estimated riders | 5.05 min | **3.69 min** |
+| Average wait ③ weighted by newly served people, all day | 5.66 min | 6.21 min |
+| Riders per weekday (existing + induced, mid) / per bus | 16,332 / 32.7 | **18,433 / 36.9** |
+| Fullest bus at the peak (share of 63 places) | 0.301 | 0.301 |
+| Lowest charge left (incl. depot runs) / chargers | 30.9 km / 122 | 26.6 km / 118 |
 
-The decay is fitted across stations, so central stations (residents close by, many non-resident users) may still
-make it look steeper than it is; the range shows this. The wait comparison uses estimated riders as weights, which
-favours the rider-based allocation by construction.
+Waits ① and ③ weight by people and so favour the population-based sharing; ② weights by riders and favours the
+rider-based sharing (the square-root rule minimises the wait weighted by the demand it is given), so we show all
+three. The decay is fitted across stations, so central stations (residents close by, many non-resident users) may
+still make it look steeper than it is; the range shows this.
 <!-- /p4-induced:tech -->
 
 ## 10. Assumptions and limitations
@@ -349,8 +385,10 @@ favours the rider-based allocation by construction.
   satellite check shows is not always true.
 - People living along a road that buses use today (GPS) but with no GTFS stop count as "unserved" — some may in fact
   be served by buses missing from GTFS.
-- Feeder share α = 15% is an assumption; it scales every route alike, so it does not change which routes are chosen or
-  how buses are shared, only absolute rider numbers. Demand is taken as fixed (no induced demand), as agreed at the AMA.
+- Buses are shared by estimated riders (sections 6, 9.3, 9.6). Those estimates rest on survey mode shares (bus share
+  of metro access), a distance decay fitted across stations, and UK values for walk and wait weights; their ranges are
+  given in section 9.6. The new trips are a long-run figure (no ramp-up). The previous population-based demand
+  (α = 15%) is kept as a comparison variant.
 - Electric bus figures (100 km usable range, 1 kWh/km, 120 kW chargers, 4 chargers per station end) and depot
   distances (straight line × 1.3, depot capacity not checked) are assumptions; the brief asks us to assume, and the
   mentors called them fair (5 Dec). Actual DTC e-bus charging is at depots (e.g. Rohini Sec-37, Mundela Kalan,

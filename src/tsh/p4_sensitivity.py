@@ -184,7 +184,8 @@ def compare_routes(base: dict, other: dict) -> dict:
 COLUMNS = ["variant", "param", "value", "stations_with_routes", "routes", "loops", "buses_peak",
            "people_newly_served", "newly_served_vs_baseline_%", "people_newly_served_inside_delhi",
            "delhi_people_without_bus", "people_without_bus_inside_delhi", "mean_wait_min",
-           "wait_vs_baseline_%", "all_range_ok", "min_km_left", "chargers_total", "worst_headway_min",
+           "wait_vs_baseline_%", "mean_wait_riders_min", "mean_wait_newly_served_min", "riders_daily_total_mid",
+           "max_peak_load_factor", "all_range_ok", "min_km_left", "chargers_total", "worst_headway_min",
            "all_constraints_met", "routes_kept_from_baseline_%", "same_routes_as_baseline", "same_buses_per_route"]
 
 
@@ -202,7 +203,7 @@ def table(runs: list[dict]) -> pd.DataFrame:
         row["newly_served_vs_baseline_%"] = round(r["people_newly_served"] / base["people_newly_served"] * 100 - 100, 1)
         row["wait_vs_baseline_%"] = round(r["mean_wait_min"] / base["mean_wait_min"] * 100 - 100, 1)
         rows.append(row | compare_routes(base["routes_detail"], r["routes_detail"]))
-    return pd.DataFrame(rows)[COLUMNS]
+    return pd.DataFrame(rows).reindex(columns=COLUMNS)
 
 
 def run(name: str) -> dict:

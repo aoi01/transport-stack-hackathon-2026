@@ -1,39 +1,39 @@
 {
  "induced_daily_riders": {
-  "low": 2211,
-  "mid": 7898,
-  "high": 18517
+  "low": 3107,
+  "mid": 9910,
+  "high": 21205
  },
- "existing_daily_riders": 8642,
+ "existing_daily_riders": 8510,
  "total_daily_riders": {
-  "low": 10853,
-  "mid": 16540,
-  "high": 27159
+  "low": 11617,
+  "mid": 18420,
+  "high": 29715
  },
  "riders_per_bus": {
-  "low": 21.7,
-  "mid": 33.1,
-  "high": 54.3
+  "low": 23.2,
+  "mid": 36.8,
+  "high": 59.4
  },
  "riders_per_bus_km": {
-  "low": 0.14,
-  "mid": 0.214,
-  "high": 0.351
+  "low": 0.143,
+  "mid": 0.227,
+  "high": 0.367
  },
- "existing_riders_per_bus": 17.3,
- "people_gaining_access_mid": 177862,
+ "existing_riders_per_bus": 17.0,
+ "people_gaining_access_mid": 187606,
  "routes_with_no_induced": {
-  "low": 69,
-  "mid": 48,
-  "high": 30
+  "low": 67,
+  "mid": 47,
+  "high": 33
  },
- "top_10_routes_share_of_induced_mid_%": 76.6,
- "median_effective_distance_m_mid": 1506,
- "newly_served_people": 763791,
+ "top_10_routes_share_of_induced_mid_%": 74.3,
+ "median_effective_distance_m_mid": 1562,
+ "newly_served_people": 731121,
  "plan": {
-  "routes": 95,
-  "stations": 57,
-  "bus_km_per_day": 77419
+  "routes": 91,
+  "stations": 53,
+  "bus_km_per_day": 81028
  },
  "low_riders_threshold": 50,
  "decay": {
@@ -53,59 +53,124 @@
   "g_ratio_2km_over_500m_mid": 0.116
  },
  "fleet_split": {
-  "floor_buses": 303,
-  "demand_buses": 197,
+  "floor_buses": 305,
+  "demand_buses": 195,
   "buses": 500,
-  "routes_at_floor": 23,
-  "routes_under_50_riders_mid": 53,
-  "buses_on_those_routes": 258,
-  "floor_buses_on_those_routes": 158,
-  "those_routes_at_floor": 12,
+  "routes_at_floor": 49,
+  "routes_under_50_riders_mid": 49,
+  "buses_on_those_routes": 157,
+  "floor_buses_on_those_routes": 156,
+  "those_routes_at_floor": 48,
   "top_20_routes_by_total_mid": {
-   "share_of_riders_%": 78.9,
-   "share_of_demand_buses_%": 35.0
+   "share_of_riders_%": 80.4,
+   "share_of_demand_buses_%": 75.9
   }
  },
  "allocation_compare": {
   "population_alpha15": {
    "buses": 500,
-   "floor_buses": 304,
-   "demand_buses": 196,
-   "mean_wait_min": 4.75,
-   "max_peak_load_factor": 0.276,
+   "floor_buses": 306,
+   "demand_buses": 194,
+   "mean_wait_min": 4.79,
+   "max_peak_load_factor": 0.292,
    "routes_over_capacity": 0,
    "riders_per_bus_p10_p50_p90": [
-    0.3,
-    10.8,
-    91.1
+    0.5,
+    9.8,
+    98.5
    ],
    "max_headway_min": 19.8,
-   "routes_under_50_riders": 53,
-   "buses_on_those_routes": 255,
-   "floor_buses_on_those_routes": 158,
-   "those_routes_at_floor": 14,
-   "demand_buses_on_top_20_routes": 70
+   "routes_under_50_riders": 49,
+   "buses_on_those_routes": 244,
+   "floor_buses_on_those_routes": 157,
+   "those_routes_at_floor": 15,
+   "demand_buses_on_top_20_routes": 75
   },
   "estimated_riders": {
    "buses": 500,
-   "floor_buses": 304,
-   "demand_buses": 196,
-   "mean_wait_min": 3.41,
-   "max_peak_load_factor": 0.276,
+   "floor_buses": 306,
+   "demand_buses": 194,
+   "mean_wait_min": 3.34,
+   "max_peak_load_factor": 0.277,
    "routes_over_capacity": 0,
    "riders_per_bus_p10_p50_p90": [
-    0.6,
-    12.5,
-    40.7
+    0.7,
+    13.0,
+    46.9
    ],
    "max_headway_min": 20.0,
-   "routes_under_50_riders": 53,
-   "buses_on_those_routes": 161,
-   "floor_buses_on_those_routes": 158,
-   "those_routes_at_floor": 50,
-   "demand_buses_on_top_20_routes": 146
+   "routes_under_50_riders": 49,
+   "buses_on_those_routes": 158,
+   "floor_buses_on_those_routes": 157,
+   "those_routes_at_floor": 48,
+   "demand_buses_on_top_20_routes": 148
   },
   "note": "riders (existing + induced, mid) are the weights in both rows; total riders per bus is the same (same riders, 500 buses), only the spread across routes changes"
+ },
+ "plan_vs_population": {
+  "ours": {
+   "buses_peak": 500,
+   "mean_wait_min": 5.82,
+   "mean_wait_riders_min": 3.69,
+   "mean_wait_newly_served_min": 6.21,
+   "riders_daily_existing": 8517,
+   "riders_daily_induced_mid": 9916,
+   "riders_daily_total_mid": 18433,
+   "riders_per_bus_mid": 36.9,
+   "max_peak_load_factor": 0.301,
+   "floor_buses": 305,
+   "demand_buses": 195,
+   "routes_under_50_riders": 49,
+   "buses_on_low_rider_routes": 157,
+   "low_rider_routes_at_floor": 48,
+   "people_newly_served": 731121,
+   "all_range_ok": true,
+   "min_km_left_incl_depot": 26.6,
+   "chargers_total": 118
+  },
+  "fleet_by_population": {
+   "buses_peak": 500,
+   "mean_wait_min": 4.89,
+   "mean_wait_riders_min": 5.05,
+   "mean_wait_newly_served_min": 5.66,
+   "riders_daily_existing": 8517,
+   "riders_daily_induced_mid": 7815,
+   "riders_daily_total_mid": 16332,
+   "riders_per_bus_mid": 32.7,
+   "max_peak_load_factor": 0.301,
+   "floor_buses": 306,
+   "demand_buses": 194,
+   "routes_under_50_riders": 48,
+   "buses_on_low_rider_routes": 233,
+   "low_rider_routes_at_floor": 15,
+   "people_newly_served": 731121,
+   "all_range_ok": true,
+   "min_km_left_incl_depot": 30.9,
+   "chargers_total": 122
+  },
+  "fleet_iterations": [
+   {
+    "iteration": 1,
+    "riders_total_before": 16332,
+    "riders_induced_before": 7815,
+    "routes_changed": 70,
+    "abs_bus_change": 192
+   },
+   {
+    "iteration": 2,
+    "riders_total_before": 18379,
+    "riders_induced_before": 9862,
+    "routes_changed": 9,
+    "abs_bus_change": 10
+   },
+   {
+    "iteration": 3,
+    "riders_total_before": 18433,
+    "riders_induced_before": 9916,
+    "routes_changed": 0,
+    "abs_bus_change": 0
+   }
+  ]
  },
  "scenarios": [
   {

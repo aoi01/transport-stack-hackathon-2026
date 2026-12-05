@@ -213,17 +213,33 @@ def route_service(routes: pd.DataFrame) -> pd.DataFrame:
                          "speed_km_min": g.apply(lambda x: (x.speed * x.hours).sum() / x.hours.sum())})
 
 
-def route_cells(ctx: dict, r, station_xy: np.ndarray, cells: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def station_xy(ctx: dict, stop_id) -> np.ndarray:
+    return ctx["sxy"][int(np.flatnonzero(ctx["st"].stop_id.to_numpy() == stop_id)[0])]
+
+
+def route_cells(ctx: dict, stops_utm: np.ndarray, kind: str, length_km: float, station: np.ndarray,
+                cells: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """マスごとの、路線のいちばん近いバス停までの直線距離（m）と、そこから駅までの道のり（km）。"""
-    from . import p4_data as DATA
-    stops = np.array(r.stops)
-    sxy = DATA.to_utm(stops[:, 0], stops[:, 1])
-    along = along_route_km(sxy, station_xy)
-    if r.kind == "loop":          # 循環は一方向なので、行き・帰りを平均すると 1 周の半分
-        along = np.full(len(along), r.length_km / 2)
+    sxy = np.asarray(stops_utm, float)
+    along = along_route_km(sxy, station)
+    if kind == "loop":            # 循環は一方向なので、行き・帰りを平均すると 1 周の半分
+        along = np.full(len(along), length_km / 2)
     pxy = np.c_[ctx["pop"].x.to_numpy()[cells], ctx["pop"].y.to_numpy()[cells]]
     dist, j = cKDTree(sxy).query(pxy, k=1)
     return dist, along[j]
+
+
+def induced_cells(ctx: dict, s, cells: np.ndarray, wt: np.ndarray, geo: tuple, headway: float, speed: float,
+                  sc: Scenario, lam: float, gbar: float) -> tuple[np.ndarray, np.ndarray]:
+    """路線のマスごとの増える利用（運行時間の割合をかける前）と d_eff。geo = route_cells の返り値。"""
+    sxy = station_xy(ctx, s)
+    walk, along = geo
+    t = access_time(walk, headway, along / max(speed, 1e-9), sc)
+    d_eff = effective_distance(t, sc)
+    d_now = ctx["d_near"][cells]
+    d_rs = np.hypot(ctx["pop"].x.to_numpy()[cells] - sxy[0], ctx["pop"].y.to_numpy()[cells] - sxy[1])
+    ok = d_rs <= d_now + RD.DETOUR_M
+    return induced_uses(ctx["w"][cells], wt, d_now, d_eff, ok, float(ctx["u"][s]), gbar, lam), d_eff
 
 
 def induced_by_route(ctx: dict, sc: Scenario, lam: float, prep: dict) -> pd.DataFrame:
@@ -233,15 +249,8 @@ def induced_by_route(ctx: dict, sc: Scenario, lam: float, prep: dict) -> pd.Data
         s = prep["sid"][r.station]
         cells = prep["new_cells"][r.route]
         sv = prep["svc"].loc[r.route]
-        sxy = ctx["sxy"][int(np.flatnonzero(ctx["st"].stop_id.to_numpy() == s)[0])]
-        walk, along = prep["geo"][r.route]
-        t = access_time(walk, float(sv.headway_mean), along / float(sv.speed_km_min), sc)
-        d_eff = effective_distance(t, sc)
-        d_now = ctx["d_near"][cells]
-        d_rs = np.hypot(ctx["pop"].x.to_numpy()[cells] - sxy[0], ctx["pop"].y.to_numpy()[cells] - sxy[1])
-        ok = d_rs <= d_now + RD.DETOUR_M
-        x = induced_uses(ctx["w"][cells], prep["wt"][r.route], d_now, d_eff, ok, float(ctx["u"][s]),
-                         float(gbar.get(s, 0.0)), lam)
+        x, d_eff = induced_cells(ctx, s, cells, prep["wt"][r.route], prep["geo"][r.route], float(sv.headway_mean),
+                                 float(sv.speed_km_min), sc, lam, float(gbar.get(s, 0.0)))
         gain = x > 0
         rows.append({"route": r.route, f"induced_{sc.name}": float(x.sum()) * prep["svc_share"][s],
                      f"people_gaining_{sc.name}": float((ctx["w"][cells] * prep["wt"][r.route])[gain].sum()),
@@ -249,18 +258,27 @@ def induced_by_route(ctx: dict, sc: Scenario, lam: float, prep: dict) -> pd.Data
     return pd.DataFrame(rows).set_index("route")
 
 
-def prepare(ctx: dict) -> dict:
+def station_ids(ctx: dict) -> dict:
     st = ctx["st"]
-    sid = dict(zip(st[st.in_delhi].stop_name, st[st.in_delhi].stop_id, strict=True))
-    new_cells = {r: c[ctx["unserved"][c]] for r, c in ctx["cells"].items()}
+    return dict(zip(st[st.in_delhi].stop_name, st[st.in_delhi].stop_id, strict=True))
+
+
+def service_shares(sid: dict) -> dict:
+    """駅ごとの、運行時間（6〜22 時）の入場 + 出場の割合。"""
     ent, ext = RD.station_hourly(list(sid.values()))
-    svc_share = {s: float(RD.hourly_split(ent[s], ext[s]).to_numpy().sum()) for s in sid.values()}
+    return {s: float(RD.hourly_split(ent[s], ext[s]).to_numpy().sum()) for s in sid.values()}
+
+
+def prepare(ctx: dict) -> dict:
+    from . import p4_data as DATA
+    sid = station_ids(ctx)
+    new_cells = {r: c[ctx["unserved"][c]] for r, c in ctx["cells"].items()}
     geo = {}
     for r in ctx["routes"].itertuples():
-        s = sid[r.station]
-        sxy = ctx["sxy"][int(np.flatnonzero(st.stop_id.to_numpy() == s)[0])]
-        geo[r.route] = route_cells(ctx, r, sxy, new_cells[r.route])
-    return {"sid": sid, "new_cells": new_cells, "wt": RD.cover_weights(new_cells), "svc_share": svc_share,
+        stops = np.array(r.stops)
+        geo[r.route] = route_cells(ctx, DATA.to_utm(stops[:, 0], stops[:, 1]), r.kind, r.length_km,
+                                   station_xy(ctx, sid[r.station]), new_cells[r.route])
+    return {"sid": sid, "new_cells": new_cells, "wt": RD.cover_weights(new_cells), "svc_share": service_shares(sid),
             "svc": route_service(ctx["routes"]), "geo": geo}
 
 
@@ -290,6 +308,35 @@ def compare_allocation(df: pd.DataFrame, svc: pd.DataFrame) -> dict:
     return out
 
 
+PLAN_KEYS = ("buses_peak", "mean_wait_min", "mean_wait_riders_min", "mean_wait_newly_served_min",
+             "riders_daily_existing", "riders_daily_induced_mid", "riders_daily_total_mid", "riders_per_bus_mid",
+             "max_peak_load_factor", "floor_buses", "demand_buses", f"routes_under_{LOW_RIDERS}_riders",
+             "buses_on_low_rider_routes", "low_rider_routes_at_floor", "people_newly_served", "all_range_ok",
+             "min_km_left_incl_depot", "chargers_total")
+
+
+def newly_served(df: pd.DataFrame) -> int:
+    """路線網で新しくカバーする人（feeder_summary.json。無ければ路線ごとの和）。"""
+    path = RESULTS / "feeder_summary.json"
+    if path.exists():
+        return int(json.loads(path.read_text(encoding="utf-8"))["people_newly_served"])
+    return round(float(df.new_people.sum()))
+
+
+def plan_vs_population() -> dict:
+    """計画（台数を推定利用者で配る、tsh.p4_compare の ours）と、前の配り方（人口ベース、fleet_by_population）の
+    指標（tsh.p4_plan.metrics）。results/p4/compare.json が無い・古い（指標が無い）ときは空。"""
+    path = RESULTS / "compare.json"
+    if not path.exists():
+        return {}
+    rows = {r["strategy"]: r for r in json.loads(path.read_text(encoding="utf-8"))}
+    if "fleet_by_population" not in rows or "mean_wait_riders_min" not in rows.get("ours", {}):
+        return {}
+    out = {k: {key: rows[k].get(key) for key in PLAN_KEYS} for k in ("ours", "fleet_by_population")}
+    out["fleet_iterations"] = rows["ours"].get("fleet_iterations", [])
+    return out
+
+
 def summarize(df: pd.DataFrame, fit: dict, boot: np.ndarray, lam: dict, alloc: dict) -> dict:
     bus_km = float(df.bus_km_per_day.sum())
     buses = float(df.buses_peak.sum())
@@ -310,7 +357,7 @@ def summarize(df: pd.DataFrame, fit: dict, boot: np.ndarray, lam: dict, alloc: d
         "top_10_routes_share_of_induced_mid_%": round(float(df.induced_mid.nlargest(10).sum()
                                                             / max(df.induced_mid.sum(), 1e-9)) * 100, 1),
         "median_effective_distance_m_mid": round(float(df.median_eff_dist_m_mid.median())),
-        "newly_served_people": round(float(df.new_people.sum())),
+        "newly_served_people": newly_served(df),
         "plan": {"routes": int(len(df)), "stations": int(df.station.nunique()), "bus_km_per_day": round(bus_km)},
         "low_riders_threshold": LOW_RIDERS,
         "decay": {"stations_used": fit["n"], "lambda_m_fit": round(fit["lam"]),
@@ -330,6 +377,7 @@ def summarize(df: pd.DataFrame, fit: dict, boot: np.ndarray, lam: dict, alloc: d
                             "share_of_demand_buses_%": round(float(top.demand_buses.head(20).sum())
                                                              / max(fs["demand_buses"], 1) * 100, 1)}},
         "allocation_compare": alloc,
+        "plan_vs_population": plan_vs_population(),
         "scenarios": [s.__dict__ for s in SCENARIOS],
         "assumptions": {"walk_m_per_min": WALK_M_PER_MIN, "walk_detour": WALK_DETOUR, "band_m": BAND_M,
                         "cbd_station": CBD_STATION, "n_bootstrap": N_BOOT, "rate_cap_x_city_mean": RD.RATE_CAP},
@@ -344,7 +392,7 @@ def summarize(df: pd.DataFrame, fit: dict, boot: np.ndarray, lam: dict, alloc: d
 def main(argv: list[str] | None = None) -> None:
     """python -m tsh.p4_induced [--ridership] [--no-docs]
     --ridership: 先に tsh.p4_ridership を走らせて results/p4/ridership を今の計画で作り直す。
-    --no-docs:   文書（docs/p4_induced_demand.md、技術ノート 9.5 節、README の 3 行）を書きかえない。"""
+    --no-docs:   文書（docs/p4_induced_demand.md、技術ノート 9.6 節、README の 3 行）を書きかえない。"""
     args = sys.argv[1:] if argv is None else argv
     sys.stdout.reconfigure(encoding="utf-8")
     if "--ridership" in args:

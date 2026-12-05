@@ -1,7 +1,8 @@
 """問題4: 今回の方法を、単純な方法と比べる（python -m tsh.p4_compare → results/p4/compare.{json,csv}）。
 
 どれも同じ 500 台・同じ制約（7 km、片側 6 m の道、既存の 1 系統をなぞらない、20 分間隔、航続距離）。
-比べるもの: 新しくバスが使えるようになる人（今は 400 m 以内にバス停の無い人）と、需要で重みをつけた平均の待ち時間。
+比べるもの: 新しくバスが使えるようになる人（今は 400 m 以内にバス停の無い人）と、平均の待ち時間（人口ベースの需要・
+推定利用者・新しくカバーする人のそれぞれで重みをつけた 3 通り）。
 
   ours                 駅は不足の度合い（候補すべて）、行き先は新しくカバーする人、台数は平方根の法則、循環あり
   gap_62 / demand_62   駅を不足の度合いの順 / 需要だけの順に 62 駅にそろえる（駅の選び方の効果）
@@ -10,6 +11,7 @@
   no_loops             循環の路線を使わない
   ignore_operations    前の版（一方通行を無視・駅の充電器に上限なし・車庫との回送なし）
   copy_per_direction   前のコピーの判定（既存の路線の上り・下りを別に数えて 70%）
+  fleet_by_population  前の台数の配り方（需要を人口ベース α = 15% に。本番は推定利用者）
 """
 from __future__ import annotations
 
@@ -32,6 +34,8 @@ VARIANTS = [
     P.Strategy(name="ignore_operations", oneway=False, charger_cap=None, depot=False),
     # 前のコピーの判定: 上り・下りを別の路線として数える（docs/p4_overlap.md）
     P.Strategy(name="copy_per_direction", copy_merge_directions=False),
+    # 前の台数の配り方: 需要を人口ベース（α = 15%）にする（本番は推定利用者。docs/p4_induced_demand.md）
+    P.Strategy(name="fleet_by_population", fleet_demand="population"),
 ]
 
 
@@ -48,11 +52,12 @@ def main() -> None:
     df["newly_served_vs_ours_%"] = (df.people_newly_served / base.people_newly_served * 100 - 100).round(1)
     df["wait_vs_ours_%"] = (df.mean_wait_min / base.mean_wait_min * 100 - 100).round(1)
     P.RESULTS.mkdir(parents=True, exist_ok=True)
-    df.to_csv(P.RESULTS / "compare.csv", index=False)
+    df.drop(columns=["fleet_iterations"], errors="ignore").to_csv(P.RESULTS / "compare.csv", index=False)
     (P.RESULTS / "compare.json").write_text(df.to_json(orient="records", force_ascii=False, indent=1),
                                             encoding="utf-8")
     print(df[["strategy", "stations_with_routes", "routes", "people_newly_served", "newly_served_vs_ours_%",
-              "mean_wait_min", "wait_vs_ours_%", "all_range_ok", "route_km_driven_against_oneway_%",
+              "mean_wait_min", "wait_vs_ours_%", "mean_wait_riders_min", "mean_wait_newly_served_min",
+              "riders_daily_total_mid", "all_range_ok", "route_km_driven_against_oneway_%",
               "chargers_total", "chargers_max_per_station", "min_km_left_incl_depot"]].to_string(index=False))
 
 
