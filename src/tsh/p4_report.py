@@ -140,6 +140,11 @@ def write(ctx, net: dict) -> dict:
         "headway_median_min": {b: float(tt[tt.band == b].headway_min.median()) for b in P.BANDS},
         "charging_events": int(len(ev)), "buses_within_range_incl_depot": int(day.within_range.sum()),
         "buses_total": int(len(day)),
+        # 路線の候補（候補を増やす方法ごとの本数）と、路線網の段（2 段の整数計画）の解き方
+        "route_candidates": int(net.get("n_candidates", 0)),
+        "route_candidates_by_kind": net.get("n_candidates_by_kind", {}),
+        "route_selection": {k: (round(v, 4) if isinstance(v, float) else v)
+                            for k, v in net.get("select_info", {}).items()},
         "depot_km_per_bus_day": {"median": round(float(st.depot_km_per_bus_day.median()), 1),
                                  "max": round(float(st.depot_km_per_bus_day.max()), 1)} if len(st) else {},
         "assumptions": {"fleet_demand": net["strategy"].fleet_demand, "feeder_share": P.FEEDER_SHARE,
@@ -149,6 +154,10 @@ def write(ctx, net: dict) -> dict:
                         "copy_rule_merges_up_and_down": net["strategy"].copy_merge_directions,
                         "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY],
                         "respect_oneway": net["strategy"].oneway,
+                        "coverage_slack": net["strategy"].coverage_slack,
+                        "candidates": {k: getattr(net["strategy"], k) for k in (
+                            "n_targets", "target_spacing_m", "via", "via_max_detour", "via_max_pairs",
+                            "pop_alphas", "loop_targets", "loop_pairs")},
                         "trip_time_from_route_roads_gps": net["strategy"].route_speed,
                         "trip_time_by_direction": net["strategy"].speed_direction,
                         "trip_time_slow_day": net["strategy"].speed_p85,

@@ -1,0 +1,688 @@
+{
+ "variant": "b_via",
+ "candidates": 2822,
+ "candidates_by_kind": {
+  "base": 1817,
+  "b_via": 1005
+ },
+ "ilp_solve_s": 0.4,
+ "ilp_build_s": 0.06,
+ "ilp_optimal": true,
+ "ilp_mip_gap": 0.0,
+ "ilp_proven_1e-4": true,
+ "ilp_time_limit_s": 120.0,
+ "ilp_upper_bound": 746333.9655109346,
+ "build_total_s": 27.7,
+ "people_newly_served": 746334,
+ "diff_vs_production": 15213,
+ "routes": 91,
+ "loops": 3,
+ "stations_with_routes": 53,
+ "routes_per_station": 1.72,
+ "mean_wait_min": 5.71,
+ "mean_wait_riders_min": 3.69,
+ "mean_wait_newly_served_min": 6.25,
+ "departures_per_weekday": 7727,
+ "buses_peak": 500,
+ "chargers_total": 114,
+ "chargers_max_per_station": 4,
+ "min_km_left_incl_depot": 26.6,
+ "riders_daily_total_mid": 19943,
+ "riders_daily_existing": 10209,
+ "riders_daily_induced_mid": 9734,
+ "all_constraints_met": true,
+ "constraint_checks": {
+  "length_le_7km": true,
+  "only_roads_wider_than_6m_per_side": true,
+  "not_a_copy_of_one_line_both_directions_le_70%": true,
+  "headway_le_20min_all_day": true,
+  "traffic_aware_trip_times": true,
+  "every_bus_within_range": true,
+  "respects_oneway": true,
+  "station_chargers_within_cap": true,
+  "within_range_including_depot_runs": true
+ },
+ "new_route_kinds": {
+  "base": 68,
+  "b_via": 23
+ },
+ "routes_detail": [
+  {
+   "route": "Akshardham #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.89,
+   "new_people": 2315
+  },
+  {
+   "route": "Mayur Vihar-I #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.1,
+   "new_people": 8478
+  },
+  {
+   "route": "Mayur Vihar-I #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.59,
+   "new_people": 5795
+  },
+  {
+   "route": "Samaypur Badli #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.96,
+   "new_people": 18288
+  },
+  {
+   "route": "Samaypur Badli #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.27,
+   "new_people": 3308
+  },
+  {
+   "route": "Dashrath Puri #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.08,
+   "new_people": 2991
+  },
+  {
+   "route": "Dwarka #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.45,
+   "new_people": 23871
+  },
+  {
+   "route": "Dwarka #2",
+   "origin": "base",
+   "kind": "loop",
+   "length_km": 5.07,
+   "new_people": 3339
+  },
+  {
+   "route": "Rithala #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.36,
+   "new_people": 13361
+  },
+  {
+   "route": "Rithala #2",
+   "origin": "base",
+   "kind": "loop",
+   "length_km": 6.43,
+   "new_people": 2851
+  },
+  {
+   "route": "Rithala #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.13,
+   "new_people": 1546
+  },
+  {
+   "route": "Chhattarpur #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.67,
+   "new_people": 8489
+  },
+  {
+   "route": "Chhattarpur #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 4.95,
+   "new_people": 3664
+  },
+  {
+   "route": "Kalindi Kunj #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.9,
+   "new_people": 17069
+  },
+  {
+   "route": "Kalindi Kunj #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.54,
+   "new_people": 6901
+  },
+  {
+   "route": "Karol Bagh #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 4.44,
+   "new_people": 4967
+  },
+  {
+   "route": "Subash Nagar #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.73,
+   "new_people": 6241
+  },
+  {
+   "route": "Uttam Nagar West #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.98,
+   "new_people": 6606
+  },
+  {
+   "route": "New Delhi #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.03,
+   "new_people": 41542
+  },
+  {
+   "route": "Nawada #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.34,
+   "new_people": 9001
+  },
+  {
+   "route": "Saket #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.03,
+   "new_people": 7154
+  },
+  {
+   "route": "Saket #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 1.87,
+   "new_people": 4506
+  },
+  {
+   "route": "Malviya Nagar #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.55,
+   "new_people": 3164
+  },
+  {
+   "route": "Dwarka Mor #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.56,
+   "new_people": 25979
+  },
+  {
+   "route": "Rohini West #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 4.94,
+   "new_people": 11260
+  },
+  {
+   "route": "Rohini West #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.66,
+   "new_people": 4160
+  },
+  {
+   "route": "Rohini West #3",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.57,
+   "new_people": 3120
+  },
+  {
+   "route": "Dwarka Sector - 21 #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.58,
+   "new_people": 15388
+  },
+  {
+   "route": "Dwarka Sector - 21 #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.82,
+   "new_people": 7114
+  },
+  {
+   "route": "Dwarka Sector - 21 #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.77,
+   "new_people": 3265
+  },
+  {
+   "route": "Rajouri Garden #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 4.47,
+   "new_people": 4951
+  },
+  {
+   "route": "Rohini Sector 18-19 #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.24,
+   "new_people": 9446
+  },
+  {
+   "route": "Rohini Sector 18-19 #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 3.62,
+   "new_people": 7278
+  },
+  {
+   "route": "Lal Quila #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.49,
+   "new_people": 2092
+  },
+  {
+   "route": "Govind Puri #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.73,
+   "new_people": 7801
+  },
+  {
+   "route": "Govind Puri #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.32,
+   "new_people": 6610
+  },
+  {
+   "route": "Govind Puri #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.61,
+   "new_people": 5030
+  },
+  {
+   "route": "Guru Tegh Bahadur Nagar #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.72,
+   "new_people": 22470
+  },
+  {
+   "route": "Guru Tegh Bahadur Nagar #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.94,
+   "new_people": 3259
+  },
+  {
+   "route": "Anand Vihar #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.96,
+   "new_people": 9566
+  },
+  {
+   "route": "Janak Puri West #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.97,
+   "new_people": 13282
+  },
+  {
+   "route": "Janak Puri West #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.85,
+   "new_people": 9479
+  },
+  {
+   "route": "Seelam Pur #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.99,
+   "new_people": 8448
+  },
+  {
+   "route": "Seelam Pur #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.63,
+   "new_people": 4716
+  },
+  {
+   "route": "Tughlakabad Station #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.95,
+   "new_people": 12561
+  },
+  {
+   "route": "Tughlakabad Station #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.17,
+   "new_people": 4687
+  },
+  {
+   "route": "Vishwavidyalaya #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 4.59,
+   "new_people": 2288
+  },
+  {
+   "route": "Rohini East #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.7,
+   "new_people": 10048
+  },
+  {
+   "route": "Rohini East #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.91,
+   "new_people": 5082
+  },
+  {
+   "route": "Rohini East #3",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 4.4,
+   "new_people": 2296
+  },
+  {
+   "route": "Maujpur - Babarpur #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.11,
+   "new_people": 20730
+  },
+  {
+   "route": "Maujpur - Babarpur #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 4.96,
+   "new_people": 4107
+  },
+  {
+   "route": "Durgabai Deshmukh South Campus #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.96,
+   "new_people": 6267
+  },
+  {
+   "route": "Inderlok #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.8,
+   "new_people": 7889
+  },
+  {
+   "route": "Inderlok #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.43,
+   "new_people": 3564
+  },
+  {
+   "route": "Bhikaji Cama Place #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.59,
+   "new_people": 2327
+  },
+  {
+   "route": "Shadipur #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.32,
+   "new_people": 17007
+  },
+  {
+   "route": "Moti Nagar #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.78,
+   "new_people": 2763
+  },
+  {
+   "route": "Janak Puri East #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.51,
+   "new_people": 3890
+  },
+  {
+   "route": "Tis Hazari #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 4.92,
+   "new_people": 4110
+  },
+  {
+   "route": "Nangloi #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.74,
+   "new_people": 7181
+  },
+  {
+   "route": "Nangloi #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.99,
+   "new_people": 6562
+  },
+  {
+   "route": "Nangloi #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.33,
+   "new_people": 1473
+  },
+  {
+   "route": "Patel Chowk #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.56,
+   "new_people": 6309
+  },
+  {
+   "route": "Patel Chowk #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.4,
+   "new_people": 1566
+  },
+  {
+   "route": "Supreme Court #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.63,
+   "new_people": 6932
+  },
+  {
+   "route": "Jama Masjid #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 1.65,
+   "new_people": 15653
+  },
+  {
+   "route": "Patel Nagar #1",
+   "origin": "base",
+   "kind": "loop",
+   "length_km": 6.21,
+   "new_people": 5126
+  },
+  {
+   "route": "Netaji Subash Place #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.47,
+   "new_people": 13744
+  },
+  {
+   "route": "Udyog Bhawan #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 4.72,
+   "new_people": 8628
+  },
+  {
+   "route": "Udyog Bhawan #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 5.28,
+   "new_people": 3915
+  },
+  {
+   "route": "Jawahar Lal Nehru Stadium #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 4.25,
+   "new_people": 20741
+  },
+  {
+   "route": "Jawahar Lal Nehru Stadium #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 7.0,
+   "new_people": 14359
+  },
+  {
+   "route": "Jawahar Lal Nehru Stadium #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.58,
+   "new_people": 2412
+  },
+  {
+   "route": "Azadpur #1",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.55,
+   "new_people": 10823
+  },
+  {
+   "route": "Azadpur #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 4.54,
+   "new_people": 7005
+  },
+  {
+   "route": "Mayapuri #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.71,
+   "new_people": 7287
+  },
+  {
+   "route": "Mayapuri #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.6,
+   "new_people": 5522
+  },
+  {
+   "route": "Jahangirpuri #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.81,
+   "new_people": 11770
+  },
+  {
+   "route": "Jahangirpuri #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.4,
+   "new_people": 10745
+  },
+  {
+   "route": "Preet Vihar #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.76,
+   "new_people": 5566
+  },
+  {
+   "route": "Adarsh Nagar #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.91,
+   "new_people": 4103
+  },
+  {
+   "route": "Adarsh Nagar #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.08,
+   "new_people": 4033
+  },
+  {
+   "route": "Adarsh Nagar #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 4.74,
+   "new_people": 3707
+  },
+  {
+   "route": "Delhi Gate #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.98,
+   "new_people": 7345
+  },
+  {
+   "route": "Peera Garhi #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.72,
+   "new_people": 23058
+  },
+  {
+   "route": "Peera Garhi #2",
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.67,
+   "new_people": 6893
+  },
+  {
+   "route": "Peera Garhi #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.72,
+   "new_people": 2525
+  },
+  {
+   "route": "Dhansa Bus Stand #1",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.92,
+   "new_people": 12978
+  },
+  {
+   "route": "Dhansa Bus Stand #2",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 6.49,
+   "new_people": 5305
+  },
+  {
+   "route": "Dhansa Bus Stand #3",
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.28,
+   "new_people": 3293
+  }
+ ]
+}

@@ -5,9 +5,12 @@
 
 1. 駅: デリー市内・需要 2 万以上の駅を、不足の度合い gap（または需要だけ）の順に候補にする
 2. 路線: 駅ごとに往復（片道 ≤ 7 km）と循環（1 周 ≤ 7 km）の候補を作り、新しくカバーする人の多い順に 3 本まで
-   （または人口を見ない放射状の 3 本）。既存の 1 系統（上り・下りをまとめる）と 70% を超えて同じ道を通る候補は外す
-3. 路線網: 新しくカバーする人 ÷ 最低限の台数 の大きい順に、最低限の運行が 500 台の 60% に収まるまで入れる
-   （路線を作れない駅は自然に外れる）
+   （または人口を見ない放射状の 3 本）。既存の 1 系統（上り・下りをまとめる）と 70% を超えて同じ道を通る候補は外す。
+   候補は行き先 80 か所への最短の往復に、経由地を 1 つ入れた往復・未カバーの人の多い道を通る往復・循環を足す
+   （tsh.p4_candidates、docs/p4_candidates.md の「a80 + b + c + d」）
+3. 路線網: 本番は 2 段の整数計画（全候補から 1 駅 3 本まで、最低限の運行が 500 台の 60% に収まる）:
+   新しくカバーする人の最大 C* を求め、カバー ≥ 99.75% C* で推定利用者を最大にする（tsh.p4_tradeoff.two_stage）。
+   select="greedy" は 新しくカバーする人 ÷ 最低限の台数 の大きい順（前の版。路線を作れない駅は自然に外れる）
 4. 台数: 夕方 18 時（いちばん遅い）で平方根の法則（または均等）。時間帯ごとの台数も同じ λ の平方根の法則
 5. 時刻表と電池: tsh.p4_schedule で 1 台ずつ計算。駅の端の折り返しで充電、休むバスも充電
 6. 運用の現実味（docs/p4_operations.md）:
@@ -27,6 +30,7 @@ d_r(h) = FEEDER_SHARE × 駅の入場 + 出場(h) × 路線が新しくカバー
 """
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -36,6 +40,7 @@ import pandas as pd
 from scipy.spatial import cKDTree
 
 from . import common as C
+from . import p4_candidates as CAND
 from . import p4_data as DATA
 from . import p4_fleet as F
 from . import p4_optimality as OPT
@@ -53,6 +58,8 @@ BANDS = {"early 6-8": (6, 8), "am peak 8-11": (8, 11), "midday 11-16": (11, 16),
 CATCHMENT_M = 3500
 N_TARGETS = 40
 LOOP_TARGETS = 12
+LOOP_PAIRS = 60
+ILP_TIME_LIMIT_S = 120.0
 TARGET_SPACING_M = 700
 MAX_COPY = 0.7      # どの 1 本の既存系統（上り・下りをまとめる）とも、道のりの 70% を超えて同じ道を通らない
 BASE_SHARE = 0.6    # 最低限の運行（20 分間隔）に使う台数の上限（残りは利用者の多い路線の本数を増やすのに）
@@ -105,6 +112,26 @@ class Strategy:
     route_speed: bool = True
     speed_direction: bool = True
     speed_p85: str = "buffer"
+    # 候補を増やす方法（tsh.p4_candidates、docs/p4_candidates.md）。本番は「a80 + b + c + d」:
+    # a. 行き先 40 → 80（間隔 700 → 500 m）、b. 経由地を 1 つ入れた往復（行き先までの最短の 1.6 倍以下、1 駅 60 組）、
+    # c. 未カバーの人を重みにした最短経路（α = 0.5, 0.8）、d. 循環の行き先 12 → 24・組 60 → 180。
+    # 前の候補（どれもオフ）は CANDIDATES_OFF（tsh.p4_compare の no_extra_candidates）
+    n_targets: int = 80                         # a. 行き先の数（前は N_TARGETS = 40）
+    target_spacing_m: float = 500.0             # a. 行き先どうしの最小の間隔（前は TARGET_SPACING_M = 700）
+    via: bool = True                            # b. 経由地を 1 つ入れた往復
+    via_max_pairs: int = 60                     # b. 1 駅で作る経由地 × 行き先の組の上限
+    via_max_detour: float = CAND.VIA_MAX_DETOUR  # b. 経由地を通る行き ÷ 行き先までの最短 の上限（1.6）
+    pop_alphas: tuple[float, ...] = (0.5, 0.8)  # c. 未カバーの人を重みにした最短経路の α（空ならオフ）
+    loop_targets: int = 24                      # d. 循環に使う行き先の数（前は LOOP_TARGETS = 12）
+    loop_pairs: int = 180                       # d. 循環で試す行き先の組の数（前は LOOP_PAIRS = 60）
+    ilp_time_limit: float = ILP_TIME_LIMIT_S
+
+
+# 候補を増やす前（main fa1a34d まで）の候補の作り方。Strategy(**CANDIDATES_OFF) で前の候補に戻る
+CANDIDATES_OFF = {"n_targets": N_TARGETS, "target_spacing_m": float(TARGET_SPACING_M), "via": False,
+                  "pop_alphas": (), "loop_targets": LOOP_TARGETS, "loop_pairs": LOOP_PAIRS}
+# 路線ごとの所要時間の前（駅まわりの平均の速さ、遅い日の余裕なし）
+ROUTE_SPEED_OFF = {"route_speed": False, "speed_direction": False, "speed_p85": "off"}
 
 
 @dataclass
@@ -120,10 +147,11 @@ class Context:
     demand_h: pd.DataFrame
     g_undirected: nx.Graph | None = None      # 一方通行を無視した網（Strategy.oneway = False で使う）
     depots: np.ndarray | None = None          # バスの車庫の座標（UTM）
-    speed_model: object | None = None         # tsh.p4_route_speed.SpeedModel（使うときに作る）
+    speed_model: object | None = None        # tsh.p4_route_speed.SpeedModel（使うときに作る）
     link_days: pd.DataFrame | None = None     # 区間 × 日 × 時（tsh.p4_link_days。使うときに読む）
     local_ratio: dict | None = None           # 駅 → 駅まわりの 85% / 中央値（24）
     hours_cache: dict | None = None           # (路線の節点, 方法) → route_hours の結果（同じ候補を 2 回数えるので）
+    edge_u: dict | None = None                # 道ごとの未カバーの人（0〜1。Strategy.pop_alphas で使う）
 
 
 @lru_cache(maxsize=1)
@@ -185,8 +213,9 @@ def candidate_stations(ctx: Context, s: Strategy) -> pd.DataFrame:
     return t.head(s.n_stations) if s.n_stations else t
 
 
-def _coverage_targets(ctx: Context, cand: list, lp: pd.DataFrame) -> list:
-    """既存のバス停から遠く、人の多いところの近くの交差点（互いに 700 m 以上離す）。"""
+def _coverage_targets(ctx: Context, cand: list, lp: pd.DataFrame, n_targets: int = N_TARGETS,
+                      spacing_m: float = TARGET_SPACING_M) -> list:
+    """既存のバス停から遠く、人の多いところの近くの交差点（互いに spacing_m 以上離す。人の多い順）。"""
     cxy = np.array([ctx.xy[n] for n in cand])
     un = lp[~lp.served]
     if un.empty:
@@ -196,9 +225,9 @@ def _coverage_targets(ctx: Context, cand: list, lp: pd.DataFrame) -> list:
     score = np.array([w[ix].sum() for ix in ut.query_ball_point(cxy, r=R.WALK_M)])
     picked: list[int] = []
     for k in np.argsort(-score):
-        if score[k] <= 0 or len(picked) >= N_TARGETS:
+        if score[k] <= 0 or len(picked) >= n_targets:
             break
-        if all(np.hypot(*(cxy[k] - cxy[j])) >= TARGET_SPACING_M for j in picked):
+        if all(np.hypot(*(cxy[k] - cxy[j])) >= spacing_m for j in picked):
             picked.append(k)
     return [cand[k] for k in picked]
 
@@ -293,14 +322,23 @@ def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -
         out["reason"] = f"使ってよい道で {R.MIN_M} m 以上先に行けない"
         return out
     radial = s.target_rule == "radial"
-    targets = _radial_targets(ctx, dist, sx, sy) if radial else _coverage_targets(ctx, cand, lp)
-    infos = [x for p, b in R.candidate_round_trips(g, origin, targets=targets)
+    targets = _radial_targets(ctx, dist, sx, sy) if radial else \
+        _coverage_targets(ctx, cand, lp, s.n_targets, s.target_spacing_m)
+    trips = [(p, b, "base") for p, b in R.candidate_round_trips(g, origin, targets=targets)]
+    if not radial:
+        trips += _extra_trips(ctx, g, origin, targets, s, [(p, b) for p, b, _ in trips])
+    infos = [x | {"origin": o} for p, b, o in trips
              if (x := _route_info(ctx, p, "out-and-back", lp, back=b, g=g, max_any_bus=s.max_any_bus,
-                                             merge_directions=s.copy_merge_directions))]
+                                  merge_directions=s.copy_merge_directions))]
     if s.loops and not radial:
-        infos += [x for p in R.candidate_loops(g, origin, targets[:LOOP_TARGETS])
+        base_loops = R.candidate_loops(g, origin, targets[:LOOP_TARGETS])
+        loops = [(p, "base") for p in base_loops]
+        if (s.loop_targets, s.loop_pairs) != (LOOP_TARGETS, LOOP_PAIRS):
+            more = R.candidate_loops(g, origin, targets[:s.loop_targets], max_pairs=s.loop_pairs)
+            loops += [(p, "d_loop") for p in CAND.dedupe(base_loops, more, key=tuple)]
+        infos += [x | {"origin": o} for p, o in loops
                   if (x := _route_info(ctx, p, "loop", lp, g=g, max_any_bus=s.max_any_bus,
-                                            merge_directions=s.copy_merge_directions))]
+                                       merge_directions=s.copy_merge_directions))]
     if radial:
         chosen = list(range(min(R.MAX_ROUTES, len(infos))))
     elif s.select == "ilp":            # 駅ごとには絞らず、全候補を路線網の段（整数計画）に渡す
@@ -323,6 +361,22 @@ def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -
     if not out["routes"]:
         out["reason"] = "既存の 1 路線をなぞらず、新しく人をカバーできる候補が無い"
     return out
+
+
+def _extra_trips(ctx: Context, g: nx.Graph, origin, targets: list, s: Strategy, base: list) -> list:
+    """候補を増やす方法 b・c の往復 (行き, 帰り, 方法)。base（今の往復）と同じものは除く。"""
+    extra: list[tuple[list, list, str]] = []
+    if s.via:
+        extra += [(p, b, "b_via") for p, b in CAND.via_round_trips(
+            g, origin, targets, max_pairs=s.via_max_pairs, max_detour=s.via_max_detour)]
+    if s.pop_alphas:
+        if ctx.edge_u is None:
+            ctx.edge_u = CAND.edge_unserved(ctx.g, ctx.xy, ctx.pop)
+        for a in s.pop_alphas:
+            extra += [(p, b, f"c_pop{a:g}") for p, b in CAND.weighted_round_trips(g, origin, targets, ctx.edge_u, a)]
+    keep = CAND.dedupe(base, [(p, b) for p, b, _ in extra], key=CAND.trip_key)
+    tag = {CAND.trip_key((p, b)): o for p, b, o in reversed(extra)}   # 同じ道筋は先に作った方法の名前
+    return [(p, b, tag[CAND.trip_key((p, b))]) for p, b in keep]
 
 
 def cycle_minutes(kind: str, length_km: float, speed_kmh: float,
@@ -415,42 +469,60 @@ def route_rows(ctx: Context, p: dict, st, s: Strategy = Strategy()) -> list[dict
 
 
 def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select: str = "greedy",
-                    fixed: tuple[str, ...] = (), slack: float = 0.0) -> dict[str, float]:
+                    fixed: tuple[str, ...] = (), slack: float = 0.0,
+                    time_limit: float = ILP_TIME_LIMIT_S) -> tuple[dict[str, float], dict]:
     """路線網全体で、まだカバーされていない人だけを数えながら、新しくカバーする人 ÷ 最低限（20 分間隔）の台数 の
-    大きい路線から、最低限の運行が 500 台の BASE_SHARE に収まるまで入れる。返り値: 路線 → 新しくカバーする人。
+    大きい路線から、最低限の運行が 500 台の BASE_SHARE に収まるまで入れる。
+    返り値: (路線 → 新しくカバーする人, 整数計画の解き方の情報。貪欲法なら空)。
     （駅ごとに数えると、近い駅の路線が同じ人を二重に数え、重なりの多い路線を選んでしまう）"""
-    peak = rows[rows.hour == PEAK_HOUR].set_index("route").cycle_min
-    w = ctx.pop["pop"].where(~ctx.pop.served, 0.0).to_numpy()
-    cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"], i)
-             for i, p in enumerate(plans) for r in p["routes"]]
-    budget = int(FLEET * BASE_SHARE)
+    cands, w, budget = network_candidates(ctx, plans, rows)
     if select == "fixed":
-        return _select_fixed(cands, w, fixed)
+        return _select_fixed(cands, w, fixed), {}
     if select == "ilp" and slack > 0:
-        return _select_ilp_riders(plans, rows, cands, w, budget, slack)
+        info = {}
+        gain = _select_ilp_riders(plans, rows, cands, w, budget, slack, time_limit=time_limit, info=info)
+        return gain, info
     if select == "ilp":
-        return _select_ilp(cands, w, budget)
+        info: dict = {}
+        gain = _select_ilp(cands, w, budget, time_limit=time_limit, info=info)
+        return gain, info
     _, gain = F.select_routes_cover([c[:3] for c in cands], w, budget=budget)
-    return gain
+    return gain, {}
 
 
-def _select_ilp(cands: list, w: np.ndarray, budget: int) -> dict[str, float]:
+def _select_ilp(cands: list, w: np.ndarray, budget: int, time_limit: float = ILP_TIME_LIMIT_S,
+                info: dict | None = None) -> dict[str, float]:
     """予算つき最大被覆の整数計画（tsh.p4_optimality.solve_ilp、HiGHS）で、全候補から 1 駅 3 本以下で選ぶ。
     駅ごとに先に 3 本へ絞ると、人の多い長い路線（台数が多い）ばかり残り、最適の 83% にとどまっていた
     （docs/p4_optimality.md）。返り値の「新しくカバーする人」は、単独でカバーする人の多い順に、まだ数えていない
     人だけを足していく（路線ごとの内訳を出すため。合計は整数計画の目的関数と同じ）。"""
     inst = OPT.Instance(w, [np.asarray(c[2]) for c in cands], np.array([c[1] for c in cands]),
                         np.array([c[3] for c in cands]), budget)
-    res = OPT.solve_ilp(inst, time_limit=120.0, mip_rel_gap=1e-4)
+    res = OPT.solve_ilp(inst, time_limit=time_limit, mip_rel_gap=1e-4)
+    if info is not None:     # 解く時間・最適性の証明（tsh.p4_candidates で報告する）
+        info.update({k: res[k] for k in ("solve_s", "build_s", "optimal", "mip_gap", "upper_bound", "objective",
+                                         "n_routes", "n_cells_aggregated")}, time_limit_s=time_limit)
     return _gain_in_order(cands, w, res["chosen"])
 
 
 def _select_ilp_riders(plans: list[dict], rows: pd.DataFrame, cands: list, w: np.ndarray, budget: int,
-                       slack: float) -> dict[str, float]:
-    """2 段の整数計画（tsh.p4_tradeoff.two_stage）: カバーの最大の (1 − slack) 以上を保ち、推定利用者を最大にする。"""
+                       slack: float, time_limit: float = ILP_TIME_LIMIT_S,
+                       info: dict | None = None) -> dict[str, float]:
+    """2 段の整数計画（tsh.p4_tradeoff.two_stage）: カバーの最大の (1 − slack) 以上を保ち、推定利用者を最大にする。
+    時間の上限は各段 max(time_limit, tsh.p4_tradeoff.TIME_LIMIT_S)。"""
     from . import p4_tradeoff as T
+    t0 = time.perf_counter()
     inst = T.instance_from(w, cands, T.candidate_riders(plans, rows, cands), budget)
-    res = T.two_stage(inst, slack, time_limit=300.0, mip_rel_gap=1e-4)
+    t_riders = time.perf_counter() - t0
+    limit = max(time_limit, T.TIME_LIMIT_S)
+    res = T.two_stage(inst, slack, time_limit=limit, mip_rel_gap=1e-4)
+    if info is not None:     # 2 段目の解き方（1 段目の最適値 C* と、2 段目の最適性）
+        info.update({"mode": "two_stage", "slack": slack, "cover_max": res["cover_max"],
+                     "cover_first_optimal": res.get("first_optimal"), "cover_first_gap": res.get("first_mip_gap"),
+                     "cover": res["cover"], "riders_ilp": res["riders_ilp"], "riders_split": res["riders_split"],
+                     "optimal": res["optimal"], "mip_gap": res["mip_gap"], "solve_s": res["solve_s"],
+                     "first_solve_s": res.get("first_solve_s"), "candidate_riders_s": round(t_riders, 1),
+                     "n_routes": len(res["chosen"]), "time_limit_s": limit})
     return _gain_in_order(cands, w, res["chosen"])
 
 
@@ -559,13 +631,32 @@ def station_table(net: dict, cap: int | None) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build(ctx: Context, s: Strategy = Strategy()) -> dict:
+def candidate_pool(ctx: Context, s: Strategy) -> tuple[list, list[dict], pd.DataFrame]:
+    """路線の候補すべて: (駅の行, 駅ごとの計画（候補の路線つき）, 候補の時間ごとの行)。本番の build と
+    tsh.p4_tradeoff（曲線）が同じ候補を使うように、ここだけで作る。"""
     stations = list(candidate_stations(ctx, s).itertuples())
     plans = [plan_station(ctx, st, s) for st in stations]
     rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st, s)])
+    return stations, plans, rows
+
+
+def network_candidates(ctx: Context, plans: list[dict], rows: pd.DataFrame) -> tuple[list, np.ndarray, int]:
+    """路線網の段（整数計画）に渡す (候補 = (名前, 最低限の台数, gcov, 駅の番号), マスの重み, 予算)。"""
+    peak = rows[rows.hour == PEAK_HOUR].set_index("route").cycle_min
+    w = ctx.pop["pop"].where(~ctx.pop.served, 0.0).to_numpy(float)
+    cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"], i)
+             for i, p in enumerate(plans) for r in p["routes"]]
+    return cands, w, int(FLEET * BASE_SHARE)
+
+
+def build(ctx: Context, s: Strategy = Strategy()) -> dict:
+    stations, plans, rows = candidate_pool(ctx, s)
     use_ilp = s.select == "ilp" and s.target_rule != "radial"
+    n_cand = {"total": sum(len(p["routes"]) for p in plans)}
+    n_cand["by_origin"] = pd.Series([r.get("origin", "base") for p in plans for r in p["routes"]],
+                                    dtype=object).value_counts().to_dict()
     mode = "fixed" if s.fixed_routes else ("ilp" if use_ilp else "greedy")
-    gain = _select_network(ctx, plans, rows, mode, s.fixed_routes, s.coverage_slack)
+    gain, sel_info = _select_network(ctx, plans, rows, mode, s.fixed_routes, s.coverage_slack, s.ilp_time_limit)
     for p in plans:
         dropped = [r["name"] for r in p["routes"] if r["name"] not in gain]
         p["routes"] = sorted([r for r in p["routes"] if r["name"] in gain], key=lambda r: -gain[r["name"]])
@@ -589,7 +680,8 @@ def build(ctx: Context, s: Strategy = Strategy()) -> dict:
     uncapped = {st: station_chargers([(free or sched)[n] for n in g.route])
                 for st, g in peak.groupby("station")}
     net = {"strategy": s, "plans": plans, "rt": rt, "peak": peak, "sched": sched, "chargers_uncapped": uncapped,
-           "fleet_iterations": iters,
+           "fleet_iterations": iters, "n_candidates": n_cand["total"], "n_candidates_by_kind": n_cand["by_origin"],
+           "select_info": sel_info,
            # 選ぶ前の候補すべての 18 時の 1 周の時間（所要時間の求め方を比べるため。名前は選ぶ前の番号）
            "candidates_peak": rows[rows.hour == PEAK_HOUR][["route", "station", "kind", "cycle_km", "cycle_min",
                                                              "run_min", "gps_share"]].reset_index(drop=True)}

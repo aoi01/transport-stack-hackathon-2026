@@ -4,9 +4,12 @@
 比べるもの: 新しくバスが使えるようになる人（今は 400 m 以内にバス停の無い人）と、平均の待ち時間（人口ベースの需要・
 推定利用者・新しくカバーする人のそれぞれで重みをつけた 3 通り）。
 
-  ours                 駅は不足の度合い（候補すべて）、行き先は新しくカバーする人、路線はカバーの最大の 99.75% 以上で
+  ours                 駅は不足の度合い（候補すべて）、候補は a80 + b + c + d、路線はカバーの最大の 99.75% 以上で
                        推定利用者が最大の組（2 段の整数計画）、台数は平方根の法則、循環あり
   max_coverage_only    前の版の路線の選び方（新しくカバーする人の最大だけ）
+  no_extra_candidates  前の候補（行き先 40 か所への最短の往復と少しの循環だけ。本番は a80 + b + c + d）
+  no_route_speed       前の所要時間（駅まわりの平均の速さ。本番は路線が通る道の GPS の速さ・向き・遅い日の余裕）
+  previous_main        main fa1a34d の計画（上の 3 つの改善をすべて外す）
   gap_62 / demand_62   駅を不足の度合いの順 / 需要だけの順に 62 駅にそろえる（駅の選び方の効果）
   radial               行き先を人口を見ずに 6 方向の最も遠い交差点にする（路線の選び方の効果）
   equal_fleet          台数をどの路線にも同じにする（平方根の法則の効果）
@@ -28,6 +31,12 @@ VARIANTS = [
     P.Strategy(name="ours"),
     # 前の本番の選び方: 新しくカバーする人の最大だけ（2 段目の利用者の最大化なし。docs/p4_tradeoff.md）
     P.Strategy(name="max_coverage_only", coverage_slack=0.0),
+    # 前の候補（行き先 40・経由地なし・人の多い道なし・循環 12 / 60 組。docs/p4_candidates.md）
+    P.Strategy(name="no_extra_candidates", **P.CANDIDATES_OFF),
+    # 前の所要時間（駅まわりの平均の速さ、遅い日の余裕なし。docs/p4_route_speed.md）
+    P.Strategy(name="no_route_speed", **P.ROUTE_SPEED_OFF),
+    # main（fa1a34d）の計画: 前の候補・前の所要時間・カバーの最大だけ（3 つの改善をすべて外す）
+    P.Strategy(name="previous_main", coverage_slack=0.0, **P.CANDIDATES_OFF, **P.ROUTE_SPEED_OFF),
     P.Strategy(name="greedy_two_stage", select="greedy"),   # 前の選び方（駅ごとに 3 本へ絞ってから比の貪欲法）
     P.Strategy(name="gap_62", n_stations=62),
     P.Strategy(name="demand_62", station_rule="demand", n_stations=62),

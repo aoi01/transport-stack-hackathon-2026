@@ -43,7 +43,9 @@ from . import common as C
 from . import p4_fleet as F
 from . import p4_routes as R
 
-DUMP = C.PROCESSED / "p4_tradeoff" / "candidates.pkl"
+# 候補を増やした本番（a80 + b + c + d）・路線ごとの所要時間での候補。前の版の候補（p4_tradeoff/candidates.pkl）は
+# 上書きしない
+DUMP = C.PROCESSED / "p4_tradeoff_final" / "candidates.pkl"
 OUT = C.RESULTS / "p4" / "tradeoff"
 IMG = C.ROOT / "docs" / "img" / "p4_tradeoff.png"
 N_POINTS = 10              # 曲線の点（両端を含む）
@@ -269,7 +271,8 @@ def two_stage(inst: TradeoffInstance, slack: float, time_limit: float = TIME_LIM
     c_star = first["cover"]
     second = solve(inst, "riders", min_cover=(1.0 - slack) * c_star, time_limit=time_limit,
                    mip_rel_gap=mip_rel_gap)
-    return second | {"cover_max": c_star, "slack": slack}
+    return second | {"cover_max": c_star, "slack": slack, "first_optimal": first["optimal"],
+                     "first_mip_gap": first["mip_gap"], "first_solve_s": first["solve_s"]}
 
 
 def dump(path=DUMP) -> dict:
@@ -277,14 +280,8 @@ def dump(path=DUMP) -> dict:
     from . import p4_plan as P
     ctx = P.load_context()
     s = P.Strategy()
-    stations = list(P.candidate_stations(ctx, s).itertuples())
-    plans = [P.plan_station(ctx, st, s) for st in stations]
-    rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in P.route_rows(ctx, p, st)])
-    peak = rows[rows.hour == P.PEAK_HOUR].set_index("route").cycle_min
-    w = ctx.pop["pop"].where(~ctx.pop.served, 0.0).to_numpy(float)
-    cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"], i)
-             for i, p in enumerate(plans) for r in p["routes"]]
-    budget = int(P.FLEET * P.BASE_SHARE)
+    _, plans, rows = P.candidate_pool(ctx, s)           # 本番の build と同じ候補（候補を増やす方法・所要時間も同じ）
+    cands, w, budget = P.network_candidates(ctx, plans, rows)
     riders = candidate_riders(plans, rows, cands)
     prod_inst = instance_from(w, cands, riders, budget)
     prod = {cands[k][0] for k in two_stage(prod_inst, s.coverage_slack)["chosen"]} if s.coverage_slack > 0 \

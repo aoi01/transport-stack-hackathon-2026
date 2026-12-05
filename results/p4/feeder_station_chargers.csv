@@ -1,56 +1,57 @@
 station,routes,buses,chargers_needed_uncapped,chargers,charger_cap,within_cap,capped,depot_km_per_bus_day,chargers_early 6-8,chargers_am peak 8-11,chargers_midday 11-16,chargers_pm peak 16-20,chargers_evening 20-22
-Akshardham,1,4,1,1,4,True,False,5.2,1,1,1,1,1
-Mayur Vihar-I,2,11,3,3,4,True,False,5.3,2,2,3,3,3
-Samaypur Badli,1,2,1,1,4,True,False,4.2,1,1,1,1,1
+Akshardham,1,3,1,1,4,True,False,5.2,1,1,1,1,1
+Mayur Vihar-I,2,10,4,4,4,True,False,5.3,2,3,3,3,4
+Samaypur Badli,3,9,3,3,4,True,False,4.2,3,3,3,3,3
 Dashrath Puri,1,2,1,1,4,True,False,4.9,1,1,1,1,1
-Dwarka,1,4,1,1,4,True,False,0.7,1,1,1,1,1
-Rithala,3,22,4,4,4,True,False,0.9,3,4,4,3,4
-Chhattarpur,2,13,2,2,4,True,False,13.8,2,2,2,2,2
-Kalindi Kunj,2,14,2,2,4,True,False,9.4,2,2,2,2,2
+Dwarka,2,14,3,3,4,True,False,0.7,2,3,2,2,2
+Rithala,3,21,4,4,4,True,False,0.9,3,4,3,4,4
+Chhattarpur,3,16,4,4,4,True,False,13.8,3,3,4,4,4
+Kalindi Kunj,2,11,2,2,4,True,False,9.4,2,2,2,2,2
+Karol Bagh,1,6,1,1,4,True,False,8.8,1,1,1,1,1
+Shahdara,1,11,1,1,4,True,False,8.0,1,1,1,1,1
 Subash Nagar,1,2,1,1,4,True,False,4.3,1,1,1,1,1
-Uttam Nagar West,2,9,3,3,4,True,False,7.1,2,2,3,2,3
-Nawada,1,10,2,2,4,True,False,5.7,1,1,2,2,2
+Jamia Millia Islamia,1,2,1,1,4,True,False,4.4,1,1,1,1,1
+Uttam Nagar West,1,7,2,2,4,True,False,7.1,1,2,2,2,2
+New Delhi,1,15,2,2,4,True,False,7.7,1,2,1,1,2
+Nawada,1,9,2,2,4,True,False,5.7,1,2,2,2,1
 Saket,1,2,1,1,4,True,False,7.5,1,1,1,1,1
-Malviya Nagar,2,13,3,3,4,True,False,6.9,2,3,2,2,2
-Dwarka Mor,2,18,3,3,4,True,False,2.7,2,3,2,3,3
-Rohini West,2,17,3,3,4,True,False,0.5,2,3,2,2,2
-Rajiv Chowk,1,11,2,2,4,True,False,8.2,1,1,1,1,2
-Dwarka Sector - 21,3,19,5,4,4,True,True,1.0,3,3,4,4,4
-Rajouri Garden,2,6,2,2,4,True,False,4.1,2,2,2,2,2
-Rohini Sector 18-19,2,10,3,3,4,True,False,1.9,2,3,2,2,2
-Govind Puri,3,25,5,4,4,True,True,1.5,3,3,3,3,4
-Guru Tegh Bahadur Nagar,2,17,3,3,4,True,False,2.0,2,3,2,3,3
-RK Ashram Marg,1,2,1,1,4,True,False,11.8,1,1,1,1,1
-Central Secretariat,1,5,1,1,4,True,False,8.4,1,1,1,1,1
-Shastri Nagar,1,3,1,1,4,True,False,8.2,1,1,1,1,1
+Malviya Nagar,2,15,3,3,4,True,False,6.9,2,3,2,2,2
+Dwarka Mor,2,14,2,2,4,True,False,2.7,2,2,2,2,2
+Rohini West,2,15,3,3,4,True,False,0.5,2,3,2,2,3
+Dwarka Sector - 21,3,17,5,4,4,True,True,1.0,3,3,4,3,4
+Rohini Sector 18-19,1,7,1,1,4,True,False,1.9,1,1,1,1,1
+Lal Quila,1,5,1,1,4,True,False,5.8,1,1,1,1,1
+Govind Puri,3,27,5,4,4,True,True,1.5,3,4,3,4,4
+Guru Tegh Bahadur Nagar,2,7,2,2,4,True,False,2.0,2,2,2,2,2
+Central Secretariat,1,7,1,1,4,True,False,8.4,1,1,1,1,1
 Anand Vihar,1,8,1,1,4,True,False,1.5,1,1,1,1,1
-Janak Puri West,2,22,4,4,4,True,False,6.0,2,4,4,4,4
-Seelam Pur,2,8,2,2,4,True,False,8.0,2,2,2,2,2
-Barakhamba,1,3,1,1,4,True,False,6.6,1,1,1,1,1
+Janak Puri West,2,23,4,4,4,True,False,6.0,2,3,4,4,4
+Seelam Pur,3,11,3,3,4,True,False,8.0,3,3,3,3,3
 Tughlakabad Station,2,7,3,3,4,True,False,5.1,2,2,3,2,3
-Vishwavidyalaya,3,21,4,4,4,True,False,2.7,3,4,3,3,3
-Rohini East,1,4,2,2,4,True,False,3.7,1,2,1,1,1
-Maujpur - Babarpur,2,11,2,2,4,True,False,2.9,2,2,2,2,2
-Durgabai Deshmukh South Campus,1,7,2,2,4,True,False,6.7,1,1,2,1,2
+Tagore Garden,1,3,1,1,4,True,False,4.6,1,1,1,1,1
+Vishwavidyalaya,1,14,2,2,4,True,False,2.7,1,2,2,1,2
+Rohini East,2,8,2,2,4,True,False,3.7,2,2,2,2,2
+Maujpur - Babarpur,1,2,1,1,4,True,False,2.9,1,1,1,1,1
+Durgabai Deshmukh South Campus,1,6,2,2,4,True,False,6.7,1,1,2,1,2
 Inderlok,2,7,2,2,4,True,False,6.8,2,2,2,2,2
 Bhikaji Cama Place,1,2,1,1,4,True,False,1.4,1,1,1,1,1
 Shadipur,1,4,1,1,4,True,False,0.5,1,1,1,1,1
-Moti Nagar,1,4,2,2,4,True,False,3.7,1,1,1,1,2
+Moti Nagar,1,2,1,1,4,True,False,3.7,1,1,1,1,1
+Janak Puri East,1,4,1,1,4,True,False,4.3,1,1,1,1,1
 Tis Hazari,1,4,1,1,4,True,False,10.8,1,1,1,1,1
-Nangloi,3,9,4,4,4,True,False,3.3,3,3,4,3,3
-Patel Chowk,1,13,3,3,4,True,False,9.3,1,2,2,2,3
-Jama Masjid,1,2,1,1,4,True,False,4.3,1,1,1,1,1
+Nangloi,2,7,2,2,4,True,False,3.3,2,2,2,2,2
+Patel Chowk,1,12,3,3,4,True,False,9.3,1,2,2,2,3
+Supreme Court,1,4,1,1,4,True,False,1.8,1,1,1,1,1
 Patel Nagar,1,2,1,1,4,True,False,3.7,1,1,1,1,1
 Netaji Subash Place,1,4,1,1,4,True,False,0.6,1,1,1,1,1
-Udyog Bhawan,1,5,1,1,4,True,False,8.0,1,1,1,1,1
-Jawahar Lal Nehru Stadium,3,12,4,4,4,True,False,0.1,3,4,4,3,4
-Azadpur,1,3,1,1,4,True,False,7.0,1,1,1,1,1
-ITO,1,4,2,2,4,True,False,2.8,1,1,1,1,2
-Pitampura,1,6,2,2,4,True,False,5.4,1,2,1,1,1
-Mayapuri,1,6,2,2,4,True,False,0.2,1,1,2,2,2
-Jahangirpuri,3,21,4,4,4,True,False,1.0,3,3,3,3,4
-Preet Vihar,1,6,1,1,4,True,False,3.1,1,1,1,1,1
-Adarsh Nagar,2,13,3,3,4,True,False,2.3,2,2,3,3,3
-Delhi Gate,2,6,2,2,4,True,False,3.2,2,2,2,2,2
-Peera Garhi,3,22,4,4,4,True,False,1.4,3,4,4,4,4
-Dhansa Bus Stand,3,13,5,4,4,True,True,4.9,3,3,4,3,4
+Udyog Bhawan,2,7,2,2,4,True,False,8.0,2,2,2,2,2
+Jawahar Lal Nehru Stadium,3,11,4,4,4,True,False,0.1,3,4,3,3,3
+Azadpur,2,6,2,2,4,True,False,7.0,2,2,2,2,2
+Pitampura,1,4,1,1,4,True,False,5.4,1,1,1,1,1
+Mayapuri,2,10,3,3,4,True,False,0.2,2,2,2,3,2
+Jahangirpuri,2,11,2,2,4,True,False,1.0,2,2,2,2,2
+Preet Vihar,1,4,1,1,4,True,False,3.1,1,1,1,1,1
+Adarsh Nagar,3,27,5,4,4,True,True,2.3,3,4,3,3,4
+Delhi Gate,1,2,1,1,4,True,False,3.2,1,1,1,1,1
+Peera Garhi,3,18,4,4,4,True,False,1.4,3,3,4,3,3
+Dhansa Bus Stand,3,12,4,4,4,True,False,4.9,3,3,4,3,4
