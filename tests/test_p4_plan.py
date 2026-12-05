@@ -102,3 +102,19 @@ def test_band_recovery_is_max_buffer_in_band_and_zero_without_column():
 def test_strategy_trip_time_defaults():
     s = P.Strategy()
     assert s.route_speed and s.speed_direction and s.speed_p85 == "buffer"
+
+
+def test_oneway_6m_is_default_and_previous_roads_are_compared():
+    from tsh import p4_compare
+    assert P.Strategy().oneway_6m is True
+    old = [s for s in p4_compare.VARIANTS if s.name == "no_oneway_6m"]
+    assert len(old) == 1 and old[0].oneway_6m is False
+    others = [s for s in p4_compare.VARIANTS if s.name != "no_oneway_6m"]
+    assert all(s.oneway_6m for s in others)
+
+
+def test_build_refuses_strategy_with_other_road_network():
+    from types import SimpleNamespace
+    ctx = SimpleNamespace(oneway_6m=True)
+    with pytest.raises(ValueError, match="oneway_6m"):
+        P.build(ctx, P.Strategy(oneway_6m=False))
