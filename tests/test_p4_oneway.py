@@ -75,3 +75,28 @@ def test_build_roads_refuses_production_data_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(OW, "oneway_flags", boom)
     with pytest.raises(RuntimeError, match="本番"):
         OW.build_roads(OW.BASE_ROADS.parent, tmp_path)
+
+
+def test_reclassify_divided_variant_only_relaxes_divided_pairs():
+    geoms = [LineString([(0, 0), (200, 0)]), LineString([(200, 20), (0, 20)]),     # 分離帯の上下線（名前なし）
+             LineString([(0, 500), (200, 500)])]                                     # 分離帯の無い一方通行
+    e = gpd.GeoDataFrame({"highway": "tertiary", "lanes": "2", "papli_ft": np.nan, "papli_n": 0, "bus": False,
+                          "oneway": True, "name": None, "junction": None, "eligible": False}, index=range(3),
+                         geometry=geoms)
+    out = OW.reclassify(e)
+    assert out.divided_pair.tolist() == [True, True, False]
+    assert out.eligible_divided.tolist() == [True, True, False]
+    assert out.eligible.tolist() == [True, True, True]            # 一方通行すべての版
+    v = OW.as_variant(out, "divided")
+    assert v.eligible.tolist() == [True, True, False] and v.eligible_all.tolist() == [True, True, True]
+    assert OW.pair_examples(v.assign(length=200.0))[0]["km"] == 0.4
+
+
+def test_oneway_flags_reads_name_and_junction(tmp_path):
+    xml = GRAPHML.replace('<key id="d12"', '<key id="d13" for="edge" attr.name="name" attr.type="string" />\n'
+                          '  <key id="d12"').replace('<data key="d12">tertiary</data>',
+                                                     '<data key="d13">Niti Marg</data>')
+    p = tmp_path / "g.graphml"
+    p.write_text(xml, encoding="utf-8")
+    df = OW.oneway_flags(p)
+    assert df.name.tolist()[0] == "Niti Marg" and df.junction.isna().all()

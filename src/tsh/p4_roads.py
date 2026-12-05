@@ -71,6 +71,14 @@ SECONDARY = {"secondary", "secondary_link"}
 ONEWAY_MIN_LANES = 2         # OSM の一方通行の lanes はその向きの車線数。2 × 3.5 m = 7 m
 ONEWAY_PWD_MIN_LANES = 2
 ONEWAY_PWD_MIN_ROW_M = 12.0
+# 判定の直し（docs/p4_oneway_experiment.md の 6 節、classify(divided_pair_lanes=True)）: 中央分離帯のある道は OSM では
+# 上り線・下り線の 2 本の一方通行で描かれ、lanes はそれぞれ片方向の車線数。そこに両方向用の MIN_LANES（4）を
+# 当てていたのは誤りなので、分離帯の片側（divided_pairs）だけ ONEWAY_MIN_LANES（2）にする。PWD の ROW は道全体の
+# 幅なので緩めない。分離帯の無い一方通行は今のまま
+DIVIDED_MAX_M = 40.0         # 道の中点から逆向きの相手の線まで（デリーの分離帯つきの道の上下線の中心線の間は 10〜30 m）
+DIVIDED_MIN_ANGLE = 150      # 相手の、いちばん近い所の向きとの差（度）。150〜210 度 = ほぼ逆向き
+DIVIDED_END_M = 5.0          # 相手のいちばん近い所が相手の端から 5 m 以内なら、並んでいるのではなく交差・接続とみなす
+ROUNDABOUT = {"roundabout", "circular", "turnaround"}
 
 
 def _as_list(v) -> list[str]:
@@ -124,18 +132,77 @@ def _is_true(v) -> bool:
     return bool(xs) and all(x.strip().lower() in ("true", "yes", "1", "-1") for x in xs)
 
 
-def classify(edges: pd.DataFrame, strict: bool = True, oneway_half: bool = False) -> pd.DataFrame:
+def _names(v) -> set[str]:
+    return {x.strip().lower() for x in _as_list(v) if x.strip()}
+
+
+def divided_pairs(edges, max_m: float = DIVIDED_MAX_M, min_angle: float = DIVIDED_MIN_ANGLE,
+                  end_m: float = DIVIDED_END_M) -> np.ndarray:
+    """中央分離帯のある道の片側（上り線・下り線の 1 本）とみなせる一方通行の道か。edges: geometry（メートルの座標）、
+    oneway（任意で name, junction）。次をすべて満たす相手（別の一方通行の道）があれば True:
+      - 道の中点から相手の線まで max_m 以内（上下線は並んで走る）
+      - 相手のいちばん近い所での向きが、道の向きと min_angle 度以上ちがう（150〜210 度 = ほぼ逆向き）。相手全体の
+        向きではなく近い所の向きを見るので、曲がった道・長い道でも比べられる
+      - そのいちばん近い所が相手の端から end_m より内側（相手が道に突き当たる・つながるだけの交差は除く）
+      - 名前が同じ（簡略化でまとめた道は名前のどれかが同じ）か、両方とも名前が無い。並行する別の通り
+        （一方通行の対になった 2 本の通り・側道）を分離帯の上下線と取り違えないため
+      - どちらもロータリー（junction = roundabout / circular / turnaround）ではない。小さなロータリーは向かい側が
+        40 m 以内で逆向きになり、名前も同じか無いことが多いため"""
+    import shapely
+    n = len(edges)
+    out = np.zeros(n, bool)
+    ow = _col(edges, "oneway", False).map(_is_true).to_numpy(bool)
+    rb = _col(edges, "junction", None).map(lambda j: any(x in ROUNDABOUT for x in _as_list(j))).to_numpy(bool)
+    cand = np.flatnonzero(ow & ~rb)
+    if len(cand) < 2:
+        return out
+    g = edges.geometry.to_numpy()[cand]
+    names = _col(edges, "name", None).to_numpy()[cand]
+    mid = shapely.line_interpolate_point(g, 0.5, normalized=True)
+    a = shapely.line_interpolate_point(g, 0.45, normalized=True)
+    b = shapely.line_interpolate_point(g, 0.55, normalized=True)
+    ang = np.degrees(np.arctan2(shapely.get_y(b) - shapely.get_y(a), shapely.get_x(b) - shapely.get_x(a)))
+    ei, pi = shapely.STRtree(g).query(mid, predicate="dwithin", distance=max_m)
+    keep = ei != pi
+    ei, pi = ei[keep], pi[keep]
+    if len(ei) == 0:
+        return out
+    pl = g[pi]
+    t = shapely.line_locate_point(pl, mid[ei])
+    ln = shapely.length(pl)
+    inside = (t > end_m) & (t < ln - end_m)
+    pa = shapely.line_interpolate_point(pl, np.maximum(t - 5, 0))
+    pb = shapely.line_interpolate_point(pl, np.minimum(t + 5, ln))
+    ang_p = np.degrees(np.arctan2(shapely.get_y(pb) - shapely.get_y(pa), shapely.get_x(pb) - shapely.get_x(pa)))
+    diff = np.abs((ang[ei] - ang_p + 180) % 360 - 180)
+    ok = inside & (diff >= min_angle)
+    nm = [_names(x) for x in names]
+    same = np.array([(not nm[i] and not nm[j]) or bool(nm[i] & nm[j]) for i, j in zip(ei, pi, strict=True)], bool)
+    hit = np.unique(ei[ok & same])
+    out[cand[hit]] = True
+    return out
+
+
+def classify(edges: pd.DataFrame, strict: bool = True, oneway_half: bool = False,
+             divided_pair_lanes: bool = False) -> pd.DataFrame:
     """道ごとの判定。edges: highway, lanes, papli_ft, papli_n, bus
     （任意で bus_gps, bus_gps_vehicles, pwd_row_m, pwd_lanes, oneway）。eligible と reason を足して返す。
     strict=False は衛星画像で確かめる前の規則（比べるため）。
     oneway_half=True（実験。既定はオフ）: 一方通行（oneway が True）の道だけ、車線・ROW の閾値を片方向分にする
     （OSM の車線 ONEWAY_MIN_LANES、PWD の車線 ONEWAY_PWD_MIN_LANES / ROW ONEWAY_PWD_MIN_ROW_M）。
-    Papli の実測（走った側の幅）の閾値と、GPS_SKIP・PWD_MINOR・secondary の規則は変えない。"""
+    Papli の実測（走った側の幅）の閾値と、GPS_SKIP・PWD_MINOR・secondary の規則は変えない。
+    divided_pair_lanes=True（判定の直し。既定はオフ）: 中央分離帯のある道の片側（divided_pair 列が True の一方通行。
+    divided_pairs で作る）だけ、OSM の車線の閾値を ONEWAY_MIN_LANES にする（OSM の一方通行の lanes は片方向の数）。
+    PWD・Papli の閾値は変えない。"""
     hw = edges.highway
     measured = edges.papli_n.fillna(0) >= MIN_PAPLI_POINTS
     oneway = (_col(edges, "oneway", False).map(_is_true).to_numpy(bool) if oneway_half
               else np.zeros(len(edges), bool))
-    lanes = edges.lanes.map(_max_lanes).to_numpy() >= np.where(oneway, ONEWAY_MIN_LANES, MIN_LANES)
+    half_lanes = oneway.copy()
+    if divided_pair_lanes:
+        half_lanes |= (_col(edges, "oneway", False).map(_is_true).to_numpy(bool)
+                       & _col(edges, "divided_pair", False).fillna(False).astype(bool).to_numpy())
+    lanes = edges.lanes.map(_max_lanes).to_numpy() >= np.where(half_lanes, ONEWAY_MIN_LANES, MIN_LANES)
     bus = _col(edges, "bus", False).fillna(False).astype(bool)
     gps = _col(edges, "bus_gps", False).fillna(False).astype(bool)
     pwd_row = _col(edges, "pwd_row_m", np.nan)
