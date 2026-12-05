@@ -1,71 +1,43 @@
 {
  "strategy": "ours",
- "stations_with_routes": 55,
+ "stations_with_routes": 52,
  "routes": 81,
- "loops": 3,
+ "loops": 6,
  "buses_peak": 500,
- "people_within_400m_of_feeder_stop": 6292627,
- "people_newly_served": 655168,
- "share_of_unserved_now_served_%": 6.07,
- "mean_wait_min": 4.32,
+ "people_within_400m_of_feeder_stop": 6550929,
+ "people_newly_served": 990284,
+ "share_of_unserved_now_served_%": 9.18,
+ "mean_wait_min": 4.54,
  "all_range_ok": true,
- "chargers_total": 126,
+ "chargers_total": 128,
  "stations_considered": 96,
  "stations_without": [
   {
    "station": "Chawri Bazar",
-   "reason": "使ってよい道が 300 m 以内に無い（最寄り 505 m）"
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 415 m）"
   },
   {
    "station": "Shiv Vihar",
-   "reason": "使ってよい道が 300 m 以内に無い（最寄り 822 m）"
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
    "station": "Jasola Vihar Shaheen Bagh",
-   "reason": "使ってよい道が 300 m 以内に無い（最寄り 550 m）"
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 400 m）"
   },
   {
-   "station": "Akshardham",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Arjan Garh",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Chandni Chowk",
-   "reason": "使ってよい道が 300 m 以内に無い（最寄り 302 m）"
-  },
-  {
-   "station": "New Ashok Nagar",
+   "station": "Dwarka",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Green Park",
-   "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Sarai Kale Khan - Nizamuddin",
-   "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Uttam Nagar West",
+   "station": "Subash Nagar",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Hauz Khas",
+   "station": "Jamia Millia Islamia",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Nawada",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Saket",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Rajiv Chowk",
+   "station": "Rohini West",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -73,35 +45,31 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Dwarka Sector - 10",
-   "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Rohini Sector 18-19",
-   "reason": "既存の 1 路線をなぞらず、新しく人をカバーできる候補が無い"
-  },
-  {
    "station": "Rajendra Place",
-   "reason": "使ってよい道で 1500 m 以上先に行けない"
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Palam",
-   "reason": "使ってよい道で 1500 m 以上先に行けない"
+   "station": "Lal Quila",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Uttam Nagar East",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "AIIMS",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Guru Tegh Bahadur Nagar",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "RK Ashram Marg",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Shastri Nagar",
+   "station": "Central Secretariat",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Nehru Enclave",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -117,6 +85,14 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "Seelam Pur",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Barakhamba",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Laxmi Nagar",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
@@ -125,11 +101,23 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "Sarojini Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Vishwavidyalaya",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "Kashmere Gate",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Jhandewalan",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Inderlok",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -145,7 +133,11 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Nangloi",
+   "station": "Moti Nagar",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Tis Hazari",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -157,15 +149,23 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Jama Masjid",
+   "station": "Patel Nagar",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Udyog Bhawan",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Netaji Subash Place",
+   "station": "Jawahar Lal Nehru Stadium",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Mayapuri",
+   "station": "ITO",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Pitampura",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -175,19 +175,31 @@
   {
    "station": "Dabri Mor - Janakpuri South",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Adarsh Nagar",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Delhi Gate",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Dhansa Bus Stand",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
   }
  ],
  "fleet": 500,
- "route_km_median": 6.1,
- "departures_per_weekday": 7072,
+ "route_km_median": 5.93,
+ "departures_per_weekday": 7048,
  "delhi_people_without_bus_within_400m": 10785242,
  "all_constraints_met": true,
  "headway_median_min": {
   "early 6-8": 15.4,
-  "am peak 8-11": 11.9,
-  "midday 11-16": 14.0,
-  "pm peak 16-20": 13.2,
-  "evening 20-22": 15.1
+  "am peak 8-11": 10.8,
+  "midday 11-16": 13.6,
+  "pm peak 16-20": 12.4,
+  "evening 20-22": 14.0
  },
  "assumptions": {
   "feeder_share": 0.15,

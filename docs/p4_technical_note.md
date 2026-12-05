@@ -21,7 +21,7 @@ Every step is a script, and the station list is an input, so the plan can be rer
 | Comparison with simpler methods | `tsh.p4_compare` | `results/p4/compare.csv` |
 | Map | `tsh.p4_demo` | `docs/p4/index.html` + `data.json` |
 
-Run: `python -m tsh.p4_roads`, `python -m tsh.p4_stations`, `python -m tsh.p4_report`, `python -m tsh.p4_compare`,
+Run: `python -m tsh.p4_pwd` (downloads the public PWD register), `python -m tsh.p4_roads`, `python -m tsh.p4_stations`, `python -m tsh.p4_report`, `python -m tsh.p4_compare`,
 `python -m tsh.p4_demo` (with `PYTHONPATH=src`). To plan for a different set of stations, pass their
 names: `python -m tsh.p4_report "Mayur Vihar-I" "Dwarka Sector - 14"` (any Delhi NCT station with at least 20,000
 weekday entries + exits).
@@ -35,16 +35,28 @@ on about 10%. We therefore decide each road segment from the strongest evidence 
    A segment with at least 3 points within 15 m is eligible if the median width is at least 19.7 ft (6 m).
 2. **Existing bus route** — a segment that today's DTC / cluster buses use (GTFS `shapes`) is eligible: 12 m buses
    already run on it.
-3. **OpenStreetMap class** — otherwise, trunk / primary / secondary roads (and their links) or roads tagged with
+3. **Bus GPS** — a segment where at least 3 different buses were seen running (October 2026 GPS, points within 12 m)
+   is eligible, even if it is missing from GTFS.
+4. **Delhi PWD road register** — PWD manages roads with a right of way of 60 ft or more. A segment matched to a PWD road
+   (within 20 m, direction within 30°) with 4+ lanes, or a 24 m+ right of way, is eligible. PWD is used only to say
+   "wide": on satellite images (Esri, 30 cm), 6 of 10 arterials that PWD lists as narrow were in fact wide, so a narrow
+   PWD value is left to the next rule (`docs/p4_road_width_check_ja.md`).
+5. **OpenStreetMap class** — otherwise, trunk / primary / secondary roads (and their links) or roads tagged with
    4+ lanes are eligible; everything else is not.
 
 Data issue we found and fixed: in the Papli file the `lat` / `long` columns are misaligned with the rows. Coordinates
 embedded in `image_url` are the right ones — neighbouring points have width correlation 0.98 with them versus 0.42
 with `lat` / `long`. Widths saturate near 25 ft (7.6 m), so we read them as the width of the carriageway driven.
 
-Result (Delhi NCT, 33,302 directed km): **3,766 km eligible** — 2,875 km existing bus routes, 303 km measured wide,
-590 km major OSM roads. Where measurements exist, the OSM-class rule alone agrees with them only **63%** of the time
-and calls 13% of measured-narrow segments wide — which is why measurements and existing bus routes take priority.
+Result (Delhi NCT, 33,302 directed km): **6,639 km eligible** — 3,245 km seen in bus GPS only, 2,875 km existing
+bus routes, 303 km measured wide, 99 km PWD, 121 km major OSM roads (3,766 km without bus GPS and PWD). Where
+measurements exist, the OSM-class rule alone agrees with them only **63%** of the time and calls 13% of
+measured-narrow segments wide — which is why measurements and bus evidence take priority.
+
+Checked against the measurements (hiding each measured segment's own measurement, 404 km): the rules find 91% of the
+wide road (83% before bus GPS and PWD) at 77% precision (78% before). In central Delhi, where the measurements are, 75%
+of road is wide anyway, so the rules add only a little over that base rate there; their value is in the rest of the
+city, where no measurement exists. We treat road width as the largest uncertainty in the plan.
 
 ## 3. Which stations
 
@@ -81,7 +93,7 @@ From the eligible road node nearest the station (≤ 300 m) we build two kinds o
 Stops every 400 m; a person is reached if they live within 400 m of a stop (WorldPop 2025, 100 m cells). People
 already within 400 m of an existing bus stop do not count as newly reached. A candidate that shares 70% or more of its
 length with any single existing bus route is dropped ("avoid routes that only copy an existing bus service"); sharing a
-wide arterial with many routes is fine, since 76% of eligible road length already carries some bus.
+wide arterial with many routes is fine, since most eligible road length already carries some bus.
 
 **At each station** we keep up to three routes, greedily by newly reached population. **Across the network** we then
 add routes greedily by *newly reached people per bus needed for a 20-minute service*, counting each person once across
@@ -128,22 +140,25 @@ every bus (`feeder_departures.csv`) and the lowest charge any bus reaches (`feed
 
 ## 8. Results
 
-From 96 candidate stations, the plan serves **55 stations with 81 routes** (78 out-and-back, 3 loops; median
-6.1 km, all ≤ 7 km) using **500 buses** at the evening peak and **7,072 departures** per weekday.
+From 96 candidate stations, the plan serves **52 stations with 81 routes** (75 out-and-back, 6 loops; median
+5.9 km, all ≤ 7 km) using **500 buses** at the evening peak and **7,048 departures** per weekday.
 
 | | |
 |---|---|
-| People newly within 400 m of a stop (today > 400 m from any bus stop) | **655,168** — 6.1% of the 10.8 million such people in Delhi |
-| People within 400 m of a feeder stop (incl. already served) | 6.3 million |
-| Average wait, weighted by riders | **4.3 min** |
-| Median headway: 6–8 / 8–11 / 11–16 / 16–20 / 20–22 | 15.4 / 11.9 / 14.0 / 13.2 / 15.1 min |
+| People newly within 400 m of a stop (today > 400 m from any bus stop) | **990,284** — 9.2% of the 10.8 million such people in Delhi |
+| People within 400 m of a feeder stop (incl. already served) | 6.6 million |
+| Average wait, weighted by riders | **4.5 min** |
+| Median headway: 6–8 / 8–11 / 11–16 / 16–20 / 20–22 | 15.4 / 10.8 / 13.6 / 12.4 / 14.0 min |
 | Every route ≤ 7 km, only wide roads, not a copy of an existing route, ≤ 20-min headway all day, traffic-aware | **yes** (`feeder_constraint_check.csv`) |
-| Every bus within its 160 km range all day | **yes**; the lowest charge any bus reaches is 92.7 km |
-| Chargers at station ends | 126 |
+| Every bus within its 160 km range all day | **yes**; the lowest charge any bus reaches is 90.0 km |
+| Chargers at station ends | 128 |
 
-Stations without a feeder (41), with the reason given for each: 26 did not fit in the fleet (few new people per bus),
-10 have wide roads that are cut off within 1.5 km, 4 have no wide road within 300 m, 1 has only candidates that copy an
-existing route.
+Stations without a feeder (44), with the reason given for each: 32 did not fit in the fleet (few new people per bus),
+10 have wide roads that are cut off within 1.5 km, 2 have no wide road within 300 m.
+
+Effect of the bus-GPS roads: they are 19% of the planned route length, and only 2 of 81 routes run more than half on
+them (18,000 of the newly served). Using them, the plan reaches 51% more people than with 3,766 km of road
+(655,168), mainly because routes can now get into dense areas that were cut off.
 
 ### Why this method — comparison with simpler methods
 
@@ -151,27 +166,29 @@ Same 500 buses, same constraints (`python -m tsh.p4_compare`, `results/p4/compar
 
 | Method | Newly served | vs ours | Avg wait |
 |---|---|---|---|
-| **Ours** | **655,168** | — | **4.32 min** |
-| Radial routes (6 directions, farthest node, population ignored) | 346,945 | **−47%** | 4.60 min |
-| Same number of buses on every route | 655,168 | 0% | 5.60 min (**+30%**) |
-| Stations fixed in advance: top 62 by demand | 591,842 | −10% | 4.25 min |
-| Stations fixed in advance: top 62 by gap | 560,541 | −14% | 4.12 min |
-| No loop routes | 653,131 | −0.3% | 4.39 min |
+| **Ours** | **990,284** | — | **4.54 min** |
+| Radial routes (6 directions, farthest node, population ignored) | 566,723 | **−43%** | 5.05 min |
+| Same number of buses on every route | 990,284 | 0% | 5.37 min (**+18%**) |
+| Stations fixed in advance: top 62 by demand | 928,883 | −6% | 4.59 min |
+| Stations fixed in advance: top 62 by gap | 925,348 | −7% | 4.47 min |
+| No loop routes | 976,154 | −1.4% | 4.91 min (+8%) |
 
-- **Route choice** matters most: aiming routes at people without a bus nearly doubles coverage over radial routes.
-- **The square-root rule** cuts the average wait by 23% compared with sharing buses equally, with the same coverage.
+- **Route choice** matters most: aiming routes at people without a bus reaches 75% more people than radial routes.
+- **The square-root rule** cuts the average wait by 15% compared with sharing buses equally, with the same coverage.
 - **Letting the network pick stations** beats any fixed list: choosing among all 96 candidates by new people per bus
-  reaches 11% more people than the top 62 by demand. Our station score (gap) is *not* better than demand alone when
+  reaches 7% more people than the top 62 by demand. Our station score (gap) is about as good as demand alone when
   the list is fixed in advance — the network-level choice is what helps, and we report that plainly.
-- Loops add little (+0.3%) at this scale.
+- **Loops** reach 1.4% more people and cut the wait by 8%: a loop serves people in both directions with one cycle.
 
 ## 9. Assumptions and limitations
 
-- Road widths: measured only in central Delhi; elsewhere we rely on existing bus routes and OSM class.
+- Road widths: measured only in central Delhi; elsewhere we rely on existing buses (GTFS and GPS), PWD and OSM class.
+  A road that buses use today is taken as wide enough, which may not hold for every segment.
+- People living along a road that buses use today (GPS) but with no GTFS stop count as "unserved" — some may in fact
+  be served by buses missing from GTFS.
 - One-way streets are ignored when building routes.
 - Feeder share α = 15% is an assumption; it scales every route alike, so it does not change which routes are chosen or
   how buses are shared, only absolute rider numbers. Demand is taken as fixed (no induced demand), as agreed at the AMA.
 - Electric bus figures (160 km usable range, 1 kWh/km, 120 kW chargers) are assumptions; the brief asks us to assume.
 - Data periods differ: metro footfall 2024-09 to 2025-02, bus GPS 2026-10, population 2025.
 - Stations outside Delhi NCT are not considered (no bus GTFS or road network there in our data).
-- Departure times are rounded to the minute, so one route shows a 21-minute gap against the 20-minute bound.
