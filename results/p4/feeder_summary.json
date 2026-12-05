@@ -1,54 +1,54 @@
 {
- "strategy": "ours",
- "stations_with_routes": 53,
- "routes": 91,
- "loops": 4,
+ "strategy": "abcd_wide",
+ "stations_with_routes": 56,
+ "routes": 92,
+ "loops": 7,
  "buses_peak": 500,
- "people_within_400m_of_feeder_stop": 7698504,
- "people_newly_served": 731121,
- "share_of_unserved_now_served_%": 12.47,
- "mean_wait_min": 5.82,
+ "people_within_400m_of_feeder_stop": 7990892,
+ "people_newly_served": 755449,
+ "share_of_unserved_now_served_%": 12.88,
+ "mean_wait_min": 5.66,
  "all_range_ok": true,
- "chargers_total": 118,
+ "chargers_total": 116,
  "chargers_max_per_station": 4,
- "chargers_total_uncapped": 121,
- "chargers_sum_of_route_peaks": 119,
- "stations_over_charger_cap_before_capping": 2,
+ "chargers_total_uncapped": 119,
+ "chargers_sum_of_route_peaks": 117,
+ "stations_over_charger_cap_before_capping": 3,
  "min_km_left_incl_depot": 26.6,
  "route_km_driven_against_oneway_%": 0.0,
- "routes_respecting_oneway": 91,
- "riders_daily_existing": 8517,
- "riders_daily_induced_mid": 9916,
- "riders_daily_total_mid": 18433,
- "riders_per_bus_mid": 36.9,
- "mean_wait_riders_min": 3.69,
- "mean_wait_newly_served_min": 6.21,
- "max_peak_load_factor": 0.301,
+ "routes_respecting_oneway": 92,
+ "riders_daily_existing": 11652,
+ "riders_daily_induced_mid": 8842,
+ "riders_daily_total_mid": 20495,
+ "riders_per_bus_mid": 41.0,
+ "mean_wait_riders_min": 3.74,
+ "mean_wait_newly_served_min": 6.19,
+ "max_peak_load_factor": 0.219,
  "floor_buses": 305,
  "demand_buses": 195,
- "routes_under_50_riders": 49,
- "buses_on_low_rider_routes": 157,
+ "routes_under_50_riders": 48,
+ "buses_on_low_rider_routes": 150,
  "low_rider_routes_at_floor": 48,
  "fleet_demand": "riders",
  "fleet_iterations": [
   {
    "iteration": 1,
-   "riders_total_before": 16332,
-   "riders_induced_before": 7815,
-   "routes_changed": 70,
+   "riders_total_before": 18029,
+   "riders_induced_before": 6377,
+   "routes_changed": 71,
    "abs_bus_change": 192
   },
   {
    "iteration": 2,
-   "riders_total_before": 18379,
-   "riders_induced_before": 9862,
-   "routes_changed": 9,
-   "abs_bus_change": 10
+   "riders_total_before": 20399,
+   "riders_induced_before": 8747,
+   "routes_changed": 11,
+   "abs_bus_change": 12
   },
   {
    "iteration": 3,
-   "riders_total_before": 18433,
-   "riders_induced_before": 9916,
+   "riders_total_before": 20495,
+   "riders_induced_before": 8842,
    "routes_changed": 0,
    "abs_bus_change": 0
   }
@@ -92,31 +92,23 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Karol Bagh",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Shahdara",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Sarai Kale Khan - Nizamuddin",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Jamia Millia Islamia",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "Karkarduma",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "New Delhi",
+   "station": "Hauz Khas",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Hauz Khas",
+   "station": "Rajiv Chowk",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Rajouri Garden",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -132,6 +124,10 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
+   "station": "Uttam Nagar East",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Palam",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
@@ -141,10 +137,6 @@
   },
   {
    "station": "RK Ashram Marg",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Central Secretariat",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -180,7 +172,7 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Tagore Garden",
+   "station": "Dilshad Garden",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -192,6 +184,10 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "Jhandewalan",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Mandi House",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
@@ -200,7 +196,7 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Janak Puri East",
+   "station": "Jama Masjid",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -212,39 +208,31 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Pitampura",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Munirka",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
    "station": "Dabri Mor - Janakpuri South",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Delhi Gate",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   }
  ],
  "fleet": 500,
- "route_km_median": 5.76,
- "departures_per_weekday": 7833,
+ "route_km_median": 6.19,
+ "departures_per_weekday": 7783,
  "delhi_people_without_bus_within_400m": 5864686,
  "all_constraints_met": true,
  "headway_median_min": {
-  "early 6-8": 15.2,
-  "am peak 8-11": 12.9,
-  "midday 11-16": 14.5,
-  "pm peak 16-20": 14.2,
-  "evening 20-22": 15.3
+  "early 6-8": 14.8,
+  "am peak 8-11": 13.9,
+  "midday 11-16": 15.2,
+  "pm peak 16-20": 15.3,
+  "evening 20-22": 15.4
  },
- "charging_events": 7931,
+ "charging_events": 7875,
  "buses_within_range_incl_depot": 500,
  "buses_total": 500,
  "depot_km_per_bus_day": {
-  "median": 4.1,
+  "median": 4.3,
   "max": 13.8
  },
  "assumptions": {
