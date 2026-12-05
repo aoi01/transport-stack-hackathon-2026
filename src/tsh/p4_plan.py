@@ -74,6 +74,7 @@ class Strategy:
     oneway: bool = True                # False: 一方通行を無視する（前の版。比べるため）
     charger_cap: int | None = MAX_CHARGERS_PER_STATION   # 駅の端の充電器の上限（None なら上限なし）
     depot: bool = True                 # 車庫との回送を電池の計算に入れる
+    max_any_bus: float | None = None   # どれかの既存バスが走る道の割合の上限（None: 使わない。tsh.p4_overlap）
 
 
 @dataclass
@@ -180,7 +181,7 @@ def _legs(g: nx.Graph, nodes: list) -> tuple[list, np.ndarray]:
 
 
 def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame, back: list | None = None,
-                g: nx.Graph | None = None) -> dict | None:
+                g: nx.Graph | None = None, max_any_bus: float | None = None) -> dict | None:
     """路線の情報。往復は nodes = 行き、back = 帰り（無ければ行きの逆）。循環は nodes = 1 周。
     length_m は要項の「路線の長さ」（往復は行き・帰りの長い方、循環は 1 周）、cycle_m は 1 周で走る道のり。"""
     g = ctx.g if g is None else g
@@ -206,6 +207,9 @@ def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame, back: li
         if ww_rev < ww:
             full, nodes, lengths, ww = rev, rev, lengths[::-1], ww_rev
             pairs = list(zip(rev[:-1], rev[1:], strict=True))
+    ov = R.overlap_share(lengths, np.array([g[a][b]["bus"] for a, b in pairs]))
+    if max_any_bus is not None and ov > max_any_bus:
+        return None
     pts = np.array([ctx.xy[n] for n in full])
     s_out = R.stops_along(np.array([ctx.xy[n] for n in nodes]))
     if kind == "loop" or back == list(reversed(nodes)):
@@ -216,7 +220,7 @@ def _route_info(ctx: Context, nodes: list, kind: str, lp: pd.DataFrame, back: li
         stops = np.r_[s_out, s_back[d > STOP_DEDUP_M]]
     return {"kind": kind, "nodes": full, "length_m": length, "cycle_m": float(lengths.sum()),
             "out_m": out_m, "back_m": back_m, "copy": cp, "wrong_way_m": ww,
-            "overlap": R.overlap_share(lengths, np.array([g[a][b]["bus"] for a, b in pairs])),
+            "overlap": ov,
             "stops": stops, "line": pts, "mask": R.covered(lp, stops)}
 
 
@@ -247,10 +251,10 @@ def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -
     radial = s.target_rule == "radial"
     targets = _radial_targets(ctx, dist, sx, sy) if radial else _coverage_targets(ctx, cand, lp)
     infos = [x for p, b in R.candidate_round_trips(g, origin, targets=targets)
-             if (x := _route_info(ctx, p, "out-and-back", lp, back=b, g=g))]
+             if (x := _route_info(ctx, p, "out-and-back", lp, back=b, g=g, max_any_bus=s.max_any_bus))]
     if s.loops and not radial:
         infos += [x for p in R.candidate_loops(g, origin, targets[:LOOP_TARGETS])
-                  if (x := _route_info(ctx, p, "loop", lp, g=g))]
+                  if (x := _route_info(ctx, p, "loop", lp, g=g, max_any_bus=s.max_any_bus))]
     if radial:
         chosen = list(range(min(R.MAX_ROUTES, len(infos))))
     elif s.select == "ilp":            # 駅ごとには絞らず、全候補を路線網の段（整数計画）に渡す

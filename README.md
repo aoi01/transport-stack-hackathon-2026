@@ -73,6 +73,7 @@ Same 500 buses and constraints (`python -m tsh.p4_compare`):
 | One-way streets, chargers per station, depot runs | Measured, then built into the plan | [`docs/p4_operations.md`](docs/p4_operations.md) |
 | How many would ride? | Conservative estimate of metro riders using the feeders | [`docs/p4_ridership.md`](docs/p4_ridership.md) |
 | What if the assumptions are wrong? | Plan rerun with each assumption changed | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
+| Do routes just copy existing buses? | No route shares > 67% with one GTFS route; 27.5% of feeder km on roads with no bus today | [`docs/p4_overlap.md`](docs/p4_overlap.md) |
 
 Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 15% feeder share, 400 m walk, 12 m roads) were
 confirmed as fair by the mentors on 5 Dec; all are parameters. Limitations (road width is the largest uncertainty)

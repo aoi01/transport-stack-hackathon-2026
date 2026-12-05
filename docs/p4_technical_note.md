@@ -267,6 +267,24 @@ reran the whole plan with one changed at a time (`python -m tsh.p4_sensitivity`,
 - **Coverage against frequency:** spending the whole fleet on more routes at 20-minute headways reaches 13.5% more
   people but raises the average wait by 68%. We keep 60% as the balance; the slider is a single parameter.
 
+### 9.5 Do the routes just copy existing bus routes?
+The brief asks us to avoid routes that merely trace existing ones. We measured all 95 routes on the plan's road
+network, with existing bus roads = road edges within 20 m of a GTFS shape (`python -m tsh.p4_overlap`,
+`results/p4/overlap/`, `docs/p4_overlap.md`). No route is a copy of one existing route (mean 37%, max 67% of its
+length on the most similar GTFS route; the rule is ≤ 70%), and **27.5% of the 841.9 feeder route-km run on roads with
+no bus today**. Overlap with *any* bus is high (median 74.5%) because roads wide enough for a 12 m bus usually carry a
+bus already, so it cannot be a constraint: capping it at 50% and rebuilding the plan leaves 38 routes on 374 buses and
+152,326 people newly served (−80%); at 30%, 2 routes and 18,219. Only 7.0% of feeder stops are more than 400 m from an
+existing stop — the new coverage comes from 400 m circles reaching past today's ones, not from new corridors. A
+stricter reading that merges a line's UP and DOWN route_ids finds 16 routes above 70% on one line (max 93.1%);
+dropping them would cost 10.5% of the newly served.
+
+| Share of each route's length (95 routes) | Mean | Median | IQR | Max | Cap 50%: routes removed / newly served lost (no rebuild) |
+|---|---|---|---|---|---|
+| On roads with any existing bus | 72.7% | 74.5% | 64.5–83.3% | 96.9% | 89 / −91.2% |
+| Shared with the single most similar GTFS route (plan rule ≤ 70%) | 36.6% | 36.5% | 31.6–41.5% | 67.0% | 9 / −6.8% |
+| Same, UP and DOWN of a line merged | 54.7% | 54.9% | 40.3–64.9% | 93.1% | 54 / −45.8% |
+
 ## 10. Assumptions and limitations
 
 - **Road width** is the largest uncertainty: measured only in central Delhi; elsewhere we rely on existing buses
