@@ -1,0 +1,92 @@
+route,length_le_7km,only_roads_wider_than_6m_per_side,not_a_copy_of_one_line_both_directions_le_70%,headway_le_20min_all_day,traffic_aware_trip_times,every_bus_within_range,respects_oneway,station_chargers_within_cap,within_range_including_depot_runs
+Akshardham #1,True,True,True,True,True,True,True,True,True
+Mayur Vihar-I #1,True,True,True,True,True,True,True,True,True
+Mayur Vihar-I #2,True,True,True,True,True,True,True,True,True
+Samaypur Badli #1,True,True,True,True,True,True,True,True,True
+Samaypur Badli #2,True,True,True,True,True,True,True,True,True
+Dashrath Puri #1,True,True,True,True,True,True,True,True,True
+Dwarka #1,True,True,True,True,True,True,True,True,True
+Dwarka #2,True,True,True,True,True,True,True,True,True
+Rithala #1,True,True,True,True,True,True,True,True,True
+Rithala #2,True,True,True,True,True,True,True,True,True
+Chhattarpur #1,True,True,True,True,True,True,True,True,True
+Chhattarpur #2,True,True,True,True,True,True,True,True,True
+Kalindi Kunj #1,True,True,True,True,True,True,True,True,True
+Kalindi Kunj #2,True,True,True,True,True,True,True,True,True
+Subash Nagar #1,True,True,True,True,True,True,True,True,True
+Uttam Nagar West #1,True,True,True,True,True,True,True,True,True
+Hauz Khas #1,True,True,True,True,True,True,True,True,True
+Nawada #1,True,True,True,True,True,True,True,True,True
+Saket #1,True,True,True,True,True,True,True,True,True
+Malviya Nagar #1,True,True,True,True,True,True,True,True,True
+Dwarka Mor #1,True,True,True,True,True,True,True,True,True
+Rohini West #1,True,True,True,True,True,True,True,True,True
+Rohini West #2,True,True,True,True,True,True,True,True,True
+Rohini West #3,True,True,True,True,True,True,True,True,True
+Rajiv Chowk #1,True,True,True,True,True,True,True,True,True
+Rajiv Chowk #2,True,True,True,True,True,True,True,True,True
+Dwarka Sector - 21 #1,True,True,True,True,True,True,True,True,True
+Dwarka Sector - 21 #2,True,True,True,True,True,True,True,True,True
+Dwarka Sector - 21 #3,True,True,True,True,True,True,True,True,True
+Rohini Sector 18-19 #1,True,True,True,True,True,True,True,True,True
+Rohini Sector 18-19 #2,True,True,True,True,True,True,True,True,True
+Lal Quila #1,True,True,True,True,True,True,True,True,True
+Lal Quila #2,True,True,True,True,True,True,True,True,True
+Uttam Nagar East #1,True,True,True,True,True,True,True,True,True
+Govind Puri #1,True,True,True,True,True,True,True,True,True
+Govind Puri #2,True,True,True,True,True,True,True,True,True
+Govind Puri #3,True,True,True,True,True,True,True,True,True
+Guru Tegh Bahadur Nagar #1,True,True,True,True,True,True,True,True,True
+Guru Tegh Bahadur Nagar #2,True,True,True,True,True,True,True,True,True
+Anand Vihar #1,True,True,True,True,True,True,True,True,True
+Janak Puri West #1,True,True,True,True,True,True,True,True,True
+Janak Puri West #2,True,True,True,True,True,True,True,True,True
+Seelam Pur #1,True,True,True,True,True,True,True,True,True
+Seelam Pur #2,True,True,True,True,True,True,True,True,True
+Tughlakabad Station #1,True,True,True,True,True,True,True,True,True
+Tughlakabad Station #2,True,True,True,True,True,True,True,True,True
+Vishwavidyalaya #1,True,True,True,True,True,True,True,True,True
+Vishwavidyalaya #2,True,True,True,True,True,True,True,True,True
+Vishwavidyalaya #3,True,True,True,True,True,True,True,True,True
+Rohini East #1,True,True,True,True,True,True,True,True,True
+Rohini East #2,True,True,True,True,True,True,True,True,True
+Maujpur - Babarpur #1,True,True,True,True,True,True,True,True,True
+Maujpur - Babarpur #2,True,True,True,True,True,True,True,True,True
+Jhandewalan #1,True,True,True,True,True,True,True,True,True
+Durgabai Deshmukh South Campus #1,True,True,True,True,True,True,True,True,True
+Inderlok #1,True,True,True,True,True,True,True,True,True
+Inderlok #2,True,True,True,True,True,True,True,True,True
+Bhikaji Cama Place #1,True,True,True,True,True,True,True,True,True
+Shadipur #1,True,True,True,True,True,True,True,True,True
+Moti Nagar #1,True,True,True,True,True,True,True,True,True
+Tis Hazari #1,True,True,True,True,True,True,True,True,True
+Nangloi #1,True,True,True,True,True,True,True,True,True
+Nangloi #2,True,True,True,True,True,True,True,True,True
+Nangloi #3,True,True,True,True,True,True,True,True,True
+Patel Chowk #1,True,True,True,True,True,True,True,True,True
+Supreme Court #1,True,True,True,True,True,True,True,True,True
+Jama Masjid #1,True,True,True,True,True,True,True,True,True
+Patel Nagar #1,True,True,True,True,True,True,True,True,True
+Netaji Subash Place #1,True,True,True,True,True,True,True,True,True
+Netaji Subash Place #2,True,True,True,True,True,True,True,True,True
+Udyog Bhawan #1,True,True,True,True,True,True,True,True,True
+Udyog Bhawan #2,True,True,True,True,True,True,True,True,True
+Jawahar Lal Nehru Stadium #1,True,True,True,True,True,True,True,True,True
+Jawahar Lal Nehru Stadium #2,True,True,True,True,True,True,True,True,True
+Jawahar Lal Nehru Stadium #3,True,True,True,True,True,True,True,True,True
+Azadpur #1,True,True,True,True,True,True,True,True,True
+Pitampura #1,True,True,True,True,True,True,True,True,True
+Mayapuri #1,True,True,True,True,True,True,True,True,True
+Mayapuri #2,True,True,True,True,True,True,True,True,True
+Jahangirpuri #1,True,True,True,True,True,True,True,True,True
+Jahangirpuri #2,True,True,True,True,True,True,True,True,True
+Preet Vihar #1,True,True,True,True,True,True,True,True,True
+Adarsh Nagar #1,True,True,True,True,True,True,True,True,True
+Adarsh Nagar #2,True,True,True,True,True,True,True,True,True
+Delhi Gate #1,True,True,True,True,True,True,True,True,True
+Peera Garhi #1,True,True,True,True,True,True,True,True,True
+Peera Garhi #2,True,True,True,True,True,True,True,True,True
+Peera Garhi #3,True,True,True,True,True,True,True,True,True
+Dhansa Bus Stand #1,True,True,True,True,True,True,True,True,True
+Dhansa Bus Stand #2,True,True,True,True,True,True,True,True,True
+Dhansa Bus Stand #3,True,True,True,True,True,True,True,True,True

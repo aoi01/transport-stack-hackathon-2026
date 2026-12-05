@@ -114,3 +114,127 @@ def test_pwd_per_edge_matches_parallel_line_not_crossing():
     assert out.pwd_row_m.iloc[0] == 30.0 and out.pwd_lanes.iloc[0] == 6
     assert np.isnan(out.pwd_row_m.iloc[1])   # 交差する道（向きが 90 度違う）には当てない
     assert np.isnan(out.pwd_row_m.iloc[2])   # 遠い道には当てない
+
+
+# ---------- 実験: 一方通行は片方向分の幅でよい（classify(oneway_half=True)、docs/p4_oneway_experiment.md） ----------
+
+@pytest.mark.parametrize("cols, ok_default, ok_half, reason_half", [
+    # OSM の一方通行の車線（その向きの数）は 2 以上でよい
+    ({"highway": "tertiary", "lanes": "2", "oneway": True}, False, True, "osm_lanes"),
+    ({"highway": "residential", "lanes": "2", "oneway": True}, False, True, "osm_lanes"),
+    ({"highway": "tertiary", "lanes": "1", "oneway": True}, False, False, "osm_minor"),
+    # 両方向の道は今までどおり 4 車線
+    ({"highway": "tertiary", "lanes": "2", "oneway": False}, False, False, "osm_minor"),
+    ({"highway": "tertiary", "lanes": "2"}, False, False, "osm_minor"),           # oneway の列が無い = 両方向
+    # 根拠の無い一方通行の細い道は広げない
+    ({"highway": "residential", "oneway": True}, False, False, "osm_minor"),
+    ({"highway": "tertiary", "oneway": True}, False, False, "osm_minor"),
+    # PWD: 一方通行は ROW 12 m / 車線 2 でよい（三次・分類なしは今までどおり 30 m・6 車線、側道には使わない）
+    ({"highway": "secondary", "pwd_row_m": 14.0, "pwd_lanes": np.nan, "oneway": True}, False, True, "pwd"),
+    ({"highway": "secondary", "pwd_row_m": 30.0, "pwd_lanes": 2, "oneway": True}, False, True, "pwd"),
+    ({"highway": "secondary", "pwd_row_m": 14.0, "pwd_lanes": np.nan, "oneway": False}, False, False, "osm_minor"),
+    ({"highway": "tertiary", "pwd_row_m": 24.0, "pwd_lanes": 4, "oneway": True}, False, False, "osm_minor"),
+    ({"highway": "residential", "pwd_row_m": 30.0, "pwd_lanes": 6, "oneway": True}, False, False, "osm_minor"),
+    # Papli の実測（走った側の幅）は一方通行でも 6 m のまま
+    ({"papli_ft": 15.0, "papli_n": 5, "lanes": "2", "oneway": True}, False, False, "measured"),
+    ({"papli_ft": 21.0, "papli_n": 5, "oneway": True}, True, True, "measured"),
+    # GPS_SKIP は変えない: 住宅地の一方通行は GPS だけでは可にしない
+    ({"bus_gps": True, "oneway": True}, False, False, "osm_minor"),
+    # OSM の oneway は文字列やリストのこともある（すべて True のときだけ一方通行）
+    ({"highway": "tertiary", "lanes": "2", "oneway": "True"}, False, True, "osm_lanes"),
+    ({"highway": "tertiary", "lanes": "2", "oneway": "[True, False]"}, False, False, "osm_minor"),
+])
+def test_classify_oneway_half(cols, ok_default, ok_half, reason_half):
+    e = _edges(**cols)
+    assert bool(R.classify(e).iloc[0].eligible) is ok_default          # 既定（オフ）は変わらない
+    out = R.classify(e, oneway_half=True).iloc[0]
+    assert bool(out.eligible) is ok_half
+    assert out.reason == reason_half
+
+
+def test_classify_oneway_half_off_by_default_matches_old_rule():
+    # oneway の列があっても、既定では判定が変わらない
+    rng = np.random.default_rng(0)
+    n = 200
+    e = pd.DataFrame({"highway": rng.choice(["residential", "tertiary", "secondary", "primary"], n),
+                      "lanes": rng.choice(["1", "2", "3", "4", None], n),
+                      "papli_ft": np.nan, "papli_n": 0, "bus": False,
+                      "pwd_row_m": rng.choice([np.nan, 12.0, 18.0, 24.0, 30.0], n),
+                      "pwd_lanes": rng.choice([np.nan, 2, 4, 6], n)})
+    base = R.classify(e)
+    with_col = R.classify(e.assign(oneway=rng.random(n) < 0.5))
+    assert (base.eligible == with_col.eligible).all() and (base.reason == with_col.reason).all()
+    half = R.classify(e.assign(oneway=False), oneway_half=True)
+    assert (base.eligible == half.eligible).all()
+
+
+def test_pwd_ok_per_edge_thresholds():
+    ok = R.pwd_ok([14.0, 14.0, np.nan], [np.nan, np.nan, 2], min_lanes=[4, 2, 2], min_row_m=[24.0, 12.0, 12.0])
+    assert ok.tolist() == [False, True, True]
+    assert R.pwd_ok([24.0], [np.nan]).tolist() == [True]                # 既定は 24 m / 4 車線
+
+
+# ---------- 判定の直し: 中央分離帯のある道の片側は OSM の車線 2 以上（classify(divided_pair_lanes=True)） ----------
+
+def _lines(specs):
+    import geopandas as gpd
+    from shapely.geometry import LineString
+    rows = [{"oneway": s.get("oneway", True), "name": s.get("name"), "junction": s.get("junction")} for s in specs]
+    return gpd.GeoDataFrame(rows, geometry=[LineString(s["xy"]) for s in specs])
+
+
+def test_divided_pairs_same_name_opposite_parallel():
+    e = _lines([{"xy": [(0, 0), (200, 0)], "name": "Niti Marg"},
+                {"xy": [(200, 20), (0, 20)], "name": "Niti Marg"}])
+    assert R.divided_pairs(e).tolist() == [True, True]
+
+
+def test_divided_pairs_both_unnamed_ok_but_different_names_not():
+    e = _lines([{"xy": [(0, 0), (200, 0)]}, {"xy": [(200, 20), (0, 20)]}])
+    assert R.divided_pairs(e).tolist() == [True, True]
+    e = _lines([{"xy": [(0, 0), (200, 0)], "name": "A Marg"}, {"xy": [(200, 20), (0, 20)], "name": "B Marg"}])
+    assert R.divided_pairs(e).tolist() == [False, False]          # 一方通行の対の別の通り
+    e = _lines([{"xy": [(0, 0), (200, 0)], "name": "A Marg"}, {"xy": [(200, 20), (0, 20)]}])
+    assert R.divided_pairs(e).tolist() == [False, False]          # 片方だけ名前なし
+
+
+def test_divided_pairs_list_names_match_any():
+    e = _lines([{"xy": [(0, 0), (200, 0)], "name": "['A Marg', 'B Road']"},
+                {"xy": [(200, 20), (0, 20)], "name": "b road"}])
+    assert R.divided_pairs(e).tolist() == [True, True]
+
+
+def test_divided_pairs_rejects_same_direction_far_twoway_roundabout_and_t_junction():
+    same_dir = _lines([{"xy": [(0, 0), (200, 0)]}, {"xy": [(0, 20), (200, 20)]}])
+    assert not R.divided_pairs(same_dir).any()
+    far = _lines([{"xy": [(0, 0), (200, 0)]}, {"xy": [(200, 60), (0, 60)]}])
+    assert not R.divided_pairs(far).any()
+    twoway = _lines([{"xy": [(0, 0), (200, 0)]}, {"xy": [(200, 20), (0, 20)], "oneway": False}])
+    assert not R.divided_pairs(twoway).any()
+    rb = _lines([{"xy": [(0, 0), (30, 0)], "junction": "roundabout"},
+                 {"xy": [(30, 20), (0, 20)], "junction": "roundabout"}])
+    assert not R.divided_pairs(rb).any()
+    # 相手のいちばん近い所が相手の端（つながる・ずれて終わるだけ）なら並んでいるとみなさない
+    ends = _lines([{"xy": [(0, 0), (200, 0)]}, {"xy": [(100, 15), (-100, 15)]}])
+    assert R.divided_pairs(ends).tolist() == [False, False]
+
+
+def test_divided_pairs_uses_local_direction_on_curved_partner():
+    e = _lines([{"xy": [(0, 0), (100, 0)]},
+                {"xy": [(300, 300), (300, 20), (0, 20)]}])            # 曲がった長い相手、近い所は逆向き
+    assert R.divided_pairs(e).tolist()[0] is True
+
+
+@pytest.mark.parametrize("cols, ok", [
+    ({"highway": "tertiary", "lanes": "2", "oneway": True, "divided_pair": True}, True),
+    ({"highway": "tertiary", "lanes": "2", "oneway": True, "divided_pair": False}, False),   # 分離帯の無い一方通行
+    ({"highway": "tertiary", "lanes": "1", "oneway": True, "divided_pair": True}, False),
+    ({"highway": "tertiary", "oneway": True, "divided_pair": True}, False),                  # 車線の根拠なし
+    ({"highway": "secondary", "pwd_row_m": 14.0, "oneway": True, "divided_pair": True}, False),  # PWD は緩めない
+    ({"papli_ft": 15.0, "papli_n": 5, "lanes": "3", "oneway": True, "divided_pair": True}, False),  # 実測が優先
+    ({"highway": "tertiary", "lanes": "2", "oneway": False, "divided_pair": True}, False),
+])
+def test_classify_divided_pair_lanes(cols, ok):
+    e = _edges(**cols)
+    assert not R.classify(e).iloc[0].eligible or cols.get("papli_n")       # 既定（オフ）は今まで通り
+    assert bool(R.classify(e, divided_pair_lanes=True).iloc[0].eligible) is ok

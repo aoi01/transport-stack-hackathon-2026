@@ -1,0 +1,264 @@
+{
+ "strategy": "ours",
+ "stations_with_routes": 54,
+ "routes": 92,
+ "loops": 4,
+ "buses_peak": 500,
+ "people_within_400m_of_feeder_stop": 7965341,
+ "people_newly_served": 771353,
+ "share_of_unserved_now_served_%": 13.15,
+ "mean_wait_min": 5.91,
+ "all_range_ok": true,
+ "chargers_total": 116,
+ "chargers_max_per_station": 4,
+ "chargers_total_uncapped": 120,
+ "chargers_sum_of_route_peaks": 116,
+ "stations_over_charger_cap_before_capping": 3,
+ "min_km_left_incl_depot": 26.6,
+ "route_km_driven_against_oneway_%": 0.0,
+ "routes_respecting_oneway": 92,
+ "riders_daily_existing": 8822,
+ "riders_daily_induced_mid": 10067,
+ "riders_daily_total_mid": 18889,
+ "riders_per_bus_mid": 37.8,
+ "mean_wait_riders_min": 3.7,
+ "mean_wait_newly_served_min": 6.34,
+ "max_peak_load_factor": 0.275,
+ "floor_buses": 304,
+ "demand_buses": 196,
+ "routes_under_50_riders": 51,
+ "buses_on_low_rider_routes": 162,
+ "low_rider_routes_at_floor": 50,
+ "fleet_demand": "riders",
+ "fleet_iterations": [
+  {
+   "iteration": 1,
+   "riders_total_before": 16501,
+   "riders_induced_before": 7679,
+   "routes_changed": 74,
+   "abs_bus_change": 206
+  },
+  {
+   "iteration": 2,
+   "riders_total_before": 18754,
+   "riders_induced_before": 9932,
+   "routes_changed": 14,
+   "abs_bus_change": 14
+  },
+  {
+   "iteration": 3,
+   "riders_total_before": 18889,
+   "riders_induced_before": 10067,
+   "routes_changed": 0,
+   "abs_bus_change": 0
+  }
+ ],
+ "stations_considered": 96,
+ "stations_without": [
+  {
+   "station": "Chawri Bazar",
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 458 m）"
+  },
+  {
+   "station": "Shiv Vihar",
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 822 m）"
+  },
+  {
+   "station": "Jasola Vihar Shaheen Bagh",
+   "reason": "使ってよい道が 300 m 以内に無い（最寄り 400 m）"
+  },
+  {
+   "station": "Dwarka Sector - 14",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Chandni Chowk",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Lajpat Nagar",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "New Ashok Nagar",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Green Park",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Karol Bagh",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Shahdara",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Sarai Kale Khan - Nizamuddin",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Jamia Millia Islamia",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Karkarduma",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "New Delhi",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Hauz Khas",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Dwarka Mor",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Dwarka Sector - 10",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Rajendra Place",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Badarpur Border",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Uttam Nagar East",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Palam",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "AIIMS",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "RK Ashram Marg",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Shastri Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Tilak Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Nehru Enclave",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Nirman Vihar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Nehru Place",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Barakhamba",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Laxmi Nagar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Dilli Haat - INA",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Tagore Garden",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Dilshad Garden",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Kashmere Gate",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Mandi House",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Bhikaji Cama Place",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "South Extension",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Janak Puri East",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Kalkaji Mandir",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "ITO",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Munirka",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Dabri Mor - Janakpuri South",
+   "reason": "使ってよい道で 1500 m 以上先に行けない"
+  }
+ ],
+ "fleet": 500,
+ "route_km_median": 5.75,
+ "departures_per_weekday": 7850,
+ "delhi_people_without_bus_within_400m": 5864686,
+ "all_constraints_met": true,
+ "headway_median_min": {
+  "early 6-8": 15.05,
+  "am peak 8-11": 13.350000000000001,
+  "midday 11-16": 14.65,
+  "pm peak 16-20": 15.9,
+  "evening 20-22": 15.6
+ },
+ "charging_events": 7942,
+ "buses_within_range_incl_depot": 500,
+ "buses_total": 500,
+ "depot_km_per_bus_day": {
+  "median": 4.2,
+  "max": 24.9
+ },
+ "assumptions": {
+  "fleet_demand": "riders",
+  "feeder_share": 0.15,
+  "range_km": 100.0,
+  "charger_kw": 120.0,
+  "layover_charge_min": 5.0,
+  "walk_m": 400,
+  "stop_spacing_m": 400,
+  "max_copy_of_one_line_both_directions": 0.7,
+  "copy_rule_merges_up_and_down": true,
+  "headway_bounds_min": [
+   5.0,
+   20.0
+  ],
+  "respect_oneway": true,
+  "max_chargers_per_station_end": 4,
+  "depot_runs": "2 x nearest bus depot (GTFS stop named 'Depot') straight-line x 1.3 road factor, per bus per day"
+ }
+}
