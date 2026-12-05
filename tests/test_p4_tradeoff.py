@@ -148,3 +148,28 @@ def test_strategy_default_slack_and_old_rule_kept():
     assert P.Strategy().coverage_slack == pytest.approx(0.0025)
     old = next(s for s in CMP.VARIANTS if s.name == "max_coverage_only")
     assert old.coverage_slack == 0.0 and old.select == "ilp"
+
+
+def test_soft_cover_gives_same_choice_as_hard_constraint():
+    inst = _inst([100, 99, 50], [[0], [1], [2]], [[1.0], [10.0], [50.0]], [1, 1, 1], 1)
+    for min_cover, want in ((98, [1]), (40, [2]), (100, [0])):
+        hard = T.solve(inst, "riders", min_cover=min_cover, mip_rel_gap=0.0)
+        soft = T.solve(inst, "riders", min_cover=min_cover, mip_rel_gap=0.0, soft_cover=True)
+        assert hard["chosen"] == soft["chosen"] == want
+        assert soft["soft_cover"] and soft["cover_shortfall"] == pytest.approx(0.0)
+    # 満たせない下限でも解は返る（足りない分を報告する）
+    r = T.solve(inst, "riders", min_cover=150, mip_rel_gap=0.0, soft_cover=True)
+    assert r["chosen"] == [0] and r["cover_shortfall"] == pytest.approx(50.0)
+
+
+def test_two_stage_falls_back_to_soft_cover(monkeypatch):
+    inst = _inst([100, 99, 50], [[0], [1], [2]], [[1.0], [10.0], [50.0]], [1, 1, 1], 1)
+    real = T.solve
+
+    def flaky(*a, **k):
+        if k.get("min_cover") is not None and not k.get("soft_cover"):
+            raise RuntimeError("time limit")
+        return real(*a, **k)
+    monkeypatch.setattr(T, "solve", flaky)
+    r = T.two_stage(inst, 0.02, mip_rel_gap=0.0)
+    assert r["chosen"] == [1] and r["soft_cover"]

@@ -138,47 +138,66 @@ def aggregate(inst: TradeoffInstance) -> tuple[csr_matrix, csr_matrix, np.ndarra
 
 
 def solve(inst: TradeoffInstance, objective: str = "cover", min_riders: float | None = None,
-          min_cover: float | None = None, time_limit: float = TIME_LIMIT_S, mip_rel_gap: float = MIP_REL_GAP) -> dict:
+          min_cover: float | None = None, time_limit: float = TIME_LIMIT_S, mip_rel_gap: float = MIP_REL_GAP,
+          soft_cover: bool = False, presolve: bool = True) -> dict:
     """objective: cover（新しくカバーする人を最大）か riders（利用者・割り当ての数え方を最大）。
-    min_riders: 利用者（整数計画の数え方 = riders_ilp）≥ ε。min_cover: カバー ≥ この値（両端の 2 段目に使う）。"""
+    min_riders: 利用者（整数計画の数え方 = riders_ilp）≥ ε。min_cover: カバー ≥ この値（両端の 2 段目に使う）。
+    soft_cover=True: min_cover を「足りない分 v ≥ 0 に罰 M = 候補の利用者の合計」にする（カバー + v ≥ min_cover、
+    目的から M v を引く）。どの組も実行可能になるので HiGHS が解を見つけやすい。v > 0 の解は、利用者の増分 < M v
+    ≤ 利用者の合計 なので v < 1 人分にとどまる（cover_shortfall で報告する）。厳しい制約で解が見つからないときに使う。
+    presolve: HiGHS の前処理。目的の係数のうち 1e-9 未満（利用者の丸めの誤差。7e-15 など）は 0 にする
+    （HiGHS が「小さすぎる係数」と警告し、前処理が数百秒止まることがあった）。"""
     t0 = time.perf_counter()
     agg = aggregate(inst)
     a, rho, w = agg
     a = a.tocoo()
     rho_nz = np.asarray(rho[a.row, a.col]).ravel()
     n_r, n_z = len(inst.cov), a.nnz
+    soft = bool(soft_cover and min_cover is not None)
+    n_x = n_r + n_z + int(soft)            # soft なら最後の列がカバーの足りない分 v
     xz = np.arange(n_z)
     # z_j − x_r(j) ≤ 0
     link = csr_matrix((np.r_[np.ones(n_z), -np.ones(n_z)], (np.r_[xz, xz], np.r_[n_r + xz, a.col])),
-                      shape=(n_z, n_r + n_z))
-    one = csr_matrix((np.ones(n_z), (a.row, n_r + xz)), shape=(a.shape[0], n_r + n_z))
-    cover_row = np.r_[np.zeros(n_r), w[a.row]]
-    rider_row = np.r_[inst.rho0, rho_nz]
+                      shape=(n_z, n_x))
+    one = csr_matrix((np.ones(n_z), (a.row, n_r + xz)), shape=(a.shape[0], n_x))
+    pad = np.zeros(int(soft))
+    cover_row = np.r_[np.zeros(n_r), w[a.row], pad]
+    rider_row = np.r_[inst.rho0, rho_nz, pad]
     cons = [LinearConstraint(link, -np.inf, 0.0), LinearConstraint(one, -np.inf, 1.0),
-            LinearConstraint(np.r_[inst.cost.astype(float), np.zeros(n_z)][None, :], -np.inf, inst.budget)]
+            LinearConstraint(np.r_[inst.cost.astype(float), np.zeros(n_z), pad][None, :], -np.inf, inst.budget)]
     if inst.max_per_group is not None and n_r:
         groups = np.unique(inst.group)
         g = csr_matrix((np.ones(n_r), (np.searchsorted(groups, inst.group), np.arange(n_r))),
-                       shape=(len(groups), n_r + n_z))
+                       shape=(len(groups), n_x))
         cons.append(LinearConstraint(g, -np.inf, inst.max_per_group))
     if min_riders is not None:
         cons.append(LinearConstraint(rider_row[None, :], min_riders, np.inf))
     if min_cover is not None:
-        cons.append(LinearConstraint(cover_row[None, :], min_cover, np.inf))
+        row = cover_row.copy()
+        if soft:
+            row[-1] = 1.0                  # カバー + v ≥ min_cover
+        cons.append(LinearConstraint(row[None, :], min_cover, np.inf))
     c = -(cover_row if objective == "cover" else rider_row)
-    integrality = np.r_[np.ones(n_r), np.zeros(n_z)]
-    res = milp(c, constraints=cons, integrality=integrality, bounds=Bounds(0, 1),
-               options={"time_limit": time_limit, "mip_rel_gap": mip_rel_gap, "disp": False})
+    c[np.abs(c) < 1e-9] = 0.0
+    lb, ub = np.zeros(n_x), np.ones(n_x)
+    if soft:
+        c[-1] = float(rider_row.sum() if objective == "riders" else cover_row.sum()) + 1.0
+        ub[-1] = float(min_cover)
+    integrality = np.r_[np.ones(n_r), np.zeros(n_z), pad]
+    res = milp(c, constraints=cons, integrality=integrality, bounds=Bounds(lb, ub),
+               options={"time_limit": time_limit, "mip_rel_gap": mip_rel_gap, "disp": False, "presolve": presolve})
     if res.x is None:
         raise RuntimeError(f"整数計画の解が得られない: {res.message}")
     chosen = [int(r) for r in np.flatnonzero(res.x[:n_r] > 0.5)]
     bound = -float(res.mip_dual_bound) if res.mip_dual_bound is not None else float("nan")
+    shortfall = float(res.x[-1]) if soft else 0.0
     return {"chosen": chosen, "cover": cover_of(inst, chosen), "riders_assign": riders_assign(inst, chosen),
             "riders_ilp": riders_ilp(inst, chosen, agg), "riders_split": riders_split(inst, chosen),
             "buses": int(inst.cost[chosen].sum()) if chosen else 0,
             "optimal": res.status == 0, "status": int(res.status), "objective_bound": bound,
             "mip_gap": float(getattr(res, "mip_gap", np.nan) or 0.0), "solve_s": round(time.perf_counter() - t0, 2),
-            "n_groups": int(a.shape[0]), "n_assign_vars": int(n_z)}
+            "n_groups": int(a.shape[0]), "n_assign_vars": int(n_z), "soft_cover": soft,
+            "cover_shortfall": round(shortfall, 3), "presolve": bool(presolve)}
 
 
 def eps_grid(lo: float, hi: float, n: int = N_POINTS) -> list[float]:
@@ -262,14 +281,33 @@ def instance_from(w: np.ndarray, cands: list, riders: list[dict], budget: int) -
                             np.array([c[3] for c in cands], int), int(budget))
 
 
+def solve_robust(inst: TradeoffInstance, objective: str = "cover", **kw) -> dict:
+    """solve を、解が見つからない（時間切れ）ときに解き方を変えてやり直す。下限（min_cover / min_riders）のある問題は
+    HiGHS の前処理が数百秒止まって解が無いまま時間切れになることがあった（一方通行 6 m の道の網、候補 5,109 本、
+    利用者を最大にする 2 段目）ので、前処理なしを先に試す。それでもだめで min_cover があれば、下限を罰つき
+    （soft_cover）にする。"""
+    bounded = kw.get("min_cover") is not None or kw.get("min_riders") is not None
+    tries = [{"presolve": False}, {"presolve": True}] if bounded else [{"presolve": True}, {"presolve": False}]
+    if kw.get("min_cover") is not None:
+        tries.append({"presolve": False, "soft_cover": True})
+    err = None
+    for t in tries:
+        try:
+            return solve(inst, objective, **kw, **t)
+        except RuntimeError as e:
+            err = e
+            print(f"[solve] 解が見つからない（{objective}, {t}）: {e}", flush=True)
+    raise RuntimeError(f"整数計画の解が得られない（{len(tries)} 通り試した）: {err}")
+
+
 def two_stage(inst: TradeoffInstance, slack: float, time_limit: float = TIME_LIMIT_S,
               mip_rel_gap: float = 1e-4) -> dict:
     """本番の選び方（Strategy.coverage_slack > 0）: (1) 新しくカバーする人の最大 C* を求め、(2) カバー ≥ (1 − slack) C*
     を保ったまま推定利用者（整数計画の数え方）を最大にする。返り値は (2) の解に C* を足したもの。"""
-    first = solve(inst, "cover", time_limit=time_limit, mip_rel_gap=mip_rel_gap)
+    first = solve_robust(inst, "cover", time_limit=time_limit, mip_rel_gap=mip_rel_gap)
     c_star = first["cover"]
-    second = solve(inst, "riders", min_cover=(1.0 - slack) * c_star, time_limit=time_limit,
-                   mip_rel_gap=mip_rel_gap)
+    second = solve_robust(inst, "riders", min_cover=(1.0 - slack) * c_star, time_limit=time_limit,
+                          mip_rel_gap=mip_rel_gap)
     return second | {"cover_max": c_star, "slack": slack, "first_optimal": first["optimal"],
                      "first_mip_gap": first["mip_gap"], "first_solve_s": first["solve_s"]}
 
@@ -330,15 +368,15 @@ def _point(label: str, eps: float | None, res: dict, meta: pd.DataFrame) -> dict
 
 def curve(inst: TradeoffInstance, meta: pd.DataFrame, n: int = N_POINTS) -> list[dict]:
     pts = []
-    c1 = solve(inst, "cover")
-    cmax = solve(inst, "riders", min_cover=c1["cover"] * (1 - COVER_TIE))
+    c1 = solve_robust(inst, "cover")
+    cmax = solve_robust(inst, "riders", min_cover=c1["cover"] * (1 - COVER_TIE))
     pts.append(_point("cover_max", None, cmax, meta))
     print(json.dumps({k: v for k, v in pts[-1].items() if k != "routes_list"}), flush=True)
-    r1 = solve(inst, "riders")
-    rmax = solve(inst, "cover", min_riders=r1["riders_ilp"] * (1 - COVER_TIE))
+    r1 = solve_robust(inst, "riders")
+    rmax = solve_robust(inst, "cover", min_riders=r1["riders_ilp"] * (1 - COVER_TIE))
     lo, hi = cmax["riders_ilp"], rmax["riders_ilp"]
     for k, eps in enumerate(eps_grid(lo, hi, n), 1):
-        res = solve(inst, "cover", min_riders=eps)
+        res = solve_robust(inst, "cover", min_riders=eps)
         pts.append(_point(f"eps_{k}", eps, res, meta))
         print(json.dumps({k2: v for k2, v in pts[-1].items() if k2 != "routes_list"}), flush=True)
     pts.append(_point("riders_max", None, rmax, meta))
