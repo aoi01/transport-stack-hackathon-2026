@@ -1,19 +1,19 @@
-"""問題4 の実験: 一方通行の道は片方向だけなので車道 6 m あれば使ってよいとしたら（docs/p4_oneway_experiment.md）。
+"""問題4: 一方通行の道は片方向だけなので車道 6 m あれば使ってよいとする（docs/p4_oneway_experiment.md）。
 
-本番の判定（tsh.p4_roads.classify）は両方向の道を前提に「片側 6 m」= 車道約 12 m を求めている。
+ブランチ feat/p4-final-oneway では、これが本番の道の判定（メンターが「一方通行は車道 6 m でよい」と確認した場合の版）。
+今までの判定（tsh.p4_roads.classify）は両方向の道を前提に「片側 6 m」= 車道約 12 m を求めている。
 一方通行（OSM の oneway=True）の道だけ、車線・ROW の根拠の閾値を片方向分にした classify(oneway_half=True) で
-道を判定し直し、増える道を測り、本番と同じ設定で計画を作り直す。本番のファイルは上書きしない:
+道を判定し直す。本番の計画（tsh.p4_plan、Strategy.oneway_6m=True）はこの表（tsh.p4_data.ROADS_ONEWAY）を読み、
+今までの判定で作る版は比べる版 no_oneway_6m（tsh.p4_compare）:
 
-  python -m tsh.p4_oneway roads   → data/processed_v2/p4_oneway/roads.parquet、results/p4_oneway/roads_summary.json
-  python -m tsh.p4_oneway plan    → results/p4_oneway/（要項の成果物一式と summary.json）
+  python -m tsh.p4_oneway roads   → data/processed_v2/p4_final_oneway/roads.parquet（= tsh.p4_data.ROADS_ONEWAY）、
+                                    results/p4_oneway/roads_summary.json
+  python -m tsh.p4_oneway plan    → 前の実験（本番がまだ今までの判定だったとき）の計画。results/p4_oneway/
+                                    （今は本番そのものなので作り直していない。記録として残す）
   python -m tsh.p4_oneway plan --variant divided
-                                  → 中央分離帯のある道の片側だけ OSM の車線 2 以上で可にする版（判定の直し。
-                                    results/p4_oneway/divided/ と results/p4_oneway/summary_divided.json）
-  python -m tsh.p4_oneway plan --variant divided
-                                  → 中央分離帯のある道の片側だけ OSM の車線 2 以上で可にする版（判定の直し。
-                                    results/p4_oneway/divided/ と results/p4_oneway/summary_divided.json）
+                                  → 中央分離帯のある道の片側だけ OSM の車線 2 以上で可にする版（採らなかった）
 
-出力先は --data-out / --results-out で変えられる。本番の data/processed_v2/p4/roads.parquet は読むだけ。
+出力先は --data-out / --results-out で変えられる。data/processed_v2/p4/roads.parquet は読むだけ。
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from . import p4_roads as RD
 BASE_ROADS = C.PROCESSED / "p4" / "roads.parquet"
 BASE_SUMMARY = C.RESULTS / "p4" / "feeder_summary.json"
 BASE_ROUTES = C.RESULTS / "p4" / "feeder_routes.geojson"
-DATA_OUT = C.PROCESSED / "p4_oneway"
+DATA_OUT = C.PROCESSED / "p4_final_oneway"   # 前の実験の data/processed_v2/p4_oneway は上書きしない
 RESULTS_OUT = C.RESULTS / "p4_oneway"
 NEAR_STATION_M = 3500
 PAIR_M = 40.0          # 逆向きの一方通行が並ぶとみなす距離（道の中点から相手の線まで）
@@ -280,7 +280,7 @@ def run_variant(roads: Path, out_dir: Path) -> tuple[dict, pd.DataFrame, dict]:
     from . import p4_report as REP
     if not roads.exists():
         raise FileNotFoundError(f"{roads} が無い。先に python -m tsh.p4_oneway roads")
-    DATA.ROADS = roads                 # 実験の道を読む（本番のファイルは読まない・書かない）
+    DATA.ROADS_ONEWAY = roads          # 版の道を読む（eligible 列で網を作る）
     P.RESULTS = out_dir                # 成果物を実験の場所に
     ctx = P.load_context()
     net = P.build(ctx, P.Strategy())
