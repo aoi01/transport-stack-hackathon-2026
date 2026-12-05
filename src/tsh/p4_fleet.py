@@ -38,26 +38,27 @@ def allocate_buses(routes: pd.DataFrame, fleet: int, min_headway: float = MIN_HE
     if lo.sum() > fleet:
         raise ValueError(f"最低限の運行（{max_headway} 分間隔）に {int(lo.sum())} 台要るが、台数は {fleet}")
     w = np.sqrt(np.maximum(d, 1e-9) * c)
-    fixed = np.full(len(d), np.nan)
-    share = lo.copy()
-    for _ in range(len(d) + 1):
-        free = np.isnan(fixed)
-        if not free.any():
-            break
-        left = fleet - np.nansum(fixed)
-        share = np.where(free, w / w[free].sum() * left, fixed)
-        over, under = free & (share > hi), free & (share < lo)
-        if not over.any() and not under.any():
-            break
-        fixed[over], fixed[under] = hi[over], lo[under]
-    share = np.where(np.isnan(fixed), share, fixed)
-    # 端に固定した路線はそのまま。余りは端に固定していない路線に、端数の大きい順に配る（台数は上限なので余ってもよい）
+    hi = np.maximum(hi, lo)
+    # 水位合わせ: n_r = clip(t·w_r, lo_r, hi_r) の合計が fleet になる t を二分法で探す（KKT 条件そのもの）。
+    # 前の版は端に固定した路線を戻さなかったため、最低限の運行で台数の大半を使うと fleet を超えることがあった
+    if hi.sum() <= fleet:
+        share = hi.copy()
+    else:
+        t_lo, t_hi = 0.0, float(hi.max() / max(w.min(), 1e-12))
+        for _ in range(100):
+            t = (t_lo + t_hi) / 2
+            if np.clip(t * w, lo, hi).sum() > fleet:
+                t_hi = t
+            else:
+                t_lo = t
+        share = np.clip(t_lo * w, lo, hi)
+    # 整数に: 切り捨ててから、余りを端数の大きい順に、上限に届いていない路線へ配る（合計は fleet を超えない）
     n = np.floor(share + 1e-9).astype(int)
-    rest = int(round(share.sum() - n.sum()))
+    rest = int(fleet - n.sum()) if hi.sum() > fleet else 0
     for i in np.argsort(-(share - n)):
         if rest <= 0:
             break
-        if np.isnan(fixed[i]) and n[i] < hi[i]:
+        if n[i] < hi[i]:
             n[i] += 1
             rest -= 1
     return pd.Series(n, index=routes.index)
