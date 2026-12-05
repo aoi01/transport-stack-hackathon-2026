@@ -148,3 +148,35 @@ def test_strategy_default_slack_and_old_rule_kept():
     assert P.Strategy().coverage_slack == pytest.approx(0.0025)
     old = next(s for s in CMP.VARIANTS if s.name == "max_coverage_only")
     assert old.coverage_slack == 0.0 and old.select == "ilp"
+
+
+def test_prune_for_cover_drops_only_routes_that_cannot_reach_min_cover():
+    # 予算 1 台: 路線 0 だけでカバー 100、路線 1 は 40、路線 2 は 10。カバー ≥ 50 の解に入りうるのは路線 0 だけ
+    inst = _inst([100, 40, 10], [[0], [1], [2]], [[1.0], [5.0], [9.0]], [1, 1, 1], budget=1)
+    z_lp, d = T.cover_lp_reduced_costs(inst)
+    assert z_lp == pytest.approx(100.0)
+    # 被約費用は双対の選び方（退化）で小さめに出ることがあるが、外すのは「入りえない」路線だけ（厳密）
+    assert (d >= 0).all() and d[0] == pytest.approx(0.0)
+    assert 0 in T.prune_for_cover(inst, 50.0).tolist()
+    assert {0, 1} <= set(T.prune_for_cover(inst, 30.0).tolist())
+    # LP の最適値を超えるカバーは誰にも届かないので、すべて外れる
+    assert T.prune_for_cover(inst, 101.0).tolist() == []
+    # 外した後の 2 段目は、外さないで解いた答えと同じ（番号は元の並びで返る）
+    r = T.two_stage(inst, 0.65, mip_rel_gap=0.0)             # カバー ≥ 35 → 路線 1（利用者 5）
+    assert r["chosen"] == [1] and r["candidates_second_stage"] >= 2 and r["second_stage_fallback"] is False
+
+
+def test_subset_keeps_weights_and_budget():
+    inst = _small()
+    sub = T.subset(inst, np.array([2, 0]))
+    assert [c.tolist() for c in sub.cov] == [[2], [0]] and sub.budget == inst.budget
+    assert sub.weights is inst.weights
+
+
+def test_two_stage_cached_reuses_answer(tmp_path):
+    inst = _small()
+    a = T.two_stage_cached(inst, 0.02, mip_rel_gap=0.0, cache_dir=tmp_path)
+    b = T.two_stage_cached(inst, 0.02, mip_rel_gap=0.0, cache_dir=tmp_path)
+    assert a["cached"] is False and b["cached"] is True and a["chosen"] == b["chosen"]
+    c = T.two_stage_cached(inst, 0.6, mip_rel_gap=0.0, cache_dir=tmp_path)     # 違う slack は別の答え
+    assert c["cached"] is False and len(list(tmp_path.glob("*.json"))) == 2

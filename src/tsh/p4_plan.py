@@ -510,20 +510,23 @@ def _select_ilp_riders(plans: list[dict], rows: pd.DataFrame, cands: list, w: np
                        slack: float, time_limit: float = ILP_TIME_LIMIT_S,
                        info: dict | None = None) -> dict[str, float]:
     """2 段の整数計画（tsh.p4_tradeoff.two_stage）: カバーの最大の (1 − slack) 以上を保ち、推定利用者を最大にする。
-    時間の上限は各段 max(time_limit, tsh.p4_tradeoff.TIME_LIMIT_S)。"""
+    時間の上限は各段 max(time_limit, tsh.p4_tradeoff.TWO_STAGE_TIME_LIMIT_S)。同じ問題の答えは使い回す
+    （tsh.p4_tradeoff.two_stage_cached）。"""
     from . import p4_tradeoff as T
     t0 = time.perf_counter()
     inst = T.instance_from(w, cands, T.candidate_riders(plans, rows, cands), budget)
     t_riders = time.perf_counter() - t0
-    limit = max(time_limit, T.TIME_LIMIT_S)
-    res = T.two_stage(inst, slack, time_limit=limit, mip_rel_gap=1e-4)
+    limit = max(time_limit, T.TWO_STAGE_TIME_LIMIT_S)
+    res = T.two_stage_cached(inst, slack, time_limit=limit, mip_rel_gap=1e-4)
     if info is not None:     # 2 段目の解き方（1 段目の最適値 C* と、2 段目の最適性）
         info.update({"mode": "two_stage", "slack": slack, "cover_max": res["cover_max"],
                      "cover_first_optimal": res.get("first_optimal"), "cover_first_gap": res.get("first_mip_gap"),
                      "cover": res["cover"], "riders_ilp": res["riders_ilp"], "riders_split": res["riders_split"],
                      "optimal": res["optimal"], "mip_gap": res["mip_gap"], "solve_s": res["solve_s"],
                      "first_solve_s": res.get("first_solve_s"), "candidate_riders_s": round(t_riders, 1),
-                     "n_routes": len(res["chosen"]), "time_limit_s": limit})
+                     "n_routes": len(res["chosen"]), "time_limit_s": limit,
+                     "candidates_second_stage": res.get("candidates_second_stage"),
+                     "second_stage_fallback": res.get("second_stage_fallback"), "cached": res.get("cached")})
     return _gain_in_order(cands, w, res["chosen"])
 
 
