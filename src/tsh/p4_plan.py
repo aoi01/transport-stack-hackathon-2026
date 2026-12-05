@@ -87,6 +87,14 @@ class Strategy:
     # population = 人口ベース（FEEDER_SHARE × 駅の乗降 × 新しくカバーする人 / 圏域の人口。前の版）。
     # どちらも時間ごとの形は人口ベースの割り振りを使う。路線の選び方（整数計画）は変えない
     fleet_demand: str = "riders"
+    # 路線を名前（"駅 #k"。plan_station の候補の並び）で決め打ちする（tsh.p4_tradeoff で、カバーと利用者の兼ね合いの
+    # 曲線上の点を最後まで計画するため）。空なら路線網の段で選ぶ（本番）
+    fixed_routes: tuple[str, ...] = ()
+    # 路線の選び方の 2 段目（select="ilp" のとき。tsh.p4_tradeoff.two_stage）: (1) 新しくカバーする人の最大 C* を求め、
+    # (2) カバー ≥ (1 − coverage_slack) C* を保ったまま、候補ごとの推定利用者（最低限の運行での値）の合計を最大にする。
+    # 0 なら (1) だけ（前の版。tsh.p4_compare の max_coverage_only）。0.25% はカバーと利用者の兼ね合いの曲線の
+    # 「中間」（docs/p4_tradeoff.md）: カバーをほとんど減らさずに利用者を増やせる
+    coverage_slack: float = 0.0025
 
 
 @dataclass
@@ -330,7 +338,8 @@ def route_rows(ctx: Context, p: dict, st) -> list[dict]:
     return rows
 
 
-def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select: str = "greedy") -> dict[str, float]:
+def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select: str = "greedy",
+                    fixed: tuple[str, ...] = (), slack: float = 0.0) -> dict[str, float]:
     """路線網全体で、まだカバーされていない人だけを数えながら、新しくカバーする人 ÷ 最低限（20 分間隔）の台数 の
     大きい路線から、最低限の運行が 500 台の BASE_SHARE に収まるまで入れる。返り値: 路線 → 新しくカバーする人。
     （駅ごとに数えると、近い駅の路線が同じ人を二重に数え、重なりの多い路線を選んでしまう）"""
@@ -339,6 +348,10 @@ def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select:
     cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"], i)
              for i, p in enumerate(plans) for r in p["routes"]]
     budget = int(FLEET * BASE_SHARE)
+    if select == "fixed":
+        return _select_fixed(cands, w, fixed)
+    if select == "ilp" and slack > 0:
+        return _select_ilp_riders(plans, rows, cands, w, budget, slack)
     if select == "ilp":
         return _select_ilp(cands, w, budget)
     _, gain = F.select_routes_cover([c[:3] for c in cands], w, budget=budget)
@@ -353,14 +366,37 @@ def _select_ilp(cands: list, w: np.ndarray, budget: int) -> dict[str, float]:
     inst = OPT.Instance(w, [np.asarray(c[2]) for c in cands], np.array([c[1] for c in cands]),
                         np.array([c[3] for c in cands]), budget)
     res = OPT.solve_ilp(inst, time_limit=120.0, mip_rel_gap=1e-4)
-    chosen = sorted(res["chosen"], key=lambda r: -float(w[inst.cov[r]].sum()))
+    return _gain_in_order(cands, w, res["chosen"])
+
+
+def _select_ilp_riders(plans: list[dict], rows: pd.DataFrame, cands: list, w: np.ndarray, budget: int,
+                       slack: float) -> dict[str, float]:
+    """2 段の整数計画（tsh.p4_tradeoff.two_stage）: カバーの最大の (1 − slack) 以上を保ち、推定利用者を最大にする。"""
+    from . import p4_tradeoff as T
+    inst = T.instance_from(w, cands, T.candidate_riders(plans, rows, cands), budget)
+    res = T.two_stage(inst, slack, time_limit=300.0, mip_rel_gap=1e-4)
+    return _gain_in_order(cands, w, res["chosen"])
+
+
+def _gain_in_order(cands: list, w: np.ndarray, chosen: list[int]) -> dict[str, float]:
+    """選んだ路線の「新しくカバーする人」: 単独でカバーする人の多い順に、まだ数えていない人だけを足す。"""
+    chosen = sorted(chosen, key=lambda r: -float(w[np.asarray(cands[r][2])].sum()))
     done = np.zeros(len(w), bool)
     gain = {}
     for r in chosen:
-        idx = inst.cov[r]
+        idx = np.asarray(cands[r][2])
         gain[cands[r][0]] = float(w[idx[~done[idx]]].sum())
         done[idx] = True
     return gain
+
+
+def _select_fixed(cands: list, w: np.ndarray, names: tuple[str, ...]) -> dict[str, float]:
+    """名前で決め打ちした路線（Strategy.fixed_routes）。候補に無い名前があれば止める。"""
+    pos = {c[0]: k for k, c in enumerate(cands)}
+    missing = sorted(set(names) - set(pos))
+    if missing:
+        raise ValueError(f"候補に無い路線: {missing[:5]}")
+    return _gain_in_order(cands, w, [pos[n] for n in names])
 
 
 def _peak_buses(peak: pd.DataFrame, s: Strategy) -> pd.Series:
@@ -452,7 +488,8 @@ def build(ctx: Context, s: Strategy = Strategy()) -> dict:
     plans = [plan_station(ctx, st, s) for st in stations]
     rows = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st)])
     use_ilp = s.select == "ilp" and s.target_rule != "radial"
-    gain = _select_network(ctx, plans, rows, "ilp" if use_ilp else "greedy")
+    mode = "fixed" if s.fixed_routes else ("ilp" if use_ilp else "greedy")
+    gain = _select_network(ctx, plans, rows, mode, s.fixed_routes, s.coverage_slack)
     for p in plans:
         dropped = [r["name"] for r in p["routes"] if r["name"] not in gain]
         p["routes"] = sorted([r for r in p["routes"] if r["name"] in gain], key=lambda r: -gain[r["name"]])

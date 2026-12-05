@@ -1,92 +1,92 @@
 route,station,kind,length_km,new_people,new_people_split,new_people_not_walking_to_metro,station_home_uses_per_resident,daily_riders,daily_riders_if_served_people_also_ride,peak_hour_riders_one_way,peak_band,buses_peak,buses_for_20min_all_day,riders_per_bus,departures_per_day,bus_km_per_day,riders_per_bus_km,peak_load_per_departure,peak_load_factor,min_headway_min,max_headway_min,efficiency,alpha15_daily_demand
-Guru Tegh Bahadur Nagar #1,Guru Tegh Bahadur Nagar,out-and-back,6.72,22470,17799,15581,0.2636,793,2898,56,pm peak 16-20,12,4,66.1,158,2123.5,0.374,5.4,0.086,5.4,8.5,too_high,281
+Shahdara #1,Shahdara,out-and-back,6.55,20939,19696,17793,0.4074,1409,3907,122,am peak 8-11,14,4,100.6,168,2200.8,0.64,10.4,0.166,4.7,6.9,too_high,130
+New Delhi #1,New Delhi,out-and-back,5.76,42876,25281,12286,0.4074,944,1689,42,pm peak 16-20,15,4,62.9,179,2062.1,0.458,3.8,0.06,5.2,5.7,too_high,829
+Guru Tegh Bahadur Nagar #1,Guru Tegh Bahadur Nagar,out-and-back,6.72,22470,17799,15581,0.2636,793,2896,56,pm peak 16-20,12,4,66.1,158,2123.5,0.374,5.4,0.086,5.4,8.5,too_high,281
+RK Ashram Marg #1,RK Ashram Marg,out-and-back,5.07,3084,20577,8341,0.4074,662,2173,36,am peak 8-11,13,4,50.9,166,1683.2,0.393,3.2,0.051,4.9,8.4,too_high,24
 Dwarka #1,Dwarka,out-and-back,5.45,23871,21570,20141,0.1625,627,2079,68,am peak 8-11,11,3,57.0,173,1885.7,0.333,4.7,0.075,4.2,6.3,too_high,74
 Janak Puri West #1,Janak Puri West,out-and-back,6.97,13282,13366,12396,0.1767,428,1444,24,pm peak 16-20,15,5,28.5,146,2035.2,0.21,2.5,0.04,5.1,9.9,too_high,84
-Patel Chowk #1,Patel Chowk,out-and-back,6.56,6309,6309,5253,0.4074,423,3744,54,am peak 8-11,15,5,28.2,137,1797.4,0.235,4.7,0.074,5.2,12.3,too_high,31
-Rajiv Chowk #1,Rajiv Chowk,out-and-back,6.98,37926,37630,4941,0.4074,390,1231,30,pm peak 16-20,12,4,32.5,124,1731.0,0.225,3.5,0.055,6.7,14.7,too_high,558
-Rohini West #1,Rohini West,out-and-back,4.94,11260,11260,11260,0.1618,356,2294,27,pm peak 16-20,11,3,32.4,162,1600.6,0.222,2.6,0.042,4.7,9.8,too_high,62
-Vishwavidyalaya #2,Vishwavidyalaya,out-and-back,5.27,3707,6875,6864,0.2564,345,1673,21,am peak 8-11,11,3,31.4,167,1760.2,0.196,1.7,0.026,4.7,10.3,too_high,38
+Patel Chowk #1,Patel Chowk,out-and-back,6.56,6309,6309,5253,0.4074,423,3744,54,am peak 8-11,13,5,32.5,116,1521.9,0.278,5.6,0.089,6.2,13.0,too_high,31
+Rohini West #1,Rohini West,out-and-back,4.94,11260,10984,10984,0.1618,347,1644,27,pm peak 16-20,11,3,31.6,162,1600.6,0.217,2.6,0.041,4.7,9.8,too_high,62
+Vishwavidyalaya #3,Vishwavidyalaya,out-and-back,5.27,3707,6875,6864,0.2564,345,1673,21,am peak 8-11,11,3,31.4,167,1760.2,0.196,1.7,0.026,4.7,10.3,too_high,38
 Kalindi Kunj #1,Kalindi Kunj,out-and-back,3.9,17069,17069,8186,0.1643,262,1177,35,pm peak 16-20,9,3,29.2,141,1099.8,0.239,3.5,0.056,5.3,10.6,too_high,105
-Jahangirpuri #1,Jahangirpuri,out-and-back,5.81,11770,11770,7780,0.1681,254,1256,16,am peak 8-11,8,3,31.8,142,1650.0,0.154,1.8,0.029,5.5,8.2,too_high,82
-Saket #1,Saket,out-and-back,3.51,5267,5143,5042,0.2573,252,1927,21,am peak 8-11,10,3,25.2,159,1116.2,0.226,1.9,0.03,4.7,8.0,too_high,81
-Anand Vihar #1,Anand Vihar,out-and-back,6.96,9566,11240,3128,0.4074,241,5205,11,pm peak 16-20,9,4,26.8,137,1907.0,0.127,1.3,0.021,6.9,7.7,too_high,84
-Peera Garhi #1,Peera Garhi,out-and-back,5.72,23058,21488,19810,0.0623,240,490,16,pm peak 16-20,11,4,21.8,145,1658.8,0.145,1.7,0.028,5.5,10.2,too_high,63
-Govind Puri #2,Govind Puri,out-and-back,6.32,5076,5211,4788,0.2527,236,3257,22,am peak 8-11,16,5,14.8,147,1858.1,0.127,1.7,0.028,4.8,11.3,too_high,40
-Adarsh Nagar #2,Adarsh Nagar,out-and-back,6.91,4103,5369,5342,0.2083,216,1488,14,am peak 8-11,12,4,18.0,147,2031.5,0.106,1.5,0.023,5.7,8.1,too_high,14
-Nawada #1,Nawada,out-and-back,6.34,9001,8628,7231,0.1482,205,1246,20,am peak 8-11,11,4,18.7,121,1534.3,0.134,2.6,0.041,6.4,10.5,too_high,50
-Adarsh Nagar #1,Adarsh Nagar,out-and-back,3.66,6009,6079,4589,0.2083,185,2650,12,am peak 8-11,6,3,30.9,122,893.0,0.207,1.5,0.024,6.6,10.6,too_high,21
+Jahangirpuri #1,Jahangirpuri,out-and-back,5.81,11770,11770,7780,0.1681,254,1256,16,am peak 8-11,7,3,36.3,127,1475.7,0.172,2.1,0.033,6.4,8.7,too_high,82
+Anand Vihar #1,Anand Vihar,out-and-back,6.96,9566,11240,3128,0.4074,241,5205,11,pm peak 16-20,8,4,30.2,120,1670.4,0.145,1.5,0.023,7.9,9.3,too_high,84
+Peera Garhi #1,Peera Garhi,out-and-back,5.72,23058,21488,19810,0.0623,240,490,16,pm peak 16-20,10,4,24.0,131,1498.6,0.16,1.9,0.031,6.2,10.2,too_high,63
+Govind Puri #2,Govind Puri,out-and-back,6.32,5076,5211,4788,0.2527,236,3257,22,am peak 8-11,15,5,15.8,141,1782.2,0.133,1.9,0.03,5.2,11.3,too_high,40
+Saket #1,Saket,out-and-back,3.51,5267,4809,4708,0.2573,235,1911,20,am peak 8-11,10,3,23.5,159,1116.2,0.211,1.8,0.028,4.7,8.0,too_high,81
+Vishwavidyalaya #2,Vishwavidyalaya,out-and-back,4.2,6009,6079,4589,0.2564,231,3278,14,am peak 8-11,6,3,38.5,113,949.2,0.243,1.8,0.029,7.1,17.2,too_high,62
+Adarsh Nagar #1,Adarsh Nagar,out-and-back,6.91,4103,5369,5342,0.2083,216,1488,14,am peak 8-11,11,4,19.6,136,1879.5,0.115,1.6,0.026,6.3,8.1,too_high,14
+Nawada #1,Nawada,out-and-back,6.34,9001,8628,7231,0.1482,205,1246,20,am peak 8-11,9,4,22.8,100,1268.0,0.162,3.3,0.052,8.0,13.1,too_high,50
 Rithala #1,Rithala,out-and-back,6.36,13361,12365,12238,0.0719,172,528,12,pm peak 16-20,13,4,13.2,172,2187.8,0.078,1.1,0.018,4.6,7.5,too_high,119
 Durgabai Deshmukh South Campus #1,Durgabai Deshmukh South Campus,out-and-back,6.96,6267,6267,4384,0.1905,164,2438,15,am peak 8-11,7,4,23.4,93,1294.6,0.126,2.0,0.032,8.0,15.2,too_high,45
 Uttam Nagar West #1,Uttam Nagar West,out-and-back,6.98,6606,6453,5373,0.1518,156,2128,15,am peak 8-11,7,5,22.3,71,991.2,0.158,3.5,0.056,11.3,18.5,too_high,30
-Janak Puri West #2,Janak Puri West,out-and-back,6.85,9479,8817,4306,0.1767,149,1027,8,pm peak 16-20,9,5,16.5,85,1164.5,0.128,1.5,0.024,9.4,17.8,too_high,60
-Dwarka #2,Dwarka,loop,5.07,3339,6257,4566,0.1625,142,200,15,am peak 8-11,5,2,28.4,166,841.6,0.169,1.2,0.019,4.6,7.3,too_high,10
-Mayur Vihar-I #2,Mayur Vihar-I,out-and-back,6.59,5795,6025,1419,0.4074,112,262,12,am peak 8-11,9,4,12.5,112,1476.2,0.076,1.3,0.021,6.7,11.7,too_high,41
-Jawahar Lal Nehru Stadium #1,Jawahar Lal Nehru Stadium,out-and-back,4.25,20741,17505,3506,0.1615,112,614,18,am peak 8-11,6,3,18.7,94,799.0,0.141,2.3,0.037,7.8,20.0,too_high,76
-Dilshad Garden #1,Dilshad Garden,out-and-back,5.13,19415,19415,6895,0.083,111,712,9,pm peak 16-20,6,3,18.5,89,913.1,0.121,1.4,0.022,8.9,14.4,too_high,68
-Jama Masjid #2,Jama Masjid,out-and-back,3.36,7640,9211,1470,0.3156,90,144,7,pm peak 16-20,5,3,18.0,80,537.6,0.168,1.1,0.018,10.1,16.4,too_high,33
-Govind Puri #1,Govind Puri,out-and-back,6.61,5704,5418,1781,0.2527,88,312,8,am peak 8-11,6,4,14.7,68,899.0,0.098,1.6,0.026,12.0,16.0,too_high,44
+Janak Puri West #2,Janak Puri West,out-and-back,6.85,9479,8817,4306,0.1767,149,1027,8,pm peak 16-20,8,5,18.6,74,1013.8,0.147,1.8,0.028,10.9,17.8,too_high,60
+Dwarka #2,Dwarka,loop,5.07,3339,6257,4566,0.1625,142,200,15,am peak 8-11,4,2,35.6,133,674.3,0.211,1.5,0.023,5.7,9.0,too_high,10
+Hauz Khas #1,Hauz Khas,out-and-back,6.07,3128,3360,2166,0.3017,127,2143,10,am peak 8-11,6,4,21.2,67,813.4,0.157,2.3,0.036,11.8,16.3,too_high,22
+Mayur Vihar-I #2,Mayur Vihar-I,out-and-back,6.59,5795,6025,1419,0.4074,112,262,12,am peak 8-11,8,4,14.0,100,1318.0,0.085,1.5,0.024,7.6,15.6,too_high,41
+Jawahar Lal Nehru Stadium #1,Jawahar Lal Nehru Stadium,out-and-back,4.25,20741,17505,3506,0.1615,112,614,18,am peak 8-11,5,3,22.5,76,646.0,0.174,2.9,0.045,9.7,20.0,too_high,76
+Central Secretariat #1,Central Secretariat,loop,5.65,6217,6126,1371,0.4074,110,1120,16,am peak 8-11,4,2,27.6,83,469.0,0.235,2.7,0.043,9.0,14.9,too_high,49
+Govind Puri #1,Govind Puri,out-and-back,6.61,5704,5418,1781,0.2527,88,312,8,am peak 8-11,5,4,17.6,62,819.6,0.107,2.0,0.032,14.5,19.7,too_high,44
 Akshardham #1,Akshardham,out-and-back,3.89,2315,2315,2109,0.2122,87,844,7,am peak 8-11,5,2,17.4,113,879.1,0.099,0.9,0.014,6.9,13.5,too_high,14
-Inderlok #3,Inderlok,out-and-back,5.43,3564,4255,2557,0.1647,82,639,5,am peak 8-11,5,3,16.4,79,857.9,0.096,1.0,0.016,10.9,17.5,too_high,11
-Chhattarpur #1,Chhattarpur,out-and-back,4.95,7532,5598,2387,0.1749,81,163,6,pm peak 16-20,9,3,9.0,128,1267.2,0.064,0.7,0.012,6.3,9.3,too_high,133
-Seelam Pur #2,Seelam Pur,out-and-back,5.63,4716,4716,3657,0.1122,79,809,5,am peak 8-11,5,4,15.9,74,833.2,0.095,1.0,0.016,12.0,14.4,too_high,21
-Peera Garhi #2,Peera Garhi,out-and-back,6.24,6362,6724,6339,0.0623,77,1656,5,pm peak 16-20,7,4,11.0,80,998.4,0.077,1.1,0.017,9.8,15.8,too_high,17
-Govind Puri #3,Govind Puri,out-and-back,4.91,3033,3302,1534,0.2527,76,1869,7,am peak 8-11,6,4,12.6,74,726.7,0.104,1.2,0.019,10.1,18.5,too_high,24
+Inderlok #2,Inderlok,out-and-back,5.43,3564,4268,2557,0.1647,82,654,5,am peak 8-11,4,3,20.6,64,695.0,0.118,1.3,0.021,13.6,17.5,too_high,11
+Chhattarpur #1,Chhattarpur,out-and-back,4.95,7532,5598,2387,0.1749,81,163,6,pm peak 16-20,8,3,10.1,110,1089.0,0.074,0.8,0.013,7.2,12.4,too_high,133
+Seelam Pur #2,Seelam Pur,out-and-back,5.63,4716,4716,3657,0.1122,79,809,5,am peak 8-11,4,4,19.9,63,709.4,0.112,1.3,0.02,12.9,19.2,too_high,21
+Rohini West #3,Rohini West,out-and-back,3.5,2181,2457,2457,0.1618,78,771,6,pm peak 16-20,6,3,12.9,118,826.0,0.094,0.7,0.011,6.7,14.3,too_high,12
+Peera Garhi #2,Peera Garhi,out-and-back,6.24,6362,6724,6339,0.0623,77,1644,5,pm peak 16-20,6,4,12.8,71,886.1,0.087,1.1,0.017,11.7,16.0,too_high,17
+Govind Puri #3,Govind Puri,out-and-back,4.91,3033,3302,1534,0.2527,76,1869,7,am peak 8-11,5,4,15.2,61,599.0,0.126,1.5,0.023,12.6,18.5,too_high,24
 Rohini Sector 18-19 #2,Rohini Sector 18-19,out-and-back,3.24,9446,9446,9389,0.0403,74,173,6,am peak 8-11,7,2,10.5,146,946.1,0.078,0.7,0.011,5.3,9.1,too_high,33
-Dwarka Sector - 21 #3,Dwarka Sector - 21,out-and-back,6.77,3265,5645,4802,0.0773,72,270,6,am peak 8-11,11,4,6.5,139,1882.1,0.038,0.6,0.01,5.8,10.5,too_high,32
-Rohini West #2,Rohini West,out-and-back,6.66,4160,4483,1917,0.1618,61,2624,5,pm peak 16-20,4,4,15.1,58,772.6,0.078,1.3,0.021,15.1,20.0,too_high,23
-Udyog Bhawan #1,Udyog Bhawan,loop,5.69,7415,6725,1681,0.1635,55,458,10,am peak 8-11,3,2,18.2,87,495.0,0.11,1.7,0.027,8.6,14.3,too_high,33
-Mayapuri #1,Mayapuri,out-and-back,6.71,6653,8787,3168,0.0836,52,1130,5,am peak 8-11,6,5,8.7,62,832.0,0.062,0.9,0.015,12.4,18.4,too_high,21
+Dwarka Sector - 21 #3,Dwarka Sector - 21,out-and-back,6.77,3265,5645,4802,0.0773,72,270,6,am peak 8-11,10,4,7.2,125,1692.5,0.042,0.7,0.011,6.5,10.5,too_high,32
+Sarojini Nagar #1,Sarojini Nagar,out-and-back,3.59,2327,2327,1722,0.1788,61,892,4,midday 11-16,3,2,20.3,78,560.0,0.109,0.8,0.013,10.9,15.3,too_high,15
+Rohini West #2,Rohini West,out-and-back,6.66,4160,4483,1917,0.1618,61,2623,5,pm peak 16-20,4,4,15.1,58,772.6,0.078,1.3,0.021,15.1,20.0,too_high,23
+Mayapuri #1,Mayapuri,out-and-back,6.71,7287,8787,3168,0.0836,52,1130,5,am peak 8-11,5,5,10.4,58,778.4,0.067,1.2,0.019,15.5,18.4,too_high,23
 Rithala #2,Rithala,loop,6.43,2851,3804,3650,0.0719,51,347,4,pm peak 16-20,5,2,10.2,127,816.6,0.063,0.4,0.007,5.9,12.2,too_high,25
-Udyog Bhawan #2,Udyog Bhawan,out-and-back,4.18,3509,4199,1454,0.1635,47,1240,9,am peak 8-11,5,3,9.4,85,710.6,0.066,1.3,0.021,7.7,19.3,too_high,16
+Udyog Bhawan #1,Udyog Bhawan,out-and-back,4.18,4707,4798,1483,0.1635,48,1238,9,am peak 8-11,4,3,12.0,75,627.0,0.077,1.7,0.026,9.6,19.3,too_high,21
+Moti Nagar #1,Moti Nagar,out-and-back,2.78,4563,4563,716,0.3192,45,801,4,am peak 8-11,3,3,14.9,65,361.4,0.124,1.1,0.018,13.1,18.0,too_high,20
 Tis Hazari #1,Tis Hazari,out-and-back,5.54,4109,4109,755,0.2886,43,581,4,am peak 8-11,4,4,10.8,56,620.5,0.07,1.1,0.018,15.7,19.4,too_high,20
 Dhansa Bus Stand #2,Dhansa Bus Stand,out-and-back,6.49,5305,5386,4650,0.0456,42,257,4,am peak 8-11,5,4,8.3,71,921.6,0.045,0.8,0.013,10.8,18.0,too_high,30
 Samaypur Badli #1,Samaypur Badli,out-and-back,6.96,18288,12840,3724,0.0567,41,278,4,am peak 8-11,4,4,10.3,64,890.9,0.046,0.8,0.013,13.4,16.9,too_high,105
 Preet Vihar #1,Preet Vihar,out-and-back,5.76,5566,5566,979,0.205,39,1917,3,am peak 8-11,4,4,9.8,57,656.6,0.06,0.7,0.011,14.7,19.8,too_high,15
-Tughlakabad Station #1,Tughlakabad Station,out-and-back,6.95,12561,8787,2697,0.0754,39,103,3,am peak 8-11,3,3,13.1,61,847.9,0.047,1.0,0.016,14.4,19.1,too_high,87
 Supreme Court #1,Supreme Court,out-and-back,6.63,6841,7978,525,0.3745,39,2718,4,am peak 8-11,4,4,9.7,56,742.6,0.052,1.4,0.022,15.3,19.8,too_high,36
-Moti Nagar #3,Moti Nagar,out-and-back,2.78,2633,3386,612,0.3192,38,326,4,am peak 8-11,3,3,12.7,65,361.4,0.106,1.0,0.015,13.1,18.0,too_high,12
-Dwarka Sector - 21 #1,Dwarka Sector - 21,out-and-back,6.58,15388,13008,2410,0.0773,36,130,3,am peak 8-11,5,4,7.2,69,908.0,0.04,0.6,0.01,12.2,17.3,too_high,150
+Tughlakabad Station #1,Tughlakabad Station,out-and-back,6.95,12561,8787,2697,0.0754,39,103,3,am peak 8-11,3,3,13.1,61,847.9,0.047,1.0,0.016,14.4,19.1,too_high,87
+Dwarka Sector - 21 #1,Dwarka Sector - 21,out-and-back,6.58,15388,13008,2410,0.0773,36,130,3,am peak 8-11,4,4,9.0,61,802.8,0.045,0.8,0.013,15.3,17.3,too_high,150
+Rajouri Garden #1,Rajouri Garden,out-and-back,4.47,4951,7211,575,0.3266,36,227,2,am peak 8-11,3,3,12.1,57,509.6,0.072,0.6,0.009,14.7,19.9,too_high,26
 Subash Nagar #1,Subash Nagar,out-and-back,2.73,6241,7116,1393,0.1303,35,49,2,pm peak 16-20,2,2,17.4,65,354.9,0.098,0.7,0.011,11.8,17.8,too_high,26
-Patel Nagar #1,Patel Nagar,loop,6.21,5126,5126,1881,0.0939,34,485,2,pm peak 16-20,3,2,11.5,67,416.1,0.083,0.5,0.007,11.6,17.8,too_high,21
+Patel Nagar #1,Patel Nagar,loop,6.21,5126,5126,1881,0.0939,34,485,2,pm peak 16-20,2,2,17.2,59,366.4,0.094,0.7,0.011,11.6,19.7,too_high,21
+Netaji Subash Place #1,Netaji Subash Place,out-and-back,6.47,13744,12015,527,0.3278,34,250,3,am peak 8-11,4,4,8.5,55,711.7,0.048,1.1,0.018,15.9,19.9,too_high,61
 Samaypur Badli #2,Samaypur Badli,out-and-back,2.18,7534,8644,2785,0.0567,31,43,3,am peak 8-11,2,2,15.4,87,379.3,0.081,0.5,0.007,9.7,17.5,too_high,43
 Dhansa Bus Stand #3,Dhansa Bus Stand,out-and-back,3.28,3293,3604,3361,0.0456,30,161,3,am peak 8-11,3,2,10.0,67,439.5,0.068,0.6,0.009,11.1,17.7,too_high,18
 Tughlakabad Station #2,Tughlakabad Station,out-and-back,6.17,4687,8461,1993,0.0754,29,522,2,am peak 8-11,4,4,7.3,61,752.7,0.039,0.7,0.01,14.0,16.9,too_high,32
-Malviya Nagar #1,Malviya Nagar,out-and-back,2.55,3164,3164,729,0.1843,26,540,2,am peak 8-11,2,2,13.1,58,295.8,0.089,0.5,0.008,12.8,19.6,too_high,32
-Vishwavidyalaya #1,Vishwavidyalaya,out-and-back,6.43,3833,4890,523,0.2564,26,1409,2,am peak 8-11,4,4,6.6,56,720.2,0.037,0.4,0.007,16.2,18.9,too_high,40
-Azadpur #1,Azadpur,out-and-back,4.54,6668,6668,1113,0.1171,25,161,2,pm peak 16-20,3,3,8.4,65,590.2,0.043,0.4,0.007,13.7,16.5,too_high,26
-Shadipur #1,Shadipur,out-and-back,5.32,17007,13246,288,0.4074,23,3027,1,pm peak 16-20,4,4,5.6,57,606.5,0.037,0.4,0.006,16.0,19.7,too_high,115
-Lal Quila #2,Lal Quila,out-and-back,2.49,2092,7933,287,0.4074,23,34,2,pm peak 16-20,2,2,11.6,59,293.8,0.079,0.5,0.008,12.7,18.6,too_high,14
-Guru Tegh Bahadur Nagar #2,Guru Tegh Bahadur Nagar,out-and-back,6.94,3259,3480,382,0.2636,19,1597,1,pm peak 16-20,4,4,4.9,58,805.0,0.024,0.4,0.007,15.6,18.4,too_high,41
+Vishwavidyalaya #1,Vishwavidyalaya,out-and-back,6.43,6464,6206,523,0.2564,26,1328,2,am peak 8-11,4,4,6.6,56,720.2,0.037,0.4,0.007,16.2,18.9,too_high,67
+Malviya Nagar #1,Malviya Nagar,out-and-back,2.55,2960,3062,683,0.1843,25,482,2,am peak 8-11,2,2,12.3,58,295.8,0.083,0.4,0.007,12.8,19.6,too_high,30
+Azadpur #1,Azadpur,out-and-back,4.54,6668,6668,1113,0.1171,25,170,2,pm peak 16-20,3,3,8.4,65,590.2,0.043,0.4,0.007,13.7,16.5,too_high,26
+Lal Quila #2,Lal Quila,out-and-back,2.49,1939,8576,288,0.4074,23,34,2,pm peak 16-20,2,2,11.6,59,293.8,0.079,0.5,0.008,12.7,18.6,too_high,13
+Shadipur #1,Shadipur,out-and-back,5.32,17007,13246,288,0.4074,23,3028,1,pm peak 16-20,4,4,5.6,57,606.5,0.037,0.4,0.006,16.0,19.7,too_high,115
 Jawahar Lal Nehru Stadium #3,Jawahar Lal Nehru Stadium,out-and-back,3.58,2412,5774,607,0.1615,19,694,3,am peak 8-11,2,2,9.7,64,458.2,0.042,0.7,0.012,12.4,17.9,too_high,9
+Guru Tegh Bahadur Nagar #3,Guru Tegh Bahadur Nagar,out-and-back,6.94,3136,3419,341,0.2636,17,1054,1,pm peak 16-20,4,4,4.3,58,805.0,0.022,0.4,0.006,15.6,18.4,too_high,39
 Dwarka Mor #1,Dwarka Mor,out-and-back,6.56,25979,25159,434,0.2101,17,118,2,pm peak 16-20,4,4,4.4,57,747.8,0.023,0.5,0.008,16.0,18.8,too_high,288
 Chhattarpur #2,Chhattarpur,out-and-back,5.61,3381,5315,483,0.1749,16,103,1,pm peak 16-20,4,4,4.1,58,650.8,0.025,0.4,0.006,13.8,18.9,too_high,60
-Moti Nagar #1,Moti Nagar,out-and-back,6.63,7065,8163,241,0.3192,15,73,1,am peak 8-11,4,4,3.8,56,742.6,0.02,0.5,0.007,15.4,19.3,too_high,31
-Rithala #3,Rithala,out-and-back,2.13,1546,1546,1103,0.0719,15,90,1,pm peak 16-20,2,2,7.7,75,319.5,0.048,0.3,0.004,10.8,14.6,too_high,14
+Rithala #3,Rithala,out-and-back,2.13,1546,1546,1103,0.0719,15,83,1,pm peak 16-20,2,2,7.7,75,319.5,0.048,0.3,0.004,10.8,14.6,too_high,14
 Kalindi Kunj #2,Kalindi Kunj,out-and-back,6.54,7655,7655,446,0.1643,14,304,2,pm peak 16-20,4,4,3.6,64,837.1,0.017,0.5,0.008,13.3,19.5,too_high,47
+Karol Bagh #1,Karol Bagh,out-and-back,1.58,2173,2173,203,0.3591,14,127,1,am peak 8-11,2,2,7.1,72,227.5,0.063,0.2,0.003,11.5,19.8,too_high,30
 Saket #2,Saket,out-and-back,1.87,4506,4631,275,0.2573,14,52,1,am peak 8-11,2,2,6.9,85,317.9,0.043,0.2,0.003,10.3,17.4,too_high,69
-Rohini Sector 18-19 #1,Rohini Sector 18-19,out-and-back,6.66,12509,12207,1688,0.0403,13,165,1,am peak 8-11,4,4,3.3,57,759.2,0.017,0.4,0.006,15.8,19.1,too_high,44
+Rohini Sector 18-19 #1,Rohini Sector 18-19,out-and-back,6.66,12509,11973,1688,0.0403,13,165,1,am peak 8-11,4,4,3.3,57,759.2,0.017,0.4,0.006,15.8,19.1,too_high,44
 Rohini East #1,Rohini East,out-and-back,6.91,4479,6602,680,0.0858,11,399,1,pm peak 16-20,4,4,2.9,56,773.9,0.015,0.3,0.004,15.4,19.8,too_high,12
 Uttam Nagar East #1,Uttam Nagar East,out-and-back,5.28,2515,3161,263,0.209,11,378,1,pm peak 16-20,3,3,3.5,55,580.8,0.018,0.3,0.005,15.9,20.0,too_high,21
-Jhandewalan #1,Jhandewalan,out-and-back,1.59,2173,2173,203,0.2492,10,91,1,am peak 8-11,2,2,5.0,81,257.6,0.038,0.2,0.003,10.4,18.0,too_high,10
 Dhansa Bus Stand #1,Dhansa Bus Stand,out-and-back,6.92,12978,12666,1126,0.0456,10,413,1,am peak 8-11,4,4,2.5,58,802.7,0.013,0.3,0.004,15.0,19.6,too_high,72
-Netaji Subash Place #1,Netaji Subash Place,out-and-back,5.43,3776,3776,159,0.3278,10,1080,1,am peak 8-11,4,4,2.6,56,608.2,0.017,0.3,0.005,14.3,19.9,too_high,17
 Dashrath Puri #1,Dashrath Puri,out-and-back,2.08,2991,2991,632,0.0729,9,61,1,pm peak 16-20,2,2,4.5,68,282.9,0.032,0.2,0.004,12.3,16.0,too_high,11
-Nangloi #1,Nangloi,out-and-back,4.45,6732,6817,397,0.1054,8,18,1,pm peak 16-20,3,3,2.7,68,605.2,0.013,0.2,0.003,12.8,16.0,too_high,39
+Guru Tegh Bahadur Nagar #2,Guru Tegh Bahadur Nagar,out-and-back,5.08,4156,4110,154,0.2636,8,1019,1,pm peak 16-20,3,3,2.6,56,569.0,0.014,0.2,0.003,16.0,18.9,too_high,52
 Peera Garhi #3,Peera Garhi,out-and-back,3.72,2525,3010,633,0.0623,8,66,1,pm peak 16-20,2,2,3.8,62,461.3,0.017,0.2,0.002,12.4,18.0,too_high,7
-Moti Nagar #2,Moti Nagar,out-and-back,4.99,3370,3331,125,0.3192,8,300,1,am peak 8-11,3,3,2.6,58,578.8,0.013,0.2,0.003,14.4,18.8,too_high,15
-Jama Masjid #1,Jama Masjid,out-and-back,1.65,15653,8354,131,0.3156,8,23,1,pm peak 16-20,2,2,4.0,85,280.5,0.029,0.1,0.002,10.0,17.4,too_high,68
-Lal Quila #1,Lal Quila,out-and-back,5.8,4083,4267,61,0.4074,5,183,0,pm peak 16-20,4,4,1.2,58,672.8,0.007,0.1,0.002,15.1,18.6,too_high,27
-Adarsh Nagar #3,Adarsh Nagar,out-and-back,5.08,4033,4048,113,0.2083,5,374,0,am peak 8-11,3,3,1.5,54,548.6,0.008,0.1,0.001,16.9,19.9,too_high,14
+Jama Masjid #1,Jama Masjid,out-and-back,1.65,15653,8996,131,0.3156,8,23,1,pm peak 16-20,2,2,4.0,85,280.5,0.029,0.1,0.002,10.0,17.4,too_high,68
+Nangloi #1,Nangloi,out-and-back,4.45,6732,6817,397,0.1054,8,18,1,pm peak 16-20,3,3,2.7,68,605.2,0.013,0.2,0.003,12.8,16.0,too_high,39
+Pitampura #1,Pitampura,out-and-back,6.37,3350,3816,245,0.1479,7,683,1,am peak 8-11,4,4,1.8,61,777.1,0.009,0.1,0.002,14.0,18.4,too_high,12
 Nangloi #3,Nangloi,out-and-back,3.33,1473,2776,250,0.1054,5,11,0,pm peak 16-20,2,3,2.6,56,373.0,0.014,0.1,0.002,13.5,18.8,too_high,8
-Inderlok #2,Inderlok,out-and-back,5.8,8692,8647,170,0.1647,5,117,0,am peak 8-11,3,3,1.8,57,661.2,0.008,0.1,0.001,15.1,18.9,too_high,26
-Maujpur - Babarpur #1,Maujpur - Babarpur,out-and-back,4.96,4107,5511,295,0.0723,4,321,0,pm peak 16-20,3,3,1.4,56,555.5,0.007,0.1,0.002,16.1,19.4,too_high,13
-Inderlok #1,Inderlok,out-and-back,6.85,12519,9966,96,0.1647,3,21,0,am peak 8-11,5,5,0.6,57,780.9,0.004,0.1,0.001,16.4,19.0,too_high,37
+Inderlok #1,Inderlok,out-and-back,5.8,7889,8683,170,0.1647,5,126,0,am peak 8-11,3,3,1.8,57,661.2,0.008,0.1,0.001,15.1,18.9,too_high,24
+Lal Quila #1,Lal Quila,out-and-back,5.8,4242,4364,61,0.4074,5,194,0,pm peak 16-20,4,4,1.2,58,672.8,0.007,0.1,0.002,15.1,18.6,too_high,28
+Maujpur - Babarpur #1,Maujpur - Babarpur,out-and-back,4.96,2955,4802,244,0.0723,3,221,0,pm peak 16-20,3,3,1.1,56,555.5,0.006,0.1,0.002,16.1,19.4,too_high,9
 Mayur Vihar-I #1,Mayur Vihar-I,out-and-back,6.1,8478,8249,32,0.4074,2,1286,0,am peak 8-11,3,3,0.8,59,719.8,0.003,0.1,0.001,14.3,18.7,too_high,60
 Nangloi #2,Nangloi,out-and-back,6.36,6507,5544,106,0.1054,2,8,0,pm peak 16-20,4,4,0.5,56,712.3,0.003,0.0,0.001,15.6,18.3,too_high,37
 Jahangirpuri #2,Jahangirpuri,out-and-back,6.4,10745,12983,41,0.1681,1,74,0,am peak 8-11,4,4,0.3,60,768.0,0.002,0.0,0.0,14.3,18.4,too_high,75
 Jawahar Lal Nehru Stadium #2,Jawahar Lal Nehru Stadium,out-and-back,7.0,14359,12976,33,0.1615,1,226,0,am peak 8-11,4,4,0.3,57,798.0,0.001,0.1,0.001,15.1,19.6,too_high,53
-Rajiv Chowk #2,Rajiv Chowk,out-and-back,2.49,3171,3171,0,0.4074,0,250,0,early 6-8,2,2,0.0,60,298.8,0.0,0.0,0.0,12.4,18.8,too_high,47
-Bhikaji Cama Place #1,Bhikaji Cama Place,out-and-back,3.59,2327,2327,1722,0.0,0,0,0,early 6-8,2,2,0.0,61,438.0,0.0,0.0,0.0,12.5,18.5,too_high,12
-Seelam Pur #1,Seelam Pur,out-and-back,6.99,8448,10929,0,0.1122,0,17,0,early 6-8,4,4,0.0,56,782.9,0.0,0.0,0.0,16.1,19.0,too_high,38
+Seelam Pur #1,Seelam Pur,out-and-back,6.99,7379,10660,0,0.1122,0,17,0,early 6-8,4,4,0.0,56,782.9,0.0,0.0,0.0,16.1,19.0,too_high,33
 Dwarka Sector - 21 #2,Dwarka Sector - 21,out-and-back,6.82,7114,7114,1,0.0773,0,208,0,am peak 8-11,3,3,0.0,58,791.1,0.0,0.0,0.0,15.7,19.5,too_high,69
-Rajouri Garden #1,Rajouri Garden,out-and-back,5.84,6316,6722,0,0.3266,0,23,0,early 6-8,4,4,0.0,56,654.1,0.0,0.0,0.0,15.4,19.6,too_high,34
+Rajiv Chowk #1,Rajiv Chowk,out-and-back,2.49,3171,3171,0,0.4074,0,144,0,early 6-8,2,2,0.0,60,298.8,0.0,0.0,0.0,12.4,18.8,too_high,47
