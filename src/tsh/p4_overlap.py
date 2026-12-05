@@ -4,15 +4,17 @@
 要項「今の路線をなぞるだけの路線は避ける」を、主張ではなく数で示すため。路線ごとに:
   overlap_any_bus      1 周の道のりのうち、既存のバス（GTFS の shapes）が走る道の割合（計画と同じ道の網の bus）
   copy_route_id        1 周の道のりのうち、同じ道を通る割合が最も大きい既存の 1 路線（GTFS の route_id。上り・下りは別）
-  copy_of_one_route    その割合（計画の制約は 70% 以下）
+  copy_of_one_route    その割合（前のルール。本番の制約は下の copy_line で 70% 以下）
   copy_line            上り・下りを 1 本にまとめた（route_short_name の末尾の UP / DOWN を外した）系統で数えた場合
+                       （本番の計画の制約。tsh.p4_plan.Strategy.copy_merge_directions = True）
   far_stop_share       フィーダーのバス停のうち、既存のバス停から 400 m より遠いもの（= 今バスの無いところ）の割合
   new_people           路線網全体で、この路線で新しくバスが使えるようになる人（計画の値）
 全体: 割合の分布、既存のバスの走らない道の km の割合、上限を下げたら失う人（路線を除くだけ。計画は作り直さない）。
 python -m tsh.p4_overlap variant 0.5 0.3 は、「どれかの既存バスが走る道」の割合に上限をかけて計画を作り直す
 （tsh.p4_plan.Strategy.max_any_bus。重い）→ results/p4/overlap/variant_any_bus.json
-python -m tsh.p4_overlap copy_merged は、70% のコピーの判定を上り・下りをまとめた 1 系統で数えて作り直し、今の計画と
-並べる（tsh.p4_plan.Strategy.copy_merge_directions。重い）→ results/p4/overlap/variant_copy_merged.json
+python -m tsh.p4_overlap copy_merged は、70% のコピーの判定を上り・下りを別に数える前のルールで作り直し、本番
+（まとめて数える。tsh.p4_plan.Strategy.copy_merge_directions）と並べる（重い）
+→ results/p4/overlap/variant_copy_merged.json
 
 座標は UTM 43N（メートル）。データを読まない関数（下の「純粋な関数」）は tests/test_p4_overlap.py で確かめる。
 """
@@ -139,7 +141,8 @@ def _route_rows(feats, g, tree, node_ids, existing, line_of, short_of, pop, weig
                      "copy_line": lname, "copy_of_one_line_both_directions": round(cpl, 4),
                      "stops": int(len(sxy)), "far_stop_share": round(far_share(sxy, existing), 4),
                      "new_people": int(p["new_people"]), "people_newly_served_alone": round(weights[cov].sum()),
-                     "plan_overlap_any_bus": p["overlap_any_bus"], "plan_copy_of_one_route": p["copy_of_one_route"]})
+                     "plan_overlap_any_bus": p["overlap_any_bus"], "plan_copy_of_one_route": p["copy_of_one_route"],
+                     "plan_copy_of_one_line": p.get("copy_of_one_line")})
     return pd.DataFrame(rows), covers, used
 
 
@@ -170,11 +173,12 @@ def _summary(df: pd.DataFrame, covers, used, weights) -> dict:
                                                          weights, covers),
         "plan_values_match_%": round(float(np.mean(
             (np.abs(df.overlap_any_bus - df.plan_overlap_any_bus) <= 0.006)
-            & (np.abs(df.copy_of_one_route - df.plan_copy_of_one_route) <= 0.006))) * 100, 1),
+            & (np.abs(df.copy_of_one_route - df.plan_copy_of_one_route) <= 0.006)
+            & (np.abs(df.copy_of_one_line_both_directions - df.plan_copy_of_one_line.fillna(-9)) <= 0.006))) * 100, 1),
         "notes": {
             "existing_bus_roads": "road edges matched to GTFS shapes within 20 m (same road network as the plan)",
-            "copy_of_one_route": "GTFS route_id; up and down directions are separate route_ids (the plan's rule)",
-            "copy_of_one_line_both_directions": "route_short_name without trailing UP/DOWN",
+            "copy_of_one_route": "GTFS route_id; up and down directions are separate route_ids (the previous rule)",
+            "copy_of_one_line_both_directions": "route_short_name without trailing UP/DOWN (the plan's rule, <= 70%)",
             "far_stop": f"feeder stop farther than {R.WALK_M} m from every GTFS stop",
             "cap_*": "routes over the cap are removed; the plan is not rebuilt (an upper bound on the loss "
                      "for removal only; a rebuild could replace some routes)",
@@ -216,10 +220,10 @@ COMPARE_KEYS = ("people_newly_served", "routes", "stations_with_routes", "buses_
 
 
 def variant_copy_merged() -> dict:
-    """「1 本の既存路線のコピー」（70%）を上り・下りをまとめた 1 系統で数える変種と、今の計画を並べる
+    """「1 本の既存路線のコピー」（70%）を上り・下りを別に数える前のルールの変種と、本番（まとめて数える）を並べる
     （tsh.p4_compare の VARIANTS と同じやり方）→ results/p4/overlap/variant_copy_merged.json。"""
     from . import p4_plan as P
-    variants = [P.Strategy(name="ours"), P.Strategy(name="copy_merge_directions", copy_merge_directions=True)]
+    variants = [P.Strategy(name="copy_per_direction", copy_merge_directions=False), P.Strategy(name="ours")]
     ctx = P.load_context()
     rows = []
     for s in variants:
@@ -229,12 +233,13 @@ def variant_copy_merged() -> dict:
         row |= net_overlap([r for p in net["plans"] for r in p["routes"]])
         rows.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
-    base = rows[0]
+    base = rows[-1]                 # 本番（ours）を基準にする
     for r in rows:
         r["newly_served_vs_ours_%"] = round(r["people_newly_served"] / base["people_newly_served"] * 100 - 100, 1)
         r["wait_vs_ours_%"] = round(r["mean_wait_min"] / base["mean_wait_min"] * 100 - 100, 1)
     out = {"max_copy": P.MAX_COPY, "variants": rows,
-           "note": "copy_merge_directions: the 70% copy rule counts a GTFS line's UP and DOWN route_ids as one line"}
+           "note": "ours (production): the 70% copy rule counts a GTFS line's UP and DOWN route_ids as one line; "
+                   "copy_per_direction: the previous rule, UP and DOWN counted as separate routes"}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "variant_copy_merged.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     return out

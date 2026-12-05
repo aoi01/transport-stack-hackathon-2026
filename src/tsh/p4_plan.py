@@ -5,7 +5,7 @@
 
 1. 駅: デリー市内・需要 2 万以上の駅を、不足の度合い gap（または需要だけ）の順に候補にする
 2. 路線: 駅ごとに往復（片道 ≤ 7 km）と循環（1 周 ≤ 7 km）の候補を作り、新しくカバーする人の多い順に 3 本まで
-   （または人口を見ない放射状の 3 本）。既存の 1 路線と 70% 以上同じ道を通る候補は外す
+   （または人口を見ない放射状の 3 本）。既存の 1 系統（上り・下りをまとめる）と 70% を超えて同じ道を通る候補は外す
 3. 路線網: 新しくカバーする人 ÷ 最低限の台数 の大きい順に、最低限の運行が 500 台の 60% に収まるまで入れる
    （路線を作れない駅は自然に外れる）
 4. 台数: 夕方 18 時（いちばん遅い）で平方根の法則（または均等）。時間帯ごとの台数も同じ λ の平方根の法則
@@ -48,7 +48,7 @@ CATCHMENT_M = 3500
 N_TARGETS = 40
 LOOP_TARGETS = 12
 TARGET_SPACING_M = 700
-MAX_COPY = 0.7      # どの 1 本の既存路線とも、道のりの 70% 以上は同じ道を通らない
+MAX_COPY = 0.7      # どの 1 本の既存系統（上り・下りをまとめる）とも、道のりの 70% を超えて同じ道を通らない
 BASE_SHARE = 0.6    # 最低限の運行（20 分間隔）に使う台数の上限（残りは利用者の多い路線の本数を増やすのに）
 LAYOVER_MIN = 5.0
 RADIAL_SECTORS = 6
@@ -76,8 +76,9 @@ class Strategy:
     charger_cap: int | None = MAX_CHARGERS_PER_STATION   # 駅の端の充電器の上限（None なら上限なし）
     depot: bool = True                 # 車庫との回送を電池の計算に入れる
     max_any_bus: float | None = None   # どれかの既存バスが走る道の割合の上限（None: 使わない。tsh.p4_overlap）
-    # True: 「1 本の既存路線のコピー」（MAX_COPY）を、GTFS の上り・下りを 1 系統にまとめて数える（docs/p4_overlap.md）
-    copy_merge_directions: bool = False
+    # True（本番）: 「1 本の既存路線のコピー」（MAX_COPY）を、GTFS の上り・下りを 1 系統にまとめて数える。
+    # False: 上り・下りを別の路線として数える前のルール（比べるため。docs/p4_overlap.md）
+    copy_merge_directions: bool = True
 
 
 @dataclass

@@ -84,5 +84,8 @@ def test_copy_rule_can_merge_up_and_down_directions(monkeypatch):
     assert P._route_info(ctx, [0, 1, 2], "out-and-back", lp, back=[2, 1, 0], merge_directions=True) is None
 
 
-def test_copy_merge_directions_is_off_by_default():
-    assert P.Strategy().copy_merge_directions is False
+def test_copy_rule_merges_directions_by_default_and_old_rule_is_compared():
+    from tsh import p4_compare
+    assert P.Strategy().copy_merge_directions is True
+    old = [s for s in p4_compare.VARIANTS if s.name == "copy_per_direction"]
+    assert len(old) == 1 and old[0].copy_merge_directions is False
