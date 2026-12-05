@@ -1,6 +1,6 @@
 # Problem 4: how close is our greedy route choice to the true optimum?
 
-> **Note (2026-12-05):** following this analysis the production plan now solves the integer programme over all candidates (technical note, section 5). On the final plan this reaches 11% more people than the previous two-stage greedy (763,791 vs 687,043, `results/p4/compare.csv`).
+> **Note (2026-12-05):** following this analysis the production plan now solves the integer programme over all candidates (technical note, section 5). Rerun on the current plan's candidates (copy rule on whole bus lines, 5 Dec; 1,817 candidates at 96 stations, `results/p4/optimality/`): at the production budget of 300 buses the proven optimum covers 716,899 people; the two-stage greedy reaches **91.9%** of it, the network-stage greedy on its shortlist 99.0%, one-stage ratio-greedy 97.6%. In the full plan the integer programme reaches 9.8% more people than the two-stage greedy (731,121 vs 666,135, `results/p4/compare.csv`). The tables below are from an earlier plan with more candidates (2,948).
 
 The technical note (section 5) quotes the classical guarantee that greedy maximum coverage reaches at least
 (1 − 1/e) ≈ 63% of the optimum. That is a worst-case bound. Here we instead **solve the same selection problem

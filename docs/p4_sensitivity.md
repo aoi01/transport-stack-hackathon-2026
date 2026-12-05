@@ -1,6 +1,6 @@
 # Problem 4 — What if our assumptions are wrong? (sensitivity analysis)
 
-> **Note (2026-12-05):** the sweep was rerun on the final plan; current results are in `results/p4/sensitivity/sensitivity.csv` and the technical note, section 9.4. The tables below are from the previous plan.
+> **Note (2026-12-05, evening):** after the copy rule changed to whole bus lines (UP and DOWN together), all 16 runs were rerun on the current plan and collected (`results/p4/sensitivity/sensitivity.csv`). Current numbers: technical note, section 9.4. The tables below are from an older plan.
 
 > **Status: computed on the previous plan** (the plan in `docs/p4_technical_note.md` as of commit `47e827f`:
 > 52 stations, 81 routes, 990,284 people newly served). The plan is being rebuilt with stricter road rules, one-way
