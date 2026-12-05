@@ -40,7 +40,6 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import csr_matrix
 
 from . import common as C
-from . import p4_fleet as F
 from . import p4_routes as R
 
 # 候補を増やした本番（a80 + b + c + d）・路線ごとの所要時間での候補。前の版の候補（p4_tradeoff/candidates.pkl）は

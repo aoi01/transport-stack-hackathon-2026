@@ -17,13 +17,17 @@ from . import p4_plan as P
 from . import p4_report as REP
 
 OUT = P.RESULTS / "route_speed"
+# 案の比較は main（fa1a34d）の設定（前の候補・カバーの最大だけ）で測った実験の記録（variants/*.json）。
+# 2026-12-06 からの本番は候補 a80 + b + c + d・2 段の整数計画（tsh.p4_plan.Strategy の既定）なので、ここでは
+# 所要時間以外を main の設定に固定して、記録を作り直せるようにしておく
+_MAIN = {"coverage_slack": 0.0, **P.CANDIDATES_OFF}
 VARIANTS = {
-    "station_avg": P.Strategy(route_speed=False, speed_direction=False, speed_p85="off"),          # 前の版
-    "route_roads": P.Strategy(route_speed=True, speed_direction=False, speed_p85="off"),           # 1
-    "route_roads_dir": P.Strategy(route_speed=True, speed_direction=True, speed_p85="off"),        # 1 + 3
-    "route_roads_p85_run": P.Strategy(route_speed=True, speed_direction=False, speed_p85="run"),   # 1 + 2
-    "route_roads_p85_buffer": P.Strategy(route_speed=True, speed_direction=False, speed_p85="buffer"),
-    "route_roads_dir_p85_buffer": P.Strategy(route_speed=True, speed_direction=True, speed_p85="buffer"),
+    "station_avg": P.Strategy(route_speed=False, speed_direction=False, speed_p85="off", **_MAIN),   # 前の版
+    "route_roads": P.Strategy(route_speed=True, speed_direction=False, speed_p85="off", **_MAIN),    # 1
+    "route_roads_dir": P.Strategy(route_speed=True, speed_direction=True, speed_p85="off", **_MAIN),  # 1 + 3
+    "route_roads_p85_run": P.Strategy(route_speed=True, speed_direction=False, speed_p85="run", **_MAIN),  # 1 + 2
+    "route_roads_p85_buffer": P.Strategy(route_speed=True, speed_direction=False, speed_p85="buffer", **_MAIN),
+    "route_roads_dir_p85_buffer": P.Strategy(route_speed=True, speed_direction=True, speed_p85="buffer", **_MAIN),
 }
 # main（fa1a34d）の本番の数字（results/p4/feeder_summary.json）
 PRODUCTION = {"people_newly_served": 731121, "routes": 91, "stations_with_routes": 53, "mean_wait_min": 5.82,
@@ -119,11 +123,12 @@ def candidate_change(a: str, b: str) -> dict:
 
 
 def route_detail(ctx, name: str = "route_roads_dir_p85_buffer") -> dict:
-    """案 name で選んだ路線ごとに、18 時の 1 周の時間を各案の求め方で数え直す（同じ路線で比べる）。
-    往復は行き（駅から離れる）・帰り（駅へ向かう）の走る時間を、向きを分ける・分けない で出す。"""
+    """本番（tsh.p4_plan.Strategy の既定。所要時間の求め方は案 name と同じ）で選んだ路線ごとに、18 時の 1 周の時間を
+    各案の求め方で数え直す（同じ路線で比べる）。往復は行き（駅から離れる）・帰り（駅へ向かう）の走る時間を、
+    向きを分ける・分けない で出す。"""
     from . import p4_route_speed as RS
     from . import p4_speed as V
-    s0 = VARIANTS[name]
+    s0 = P.Strategy()
     net = P.build(ctx, s0)
     stations = P.candidate_stations(ctx, s0).set_index("stop_name")
     g = P._graph(ctx, s0)

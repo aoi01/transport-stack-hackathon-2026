@@ -346,7 +346,8 @@ def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -
     else:
         chosen = R.greedy(lp, [x["mask"] for x in infos])
     if keep_candidates:
-        out["candidates"] = [{"kind": x["kind"], "length_m": x["length_m"],
+        out["candidates"] = [{"kind": x["kind"], "length_m": x["length_m"], "nodes": x["nodes"],
+                              "cycle_m": x["cycle_m"], "origin": x.get("origin", "base"),
                               "gcov": gidx[x["mask"]].astype(np.int32)} for x in infos]
         out["chosen_idx"] = list(chosen)
     done = lp.served.to_numpy().copy()
