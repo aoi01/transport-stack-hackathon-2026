@@ -65,6 +65,12 @@ PWD_MINOR = {"tertiary", "tertiary_link", "unclassified"}
 PWD_MINOR_ROW_M = 30.0
 PWD_MINOR_LANES = 6
 SECONDARY = {"secondary", "secondary_link"}
+# 実験（docs/p4_oneway_experiment.md、classify(oneway_half=True)）: 一方通行の道は片方向だけなので、車道 6 m
+# （両方向の道の片側分）あればよいとする。車線・ROW の根拠の閾値を両方向の半分にする。Papli の実測は走った側の
+# 幅（その向きに使える幅）なので 6 m のまま。根拠の無い一方通行の細い道は広げない
+ONEWAY_MIN_LANES = 2         # OSM の一方通行の lanes はその向きの車線数。2 × 3.5 m = 7 m
+ONEWAY_PWD_MIN_LANES = 2
+ONEWAY_PWD_MIN_ROW_M = 12.0
 
 
 def _as_list(v) -> list[str]:
@@ -96,12 +102,13 @@ def _col(edges: pd.DataFrame, name: str, default) -> pd.Series:
     return edges[name] if name in edges else pd.Series(default, index=edges.index)
 
 
-def pwd_ok(row_m, lanes) -> pd.Series:
-    """PWD の台帳の値で片側 6 m を超えるか。車線があれば車線、無ければ ROW で決める。"""
+def pwd_ok(row_m, lanes, min_lanes=PWD_MIN_LANES, min_row_m=PWD_MIN_ROW_M) -> pd.Series:
+    """PWD の台帳の値で片側 6 m を超えるか。車線があれば車線、無ければ ROW で決める。
+    min_lanes / min_row_m は道ごとの配列でもよい（一方通行の実験で道ごとに閾値を変えるため）。"""
     row_m = pd.to_numeric(pd.Series(row_m), errors="coerce")
     lanes = pd.to_numeric(pd.Series(lanes), errors="coerce").where(lambda x: x > 0)
-    by_lanes = lanes >= PWD_MIN_LANES
-    by_row = row_m >= PWD_MIN_ROW_M
+    by_lanes = lanes >= np.asarray(min_lanes, float)
+    by_row = row_m >= np.asarray(min_row_m, float)
     return by_lanes.where(lanes.notna(), by_row).fillna(False).astype(bool)
 
 
@@ -111,19 +118,32 @@ def _only(h, classes: set) -> bool:
     return bool(hs) and all(x in classes for x in hs)
 
 
-def classify(edges: pd.DataFrame, strict: bool = True) -> pd.DataFrame:
+def _is_true(v) -> bool:
+    """OSM の oneway（bool、'True' / 'False'、簡略化でまとめた道ではリスト）。すべて True のときだけ一方通行。"""
+    xs = _as_list(v)
+    return bool(xs) and all(x.strip().lower() in ("true", "yes", "1", "-1") for x in xs)
+
+
+def classify(edges: pd.DataFrame, strict: bool = True, oneway_half: bool = False) -> pd.DataFrame:
     """道ごとの判定。edges: highway, lanes, papli_ft, papli_n, bus
-    （任意で bus_gps, bus_gps_vehicles, pwd_row_m, pwd_lanes）。eligible と reason を足して返す。
-    strict=False は衛星画像で確かめる前の規則（比べるため）。"""
+    （任意で bus_gps, bus_gps_vehicles, pwd_row_m, pwd_lanes, oneway）。eligible と reason を足して返す。
+    strict=False は衛星画像で確かめる前の規則（比べるため）。
+    oneway_half=True（実験。既定はオフ）: 一方通行（oneway が True）の道だけ、車線・ROW の閾値を片方向分にする
+    （OSM の車線 ONEWAY_MIN_LANES、PWD の車線 ONEWAY_PWD_MIN_LANES / ROW ONEWAY_PWD_MIN_ROW_M）。
+    Papli の実測（走った側の幅）の閾値と、GPS_SKIP・PWD_MINOR・secondary の規則は変えない。"""
     hw = edges.highway
     measured = edges.papli_n.fillna(0) >= MIN_PAPLI_POINTS
-    lanes = edges.lanes.map(_max_lanes) >= MIN_LANES
+    oneway = (_col(edges, "oneway", False).map(_is_true).to_numpy(bool) if oneway_half
+              else np.zeros(len(edges), bool))
+    lanes = edges.lanes.map(_max_lanes).to_numpy() >= np.where(oneway, ONEWAY_MIN_LANES, MIN_LANES)
     bus = _col(edges, "bus", False).fillna(False).astype(bool)
     gps = _col(edges, "bus_gps", False).fillna(False).astype(bool)
     pwd_row = _col(edges, "pwd_row_m", np.nan)
     pwd_lanes = _col(edges, "pwd_lanes", np.nan)
     skip = hw.map(lambda h: _only(h, PWD_SKIP))
-    ok_pwd = pwd_ok(pwd_row.to_numpy(), pwd_lanes.to_numpy()).to_numpy()
+    ok_pwd = pwd_ok(pwd_row.to_numpy(), pwd_lanes.to_numpy(),
+                    np.where(oneway, ONEWAY_PWD_MIN_LANES, PWD_MIN_LANES),
+                    np.where(oneway, ONEWAY_PWD_MIN_ROW_M, PWD_MIN_ROW_M)).to_numpy()
     major = hw.map(lambda h: any(x in MAJOR for x in _as_list(h)))
     if strict:
         gps = gps & ~hw.map(lambda h: _only(h, GPS_SKIP))
