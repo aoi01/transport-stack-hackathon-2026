@@ -49,6 +49,10 @@ OUT = C.RESULTS / "p4" / "tradeoff"
 IMG = C.ROOT / "docs" / "img" / "p4_tradeoff.png"
 N_POINTS = 10              # 曲線の点（両端を含む）
 TIME_LIMIT_S = 300.0
+# 本番の 2 段の整数計画の各段の時間の上限（候補 4,857 本で 2 段目は約 380 秒かかった）
+TWO_STAGE_TIME_LIMIT_S = 900.0
+# 2 段の整数計画の答えの置き場（同じ候補・重み・利用者・予算なら同じ答えなので、感度分析・比較で使い回す）
+SELECT_CACHE = C.PROCESSED / "p4_final_oneway" / "select_cache"   # 一方通行 6 m の版の置き場
 MIP_REL_GAP = 1e-3
 COVER_TIE = 1e-6           # 両端の 2 段目: 1 段目の最適値の (1 − COVER_TIE) 以上を保つ
 PLAN_POINTS = ("cover_max", "middle", "knee", "riders_max")
@@ -300,29 +304,105 @@ def solve_robust(inst: TradeoffInstance, objective: str = "cover", **kw) -> dict
     raise RuntimeError(f"整数計画の解が得られない（{len(tries)} 通り試した）: {err}")
 
 
+def cover_lp_reduced_costs(inst: TradeoffInstance) -> tuple[float, np.ndarray]:
+    """カバーを最大にする整数計画の LP 緩和（x を 0〜1 に）を解き、(LP の最適値, 路線ごとの被約費用) を返す。
+    被約費用 d_r ≥ 0 は「x_r を 1 にすると LP の値が少なくとも d_r 下がる」量（x_r が下限 0 にあるとき）。"""
+    from scipy.optimize import linprog
+    from scipy.sparse import hstack, identity, vstack
+    a, _, w = aggregate(inst)
+    n_k, n_r = a.shape
+    rows = [hstack([-a, identity(n_k)]), csr_matrix(np.r_[inst.cost.astype(float), np.zeros(n_k)][None, :])]
+    rhs = [np.zeros(n_k), [inst.budget]]
+    if inst.max_per_group is not None and n_r:
+        groups = np.unique(inst.group)
+        g = csr_matrix((np.ones(n_r), (np.searchsorted(groups, inst.group), np.arange(n_r))), shape=(len(groups), n_r))
+        rows.append(hstack([g, csr_matrix((len(groups), n_k))]))
+        rhs.append(np.full(len(groups), float(inst.max_per_group)))
+    res = linprog(np.r_[np.zeros(n_r), -w], A_ub=vstack(rows).tocsr(), b_ub=np.concatenate(rhs), bounds=(0, 1),
+                  method="highs")
+    if res.status != 0:
+        raise RuntimeError(f"LP 緩和が解けない: {res.message}")
+    return -float(res.fun), np.maximum(np.asarray(res.lower.marginals[:n_r], float), 0.0)
+
+
+def subset(inst: TradeoffInstance, keep: np.ndarray) -> TradeoffInstance:
+    keep = np.asarray(keep, int)
+    return TradeoffInstance(inst.weights, [inst.cov[k] for k in keep], [inst.rho[k] for k in keep], inst.rho0[keep],
+                            inst.cost[keep], inst.group[keep], inst.budget, inst.max_per_group)
+
+
+def prune_for_cover(inst: TradeoffInstance, min_cover: float) -> np.ndarray:
+    """カバー ≥ min_cover を満たす解に入りえない路線を外す（被約費用による固定。厳密）: LP の最適値 − d_r < min_cover
+    なら、x_r = 1 の解はどれもカバーが min_cover に届かない。返り値は残す路線の番号。"""
+    z_lp, d = cover_lp_reduced_costs(inst)
+    return np.flatnonzero(z_lp - d >= min_cover - 1e-6 * max(abs(min_cover), 1.0))
+
+
+def instance_key(inst: TradeoffInstance, *extra) -> str:
+    """問題の中身（重み・カバー・利用者・台数・駅・予算）と extra から作るハッシュ。"""
+    import hashlib
+    h = hashlib.sha256()
+    for arr in (inst.weights, inst.rho0, inst.cost, inst.group):
+        h.update(np.ascontiguousarray(arr, float).tobytes())
+    for c, r in zip(inst.cov, inst.rho, strict=True):
+        h.update(np.ascontiguousarray(c, np.int64).tobytes())
+        h.update(np.ascontiguousarray(np.round(r, 9), float).tobytes())
+        h.update(b"|")
+    h.update(repr((inst.budget, inst.max_per_group) + extra).encode())
+    return h.hexdigest()
+
+
+def two_stage_cached(inst: TradeoffInstance, slack: float, time_limit: float = TWO_STAGE_TIME_LIMIT_S,
+                     mip_rel_gap: float = 1e-4, cache_dir=SELECT_CACHE) -> dict:
+    """two_stage と同じ。同じ問題を前に解いていれば、その答え（cache_dir の JSON）を使う。"""
+    key = instance_key(inst, round(slack, 9), mip_rel_gap)
+    f = cache_dir / f"{key}.json"
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8")) | {"cached": True}
+    res = two_stage(inst, slack, time_limit=time_limit, mip_rel_gap=mip_rel_gap)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    keep = {k: v for k, v in res.items() if isinstance(v, (int, float, bool, str, list)) or v is None}
+    f.write_text(json.dumps(keep, default=float), encoding="utf-8")
+    return res | {"cached": False}
+
+
 def two_stage(inst: TradeoffInstance, slack: float, time_limit: float = TIME_LIMIT_S,
               mip_rel_gap: float = 1e-4) -> dict:
     """本番の選び方（Strategy.coverage_slack > 0）: (1) 新しくカバーする人の最大 C* を求め、(2) カバー ≥ (1 − slack) C*
-    を保ったまま推定利用者（整数計画の数え方）を最大にする。返り値は (2) の解に C* を足したもの。"""
+    を保ったまま推定利用者（整数計画の数え方）を最大にする。返り値は (2) の解に C* を足したもの。
+    (2) の前に、カバー ≥ (1 − slack) C* の解に入りえない路線を被約費用で外す（prune_for_cover。答えは変わらない）。
+    候補が増えると (2) は時間の上限までに解が見つからないことがあったため（候補 4,857 本で 300 秒）。
+    各段は solve_robust（解が無いまま時間切れなら、前処理なし・あり、罰つきの下限でやり直す）。
+    それでも (2) の解が得られなければ (1) の解を返す（second_stage_fallback = True）。"""
     first = solve_robust(inst, "cover", time_limit=time_limit, mip_rel_gap=mip_rel_gap)
     c_star = first["cover"]
-    second = solve_robust(inst, "riders", min_cover=(1.0 - slack) * c_star, time_limit=time_limit,
-                          mip_rel_gap=mip_rel_gap)
-    return second | {"cover_max": c_star, "slack": slack, "first_optimal": first["optimal"],
-                     "first_mip_gap": first["mip_gap"], "first_solve_s": first["solve_s"]}
+    min_cover = (1.0 - slack) * c_star
+    keep = prune_for_cover(inst, min_cover)
+    meta = {"cover_max": c_star, "slack": slack, "first_optimal": first["optimal"], "first_mip_gap": first["mip_gap"],
+            "first_solve_s": first["solve_s"], "candidates_second_stage": int(len(keep)),
+            "candidates_total": int(len(inst.cov))}
+    try:
+        second = solve_robust(subset(inst, keep), "riders", min_cover=min_cover, time_limit=time_limit,
+                       mip_rel_gap=mip_rel_gap)
+    except RuntimeError as e:
+        print(f"[two_stage] 2 段目の解が得られないので 1 段目の解を使う: {e}", flush=True)
+        return first | meta | {"second_stage_fallback": True}
+    chosen = [int(keep[r]) for r in second["chosen"]]
+    return second | {"chosen": chosen} | meta | {"second_stage_fallback": False}
 
 
 def dump(path=DUMP) -> dict:
-    """本番と同じ候補・重み・台数と、候補ごとのマスの利用者を書き出す（曲線を何度も解くため）。"""
+    """本番と同じ候補・重み・台数と、候補ごとのマスの利用者を書き出す（曲線を何度も解くため）。
+    先に候補だけを書き、そのあと本番の選び方（2 段の整数計画）で選んだ路線の印をつけて書き直す。"""
     from . import p4_plan as P
     ctx = P.load_context()
     s = P.Strategy()
+    t0 = time.perf_counter()
     _, plans, rows = P.candidate_pool(ctx, s)           # 本番の build と同じ候補（候補を増やす方法・所要時間も同じ）
     cands, w, budget = P.network_candidates(ctx, plans, rows)
+    print(f"[dump] 候補 {len(cands)} 本（{time.perf_counter() - t0:.0f} 秒）", flush=True)
     riders = candidate_riders(plans, rows, cands)
-    prod_inst = instance_from(w, cands, riders, budget)
-    prod = {cands[k][0] for k in two_stage(prod_inst, s.coverage_slack)["chosen"]} if s.coverage_slack > 0 \
-        else set(P._select_ilp(cands, w, budget))
+    print(f"[dump] 候補ごとの利用者（{time.perf_counter() - t0:.0f} 秒）", flush=True)
     info = {r["name"]: (p["station"], r) for p in plans for r in p["routes"]}
     out = []
     mismatch = 0
@@ -332,14 +412,28 @@ def dump(path=DUMP) -> dict:
         mismatch += len(set(g[w[g] > 0].tolist()) ^ set(c[w[c] > 0].tolist()))
         out.append({"name": name, "station": station, "station_idx": i, "kind": r["kind"],
                     "length_km": r["length_m"] / 1000, "cost": cost, "gcov": g.astype(np.int64)} | rd
-                   | {"production": name in prod})
+                   | {"production": False})
     d = {"weights": w, "cands": out, "budget": budget, "fleet": P.FLEET, "cell_set_mismatch": int(mismatch),
-         "production_routes": sorted(prod), "coverage_slack": s.coverage_slack}
+         "production_routes": [], "coverage_slack": s.coverage_slack}
+    _save(d, path)
+    inst = instance_from(w, cands, riders, budget)
+    if s.coverage_slack > 0:
+        prod = {cands[k][0] for k in two_stage_cached(inst, s.coverage_slack)["chosen"]}
+    else:
+        prod = set(P._select_ilp(cands, w, budget))
+    for c in out:
+        c["production"] = c["name"] in prod
+    d["production_routes"] = sorted(prod)
+    _save(d, path)
+    print(f"[dump] {len(out)} 候補、本番 {len(prod)} 路線、マスの組の食い違い {mismatch}"
+          f"（{time.perf_counter() - t0:.0f} 秒）", flush=True)
+    return d
+
+
+def _save(d: dict, path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "wb") as f:
         pickle.dump(d, f, protocol=pickle.HIGHEST_PROTOCOL)
-    print(f"[dump] {len(out)} 候補、本番 {len(prod)} 路線、マスの組の食い違い {mismatch}", flush=True)
-    return d
 
 
 def load_instance(path=DUMP) -> tuple[TradeoffInstance, pd.DataFrame, dict]:
