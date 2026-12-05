@@ -32,3 +32,28 @@ def test_select_ilp_beats_ratio_greedy_and_splits_gain():
     cands = [("A", 1, np.array([0, 1, 2]), 0), ("B", 2, np.array([3, 4]), 1), ("C", 2, np.array([5]), 2)]
     gain = P._select_ilp(cands, w, budget=4)
     assert set(gain) == {"B", "C"} and sum(gain.values()) == 8.0
+
+
+def test_cycle_minutes_with_different_return_path():
+    assert P.cycle_minutes("out-and-back", 6.0, 12.0, back_km=4.0) == (50 + 2 * P.LAYOVER_MIN, 10.0)
+
+
+def test_charger_allowance_fits_station_cap():
+    a = P.charger_allowance({"r1": 3, "r2": 2, "r3": 1}, cap=4)
+    assert sum(a.values()) <= 4 and min(a.values()) >= 1
+    assert a["r3"] == 1
+    assert P.charger_allowance({"r1": 1, "r2": 2}, cap=4) == {"r1": 1, "r2": 2}
+
+
+def test_station_chargers_sums_routes_per_band():
+    from tsh import p4_schedule as S
+    mk = lambda by: S.RoutePlan(True, (), (), 0.0, (), max(by), tuple(by))   # noqa: E731
+    # 路線ごとの最大の和は 3 + 3 = 6 だが、時間帯ごとの和の最大は 4
+    assert P.station_chargers([mk([3, 1, 1]), mk([1, 1, 3])]) == 4
+
+
+def test_outside_delhi_counts_as_served():
+    from shapely.geometry import box
+    pop = pd.DataFrame({"x": [0.5, 2.0], "y": [0.5, 2.0], "pop": [10.0, 20.0], "served": [False, False]})
+    out = P.outside_as_served(pop, box(0, 0, 1, 1))
+    assert out.served.tolist() == [False, True] and out.in_delhi.tolist() == [True, False]

@@ -55,7 +55,8 @@ def build() -> dict:
             c = ch.loc[p["route"]]
             p["charging"] = {"km_per_bus_max": float(c.km_per_bus_max), "min_km_left": float(c.min_km_left),
                              "range_km": float(c.range_km), "range_ok": bool(c.range_ok),
-                             "chargers": int(c.chargers_at_station_end)}
+                             "chargers": int(c.chargers_at_station_end),
+                             "depot_km": float(c.get("depot_km_per_bus_day", 0.0))}
         if p["route"] in deps.index:
             d = deps.loc[p["route"]]
             p["service"] = {"first": str(d["min"]), "last": str(d["max"]), "departures": int(d["size"])}
@@ -66,7 +67,8 @@ def build() -> dict:
     keep = ["stations_considered", "stations_with_routes", "routes", "loops", "buses_peak", "fleet",
             "route_km_median", "people_within_400m_of_feeder_stop", "people_newly_served",
             "delhi_people_without_bus_within_400m", "share_of_unserved_now_served_%", "all_constraints_met",
-            "mean_wait_min", "chargers_total", "departures_per_weekday", "headway_median_min", "assumptions"]
+            "mean_wait_min", "chargers_total", "chargers_max_per_station", "min_km_left_incl_depot",
+            "route_km_driven_against_oneway_%", "departures_per_weekday", "headway_median_min", "assumptions"]
     out = {"summary": {k: summary[k] for k in keep if k in summary}, "stations": st, "routes": routes}
     cmp_path = RES / "compare.csv"
     if cmp_path.exists():

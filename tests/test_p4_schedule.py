@@ -85,3 +85,47 @@ def test_switch_from_busy_peak_keeps_short_gap():
     times = sorted(t for _, t in plan.departures)
     gaps = [b - a for a, b in zip(times[:-1], times[1:], strict=True)]
     assert max(gaps) <= 20.0
+
+
+def test_charge_events_and_battery_levels_on_tiny_route():
+    # 1 台・6〜7 時・1 周 30 分 6 km。折り返しで 5 分充電（120 kW → 1 分 2 km 分）。車庫との回送は 1 日 10 km
+    bands = [S.Band("am", 6 * 60, 7 * 60, 1, 30.0)]
+    plan = S.schedule_route(cycle_km=6.0, bands=bands, buses=1, station_charge_min=5, range_km=160, depot_km=10)
+    assert [t for _, t in plan.departures] == [360.0, 390.0]
+    ev = plan.charge_events
+    assert [(e.start_min, e.end_min, e.kind) for e in ev] == [(385.0, 390.0, "layover"), (415.0, 420.0, "layover")]
+    # 朝 155（160 − 回送 5）→ 1 周で 149 → 充電 +10 で 159 → 1 周で 153 → +7 で満充電 160
+    assert [(e.km_before, e.km_after, e.km_added) for e in ev] == [(149.0, 159.0, 10.0), (153.0, 160.0, 7.0)]
+    assert plan.km_per_bus == (22.0,)                     # 2 周 12 km + 回送 10 km
+    assert plan.bus_end_km == (155.0,)                    # 夜、車庫まで回送して 155
+    assert plan.min_km_left == 149.0 and plan.bus_min_km_left == (149.0,)
+
+
+def test_depot_runs_reduce_km_left_and_can_break_range():
+    bands = _bands(2)
+    base = S.schedule_route(cycle_km=6.0, bands=bands, buses=4, station_charge_min=5)
+    dep = S.schedule_route(cycle_km=6.0, bands=bands, buses=4, station_charge_min=5, depot_km=30)
+    assert dep.min_km_left < base.min_km_left
+    assert all(km >= 30 for km in dep.km_per_bus)
+    # 回送が電池より長ければ、どう減らしても足りない
+    assert not S.schedule_route(cycle_km=6.0, bands=bands, buses=4, station_charge_min=5, depot_km=400).ok
+
+
+def test_idle_buses_charge_at_station_with_events():
+    bands = [S.Band("am", 6 * 60, 11 * 60, 4, 40.0), S.Band("midday", 11 * 60, 16 * 60, 2, 40.0)]
+    plan = S.schedule_route(cycle_km=10.0, bands=bands, buses=4, station_charge_min=2)
+    idle = [e for e in plan.charge_events if e.kind == "idle"]
+    assert idle and all(11 * 60 <= e.start_min < e.end_min <= 16 * 60 for e in idle)
+    assert all(abs(e.km_after - e.km_before - e.km_added) < 1e-9 for e in plan.charge_events)
+
+
+def test_charger_cap_limits_chargers_in_every_band():
+    # 折り返しで 20 分充電すると 10 台で 4 基要る（10 × 20 / 60）。上限 2 基なら 1 便あたり 12 分に減る
+    bands = [S.Band("am", 6 * 60, 11 * 60, 10, 60.0), S.Band("midday", 11 * 60, 16 * 60, 4, 60.0)]
+    free = S.schedule_route(cycle_km=8.0, bands=bands, buses=10, station_charge_min=20)
+    assert free.chargers >= 4
+    cap = S.schedule_route(cycle_km=8.0, bands=bands, buses=10, station_charge_min=20, max_chargers=2)
+    assert cap.ok and cap.max_chargers == 2
+    assert max(cap.chargers_by_band) <= 2
+    lay = [e for e in cap.charge_events if e.kind == "layover" and e.start_min < 11 * 60]
+    assert max(e.end_min - e.start_min for e in lay) == 12.0

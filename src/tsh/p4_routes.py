@@ -3,7 +3,9 @@
 座標は UTM 43N（メートル）。
   1. 駅の START_RADIUS_M 以内にある「使ってよい道」（tsh.p4_roads）の交差点を出発点にする。無ければその駅は不可
   2. 使ってよい道だけで、道のり MIN_M〜MAX_M の行き先を候補にする（往復の路線。長さは片道 ≤ 7 km）
-     行き先は「既存のバス停から遠く、人の多いところ」の近くの交差点から選ぶ
+     行き先は「既存のバス停から遠く、人の多いところ」の近くの交差点から選ぶ。
+     網は一方通行の向きを持つ（tsh.p4_data.road_digraph）。往復の帰りは、行きの逆ではなく
+     行き先 → 駅の最短経路を別に求める（分離帯のある幹線では反対側の車線を通る）。行き・帰りとも ≤ 7 km
   3. 道に沿って STOP_SPACING_M ごとにバス停を置き、WALK_M 以内に住む人をその路線がカバーする人とする。
      既存のバス停から WALK_M 以内の人（served）は新しくカバーした人に数えない
   4. 既存のバス路線と道のりの MAX_OVERLAP 以上重なる候補は外す（要項「今の路線をなぞるだけの路線は避ける」）
@@ -85,6 +87,13 @@ def path_length(g: nx.Graph, path: list) -> float:
                      for a, b in zip(path[:-1], path[1:], strict=True)))
 
 
+def back_dist(g: nx.Graph, origin, cutoff: float):
+    """各節点 → origin の道のりと経路（向きを持つ網では逆向きの網で探し、経路を戻す）。"""
+    rg = g.reverse(copy=False) if g.is_directed() else g
+    dist, paths = nx.single_source_dijkstra(rg, origin, cutoff=cutoff, weight="length")
+    return dist, {n: list(reversed(p)) for n, p in paths.items()}
+
+
 def candidate_paths(g: nx.Graph, origin, max_m: float = MAX_M, min_m: float = MIN_M,
                     targets: list | None = None) -> list[list]:
     """origin から、道のり min_m〜max_m の targets への最短経路（往復の路線の片道）。"""
@@ -93,21 +102,53 @@ def candidate_paths(g: nx.Graph, origin, max_m: float = MAX_M, min_m: float = MI
     return [paths[t] for t in want if t in dist and min_m <= dist[t] <= max_m]
 
 
+def candidate_round_trips(g: nx.Graph, origin, max_m: float = MAX_M, min_m: float = MIN_M,
+                          targets: list | None = None) -> list[tuple[list, list]]:
+    """往復の路線の (行き, 帰り)。行き = origin → 行き先の最短経路（min_m〜max_m）、帰り = 行き先 → origin の
+    最短経路（≤ max_m）。向きを持たない網では帰り = 行きの逆。一方通行の網では帰りが別の道になることがある。"""
+    dist, paths = nx.single_source_dijkstra(g, origin, cutoff=max_m, weight="length")
+    bdist, bpaths = back_dist(g, origin, max_m)
+    want = targets if targets is not None else list(dist)
+    return [(paths[t], bpaths[t]) for t in want
+            if t in dist and t in bdist and min_m <= dist[t] <= max_m]
+
+
 def candidate_loops(g: nx.Graph, origin, targets: list, max_m: float = MAX_M, min_m: float = 3000.0,
                     max_pairs: int = 60) -> list[list]:
     """駅 → 行き先 a → 行き先 b → 駅 と回る循環の路線（1 周 min_m〜max_m）。同じ道を戻る部分があってもよい。
-    行き先の組は、駅からの道のりの短い順に max_pairs 組まで試す。"""
+    行き先の組は、駅からの道のりの短い順に max_pairs 組まで試す。
+    向きを持つ網（一方通行）では、組ごとに a → b と b → a の両方の回り方を試す（逆回りは違う道になる）。"""
     d0, p0 = nx.single_source_dijkstra(g, origin, cutoff=max_m, weight="length")
-    ts = [t for t in targets if t in d0 and t != origin]
+    db, pb = back_dist(g, origin, max_m)
+    ts = [t for t in targets if t in d0 and t in db and t != origin]
     out = []
     tried = 0
+    legs: dict = {}
+
+    def leg(a):
+        if a not in legs:
+            legs[a] = nx.single_source_dijkstra(g, a, cutoff=max_m - d0[a], weight="length")
+        return legs[a]
+
     for i, a in enumerate(ts):
-        da, pa = nx.single_source_dijkstra(g, a, cutoff=max_m - d0[a], weight="length")
         for b in ts[i + 1:]:
-            if b not in da or tried >= max_pairs:
+            if tried >= max_pairs:
+                return out
+            orders = ((a, b), (b, a)) if g.is_directed() else ((a, b),)
+            if not any(y in leg(x)[0] for x, y in orders):
                 continue
             tried += 1
-            total = d0[a] + da[b] + d0[b]
-            if min_m <= total <= max_m:
-                out.append(p0[a] + pa[b][1:] + list(reversed(p0[b]))[1:])
+            for x, y in orders:
+                dx, px = leg(x)
+                if y not in dx:
+                    continue
+                total = d0[x] + dx[y] + db[y]
+                if min_m <= total <= max_m:
+                    out.append(p0[x] + px[y][1:] + pb[y][1:])
     return out
+
+
+def wrong_way_m(dg: nx.DiGraph, nodes: list, lengths: np.ndarray) -> float:
+    """節点の並び nodes を順に走るとき、向きを持つ網 dg で通れない向き（一方通行の逆）の道のり。"""
+    bad = [not dg.has_edge(a, b) for a, b in zip(nodes[:-1], nodes[1:], strict=True)]
+    return float(np.sum(lengths[np.array(bad, bool)])) if bad else 0.0

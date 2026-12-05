@@ -8,6 +8,7 @@
   radial               行き先を人口を見ずに 6 方向の最も遠い交差点にする（路線の選び方の効果）
   equal_fleet          台数をどの路線にも同じにする（平方根の法則の効果）
   no_loops             循環の路線を使わない
+  ignore_operations    前の版（一方通行を無視・駅の充電器に上限なし・車庫との回送なし）
 """
 from __future__ import annotations
 
@@ -26,6 +27,8 @@ VARIANTS = [
     P.Strategy(name="radial", target_rule="radial", loops=False),
     P.Strategy(name="equal_fleet", fleet_rule="equal"),
     P.Strategy(name="no_loops", loops=False),
+    # 前の版: 一方通行を無視し、駅の充電器に上限なし、車庫との回送なし（docs/p4_operations.md）
+    P.Strategy(name="ignore_operations", oneway=False, charger_cap=None, depot=False),
 ]
 
 
@@ -46,7 +49,8 @@ def main() -> None:
     (P.RESULTS / "compare.json").write_text(df.to_json(orient="records", force_ascii=False, indent=1),
                                             encoding="utf-8")
     print(df[["strategy", "stations_with_routes", "routes", "people_newly_served", "newly_served_vs_ours_%",
-              "mean_wait_min", "wait_vs_ours_%", "all_range_ok"]].to_string(index=False))
+              "mean_wait_min", "wait_vs_ours_%", "all_range_ok", "route_km_driven_against_oneway_%",
+              "chargers_total", "chargers_max_per_station", "min_km_left_incl_depot"]].to_string(index=False))
 
 
 if __name__ == "__main__":
