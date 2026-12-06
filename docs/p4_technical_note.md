@@ -116,6 +116,15 @@ two carriageways of divided arterials):
   is searched separately and may use the opposite carriageway or a parallel road, with its own stops;
 - **loops** station → *a* → *b* → station, 3–7 km in total, in a legal direction.
 
+Since 6 Dec the candidate pool is larger (`tsh.p4_candidates`, `docs/p4_candidates.md`, configuration "a80 + b + c + d"):
+(a) 80 targets per station at least 500 m apart (was 40, 700 m); (b) out-and-back routes through one **via point** in a
+populated unserved area — outbound station → via → target at most 1.6 × the shortest path to the target and ≤ 7 km,
+no node visited twice, up to 60 via × target pairs per station; (c) outbound legs on the shortest path with edge cost
+length × (1 − α × unserved people near the edge), α = 0.5 and 0.8, kept only if the true length is ≤ 7 km; (d) loops
+from 24 targets and 180 pairs (was 12 and 60). Every candidate passes the same checks (eligible roads, one-way streets,
+7 km, the 70% copy rule). The pool grows from 1,817 to **4,857 candidates** (2,544 shortest out-and-back and base loops,
+1,878 via-point, 172 population-weighted, 263 extra loops).
+
 Stops every 400 m; a person is reached if they live within 400 m of a stop (WorldPop 2025, 100 m cells). People
 already within 400 m of an existing bus stop do not count as newly reached, nor do people outside Delhi NCT (no bus
 GTFS there, so they would wrongly look unserved). A candidate that shares more than 70% of its length with any single

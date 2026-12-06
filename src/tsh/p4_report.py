@@ -36,6 +36,8 @@ def _features(net: dict) -> list[dict]:
             stops = gpd.GeoSeries.from_xy(r["stops"][:, 0], r["stops"][:, 1], crs=P.DATA.UTM).to_crs("EPSG:4326")
             feats.append({"type": "Feature", "properties": {
                 "route": r["name"], "station": p["station"], "kind": r["kind"],
+                # 候補の作り方（base = 行き先への最短の往復・循環、b_via = 経由地、c_pop* = 人の多い道、d_loop = 足した循環）
+                "candidate_origin": r.get("origin", "base"),
                 "length_km": round(r["length_m"] / 1000, 2), "cycle_km": round(r["cycle_m"] / 1000, 2),
                 "wrong_way_km": round(r["wrong_way_m"] / 1000, 3), "overlap_any_bus": round(r["overlap"], 2),
                 "copy_of_one_route": round(r["copy"], 2), "copy_of_one_line": round(r["copy_line"], 2),
@@ -143,6 +145,8 @@ def write(ctx, net: dict) -> dict:
         # 路線の候補（候補を増やす方法ごとの本数）と、路線網の段（2 段の整数計画）の解き方
         "route_candidates": int(net.get("n_candidates", 0)),
         "route_candidates_by_kind": net.get("n_candidates_by_kind", {}),
+        "routes_by_candidate_origin": pd.Series([f["properties"]["candidate_origin"] for f in feats],
+                                                dtype=object).value_counts().to_dict(),
         "route_selection": {k: (round(v, 4) if isinstance(v, float) else v)
                             for k, v in net.get("select_info", {}).items()},
         "depot_km_per_bus_day": {"median": round(float(st.depot_km_per_bus_day.median()), 1),

@@ -328,6 +328,14 @@ def two_stage_cached(inst: TradeoffInstance, slack: float, time_limit: float = T
     return res | {"cached": False}
 
 
+def solve_pruned(inst: TradeoffInstance, min_cover: float, time_limit: float = TWO_STAGE_TIME_LIMIT_S,
+                 mip_rel_gap: float = MIP_REL_GAP) -> dict:
+    """カバー ≥ min_cover で利用者を最大にする（被約費用で入りえない路線を外してから解く。番号は元の並び）。"""
+    keep = prune_for_cover(inst, min_cover)
+    res = solve(subset(inst, keep), "riders", min_cover=min_cover, time_limit=time_limit, mip_rel_gap=mip_rel_gap)
+    return res | {"chosen": [int(keep[r]) for r in res["chosen"]], "candidates_pruned_to": int(len(keep))}
+
+
 def two_stage(inst: TradeoffInstance, slack: float, time_limit: float = TIME_LIMIT_S,
               mip_rel_gap: float = 1e-4) -> dict:
     """本番の選び方（Strategy.coverage_slack > 0）: (1) 新しくカバーする人の最大 C* を求め、(2) カバー ≥ (1 − slack) C*
@@ -424,14 +432,18 @@ def _point(label: str, eps: float | None, res: dict, meta: pd.DataFrame) -> dict
 def curve(inst: TradeoffInstance, meta: pd.DataFrame, n: int = N_POINTS) -> list[dict]:
     pts = []
     c1 = solve(inst, "cover")
-    cmax = solve(inst, "riders", min_cover=c1["cover"] * (1 - COVER_TIE))
+    cmax = solve_pruned(inst, c1["cover"] * (1 - COVER_TIE))
     pts.append(_point("cover_max", None, cmax, meta))
     print(json.dumps({k: v for k, v in pts[-1].items() if k != "routes_list"}), flush=True)
     r1 = solve(inst, "riders")
     rmax = solve(inst, "cover", min_riders=r1["riders_ilp"] * (1 - COVER_TIE))
     lo, hi = cmax["riders_ilp"], rmax["riders_ilp"]
     for k, eps in enumerate(eps_grid(lo, hi, n), 1):
-        res = solve(inst, "cover", min_riders=eps)
+        try:
+            res = solve(inst, "cover", min_riders=eps)
+        except RuntimeError as e:          # 時間の上限までに解が無い点は飛ばす（記録する）
+            print(f"[curve] eps_{k} を飛ばす: {e}", flush=True)
+            continue
         pts.append(_point(f"eps_{k}", eps, res, meta))
         print(json.dumps({k2: v for k2, v in pts[-1].items() if k2 != "routes_list"}), flush=True)
     pts.append(_point("riders_max", None, rmax, meta))
