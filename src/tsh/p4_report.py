@@ -36,7 +36,8 @@ def _features(net: dict) -> list[dict]:
             stops = gpd.GeoSeries.from_xy(r["stops"][:, 0], r["stops"][:, 1], crs=P.DATA.UTM).to_crs("EPSG:4326")
             feats.append({"type": "Feature", "properties": {
                 "route": r["name"], "station": p["station"], "kind": r["kind"],
-                # 候補の作り方（base = 行き先への最短の往復・循環、b_via = 経由地、c_pop* = 人の多い道、d_loop = 足した循環）
+                # 候補の作り方（base = 行き先への最短の往復・循環、b_via = 経由地、c_pop* = 人の多い道、
+                # d_loop = 足した循環）
                 "candidate_origin": r.get("origin", "base"),
                 "length_km": round(r["length_m"] / 1000, 2), "cycle_km": round(r["cycle_m"] / 1000, 2),
                 "wrong_way_km": round(r["wrong_way_m"] / 1000, 3), "overlap_any_bus": round(r["overlap"], 2),
