@@ -1,0 +1,106 @@
+{
+ "unserved_in_delhi": 5864686,
+ "layers": {
+  "1_chosen": {
+   "people": 741016,
+   "share_%": 12.64,
+   "cells": 4603,
+   "median_metro_km": 1.6,
+   "people_by_metro_km": {
+    "(0, 2]": 516936,
+    "(2, 4]": 194731,
+    "(4, 7]": 29348,
+    "(7, 10]": 0,
+    "(10, 99]": 0
+   }
+  },
+  "2_candidate_not_chosen": {
+   "people": 231984,
+   "share_%": 3.96,
+   "cells": 2067,
+   "median_metro_km": 1.99,
+   "people_by_metro_km": {
+    "(0, 2]": 155262,
+    "(2, 4]": 62095,
+    "(4, 7]": 14367,
+    "(7, 10]": 260,
+    "(10, 99]": 0
+   }
+  },
+  "3_reachable_road_no_candidate": {
+   "people": 136557,
+   "share_%": 2.33,
+   "cells": 1194,
+   "median_metro_km": 2.15,
+   "people_by_metro_km": {
+    "(0, 2]": 83174,
+    "(2, 4]": 44974,
+    "(4, 7]": 8409,
+    "(7, 10]": 0,
+    "(10, 99]": 0
+   }
+  },
+  "4_eligible_road_too_far_from_metro": {
+   "people": 1372948,
+   "share_%": 23.41,
+   "cells": 15856,
+   "median_metro_km": 5.95,
+   "people_by_metro_km": {
+    "(0, 2]": 527515,
+    "(2, 4]": 292171,
+    "(4, 7]": 238161,
+    "(7, 10]": 212385,
+    "(10, 99]": 102717
+   }
+  },
+  "5_only_narrow_roads": {
+   "people": 3234359,
+   "share_%": 55.15,
+   "cells": 35686,
+   "median_metro_km": 3.75,
+   "people_by_metro_km": {
+    "(0, 2]": 1360368,
+    "(2, 4]": 1160583,
+    "(4, 7]": 507979,
+    "(7, 10]": 121427,
+    "(10, 99]": 84001
+   }
+  },
+  "6_no_road_in_data": {
+   "people": 147822,
+   "share_%": 2.52,
+   "cells": 4368,
+   "median_metro_km": 4.04,
+   "people_by_metro_km": {
+    "(0, 2]": 38030,
+    "(2, 4]": 63418,
+    "(4, 7]": 24180,
+    "(7, 10]": 14672,
+    "(10, 99]": 7522
+   }
+  }
+ },
+ "narrow_by_reason": {
+  "osm_minor": 3231895,
+  "measured": 2464
+ },
+ "narrow_by_highway": {
+  "residential": 2747467,
+  "tertiary": 245312,
+  "living_street": 103560,
+  "unclassified": 100687,
+  "secondary": 13065,
+  "['living_street', 'residential']": 10792,
+  "['unclassified', 'residential']": 10779,
+  "['unclassified', 'tertiary']": 1971
+ },
+ "stations": {
+  "candidate_stations": 96,
+  "stations_with_no_candidate": 22,
+  "no_candidate_reasons": {
+   "使ってよい道で 1500 m 以上先に行けない": 18,
+   "使ってよい道が 300 m 以内に無い": 3,
+   "既存の 1 路線をなぞらず、新しく人をカバーできる候補が無い": 1
+  }
+ }
+}

@@ -95,6 +95,7 @@ Waits are compared within the same routes; across route choices they are weighte
 | What if the assumptions are wrong? | Plan rerun with each assumption changed | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
 | Coverage vs ridership? | ε-constraint on the route-choice ILP: the curve is steep near maximum coverage, so we give up 0.25% of coverage (1,823 people) for 23% more riders (20,281 → 24,868 a day against maximum coverage only); 62% of buses run the 20-min floor (coverage), 38% follow riders | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
 | Hotter, fuller, slower days? | Timetable fixed: every bus stays in range up to 1.11 kWh/km (plan 1.0); at 1.2 kWh/km 15 buses fall short, but with 150 kW chargers all fit up to 1.28 kWh/km | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
+| Who is still not covered, and why? | Of the 5.86 million people > 400 m from a bus stop: 12.6% covered by our plan, 4.0% only by candidates the 500 buses can't fund, 2.3% near a reachable usable road no candidate passes, 23.4% near usable roads not reachable ≤ 7 km from a metro, **55.1% have only narrow roads (< 12 m assumed)**, 2.5% no road in the data | [`docs/p4_uncovered.md`](docs/p4_uncovered.md) |
 | Do routes just copy existing buses? | No route shares > 70% with one bus line (both directions; max 69.8%); 28.4% of feeder km on roads with no bus today | [`docs/p4_overlap.md`](docs/p4_overlap.md) |
 
 Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 400 m walk, 12 m roads) were
