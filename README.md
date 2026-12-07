@@ -49,8 +49,8 @@ included, to make the timetable and to say **when and where each bus charges**, 
 | Stations served / routes | **58 stations, 91 routes** (87 out-and-back, 4 loops), median 5.8 km, every leg ≤ 7 km |
 | People newly within 400 m of a feeder stop (no bus stop within 400 m today, inside Delhi) | **729,321** — 12.4% of the 5.86 million such people in Delhi (the most possible is 731,121; we give up 0.25% for 23% more riders, see below) |
 | Average wait (half the headway) | **3.7 min** weighted by estimated riders; 5.6 min weighted by the population-based demand; 6.1 min weighted by newly served people |
-| Riders per weekday (estimate) | **22,741** (14,644–36,296 over the range of new trips): 11,327 existing metro users switching + 11,414 new metro trips the feeders create (3,317–24,969); **45.5 per bus** (29.3–72.6), 0.281 per bus-km |
-| How the 500 buses are used | shared by estimated riders (square-root rule); 305 run every route every 20 min all day (the floor), 195 follow riders; 46 of 46 routes with < 50 riders/day run at the floor; fullest bus 0.356 of capacity |
+| Riders per weekday (estimate) | **27,622** (17,639–43,765 over the range of new trips): 12,953 existing metro users switching + 14,669 new metro trips the feeders create (4,686–30,812); **55.2 per bus** (35.3–87.5), 0.356 per bus-km |
+| How the 500 buses are used | shared by estimated riders (square-root rule); 310 run every route every 20 min all day (the floor), 190 follow riders; 44 of 44 routes with < 50 riders/day run at the floor; fullest bus 0.368 of capacity |
 | Median headway 6–8 / 8–11 / 11–16 / 16–20 / 20–22 h | 15.2 / 13.3 / 15.1 / 15.0 / 15.4 min (every route ≤ 20 min all day) |
 | Departures per weekday | 7,830 |
 | Every bus within its 100 km range all day, depot runs included | **yes** — the lowest charge any bus reaches is 26.6 km; 118 chargers, at most 4 per station end |
@@ -82,7 +82,7 @@ Waits are compared within the same routes; across route choices they are weighte
 | Are the roads really ≥ 12 m? | Satellite check of 102 points; road rules tightened where roads were narrow | [`docs/p4_route_width_check.md`](docs/p4_route_width_check.md) |
 | One-way streets, chargers per station, depot runs | Measured, then built into the plan | [`docs/p4_operations.md`](docs/p4_operations.md) |
 | How many would ride? | Conservative estimate of metro riders using the feeders | [`docs/p4_ridership.md`](docs/p4_ridership.md) |
-| New riders the feeders create? | Distance decay of metro use fitted on our data (λ = 696 m) + TAG M3.2 weights for walk, wait and ride: +11,414 per weekday (3,317–24,969). Buses are shared by these riders: rider-weighted wait 5.10 → 3.68 min (population-weighted 4.74 → 5.62 min) | [`docs/p4_induced_demand.md`](docs/p4_induced_demand.md) |
+| New riders the feeders create? | Distance decay of metro use fitted on our data (λ = 696 m) + TAG M3.2 weights for walk, wait and ride: +14,669 per weekday (4,686–30,812). Buses are shared by these riders: rider-weighted wait 5.01 → 3.79 min (population-weighted 4.97 → 5.69 min) | [`docs/p4_induced_demand.md`](docs/p4_induced_demand.md) |
 | Are the trip times realistic for each route? | Bus GPS speed on each route's own roads, by hour and direction (GPS on 67.5% of route length; the rest uses the station-area speed), plus recovery time for the 85th-percentile weekday (route median ×1.114 at 18:00) | [`docs/p4_route_speed.md`](docs/p4_route_speed.md) |
 | What if the assumptions are wrong? | Plan rerun with each assumption changed | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
 | Coverage vs ridership? | ε-constraint on the route-choice ILP: the curve is steep near maximum coverage, so we give up 0.25% of coverage (1,800 people) for 23.5% more riders (18,433 → 22,757 a day); 61% of buses run the 20-min floor (coverage), 39% follow riders | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |

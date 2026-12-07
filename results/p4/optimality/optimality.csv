@@ -1,16 +1,16 @@
 case,budget_buses,candidates,greedy_people,greedy_routes,greedy_buses,ilp_people,ilp_routes,ilp_buses,ilp_upper_bound,ilp_optimal,ilp_mip_gap_%,greedy_vs_ilp_%,greedy_vs_bound_%,solve_s,build_s,n_cells_raw,n_cells_aggregated,nonzeros,greedy_s
-"(a) network stage on shortlist: production greedy vs ILP, 20% of fleet",100,222,440448,29,100,443174,28,100,443174,True,0.0,99.39,99.39,0.08,0.01,4151,430,2170,
-"(b) all candidates: two-stage greedy (production) vs ILP, 20% of fleet",100,1817,440448,29,100,457657,32,100,457657,True,0.0,96.24,96.24,0.37,0.04,6196,1477,19229,
-"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 20% of fleet",100,1817,447787,33,99,457657,32,100,457657,True,0.0,97.84,97.84,0.37,0.04,6196,1477,19229,0.52
-"(a) network stage on shortlist: production greedy vs ILP, 40% of fleet",200,222,591228,54,200,597794,52,200,597794,True,0.0,98.9,98.9,0.02,0.01,4151,430,2170,
-"(b) all candidates: two-stage greedy (production) vs ILP, 40% of fleet",200,1817,591228,54,200,619522,60,200,619522,True,0.0,95.43,95.43,0.23,0.04,6196,1477,19229,
-"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 40% of fleet",200,1817,607934,63,200,619522,60,200,619522,True,0.0,98.13,98.13,0.23,0.04,6196,1477,19229,0.94
-"(a) network stage on shortlist: production greedy vs ILP, 60% of fleet",300,222,658480,79,300,664930,77,300,664930,True,0.0,99.03,99.03,0.22,0.03,4151,430,2170,
-"(b) all candidates: two-stage greedy (production) vs ILP, 60% of fleet",300,1817,658480,79,300,716899,87,300,716899,True,0.0,91.85,91.85,0.34,0.03,6196,1477,19229,
-"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 60% of fleet",300,1817,699424,94,300,716899,87,300,716899,True,0.0,97.56,97.56,0.34,0.03,6196,1477,19229,1.42
-"(a) network stage on shortlist: production greedy vs ILP, 80% of fleet",400,222,689588,101,400,692950,99,400,692950,True,0.0,99.51,99.51,0.03,0.01,4151,430,2170,
-"(b) all candidates: two-stage greedy (production) vs ILP, 80% of fleet",400,1817,689588,101,400,776975,114,400,776975,True,0.0,88.75,88.75,0.64,0.04,6196,1477,19229,
-"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 80% of fleet",400,1817,754913,120,400,776975,114,400,776975,True,0.0,97.16,97.16,0.64,0.04,6196,1477,19229,1.6
-"(a) network stage on shortlist: production greedy vs ILP, 100% of fleet",500,222,699924,124,500,700971,121,500,700971,True,0.0,99.85,99.85,0.02,0.01,4151,430,2170,
-"(b) all candidates: two-stage greedy (production) vs ILP, 100% of fleet",500,1817,699924,124,500,814218,141,500,814218,True,0.0,85.96,85.96,0.54,0.04,6196,1477,19229,
-"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 100% of fleet",500,1817,791220,148,499,814218,141,500,814218,True,0.0,97.18,97.18,0.54,0.04,6196,1477,19229,2.09
+"(a) network stage on shortlist: production greedy vs ILP, 20% of fleet",100,224,465450,29,100,469129,28,100,469129,True,0.0,99.22,99.22,0.06,0.01,4481,472,2344,
+"(b) all candidates: two-stage greedy (production) vs ILP, 20% of fleet",100,5109,465450,29,100,485444,32,100,485444,True,0.0,95.88,95.88,0.28,0.07,7106,2095,69481,
+"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 20% of fleet",100,5109,477870,33,99,485444,32,100,485444,True,0.0,98.44,98.44,0.28,0.07,7106,2095,69481,1.28
+"(a) network stage on shortlist: production greedy vs ILP, 40% of fleet",200,224,641547,54,200,644782,53,200,644782,True,0.0,99.5,99.5,0.02,0.01,4481,472,2344,
+"(b) all candidates: two-stage greedy (production) vs ILP, 40% of fleet",200,5109,641547,54,200,674637,61,200,674637,True,0.0,95.1,95.1,0.33,0.08,7106,2095,69481,
+"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 40% of fleet",200,5109,662619,64,199,674637,61,200,674637,True,0.0,98.22,98.22,0.33,0.08,7106,2095,69481,2.41
+"(a) network stage on shortlist: production greedy vs ILP, 60% of fleet",300,224,718314,78,298,724595,76,300,724595,True,0.0,99.13,99.13,0.13,0.01,4481,472,2344,
+"(b) all candidates: two-stage greedy (production) vs ILP, 60% of fleet",300,5109,718314,78,298,790980,90,300,790980,True,0.0,90.81,90.81,1.6,0.07,7106,2095,69481,
+"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 60% of fleet",300,5109,770468,94,300,790980,90,300,790980,True,0.0,97.41,97.41,1.6,0.07,7106,2095,69481,3.27
+"(a) network stage on shortlist: production greedy vs ILP, 80% of fleet",400,224,747612,102,400,751296,99,400,751296,True,0.0,99.51,99.51,0.02,0.01,4481,472,2344,
+"(b) all candidates: two-stage greedy (production) vs ILP, 80% of fleet",400,5109,747612,102,400,854453,119,400,854453,True,0.0,87.5,87.5,2.02,0.08,7106,2095,69481,
+"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 80% of fleet",400,5109,833533,123,399,854453,119,400,854453,True,0.0,97.55,97.55,2.02,0.08,7106,2095,69481,4.03
+"(a) network stage on shortlist: production greedy vs ILP, 100% of fleet",500,224,757562,125,498,759157,122,500,759157,True,0.0,99.79,99.79,0.02,0.01,4481,472,2344,
+"(b) all candidates: two-stage greedy (production) vs ILP, 100% of fleet",500,5109,757562,125,498,895436,142,500,895436,True,0.0,84.6,84.6,1.83,0.07,7106,2095,69481,
+"(b') all candidates: one-stage ratio-greedy (<=3/station) vs ILP, 100% of fleet",500,5109,870807,151,499,895436,142,500,895436,True,0.0,97.25,97.25,1.83,0.07,7106,2095,69481,4.61

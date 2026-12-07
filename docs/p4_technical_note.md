@@ -365,7 +365,7 @@ than 70% of their length (max 93.1%). The comparison (`python -m tsh.p4_overlap 
 
 <!-- p4-induced:tech -->
 ### 9.6 Riders the feeders create (induced demand), and buses shared by riders
-The estimate above counts only today's metro users. Feeders also shorten the trip to the station for the 729,321
+The estimate above counts only today's metro users. Feeders also shorten the trip to the station for the 789,037
 newly served people, and people who live closer to a station use the metro more. We estimate that distance decay
 from our own data — per-resident station use (DMRC footfall / WorldPop catchment) regressed on how far each
 station's residents live, controlling for distance from Rajiv Chowk: g(d) = exp(−d/λ), **λ = 696 m**
@@ -377,28 +377,28 @@ rate of that distance instead of its own (`python -m tsh.p4_induced`, `docs/p4_i
 
 **The plan now shares the buses by these estimated riders** (existing + induced, mid; `tsh.p4_riders`) instead of
 the population-based demand (α = 15%); the square-root rule, the 20-minute floor and the route choice are unchanged.
-Induced riders depend on the headway, so we iterate buses → riders → buses (at most 3 times): round 1: 198 buses changed; round 2: 12 buses changed; round 3: 2 buses changed.
-Of the 500 buses, **305 are the floor** needed to run every route every 20 minutes all day and
-195 follow demand; 46 of the 46 routes with fewer than 50 riders a day run at
+Induced riders depend on the headway, so we iterate buses → riders → buses (at most 3 times): round 1: 176 buses changed; round 2: 14 buses changed; round 3: 0 buses changed.
+Of the 500 buses, **310 are the floor** needed to run every route every 20 minutes all day and
+190 follow demand; 44 of the 44 routes with fewer than 50 riders a day run at
 the floor.
 
 | | Low | Mid | High |
 |---|---|---|---|
-| Induced riders per weekday | 3,317 | **11,414** | 24,969 |
-| Total with the conservative 11,327 | 14,644 | **22,741** | 36,296 |
-| Riders per bus / per bus-km | 29.3 / 0.181 | **45.5 / 0.281** | 72.6 / 0.448 |
+| Induced riders per weekday | 4,686 | **14,669** | 30,812 |
+| Total with the conservative 12,953 | 17,639 | **27,622** | 43,765 |
+| Riders per bus / per bus-km | 35.3 / 0.227 | **55.2 / 0.356** | 87.5 / 0.564 |
 | Weights walk / wait / bus ride, boarding penalty, λ | 1.5 / 2.5 / 1.4, 10 min, 1,238 m | 1.75 / 2.0 / 1.2, 5 min, 696 m | 2.0 / 1.5 / 1.0, 2 min, 431 m |
 
 | Buses shared by (same routes) | Population, α = 15% (previous) | **Estimated riders (plan)** |
 |---|---|---|
-| Floor / demand-led buses | 305 / 195 | 305 / 195 |
-| Routes with < 50 riders/day: routes, buses, at the floor | 45, 224, 13 | **46, 145, 46** |
-| Average wait ① weighted by population-based demand (previous definition) | 4.74 min | 5.62 min |
-| Average wait ② weighted by estimated riders | 5.10 min | **3.68 min** |
-| Average wait ③ weighted by newly served people, all day | 5.60 min | 6.14 min |
-| Riders per weekday (existing + induced, mid) / per bus | 20,227 / 40.5 | **22,757 / 45.5** |
-| Fullest bus at the peak (share of 63 places) | 0.454 | 0.356 |
-| Lowest charge left (incl. depot runs) / chargers | 30.9 km / 120 | 26.6 km / 118 |
+| Floor / demand-led buses | 317 / 183 | 310 / 190 |
+| Routes with < 50 riders/day: routes, buses, at the floor | 44, 205, 16 | **44, 134, 44** |
+| Average wait ① weighted by population-based demand (previous definition) | 4.97 min | 5.69 min |
+| Average wait ② weighted by estimated riders | 5.01 min | **3.79 min** |
+| Average wait ③ weighted by newly served people, all day | 5.89 min | 6.36 min |
+| Riders per weekday (existing + induced, mid) / per bus | 24,494 / 49.0 | **27,622 / 55.2** |
+| Fullest bus at the peak (share of 63 places) | 0.424 | 0.368 |
+| Lowest charge left (incl. depot runs) / chargers | 24.0 km / 119 | 27.5 km / 116 |
 
 Waits ① and ③ weight by people and so favour the population-based sharing; ② weights by riders and favours the
 rider-based sharing (the square-root rule minimises the wait weighted by the demand it is given), so we show all
