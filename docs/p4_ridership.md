@@ -2,13 +2,16 @@
 
 > **Note (2026-12-05):** the tables below were computed on the previous plan (81 routes). On the final plan (91 routes at 58 stations: stricter road rules, one-way streets, integer-programme route choice that keeps 99.75% of the best coverage and then maximises riders — `docs/p4_tradeoff.md`, 2026-12-06 — and the copy rule counting a bus line's UP and DOWN together) the same model gives **11,327 riders per weekday** (6,358–19,733), 22.7 per bus, and 58% of the 58 feeder stations' home-end demand within 400 m of a feeder stop. Current numbers: `results/p4/ridership/` and the technical note, section 9.3. New metro trips the feeders create (not counted here): `docs/p4_induced_demand.md`. Since 2026-12-05 the plan shares its buses by these riders plus the new trips (middle estimate), so per-route loads and flags in `results/p4/ridership/` reflect that allocation; the rider counts themselves do not depend on it.
 
-> **Numbers updated on 2026-12-08 to the production plan after the integration** (candidates a80 + b + c + d,
-> route-level trip times, two-stage integer programme; 89 routes at 55 stations; `results/p4/ridership/ridership_summary.json`):
-> **12,497 riders per weekday** (7,010–21,756), 25.0 per bus, 0.164 per bus-km; 94,839 a day if people already near a
-> bus stop also took the feeder; 44 routes under 50 riders a day; top 10 routes carry 55.0%; fullest bus 18% of
-> capacity counting these riders only. 58% of the 55 feeder stations' home-end demand lives within 400 m of a feeder
-> stop (50% over all 96 candidates; 21% weighted by those who do not walk to the metro). The tables below are from
-> the earlier 81-route plan and are kept as a record.
+> **Numbers updated on 2026-12-08 to the plan after the integration, in the version where one-way streets are usable
+> with a 6 m carriageway** (this branch; not yet confirmed by the mentors — if it is not confirmed, feat/p4-final, which
+> keeps 12 m for one-way streets, is the production plan). Candidates a80 + b + c + d, route-level trip times,
+> two-stage integer programme, one-way 6 m road network; 91 routes at 54 stations;
+> `results/p4/ridership/ridership_summary.json`: **12,953 riders per weekday** (7,263–22,549), 25.9 per bus,
+> 0.167 per bus-km; 92,774 a day if people already near a bus stop also took the feeder; 46 routes under 50 riders a
+> day; top 10 routes carry 55.6%; fullest bus 17% of capacity counting these riders only. 57% of the 54 feeder
+> stations' home-end demand lives within 400 m of a feeder stop (49% over all 96 candidates; 22% weighted by those who
+> do not walk to the metro). (One-way 12 m, feat/p4-final: 12,497 riders per weekday at 55 stations.) The tables
+> below are from the earlier 81-route plan and are kept as a record.
 
 Team **Promon** · Transport Stack Hackathon 2026, Phase 2 · module `tsh.p4_ridership`
 (`python -m tsh.p4_ridership`, with `PYTHONPATH=src`; reads the committed plan in `results/p4/` and the cached

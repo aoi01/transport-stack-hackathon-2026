@@ -247,6 +247,12 @@
   "c_pop0.5": 152,
   "c_pop0.8": 21
  },
+ "routes_by_candidate_origin": {
+  "base": 59,
+  "b_via": 24,
+  "c_pop0.5": 4,
+  "d_loop": 4
+ },
  "route_selection": {
   "mode": "two_stage",
   "slack": 0.0025,
@@ -260,12 +266,12 @@
   "mip_gap": 0.0001,
   "solve_s": 158.78,
   "first_solve_s": 45.38,
-  "candidate_riders_s": 114.6,
+  "candidate_riders_s": 29.3,
   "n_routes": 91,
   "time_limit_s": 900.0,
   "candidates_second_stage": 3250,
   "second_stage_fallback": false,
-  "cached": false
+  "cached": true
  },
  "depot_km_per_bus_day": {
   "median": 4.2,

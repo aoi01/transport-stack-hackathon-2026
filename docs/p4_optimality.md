@@ -1,26 +1,30 @@
 # Problem 4: how close is our greedy route choice to the true optimum?
 
-> **Numbers updated on 2026-12-08 to the production plan after the integration** (candidates a80 + b + c + d,
-> route-level trip times, two-stage integer programme). `results/p4/optimality/` was rerun on the production
-> candidates: **4,857 candidates** at 96 stations (74 with at least one usable candidate), 222 in the per-station
-> shortlist. At the production budget of 300 buses the proven optimum covers **742,839** people (= *C\**, the first
-> stage of the production plan); the two-stage greedy reaches 675,811 (**91.0%**), the network-stage greedy on its
-> shortlist 98.9% of the shortlist optimum (675,811 vs 683,690), one-stage ratio-greedy over all candidates 97.5%
-> (724,485). Every ILP was solved to proven optimality (gap 0). The production plan keeps coverage ≥ 99.75% of *C\**
-> and maximises riders: 741,016 people newly served, 9.6% more than the two-stage greedy in the full plan
-> (675,811, `greedy_two_stage` in `results/p4/compare.csv`); pure maximum coverage (`max_coverage_only`) 742,839.
+> **Numbers updated on 2026-12-08 to the plan after the integration, in the version where one-way streets are usable
+> with a 6 m carriageway** (this branch; not yet confirmed by the mentors — if it is not confirmed, the production plan
+> is feat/p4-final, which keeps 12 m for one-way streets). Candidates a80 + b + c + d, route-level trip times,
+> two-stage integer programme, one-way 6 m road network. `results/p4/optimality/` was rerun on these candidates:
+> **5,109 candidates** at 96 stations (75 with at least one usable candidate), 224 in the per-station shortlist. At the
+> production budget of 300 buses the proven optimum covers **790,980** people (= *C\**, the first stage of the plan);
+> the two-stage greedy reaches 718,314 (**90.8%**), the network-stage greedy on its shortlist 99.1% of the shortlist
+> optimum (718,314 vs 724,595), one-stage ratio-greedy over all candidates 97.4% (770,468). Every ILP here was solved
+> to proven optimality (gap 0). The plan keeps coverage ≥ 99.75% of *C\** and maximises riders: 789,037 people newly
+> served, 9.8% more than the two-stage greedy in the full plan (718,314, `greedy_two_stage` in
+> `results/p4/compare.csv`); pure maximum coverage (`max_coverage_only`) 790,980. (One-way 12 m, feat/p4-final:
+> 4,857 candidates, *C\** = 742,839, plan 741,016.)
 > The notes below and the tables in sections 1–3 are earlier versions, kept as a record; the current figures for every
 > budget are in `results/p4/optimality/optimality.csv` and in the table below.
 
-Current figures (2026-12-08, `results/p4/optimality/optimality.csv`; people newly served at the base-service budget):
+Current figures (2026-12-08, one-way 6 m version, `results/p4/optimality/optimality.csv`; people newly served at the
+base-service budget):
 
-| Budget (buses) | Two-stage greedy | Shortlist optimum (222) | One-stage ratio-greedy | Optimum, all 4,857 | Two-stage / opt. | One-stage / opt. | Network greedy / shortlist opt. |
+| Budget (buses) | Two-stage greedy | Shortlist optimum (224) | One-stage ratio-greedy | Optimum, all 5,109 | Two-stage / opt. | One-stage / opt. | Network greedy / shortlist opt. |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 100 | 449,883 | 453,076 | 454,322 | 463,993 | 96.96% | 97.92% | 99.3% |
-| 200 | 605,164 | 612,087 | 623,915 | 636,106 | 95.14% | 98.08% | 98.87% |
-| **300 (production)** | **675,811** | **683,690** | **724,485** | **742,839** | **90.98%** | **97.53%** | **98.85%** |
-| 400 | 706,786 | 711,717 | 784,185 | 804,418 | 87.86% | 97.48% | 99.31% |
-| 500 | 718,164 | 720,489 | 820,141 | 843,427 | 85.15% | 97.24% | 99.68% |
+| 100 | 465,450 | 469,129 | 477,870 | 485,444 | 95.88% | 98.44% | 99.22% |
+| 200 | 641,547 | 644,782 | 662,619 | 674,637 | 95.10% | 98.22% | 99.50% |
+| **300 (production)** | **718,314** | **724,595** | **770,468** | **790,980** | **90.81%** | **97.41%** | **99.13%** |
+| 400 | 747,612 | 751,296 | 833,533 | 854,453 | 87.50% | 97.55% | 99.51% |
+| 500 | 757,562 | 759,157 | 870,807 | 895,436 | 84.60% | 97.25% | 99.79% |
 
 > **Note (2026-12-05):** following this analysis the production plan now solves the integer programme over all candidates (technical note, section 5). Rerun on the current plan's candidates (copy rule on whole bus lines, 5 Dec; 1,817 candidates at 96 stations, `results/p4/optimality/`): at the production budget of 300 buses the proven optimum covers 716,899 people; the two-stage greedy reaches **91.9%** of it, the network-stage greedy on its shortlist 99.0%, one-stage ratio-greedy 97.6%. In the full plan the integer programme reaches 9.9% more people than the two-stage greedy (724,832 vs 659,557, `results/p4/compare.csv`, with the route-level trip times of 2026-12-06). The optimality figures above were computed with the earlier station-average trip times (bus costs) and were not rerun; they are about the solution method. The tables below are from an earlier plan with more candidates (2,948).
 

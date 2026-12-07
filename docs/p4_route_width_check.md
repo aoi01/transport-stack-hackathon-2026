@@ -1,9 +1,14 @@
 # Problem 4: do the planned routes really run on roads ≥ 12 m wide? (satellite check, 2026-12-05)
 
-> **Note (2026-12-08):** the production plan after the integration (candidates a80 + b + c + d, route-level trip
-> times, two-stage integer programme; 89 routes at 55 stations, 741,016 people newly served) uses the same road
-> rules, but **this satellite check was made on routes from before the integration and has to be redone on the final
-> routes**. The numbers below are about the earlier routes.
+> **Note (2026-12-08):** the plan after the integration (candidates a80 + b + c + d, route-level trip times,
+> two-stage integer programme) uses the same road rules, but **this satellite check was made on routes from before the
+> integration and has to be redone on the final routes**. The numbers below are about the earlier routes.
+> This branch is the version where one-way streets are usable with a 6 m carriageway (not yet confirmed by the
+> mentors; if it is not confirmed, feat/p4-final — 89 routes at 55 stations, 741,016 people newly served — is the
+> production plan): 91 routes at 54 stations, 789,037 people newly served. It adds **41.4 km of one-way road** that
+> the 12 m rule did not allow, judged on OSM lane counts only (2–3 lanes; `docs/p4_oneway_experiment.md`). Those
+> roads were never checked on satellite images and **need the check most**, before anything else on the final
+> routes.
 
 > **Note (2026-12-05, evening):** the sample and the satellite judgements (`results/p4/width_check/`) were made on the routes of an earlier plan and were not redone after the copy rule changed to whole bus lines (the plan then: 91 routes at 53 stations; the current plan since 2026-12-06: 91 routes at 58 stations, route choice that keeps 99.75% of the best coverage and maximises riders — its routes were not satellite-checked either). The road rules they led to are the ones the current plan uses.
 

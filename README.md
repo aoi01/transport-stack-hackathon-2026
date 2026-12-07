@@ -14,6 +14,13 @@ Team **Promon** (Doshisha University, Miyazaki Seminar) ·
 A feeder route network, fleet plan, per-bus timetable and charging plan for about **500 electric buses**, on roads
 wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of stations.
 
+> **This version assumes one-way streets are usable with a 6 m carriageway (not yet confirmed by the mentors). If that
+> is not confirmed, feat/p4-final is the production plan.**
+>
+> Numbers updated on 2026-12-08 to the plan after the integration (candidates a80 + b + c + d, route-level trip times,
+> two-stage integer programme), on the one-way 6 m road network. The production plan of feat/p4-final (one-way streets
+> held to 12 m: 741,016 people newly served, 24,868 riders a day) is the row "One-way streets held to 12 m" below.
+
 ### At a glance
 
 | What the brief asks for | Where it is |
@@ -32,9 +39,11 @@ wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of sta
 We decide which road segments a 12 m bus can use from the strongest evidence available — Papli AI measured widths,
 roads that buses use today (GTFS shapes, and October 2026 GPS on major roads), the Delhi PWD road register, then
 OpenStreetMap class — and tighten the rules where a satellite check of our own routes found narrow roads, leaving
-**4,483 km** of usable road. Around each of the 96 busiest Delhi metro stations we build out-and-back and loop routes
+**4,524 km** of usable road (4,483 km, plus 41.4 km of one-way streets that this version allows with a 6 m
+carriageway, judged from OSM lane counts). Around each of the 96 busiest Delhi metro stations we build out-and-back and loop routes
 up to 7 km on a **directed** road graph (legal on one-way streets) that aim at people who live more than 400 m from
-any bus stop today (WorldPop 2025), drop routes that copy an existing bus line (both directions counted together), and choose routes **across the whole
+any bus stop today (WorldPop 2025) — shortest paths, detours through a populated via point (at most 1.6 × the
+shortest path), paths weighted towards unserved people, and loops, 5,109 candidates in all — drop routes that copy an existing bus line (both directions counted together), and choose routes **across the whole
 network with a two-stage integer programme**: first the most people newly served (budgeted maximum coverage,
 solved to proven optimality), then, keeping at least 99.75% of that coverage, the most estimated riders. Buses are shared with
 the **square-root rule** N_r ∝ √(d_r C_r) with d_r the estimated riders (metro users switching + new trips the feeders create), which minimises riders' total waiting time, also period by period through the day;
@@ -46,15 +55,15 @@ included, to make the timetable and to say **when and where each bus charges**, 
 
 | | |
 |---|---|
-| Stations served / routes | **58 stations, 91 routes** (87 out-and-back, 4 loops), median 5.8 km, every leg ≤ 7 km |
-| People newly within 400 m of a feeder stop (no bus stop within 400 m today, inside Delhi) | **729,321** — 12.4% of the 5.86 million such people in Delhi (the most possible is 731,121; we give up 0.25% for 23% more riders, see below) |
-| Average wait (half the headway) | **3.7 min** weighted by estimated riders; 5.6 min weighted by the population-based demand; 6.1 min weighted by newly served people |
+| Stations served / routes | **54 stations, 91 routes** (85 out-and-back, 6 loops), median 5.8 km, every leg ≤ 7 km |
+| People newly within 400 m of a feeder stop (no bus stop within 400 m today, inside Delhi) | **789,037** — 13.45% of the 5.86 million such people in Delhi (the most possible is 790,980; we give up 0.25% for 21% more riders, see below) |
+| Average wait (half the headway) | **3.8 min** weighted by estimated riders; 5.7 min weighted by the population-based demand; 6.4 min weighted by newly served people |
 | Riders per weekday (estimate) | **27,622** (17,639–43,765 over the range of new trips): 12,953 existing metro users switching + 14,669 new metro trips the feeders create (4,686–30,812); **55.2 per bus** (35.3–87.5), 0.356 per bus-km |
 | How the 500 buses are used | shared by estimated riders (square-root rule); 310 run every route every 20 min all day (the floor), 190 follow riders; 44 of 44 routes with < 50 riders/day run at the floor; fullest bus 0.368 of capacity |
-| Median headway 6–8 / 8–11 / 11–16 / 16–20 / 20–22 h | 15.2 / 13.3 / 15.1 / 15.0 / 15.4 min (every route ≤ 20 min all day) |
-| Departures per weekday | 7,830 |
-| Every bus within its 100 km range all day, depot runs included | **yes** — the lowest charge any bus reaches is 26.6 km; 118 chargers, at most 4 per station end |
-| Every route meets every constraint (incl. one-way streets, no route shares > 70% with one existing bus line in both directions) | **yes** |
+| Median headway 6–8 / 8–11 / 11–16 / 16–20 / 20–22 h | 14.2 / 13.9 / 15.3 / 15.2 / 15.5 min (every route ≤ 20 min all day) |
+| Departures per weekday | 7,387 |
+| Every bus within its 100 km range all day, depot runs included | **yes** — the lowest charge any bus reaches is 27.5 km; 116 chargers, at most 4 per station end |
+| Every route meets every constraint (incl. one-way streets, no route shares > 70% with one existing bus line in both directions) | **yes** (all 9 checks in `feeder_constraint_check.csv`) |
 
 #### Compared with simpler methods
 
@@ -62,35 +71,42 @@ Same 500 buses and constraints (`python -m tsh.p4_compare`):
 
 | Method | Newly served | Riders per weekday | Avg wait, weighted by riders | Avg wait, weighted by population-based demand |
 |---|---|---|---|---|
-| **Ours** (most riders within 0.25% of the maximum coverage; buses shared by estimated riders) | **729,321** | **22,757** | **3.68 min** | 5.62 min |
-| Maximum coverage only (previous route choice) | 731,121 (+0.2%) | 18,433 | 3.69 min | 5.82 min |
-| Same routes, buses shared by population-based demand | 729,321 | 20,227 | 5.10 min | 4.74 min |
-| Same routes, same number of buses on every route | 729,321 | 18,743 | 6.06 min | 6.25 min |
-| Earlier route choice (3 per station, then greedy) | 666,135 (−8.7%) | 17,059 | 3.35 min | 5.96 min |
-| Radial routes (population ignored) | 421,440 (−42.2%) | 5,638 | 3.28 min | 5.87 min |
-| Stations fixed in advance: top 62 by demand | 648,183 (−11.1%) | 23,163 | 3.48 min | 5.67 min |
-| *Previous copy rule (UP and DOWN of a bus line counted separately)* | *761,899 (+4.5%)* | *23,563* | *3.66 min* | *5.93 min* |
+| **Ours** (most riders within 0.25% of the maximum coverage; buses shared by estimated riders; one-way streets at 6 m) | **789,037** | **27,622** | **3.79 min** | 5.69 min |
+| Maximum coverage only | 790,980 (+0.2%) | 22,881 | 3.84 min | 5.71 min |
+| One-way streets held to 12 m like two-way roads, otherwise as ours (= the production plan of feat/p4-final) | 741,016 (−6.1%) | 24,868 | 3.83 min | 5.68 min |
+| Previous production plan's method (fewer candidates, station-average trip times, maximum coverage only) on the same one-way 6 m roads (main itself, on 12 m roads: 731,121) | 771,353 (−2.2%) | 18,889 | 3.70 min | 5.91 min |
+| Earlier candidate pool only, otherwise as ours | 760,422 (−3.6%) | 26,489 | 3.72 min | 5.69 min |
+| Same routes, buses shared by population-based demand | 789,037 | 24,494 | 5.01 min | 4.97 min |
+| Same routes, same number of buses on every route | 789,037 | 22,363 | 6.53 min | 6.81 min |
+| Earlier route choice (3 per station, then greedy) | 718,314 (−9.0%) | 19,842 | 3.47 min | 5.95 min |
+| Radial routes (population ignored) | 397,588 (−49.6%) | 7,940 | 3.27 min | 6.65 min |
+| Stations fixed in advance: top 62 by demand | 714,784 (−9.4%) | 26,830 | 3.67 min | 6.05 min |
+| *Previous copy rule (UP and DOWN of a bus line counted separately)* | *805,363 (+2.1%)* | *28,861* | *3.79 min* | *5.76 min* |
 
-Riders here are the planner's own estimate (existing + induced, mid) for each method.
+Riders here are the planner's own estimate (existing + induced, mid) for each method (27,622 for ours, the same total
+as above, which is counted route by route in `results/p4/induced/`). All rows: `results/p4/compare.csv`.
 Waits are compared within the same routes; across route choices they are weighted by different riders.
 
 #### How we checked it
 
 | Check | Result | Details |
 |---|---|---|
-| Is the route choice optimal? | Coverage stage proven optimal (integer programme), then the most riders within 0.25% of it; our earlier greedy reaches 91.9% of the coverage optimum | [`docs/p4_optimality.md`](docs/p4_optimality.md) |
-| Are the roads really ≥ 12 m? | Satellite check of 102 points; road rules tightened where roads were narrow | [`docs/p4_route_width_check.md`](docs/p4_route_width_check.md) |
+| Is the route choice optimal? | Integer programme: the most people newly served, proven optimal (C* = 790,980), then the most riders within 0.25% of it (proven gap 0.01%); our earlier greedy reaches 90.8% of the coverage optimum | [`docs/p4_optimality.md`](docs/p4_optimality.md) |
+| Do more candidate routes help? | Via points, population-weighted paths and more loops: 1,817 → 5,109 candidates, +3.8% people with the same rules (760,422 → 789,037) | [`docs/p4_candidates.md`](docs/p4_candidates.md) |
+| Are the roads really ≥ 12 m? | Satellite check of 102 points; road rules tightened where roads were narrow. The check was made on routes from before the 2026-12-08 integration and must be redone on the final routes — first of all on the 41.4 km of one-way road that only this version allows | [`docs/p4_route_width_check.md`](docs/p4_route_width_check.md) |
+| One-way streets at 6 m? | **Not confirmed by the mentors.** Asking a one-way street for half the two-way width (OSM 2+ lanes) adds 41.4 km of usable road and 6.5% more people newly served (741,016 → 789,037); those roads rest on OSM lane counts only | [`docs/p4_oneway_experiment.md`](docs/p4_oneway_experiment.md) |
 | One-way streets, chargers per station, depot runs | Measured, then built into the plan | [`docs/p4_operations.md`](docs/p4_operations.md) |
 | How many would ride? | Conservative estimate of metro riders using the feeders | [`docs/p4_ridership.md`](docs/p4_ridership.md) |
 | New riders the feeders create? | Distance decay of metro use fitted on our data (λ = 696 m) + TAG M3.2 weights for walk, wait and ride: +14,669 per weekday (4,686–30,812). Buses are shared by these riders: rider-weighted wait 5.01 → 3.79 min (population-weighted 4.97 → 5.69 min) | [`docs/p4_induced_demand.md`](docs/p4_induced_demand.md) |
-| Are the trip times realistic for each route? | Bus GPS speed on each route's own roads, by hour and direction (GPS on 67.5% of route length; the rest uses the station-area speed), plus recovery time for the 85th-percentile weekday (route median ×1.114 at 18:00) | [`docs/p4_route_speed.md`](docs/p4_route_speed.md) |
+| Are the trip times realistic for each route? | Bus GPS speed on each route's own roads, by hour and direction (GPS on 65.7% of route length; the rest uses the station-area speed), plus recovery time for the 85th-percentile weekday (route median ×1.114 at 18:00) | [`docs/p4_route_speed.md`](docs/p4_route_speed.md) |
 | What if the assumptions are wrong? | Plan rerun with each assumption changed | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
-| Coverage vs ridership? | ε-constraint on the route-choice ILP: the curve is steep near maximum coverage, so we give up 0.25% of coverage (1,800 people) for 23.5% more riders (18,433 → 22,757 a day); 61% of buses run the 20-min floor (coverage), 39% follow riders | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
-| Hotter, fuller, slower days? | Timetable fixed: every bus stays in range up to 1.11 kWh/km (plan 1.0); at 1.2 kWh/km 18 buses fall short, but with 150 kW chargers all fit up to 1.28 kWh/km | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
-| Do routes just copy existing buses? | No route shares > 70% with one bus line (both directions; max 69.8%); 28.2% of feeder km on roads with no bus today | [`docs/p4_overlap.md`](docs/p4_overlap.md) |
+| Coverage vs ridership? | ε-constraint on the route-choice ILP: the curve is steep near maximum coverage, so we give up 0.25% of coverage (1,943 people) for 21% more riders (22,881 → 27,622 a day against maximum coverage only); 62% of buses run the 20-min floor (coverage), 38% follow riders | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
+| Hotter, fuller, slower days? | Timetable fixed: every bus stays in range up to 1.09 kWh/km (plan 1.0); at 1.1 kWh/km 1 bus falls short (resting buses in quiet hours fixes it), at 1.2 kWh/km 10, but with 150 kW chargers all fit up to 1.27 kWh/km | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
+| Do routes just copy existing buses? | No route shares > 70% with one bus line (both directions; max 69.8%); 29.5% of feeder km on roads with no bus today | [`docs/p4_overlap.md`](docs/p4_overlap.md) |
 
 Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 400 m walk, 12 m roads) were
-confirmed as fair by the mentors on 5 Dec; all are parameters. Limitations (road width is the largest uncertainty)
+confirmed as fair by the mentors on 5 Dec; all are parameters. One-way streets at 6 m is this version's own reading
+of "about 6 m per direction" and has **not** been confirmed (`Strategy.oneway_6m`; off = feat/p4-final). Limitations (road width is the largest uncertainty)
 are listed in the technical note, section 10.
 
 ### Run (Problem 4)
@@ -100,6 +116,7 @@ pip install -r requirements.txt
 export PYTHONPATH=src
 python -m tsh.p4_pwd          # download the public Delhi PWD road register
 python -m tsh.p4_roads        # roads wider than 6 m per side
+python -m tsh.p4_oneway roads # one-way streets at 6 m (this version's road table) -> data/processed_v2/p4_final_oneway/
 python -m tsh.p4_stations     # station demand and existing bus supply
 python -m tsh.p4_link_days    # bus link times by day and hour (for the slow-day buffer) -> data/processed_v2/p4_route_speed/
 python -m tsh.p4_report       # the plan and all deliverables -> results/p4/
