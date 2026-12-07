@@ -1,12 +1,12 @@
 {
- "routes": 90,
+ "routes": 89,
  "overlap_any_bus": {
-  "n": 90,
-  "mean": 0.7098,
-  "median": 0.7227,
-  "q1": 0.636,
-  "q3": 0.8198,
-  "min": 0.312,
+  "n": 89,
+  "mean": 0.7141,
+  "median": 0.7241,
+  "q1": 0.6352,
+  "q3": 0.8192,
+  "min": 0.4239,
   "max": 0.9307,
   "hist_edges": [
    0.0,
@@ -25,23 +25,23 @@
    0,
    0,
    0,
-   1,
+   0,
    6,
-   10,
-   19,
-   27,
-   24,
+   11,
+   16,
+   30,
+   23,
    3
   ]
  },
  "copy_of_one_route": {
-  "n": 90,
-  "mean": 0.3499,
-  "median": 0.3534,
-  "q1": 0.2947,
-  "q3": 0.3958,
+  "n": 89,
+  "mean": 0.3452,
+  "median": 0.3497,
+  "q1": 0.2946,
+  "q3": 0.3907,
   "min": 0.1295,
-  "max": 0.5871,
+  "max": 0.5592,
   "hist_edges": [
    0.0,
    0.1,
@@ -57,11 +57,11 @@
   ],
   "hist_counts": [
    0,
-   4,
-   20,
-   45,
-   15,
    6,
+   17,
+   47,
+   15,
+   4,
    0,
    0,
    0,
@@ -69,11 +69,11 @@
   ]
  },
  "copy_of_one_line_both_directions": {
-  "n": 90,
-  "mean": 0.4951,
-  "median": 0.4879,
-  "q1": 0.3945,
-  "q3": 0.6146,
+  "n": 89,
+  "mean": 0.493,
+  "median": 0.4974,
+  "q1": 0.3921,
+  "q3": 0.6144,
   "min": 0.2048,
   "max": 0.6984,
   "hist_edges": [
@@ -92,24 +92,24 @@
   "hist_counts": [
    0,
    0,
-   5,
-   20,
-   22,
-   15,
-   28,
+   8,
+   17,
+   21,
+   16,
+   27,
    0,
    0,
    0
   ]
  },
  "far_stop_share": {
-  "n": 90,
-  "mean": 0.065,
-  "median": 0.0351,
+  "n": 89,
+  "mean": 0.0593,
+  "median": 0.0312,
   "q1": 0.0,
-  "q3": 0.1066,
+  "q3": 0.0833,
   "min": 0.0,
-  "max": 0.4444,
+  "max": 0.4118,
   "hist_edges": [
    0.0,
    0.1,
@@ -124,10 +124,10 @@
    1.0
   ],
   "hist_counts": [
-   65,
-   19,
-   2,
+   67,
+   16,
    3,
+   2,
    1,
    0,
    0,
@@ -136,46 +136,46 @@
    0
   ]
  },
- "route_km_total": 829.3,
- "route_km_on_roads_without_existing_bus_%": 28.3,
- "road_km_distinct": 647.6,
- "road_km_distinct_without_existing_bus_%": 26.9,
- "feeder_stops_total": 2011,
+ "route_km_total": 822.1,
+ "route_km_on_roads_without_existing_bus_%": 28.4,
+ "road_km_distinct": 654.2,
+ "road_km_distinct_without_existing_bus_%": 27.5,
+ "feeder_stops_total": 2000,
  "feeder_stops_farther_than_400m_from_existing_stop_%": 6.3,
  "routes_with_any_bus_overlap_gt_0.5": 83,
- "routes_with_copy_of_one_route_gt_0.5": 6,
- "people_newly_served_all_routes": 724644,
+ "routes_with_copy_of_one_route_gt_0.5": 4,
+ "people_newly_served_all_routes": 741016,
  "cap_any_bus_overlap": [
   {
    "max_share": 0.7,
-   "routes_removed": 54,
-   "routes_kept": 36,
-   "newly_served_kept": 329182,
-   "newly_served_lost": 395462,
-   "lost_%": 54.6
+   "routes_removed": 56,
+   "routes_kept": 33,
+   "newly_served_kept": 329457,
+   "newly_served_lost": 411559,
+   "lost_%": 55.5
   },
   {
    "max_share": 0.5,
    "routes_removed": 83,
-   "routes_kept": 7,
-   "newly_served_kept": 72601,
-   "newly_served_lost": 652043,
-   "lost_%": 90.0
+   "routes_kept": 6,
+   "newly_served_kept": 107592,
+   "newly_served_lost": 633424,
+   "lost_%": 85.5
   },
   {
    "max_share": 0.3,
-   "routes_removed": 90,
+   "routes_removed": 89,
    "routes_kept": 0,
    "newly_served_kept": 0,
-   "newly_served_lost": 724644,
+   "newly_served_lost": 741016,
    "lost_%": 100.0
   },
   {
    "max_share": 0.2,
-   "routes_removed": 90,
+   "routes_removed": 89,
    "routes_kept": 0,
    "newly_served_kept": 0,
-   "newly_served_lost": 724644,
+   "newly_served_lost": 741016,
    "lost_%": 100.0
   }
  ],
@@ -183,67 +183,67 @@
   {
    "max_share": 0.7,
    "routes_removed": 0,
-   "routes_kept": 90,
-   "newly_served_kept": 724644,
+   "routes_kept": 89,
+   "newly_served_kept": 741016,
    "newly_served_lost": 0,
    "lost_%": 0.0
   },
   {
    "max_share": 0.5,
-   "routes_removed": 6,
-   "routes_kept": 84,
-   "newly_served_kept": 676686,
-   "newly_served_lost": 47958,
-   "lost_%": 6.6
+   "routes_removed": 4,
+   "routes_kept": 85,
+   "newly_served_kept": 708862,
+   "newly_served_lost": 32154,
+   "lost_%": 4.3
   },
   {
    "max_share": 0.3,
    "routes_removed": 66,
-   "routes_kept": 24,
-   "newly_served_kept": 227201,
-   "newly_served_lost": 497443,
-   "lost_%": 68.6
+   "routes_kept": 23,
+   "newly_served_kept": 266733,
+   "newly_served_lost": 474283,
+   "lost_%": 64.0
   },
   {
    "max_share": 0.2,
-   "routes_removed": 86,
-   "routes_kept": 4,
-   "newly_served_kept": 38181,
-   "newly_served_lost": 686463,
-   "lost_%": 94.7
+   "routes_removed": 83,
+   "routes_kept": 6,
+   "newly_served_kept": 100747,
+   "newly_served_lost": 640268,
+   "lost_%": 86.4
   }
  ],
  "cap_copy_of_one_line_both_directions": [
   {
    "max_share": 0.7,
    "routes_removed": 0,
-   "routes_kept": 90,
-   "newly_served_kept": 724644,
+   "routes_kept": 89,
+   "newly_served_kept": 741016,
    "newly_served_lost": 0,
    "lost_%": 0.0
   },
   {
    "max_share": 0.5,
    "routes_removed": 43,
-   "routes_kept": 47,
-   "newly_served_kept": 433982,
-   "newly_served_lost": 290662,
-   "lost_%": 40.1
+   "routes_kept": 46,
+   "newly_served_kept": 430907,
+   "newly_served_lost": 310108,
+   "lost_%": 41.8
   },
   {
    "max_share": 0.3,
-   "routes_removed": 85,
-   "routes_kept": 5,
-   "newly_served_kept": 47321,
-   "newly_served_lost": 677323,
-   "lost_%": 93.5
+   "routes_removed": 81,
+   "routes_kept": 8,
+   "newly_served_kept": 104920,
+   "newly_served_lost": 636096,
+   "lost_%": 85.8
   },
   {
    "max_share": 0.2,
-   "routes_removed": 90,
+   "routes_removed": 89,
    "routes_kept": 0,
    "newly_served_kept": 0,
-   "newly_served_lost": 724644,
+   "newly_served_lost": 741016,
    "lost_%": 100.0
   }
  ],
