@@ -2,7 +2,7 @@
 
 ■ 問題（予算つき最大被覆。tsh.p4_plan の選び方と同じ候補・重み・台数を使う）
   候補の路線 r ∈ R、人口のマス i（重み w_i = まだバス停から 400 m 以内にいない人。いる人は 0）、
-  路線 r がカバーするマスの集合 S_r、路線 r を 20 分間隔で走らせるのに要る台数 c_r = ⌈1 周の分（18 時）/ 20⌉、
+  路線 r がカバーするマスの集合 S_r、路線 r を MAX_HEADWAY（この版は 30 分）間隔で走らせるのに要る台数 c_r = ⌈1 周の分（18 時）/ 30⌉、
   予算 B = 500 台 × 60% = 300 台、駅 s の候補の集合 R_s。
     最大化  Σ_i w_i y_i
     条件    y_i ≤ Σ_{r: i ∈ S_r} x_r      （マス i はどれかの選んだ路線が通るときだけカバー）
@@ -38,8 +38,9 @@ from . import p4_fleet as F
 from . import p4_routes as R
 
 # 候補を増やした本番（a80 + b + c + d、路線ごとの所要時間）の候補。前の候補（p4/optimality/candidates.pkl）と、
-# data を共有するほかのブランチの候補（p4_optimality_final/）は上書きしない
-DUMP_DIR = C.PROCESSED / "p4_final_merge"
+# data を共有するほかのブランチの候補（p4_optimality_final/, p4_final_merge/）は上書きしない。
+# カバー最大化の版は data/processed_v2/p4_maxcov にだけ書く
+DUMP_DIR = C.PROCESSED / "p4_maxcov"
 DUMP = DUMP_DIR / "optimality_candidates.pkl"
 OUT = C.RESULTS / "p4" / "optimality"
 TIME_LIMIT_S = 600.0

@@ -156,7 +156,7 @@ def along_route_km(stops_xy: np.ndarray, station_xy: np.ndarray) -> np.ndarray:
 
 
 def floor_split(buses: pd.Series, floor: pd.Series) -> pd.DataFrame:
-    """台数を「終日 20 分間隔に要る最低限」と「需要に合わせて足した分」に分ける。"""
+    """台数を「終日 30 分（F.MAX_HEADWAY）間隔に要る最低限」と「需要に合わせて足した分」に分ける。"""
     f = np.minimum(floor, buses)
     return pd.DataFrame({"buses": buses, "floor_buses": f, "demand_buses": buses - f})
 
@@ -410,7 +410,7 @@ def main(argv: list[str] | None = None) -> None:
     df = base.set_index("route").join(parts).reset_index()
     for s in SCENARIOS:
         df[f"total_{s.name}"] = df.daily_riders + df[f"induced_{s.name}"]
-    df = df.join(floor_split(df.buses_peak, df.buses_for_20min_all_day)[["floor_buses", "demand_buses"]])
+    df = df.join(floor_split(df.buses_peak, df.buses_for_30min_all_day)[["floor_buses", "demand_buses"]])
     df["riders_per_bus_mid"] = df.total_mid / df.buses_peak.clip(lower=1)
     df["riders_per_bus_km_mid"] = df.total_mid / df.bus_km_per_day.clip(lower=1e-9)
     alloc = compare_allocation(df, prep["svc"])

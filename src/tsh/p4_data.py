@@ -13,8 +13,19 @@ from . import p4_routes as R
 
 UTM = "EPSG:32643"
 WORLDPOP = C.ROOT / "data/raw/worldpop/ind_pop_2025_CN_100m_R2025A_v1.tif"
-POP_CACHE = C.PROCESSED / "p4" / "pop_delhi.parquet"
-ROADS = C.PROCESSED / "p4" / "roads.parquet"
+# カバー最大化の版（exp/p4-max-coverage）の新しいキャッシュの置き場。ほかの版の置き場（p4, p4_final_merge,
+# p4_route_speed など）は読むだけにし、この版が書くものはすべてここへ（docs/p4_max_coverage.md）
+MAXCOV = C.PROCESSED / "p4_maxcov"
+
+
+def prefer(name: str, old) -> object:
+    """この版の置き場（MAXCOV / name）にあればそれを、無ければ前の置き場 old を読む。"""
+    new = MAXCOV / name
+    return new if new.exists() else old
+
+
+POP_CACHE = C.PROCESSED / "p4" / "pop_delhi.parquet"     # 読むだけ（無ければ MAXCOV に作る）
+ROADS = prefer("roads.parquet", C.PROCESSED / "p4" / "roads.parquet")
 
 
 def to_utm(lon, lat) -> np.ndarray:
@@ -29,8 +40,9 @@ def to_utm_geom(geom):
 
 def load_population() -> pd.DataFrame:
     """デリーの範囲の 100 m のマス（x, y, pop）と、既存のバス停から 400 m 以内か（served）。WorldPop 2025。"""
-    if POP_CACHE.exists():
-        return pd.read_parquet(POP_CACHE)
+    path = prefer("pop_delhi.parquet", POP_CACHE)
+    if path.exists():
+        return pd.read_parquet(path)
     import rasterio
     from rasterio.windows import from_bounds
     with rasterio.open(WORLDPOP) as src:
@@ -46,8 +58,8 @@ def load_population() -> pd.DataFrame:
     sxy = to_utm(stops.stop_lon, stops.stop_lat)
     d, _ = cKDTree(sxy).query(np.c_[pop.x, pop.y], k=1)
     pop["served"] = d <= R.WALK_M
-    POP_CACHE.parent.mkdir(parents=True, exist_ok=True)
-    pop.to_parquet(POP_CACHE, index=False)
+    MAXCOV.mkdir(parents=True, exist_ok=True)
+    pop.to_parquet(MAXCOV / "pop_delhi.parquet", index=False)
     return pop
 
 

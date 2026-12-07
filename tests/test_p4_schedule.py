@@ -8,8 +8,8 @@ from tsh import p4_schedule as S
 def test_band_buses_square_root_over_time():
     # 需要が半分・1 周の時間が同じ → √0.5 ≈ 0.707 倍
     assert S.band_buses(n_peak=10, d_peak=100, c_peak=60, d_band=50, c_band=60) == 7
-    # 需要がほぼ無くても、20 分間隔は守る（1 周 60 分 → 3 台）
-    assert S.band_buses(n_peak=10, d_peak=100, c_peak=60, d_band=0.01, c_band=60) == 3
+    # 需要がほぼ無くても、30 分間隔（F.MAX_HEADWAY）は守る（1 周 60 分 → 2 台）
+    assert S.band_buses(n_peak=10, d_peak=100, c_peak=60, d_band=0.01, c_band=60) == 2
     # 需要が多くても、ピークの台数（路線のバスの数）を超えない
     assert S.band_buses(n_peak=10, d_peak=100, c_peak=60, d_band=900, c_band=60) == 10
 
@@ -129,3 +129,37 @@ def test_charger_cap_limits_chargers_in_every_band():
     assert max(cap.chargers_by_band) <= 2
     lay = [e for e in cap.charge_events if e.kind == "layover" and e.start_min < 11 * 60]
     assert max(e.end_min - e.start_min for e in lay) == 12.0
+
+
+def test_offset_shifts_departures_and_charging():
+    # 発車を 7 分ずらすと、便と折り返しの充電が 7 分あとになる（便の数・電池は同じ）
+    bands = [S.Band("am", 6 * 60, 7 * 60, 1, 30.0)]
+    a = S.schedule_route(cycle_km=6.0, bands=bands, buses=1, station_charge_min=5, range_km=160)
+    b = S.schedule_route(cycle_km=6.0, bands=bands, buses=1, station_charge_min=5, range_km=160, offset_min=7)
+    assert [t for _, t in b.departures] == [t + 7 for _, t in a.departures]
+    assert [e.start_min for e in b.charge_events] == [e.start_min + 7 for e in a.charge_events]
+    assert b.offset_min == 7 and b.min_km_left == a.min_km_left
+
+
+def test_shared_chargers_only_use_free_time():
+    # 駅の端の充電器 1 基を、先に決めた路線が 385〜390 分に使っている → この路線の 1 回目の折り返し（385〜390）は
+    # 充電できず、2 回目（415〜420）だけ充電する。2 基なら両方できる
+    bands = [S.Band("am", 6 * 60, 7 * 60, 1, 30.0)]
+    one = S.schedule_route(cycle_km=6.0, bands=bands, buses=1, station_charge_min=5, range_km=160,
+                           shared_busy=[(385.0, 390.0)], shared_cap=1)
+    assert [(e.start_min, e.end_min) for e in one.charge_events] == [(415.0, 420.0)]
+    # 先の路線が 385〜388 分に使っていれば、空いている末尾の 2 分（388〜390）だけ充電する
+    part = S.schedule_route(cycle_km=6.0, bands=bands, buses=1, station_charge_min=5, range_km=160,
+                            shared_busy=[(385.0, 388.0)], shared_cap=1)
+    assert [(e.start_min, e.end_min) for e in part.charge_events][0] == (388.0, 390.0)
+    two = S.schedule_route(cycle_km=6.0, bands=bands, buses=1, station_charge_min=5, range_km=160,
+                           shared_busy=[(385.0, 390.0)], shared_cap=2)
+    assert len(two.charge_events) == 2
+
+
+def test_offset_does_not_widen_gap_at_band_boundary():
+    # 発車を 15 分ずらしても、時間帯の境目で便と便の間は運行間隔（20 分）を超えない
+    bands = [S.Band("am", 6 * 60, 8 * 60, 2, 40.0), S.Band("pm", 8 * 60, 10 * 60, 2, 40.0)]
+    plan = S.schedule_route(cycle_km=6.0, bands=bands, buses=2, station_charge_min=5, range_km=160, offset_min=15)
+    t = [d for _, d in plan.departures]
+    assert max(b - a for a, b in zip(t[:-1], t[1:], strict=True)) <= 20.0 + 1e-9

@@ -40,9 +40,9 @@ def build() -> dict:
     ch = pd.read_csv(RES / "feeder_charging.csv").set_index("route")
     deps = pd.read_csv(RES / "feeder_departures.csv").groupby("route").depart.agg(["min", "max", "size"])
     summary = json.loads((RES / "feeder_summary.json").read_text(encoding="utf-8"))
-    # 候補にした駅（デリー市内・需要 2 万以上。tsh.p4_plan.load_context と同じ条件）
+    # 候補にした駅（デリー市内・需要 ST.MIN_DEMAND 以上（この版は > 0）。tsh.p4_plan.load_context と同じ条件）
     from . import p4_stations as ST
-    t = pd.read_parquet(ST.OUT / "station_table.parquet")
+    t = pd.read_parquet(ST.TABLE)
     stations = t[t.in_delhi & (t.demand >= ST.MIN_DEMAND)]
     without = {x["station"]: reason_en(x.get("reason")) for x in summary["stations_without"]}
     for f in routes["features"]:

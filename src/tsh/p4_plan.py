@@ -3,12 +3,14 @@
 材料は tsh.p4_data（人口・使ってよい道・既存の路線・駅の需要）と tsh.p4_stations（駅の表）。
 方法の組み合わせは Strategy で切り替える（tsh.p4_compare で単純な方法と比べる）。
 
-1. 駅: デリー市内・需要 2 万以上の駅を、不足の度合い gap（または需要だけ）の順に候補にする
-2. 路線: 駅ごとに往復（片道 ≤ 7 km）と循環（1 周 ≤ 7 km）の候補を作り、新しくカバーする人の多い順に 3 本まで
+1. 駅: デリー市内・需要 > 0 の駅すべて（カバー最大化の版。本番 main は 2 万以上）を、不足の度合い gap（または需要だけ）の順に候補にする
+2. 路線: 駅ごとに往復（片道 ≤ 7 km）と循環（1 周 ≤ 7 km）の候補を作り、新しくカバーする人の多い順に
+   （この版は 1 駅の本数に上限なし。main は 3 本まで）
    （または人口を見ない放射状の 3 本）。既存の 1 系統（上り・下りをまとめる）と 70% を超えて同じ道を通る候補は外す。
    候補は行き先 80 か所への最短の往復に、経由地を 1 つ入れた往復・未カバーの人の多い道を通る往復・循環を足す
    （tsh.p4_candidates、docs/p4_candidates.md の「a80 + b + c + d」）
-3. 路線網: 本番は 2 段の整数計画（全候補から 1 駅 3 本まで、最低限の運行が 500 台の 60% に収まる）:
+3. 路線網: 本番は 2 段の整数計画（全候補から。この版は 1 駅の本数に上限なし・最低限の運行（30 分間隔）が
+   500 台すべてに収まる。main は 1 駅 3 本まで・20 分間隔・500 台の 60%）:
    新しくカバーする人の最大 C* を求め、カバー ≥ 99.75% C* で推定利用者を最大にする（tsh.p4_tradeoff.two_stage）。
    select="greedy" は 新しくカバーする人 ÷ 最低限の台数 の大きい順（前の版。路線を作れない駅は自然に外れる）
 4. 台数: 夕方 18 時（いちばん遅い）で平方根の法則（または均等）。時間帯ごとの台数も同じ λ の平方根の法則
@@ -62,11 +64,15 @@ LOOP_PAIRS = 60
 ILP_TIME_LIMIT_S = 120.0
 TARGET_SPACING_M = 700
 MAX_COPY = 0.7      # どの 1 本の既存系統（上り・下りをまとめる）とも、道のりの 70% を超えて同じ道を通らない
-BASE_SHARE = 0.6    # 最低限の運行（20 分間隔）に使う台数の上限（残りは利用者の多い路線の本数を増やすのに）
+# 最低限の運行（30 分間隔）に使う台数の上限の割合。カバー最大化の版は 1.0（500 台すべて）。本番（main）は 0.6
+# （20 分間隔。残りは利用者の多い路線の本数を増やすのに）
+BASE_SHARE = 1.0
 LAYOVER_MIN = 5.0
 RADIAL_SECTORS = 6
 # 駅の端の充電器の上限。駅の脇のバスの乗り場に 120 kW の充電器を 4 基（4 × 120 = 480 kW。配電用の変圧器
-# 500 kVA 1 台に収まる。12 m のバス 4 台分の場所は約 60 m）。1 駅の路線は最大 3 本なので、どの路線にも 1 基は残る
+# 500 kVA 1 台に収まる。12 m のバス 4 台分の場所は約 60 m）。この版は 1 駅の路線の本数に上限が無いので、
+# 路線が 5 本以上の駅では「路線ごとに 1 基以上」では収まらない。その駅は 4 基を路線どうしで順番に使う
+# （_share_station: 1 本ずつ、先に決めた路線の充電の時間を見て空いている充電器だけで充電し、発車を数分ずらす）
 MAX_CHARGERS_PER_STATION = 4
 # 車庫との回送: 駅に最も近いバスの車庫までの直線距離 × DEPOT_DETOUR（道の遠回り。都市の道では 1.3 前後）を、
 # 朝（車庫 → 駅）と夜（駅 → 車庫）に 1 回ずつ。DEPOT_KM_PER_DAY を数にすると、どの駅も同じ km にする
@@ -177,7 +183,7 @@ def load_context() -> Context:
     node_ids = np.array(list(xy))
     tree = cKDTree(np.array([xy[n] for n in node_ids]))
     links = V.load_links()
-    t = pd.read_parquet(ST.OUT / "station_table.parquet")
+    t = pd.read_parquet(ST.TABLE)
     t = t[t.in_delhi & (t.demand >= ST.MIN_DEMAND)].copy()
     t["gap"] = t.demand / (1.0 + t.bus_departures)
     return Context(pop, g, xy, node_ids, tree, links, V.city_speed(links), t,
@@ -206,7 +212,7 @@ def candidate_stations(ctx: Context, s: Strategy) -> pd.DataFrame:
     if s.stations:
         missing = set(s.stations) - set(ctx.stations.stop_name)
         if missing:
-            raise ValueError(f"候補（デリー市内・需要 {ST.MIN_DEMAND:,} 以上）に無い駅: {sorted(missing)}")
+            raise ValueError(f"候補（デリー市内・需要 {ST.MIN_DEMAND:,} 以上 = 0 より大きい）に無い駅: {sorted(missing)}")
         return ctx.stations[ctx.stations.stop_name.isin(s.stations)]
     key = "gap" if s.station_rule == "gap" else "demand"
     t = ctx.stations.sort_values(key, ascending=False)
@@ -340,7 +346,7 @@ def plan_station(ctx: Context, st, s: Strategy, keep_candidates: bool = False) -
                   if (x := _route_info(ctx, p, "loop", lp, g=g, max_any_bus=s.max_any_bus,
                                        merge_directions=s.copy_merge_directions))]
     if radial:
-        chosen = list(range(min(R.MAX_ROUTES, len(infos))))
+        chosen = list(range(len(infos) if R.MAX_ROUTES is None else min(R.MAX_ROUTES, len(infos))))
     elif s.select == "ilp":            # 駅ごとには絞らず、全候補を路線網の段（整数計画）に渡す
         chosen = list(range(len(infos)))
     else:
@@ -472,7 +478,7 @@ def route_rows(ctx: Context, p: dict, st, s: Strategy = Strategy()) -> list[dict
 def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select: str = "greedy",
                     fixed: tuple[str, ...] = (), slack: float = 0.0,
                     time_limit: float = ILP_TIME_LIMIT_S) -> tuple[dict[str, float], dict]:
-    """路線網全体で、まだカバーされていない人だけを数えながら、新しくカバーする人 ÷ 最低限（20 分間隔）の台数 の
+    """路線網全体で、まだカバーされていない人だけを数えながら、新しくカバーする人 ÷ 最低限（30 分間隔）の台数 の
     大きい路線から、最低限の運行が 500 台の BASE_SHARE に収まるまで入れる。
     返り値: (路線 → 新しくカバーする人, 整数計画の解き方の情報。貪欲法なら空)。
     （駅ごとに数えると、近い駅の路線が同じ人を二重に数え、重なりの多い路線を選んでしまう）"""
@@ -493,12 +499,13 @@ def _select_network(ctx: Context, plans: list[dict], rows: pd.DataFrame, select:
 
 def _select_ilp(cands: list, w: np.ndarray, budget: int, time_limit: float = ILP_TIME_LIMIT_S,
                 info: dict | None = None) -> dict[str, float]:
-    """予算つき最大被覆の整数計画（tsh.p4_optimality.solve_ilp、HiGHS）で、全候補から 1 駅 3 本以下で選ぶ。
+    """予算つき最大被覆の整数計画（tsh.p4_optimality.solve_ilp、HiGHS）で、全候補から選ぶ（1 駅の本数の上限は
+    R.MAX_ROUTES。この版は None = 上限なし）。
     駅ごとに先に 3 本へ絞ると、人の多い長い路線（台数が多い）ばかり残り、最適の 83% にとどまっていた
     （docs/p4_optimality.md）。返り値の「新しくカバーする人」は、単独でカバーする人の多い順に、まだ数えていない
     人だけを足していく（路線ごとの内訳を出すため。合計は整数計画の目的関数と同じ）。"""
     inst = OPT.Instance(w, [np.asarray(c[2]) for c in cands], np.array([c[1] for c in cands]),
-                        np.array([c[3] for c in cands]), budget)
+                        np.array([c[3] for c in cands]), budget, R.MAX_ROUTES)
     res = OPT.solve_ilp(inst, time_limit=time_limit, mip_rel_gap=1e-4)
     if info is not None:     # 解く時間・最適性の証明（tsh.p4_candidates で報告する）
         info.update({k: res[k] for k in ("solve_s", "build_s", "optimal", "mip_gap", "upper_bound", "objective",
@@ -590,11 +597,46 @@ def charger_allowance(needs: dict[str, int], cap: int) -> dict[str, int]:
     return out
 
 
-def _schedules(rt: pd.DataFrame, peak: pd.DataFrame, s: Strategy, depot: dict[str, float] | None = None) -> dict:
+def peak_concurrent(plans: list) -> int:
+    """駅の端で同時に充電しているバスの数の最大（路線の 1 台ずつの充電の時刻を重ねる）。終わりと始まりが
+    同じ時刻なら、終わりを先に数える（同じ充電器を続けて使える）。"""
+    ev = sorted([(e.end_min, -1) for p in plans for e in p.charge_events] +
+                [(e.start_min, 1) for p in plans for e in p.charge_events])
+    cur = top = 0
+    for _, d in ev:
+        cur += d
+        top = max(top, cur)
+    return top
+
+
+def _share_station(names: list[str], inputs: dict, out: dict, cap: int) -> int:
+    """路線の本数が充電器の上限より多い駅（カバー最大化の版）: 駅の端の cap 基を路線どうしで順番に使う。
+    路線を充電器の多い順に 1 本ずつ決める。先に決めた路線の充電の時間を見て、空いている充電器だけを使う
+    （tsh.p4_schedule の shared_busy。どの時刻も同時に充電するバスは cap 台以下）。路線ごとに発車のずらし
+    （0 分〜いちばん短い運行間隔未満、1 分きざみ）を試し、電池が足りるもの → 残りの最小が大きいもの →
+    ずらしの小さいもの を選ぶ。out を書きかえ、駅の同時に使う充電器の数の最大を返す。"""
+    busy: list[tuple[float, float]] = []
+    for n in sorted(names, key=lambda q: (-out[q].chargers, q)):
+        hmin = min(b.cycle_min / max(b.buses, 1) for b in out[n].bands)
+        best = None
+        for phi in range(max(int(np.ceil(hmin - 1e-9)), 1)):
+            p = _schedule_one(inputs[n], None, float(phi), busy, cap)
+            key = (p.ok, round(p.min_km_left, 6), -phi)
+            if best is None or key > best[0]:
+                best = (key, p)
+        out[n] = best[1]
+        busy += [(e.start_min, e.end_min) for e in best[1].charge_events]
+    return peak_concurrent([out[n] for n in names])
+
+
+def _schedules(rt: pd.DataFrame, peak: pd.DataFrame, s: Strategy,
+               depot: dict[str, float] | None = None) -> tuple[dict, dict[str, int]]:
     """路線ごとに、時間帯ごとの台数を決め、1 台ずつ電池を計算した時刻表。
-    駅の端の充電器が s.charger_cap を超える駅は、路線ごとに使える充電器の数を決めて計算し直す。"""
+    駅の端の充電器が s.charger_cap を超える駅は、路線ごとに使える充電器の数を決めて計算し直す。
+    それでも超える駅（路線が上限より多い駅）は、充電器を路線どうしで順番に使う（_share_station）。
+    返り値: (路線 → 時刻表, 順番に使う駅 → 同時に使う充電器の数の最大)。"""
     depot = depot or {}
-    out, inputs = {}, {}
+    out, inputs, shared = {}, {}, {}
     for r in peak.itertuples():
         bands, dem = _route_bands(rt, r)
         x = rt[rt.route == r.route]
@@ -608,17 +650,23 @@ def _schedules(rt: pd.DataFrame, peak: pd.DataFrame, s: Strategy, depot: dict[st
             allow = charger_allowance({n: out[n].chargers for n in names}, s.charger_cap)
             for n in names:
                 out[n] = _schedule_one(inputs[n], allow[n])
-    return out
+            if station_chargers([out[n] for n in names]) > s.charger_cap:
+                shared[grp.station.iloc[0]] = _share_station(names, inputs, out, s.charger_cap)
+    return out, shared
 
 
-def _schedule_one(inp: tuple, max_chargers: int | None = None) -> S.RoutePlan:
+def _schedule_one(inp: tuple, max_chargers: int | None = None, offset_min: float = 0.0,
+                  shared_busy: list | None = None, shared_cap: int | None = None) -> S.RoutePlan:
     cycle_km, bands, buses, dem, dk = inp
     return S.schedule_route(cycle_km, bands, buses, station_charge_min=LAYOVER_MIN, band_demand=dem,
-                            max_chargers=max_chargers, depot_km=dk)
+                            max_chargers=max_chargers, depot_km=dk, offset_min=offset_min,
+                            shared_busy=shared_busy, shared_cap=shared_cap)
 
 
 def station_table(net: dict, cap: int | None) -> pd.DataFrame:
-    """駅の端ごとの充電器の数（上限をかける前・後）と台数・車庫との回送。"""
+    """駅の端ごとの充電器の数（上限をかける前・後）と台数・車庫との回送。充電器を路線どうしで順番に使う駅
+    （net["shared_stations"]）の数は、同時に充電するバスの数の最大。"""
+    shared = net.get("shared_stations", {})
     rows = []
     for p in net["plans"]:
         if not p["routes"]:
@@ -626,10 +674,13 @@ def station_table(net: dict, cap: int | None) -> pd.DataFrame:
         names = [r["name"] for r in p["routes"]]
         sch = [net["sched"][n] for n in names]
         by = [sum(x) for x in zip(*[q.chargers_by_band for q in sch], strict=True)]
+        n_ch = shared.get(p["station"], max(by))
         rows.append({"station": p["station"], "routes": len(names), "buses": sum(len(q.km_per_bus) for q in sch),
                      "chargers_needed_uncapped": net["chargers_uncapped"].get(p["station"], max(by)),
-                     "chargers": max(by), "charger_cap": cap, "within_cap": cap is None or max(by) <= cap,
+                     "chargers": n_ch, "charger_cap": cap, "within_cap": cap is None or n_ch <= cap,
                      "capped": any(q.max_chargers is not None for q in sch),
+                     "shared_in_turn": p["station"] in shared,
+                     "departure_offsets_min": ";".join(f"{q.offset_min:g}" for q in sch),
                      "depot_km_per_bus_day": round(p.get("depot_km", 0.0), 1),
                      **{f"chargers_{b}": v for b, v in zip(BANDS, by, strict=True)}})
     return pd.DataFrame(rows)
@@ -645,8 +696,10 @@ def candidate_pool(ctx: Context, s: Strategy) -> tuple[list, list[dict], pd.Data
 
 
 def network_candidates(ctx: Context, plans: list[dict], rows: pd.DataFrame) -> tuple[list, np.ndarray, int]:
-    """路線網の段（整数計画）に渡す (候補 = (名前, 最低限の台数, gcov, 駅の番号), マスの重み, 予算)。"""
-    peak = rows[rows.hour == PEAK_HOUR].set_index("route").cycle_min
+    """路線網の段（整数計画）に渡す (候補 = (名前, 最低限の台数, gcov, 駅の番号), マスの重み, 予算)。
+    最低限の台数 = ⌈終日の 1 周の最大 / MAX_HEADWAY⌉（どの時間帯も 30 分以下。main は 18 時の 1 周で数えていたため、
+    18 時より 1 周の長い時間帯で運行間隔が上限を超える路線があった。カバー最大化の版で直した）。"""
+    peak = rows.groupby("route").cycle_min.max()
     w = ctx.pop["pop"].where(~ctx.pop.served, 0.0).to_numpy(float)
     cands = [(r["name"], int(np.ceil(peak[r["name"]] / F.MAX_HEADWAY)), r["gcov"], i)
              for i, p in enumerate(plans) for r in p["routes"]]
@@ -673,19 +726,21 @@ def build(ctx: Context, s: Strategy = Strategy()) -> dict:
     rt = pd.DataFrame([x for p, st in zip(plans, stations, strict=True) for x in route_rows(ctx, p, st, s)])
     rt["demand_pop"] = rt.demand            # 人口ベースの需要（待ち時間の定義①の重みにも使う）
     peak = rt[rt.hour == PEAK_HOUR].reset_index(drop=True)
+    # 台数の下限は終日の 1 周の最大で決める（どの時間帯も MAX_HEADWAY 以下。tsh.p4_fleet.allocate_buses）
+    peak["floor_cycle_min"] = rt.groupby("route").cycle_min.max().reindex(peak.route).to_numpy()
     peak["buses"] = _peak_buses(peak, s).to_numpy()
     iters = []
     if s.fleet_demand == "riders":
         rt, peak, iters = _fleet_by_riders(plans, rt, peak, s)
     depot = {p["station"]: p.get("depot_km", 0.0) for p in plans}
     # 上限をかける前の駅の充電器の数（報告用）
-    free = _schedules(rt, peak, Strategy(charger_cap=None), depot) if s.charger_cap is not None else None
-    sched = _schedules(rt, peak, s, depot)
+    free = _schedules(rt, peak, Strategy(charger_cap=None), depot)[0] if s.charger_cap is not None else None
+    sched, shared = _schedules(rt, peak, s, depot)
     uncapped = {st: station_chargers([(free or sched)[n] for n in g.route])
                 for st, g in peak.groupby("station")}
     net = {"strategy": s, "plans": plans, "rt": rt, "peak": peak, "sched": sched, "chargers_uncapped": uncapped,
            "fleet_iterations": iters, "n_candidates": n_cand["total"], "n_candidates_by_kind": n_cand["by_origin"],
-           "select_info": sel_info,
+           "select_info": sel_info, "shared_stations": shared,
            # 選ぶ前の候補すべての 18 時の 1 周の時間（所要時間の求め方を比べるため。名前は選ぶ前の番号）
            "candidates_peak": rows[rows.hour == PEAK_HOUR][["route", "station", "kind", "cycle_km", "cycle_min",
                                                              "run_min", "gps_share"]].reset_index(drop=True)}
@@ -799,7 +854,7 @@ def metrics(ctx: Context, net: dict) -> dict:
 def rider_metrics(net: dict) -> dict:
     """推定利用者（net["riders"]）での指標。待ち時間は 3 通り（定義①は metrics の mean_wait_min = 人口ベースの需要で
     重み）: ② 利用者で重み、③ 新しくカバーする人で重み（終日で同じ重み）。混み = 多い方の向きの 1 時間の乗車 ×
-    運行間隔 / 60 ÷ 定員。乗客の少ない路線 = 1 日 LOW_RIDERS 人未満。最低限 = 終日 20 分間隔に要る台数。"""
+    運行間隔 / 60 ÷ 定員。乗客の少ない路線 = 1 日 LOW_RIDERS 人未満。最低限 = 終日 MAX_HEADWAY（30 分）間隔に要る台数。"""
     from . import p4_induced as IN
     from . import p4_ridership as RD
     from . import p4_riders as RID

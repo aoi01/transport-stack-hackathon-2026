@@ -71,7 +71,7 @@ def test_band_loads_peak_direction_and_load_factor():
 
 def test_efficiency_flag():
     hw_low = pd.Series([10.0, 20.0])
-    hw_floor = pd.Series([19.0, 20.0])
+    hw_floor = pd.Series([29.0, 30.0])      # 最低限（F.MAX_HEADWAY = 30 分）近く
     assert RD.efficiency_flag(pd.Series([0.1, 1.2]), hw_low) == "too_low"
     assert RD.efficiency_flag(pd.Series([0.1, 0.2]), hw_low) == "too_high"
     assert RD.efficiency_flag(pd.Series([0.1, 0.2]), hw_floor) == "floor"

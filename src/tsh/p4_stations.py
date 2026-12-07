@@ -5,7 +5,10 @@
 不足の度合い g_s = D_s / (1 + B_s) … バス 1 便あたりのメトロ利用者。大きいほどバスが足りない
 選ぶ駅 = D_s ≥ MIN_DEMAND の駅を g_s の大きい順に、台数（約 500 台）÷ 1 駅あたりの台数 の数だけ
 
-MIN_DEMAND で客の少ない駅を外すのは、AMA の評価の例「客の少ない駅に高頻度の便を出さない（効率）」に合わせるため。
+カバー最大化の版（exp/p4-max-coverage）: MIN_DEMAND = 1 で、デリー市内の需要 > 0 の駅すべて（183 駅。需要の最小は
+約 1,100 なので 1 以上 = 0 より大きい）を候補にする。本番（main）は 2 万で、客の少ない駅を外していた（AMA の評価の例
+「客の少ない駅に高頻度の便を出さない（効率）」に合わせるため）。この版は最低限の運行を 30 分間隔にし、
+客の少ない駅にも 30 分間隔の便だけを出す（docs/p4_max_coverage.md）。
 どの駅の組でも動くように、python -m tsh.p4_stations [駅名 ...] で駅を指定することもできる。
 """
 from __future__ import annotations
@@ -19,10 +22,13 @@ import pandas as pd
 from . import common as C
 
 RADIUS_M = 500
-MIN_DEMAND = 20_000          # 平日 1 日の入場 + 出場
+MIN_DEMAND = 1               # 平日 1 日の入場 + 出場がこれ以上（= 需要 > 0）。本番（main）は 20_000
 FLEET = 500
 BUSES_PER_STATION = 8        # 目安（路線 2〜3 本 × 10 分間隔に足りる台数）。選ぶ駅の数 = FLEET // これ
-OUT = C.PROCESSED / "p4"
+# 駅の表: この版（カバー最大化）は data/processed_v2/p4_maxcov に書き、読むときはそこに無ければ前の p4 を読む
+OUT = C.PROCESSED / "p4_maxcov"
+TABLE = OUT / "station_table.parquet" if (OUT / "station_table.parquet").exists() else \
+    C.PROCESSED / "p4" / "station_table.parquet"
 RESULTS = C.RESULTS / "p4"
 
 

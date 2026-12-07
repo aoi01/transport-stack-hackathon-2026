@@ -1,6 +1,6 @@
 """問題4: 今回の方法を、単純な方法と比べる（python -m tsh.p4_compare → results/p4/compare.{json,csv}）。
 
-どれも同じ 500 台・同じ制約（7 km、片側 6 m の道、既存の 1 系統をなぞらない、20 分間隔、航続距離）。
+どれも同じ 500 台・同じ制約（7 km、片側 6 m の道、既存の 1 系統をなぞらない、30 分間隔（この版。main は 20 分）、航続距離）。
 比べるもの: 新しくバスが使えるようになる人（今は 400 m 以内にバス停の無い人）と、平均の待ち時間（人口ベースの需要・
 推定利用者・新しくカバーする人のそれぞれで重みをつけた 3 通り）。
 
@@ -54,9 +54,16 @@ VARIANTS = [
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    # python -m tsh.p4_compare [案の名前 ...] で一部の案だけ回す（ours は必ず入れる。比べる基準なので）
+    names = set(sys.argv[1:])
+    unknown = names - {s.name for s in VARIANTS}
+    if unknown:
+        raise SystemExit(f"知らない案: {sorted(unknown)}")
     ctx = P.load_context()
     rows = []
     for s in VARIANTS:
+        if names and s.name != "ours" and s.name not in names:
+            continue
         m = P.metrics(ctx, P.build(ctx, s))
         rows.append(m)
         print(json.dumps(m, ensure_ascii=False), flush=True)

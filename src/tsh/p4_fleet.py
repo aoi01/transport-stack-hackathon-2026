@@ -22,7 +22,8 @@ RANGE_KM = 100.0
 CONSUMPTION_KWH_PER_KM = 1.0
 CHARGER_KW = 120.0
 MIN_HEADWAY = 5.0
-MAX_HEADWAY = 20.0
+# 最低限の運行の間隔（どの時間帯でもこれ以下）。カバー最大化の版は 30 分。本番（main）は 20 分
+MAX_HEADWAY = 30.0
 
 
 def headway_min(buses: int, cycle_min: float) -> float:
@@ -31,10 +32,13 @@ def headway_min(buses: int, cycle_min: float) -> float:
 
 def allocate_buses(routes: pd.DataFrame, fleet: int, min_headway: float = MIN_HEADWAY,
                    max_headway: float = MAX_HEADWAY) -> pd.Series:
-    """路線ごとの台数（routes の並び）。routes: demand（1 時間の利用者）, cycle_min（1 周の分）。"""
+    """路線ごとの台数（routes の並び）。routes: demand（1 時間の利用者）, cycle_min（1 周の分）。
+    floor_cycle_min（あれば）: 終日の 1 周の最大。下限の台数はこれで決める（どの時間帯も max_headway 以下にする。
+    カバー最大化の版で足した。無ければ cycle_min）。"""
     d = routes.demand.to_numpy(float)
     c = routes.cycle_min.to_numpy(float)
-    lo = np.ceil(c / max_headway)            # 間隔を max_headway 以下にするのに要る台数
+    cf = routes.floor_cycle_min.to_numpy(float) if "floor_cycle_min" in routes else c
+    lo = np.ceil(cf / max_headway)           # 間隔を max_headway 以下にするのに要る台数
     hi = np.floor(c / min_headway)           # 間隔を min_headway より短くしない上限
     if lo.sum() > fleet:
         raise ValueError(f"最低限の運行（{max_headway} 分間隔）に {int(lo.sum())} 台要るが、台数は {fleet}")
