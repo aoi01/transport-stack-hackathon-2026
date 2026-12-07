@@ -1,5 +1,36 @@
 # Problem 4 — What if our assumptions are wrong? (sensitivity analysis)
 
+> **Numbers updated on 2026-12-08 to the production plan after the integration** (candidates a80 + b + c + d,
+> route-level trip times, two-stage integer programme). All 16 runs were rerun on that plan
+> (`results/p4/sensitivity/sensitivity.csv`); the table below is that file. The older notes and tables further down
+> are kept as a record.
+
+| Run | Stations | Routes | Newly served | vs baseline | Wait ① / ② / ③ (min) | Riders/day (mid) | Lowest charge | Chargers | All constraints met | Routes kept from baseline |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Baseline** | 55 | 89 | **741,016** | — | 5.69 / 3.83 / 6.35 | 24,868 | 27.5 km | 115 | yes | — |
+| Feeder share α 10% (15%) | 55 | 89 | 741,016 | 0.0% | 5.69 / 3.83 / 6.35 | 24,868 | 27.5 km | 115 | yes | 100% (same buses) |
+| Feeder share α 25% | 55 | 89 | 741,016 | 0.0% | 5.69 / 3.83 / 6.35 | 24,868 | 27.5 km | 115 | yes | 100% (same buses) |
+| Range 80 km (100) | 55 | 89 | 741,016 | 0.0% | 5.69 / 3.83 / 6.35 | 24,868 | 7.5 km | 115 | yes | 100% (same buses) |
+| Range 120 km | 55 | 89 | 741,016 | 0.0% | 5.69 / 3.83 / 6.35 | 24,868 | 47.5 km | 115 | yes | 100% (same buses) |
+| Range 160 km | 55 | 89 | 741,016 | 0.0% | 5.69 / 3.83 / 6.35 | 24,868 | 87.5 km | 115 | yes | 100% (same buses) |
+| Charger 60 kW (120) | 55 | 89 | 741,016 | 0.0% | 5.78 / 4.00 / 6.44 | 24,419 | **−42.6 km** | 145 | **no** | 100% (same buses) |
+| Charger 150 kW | 55 | 89 | 741,016 | 0.0% | 5.69 / 3.83 / 6.35 | 24,868 | 68.5 km | 99 | yes | 100% (same buses) |
+| Walk 300 m (400)* | 52 | 86 | 1,045,709 | +41.1% | 6.10 / 3.59 / 6.72 | 14,379 | 27.5 km | 116 | yes | 31.5% |
+| Walk 500 m* | 47 | 88 | 527,103 | −28.9% | 5.23 / 4.02 / 5.98 | 35,421 | 23.1 km | 114 | yes | 39.3% |
+| Max copy of one line 50% (70%) | 57 | 83 | 647,281 | −12.6% | 5.27 / 3.57 / 6.10 | 19,891 | 32.4 km | 115 | yes | 41.6% |
+| Max copy of one line 90% | 52 | 90 | 765,361 | +3.3% | 5.75 / 3.80 / 6.43 | 26,590 | 27.5 km | 114 | yes | 74.2% |
+| Fleet 400 (500) | 47 | 72 | 683,222 | −7.8% | 5.59 / 3.92 / 6.40 | 23,014 | 27.5 km | 92 | yes | 67.4% |
+| Fleet 600 | 59 | 105 | 781,133 | +5.4% | 5.67 / 3.77 / 6.39 | 25,315 | 27.5 km | 138 | yes | 86.5% |
+| Fleet share for the 20-min minimum service 80% (60%) | 60 | 115 | 802,437 | +8.3% | 7.00 / 5.35 / 7.48 | 22,984 | 27.5 km | 142 | yes | 77.5% |
+| Fleet share for the 20-min minimum service 100% | 64 | 139 | 841,330 | +13.5% | 8.66 / 8.60 / 8.54 | 17,902 | 24.0 km | 159 | yes | 67.4% |
+
+Waits: ① weighted by population-based demand, ② by estimated riders, ③ by newly served people.
+\* The walking distance also changes who counts as "already served" (inside Delhi, 9.0 M people have no bus stop within
+300 m, 5.86 M within 400 m, 3.9 M within 500 m), so the share reached is 11.5% / 12.6% / 13.4%; riders in these rows are
+indicative only (technical note, section 9.4).
+
+> **Note (2026-12-06):** the plan now chooses routes in two stages (most people newly served, then the most estimated riders within 0.25% of that; technical note, section 5). All 16 runs were rerun on that plan (baseline 729,321 people newly served, 22,757 riders a day); current numbers: technical note, section 9.4.
+
 > **Note (2026-12-05, night):** the plan now shares its buses by estimated riders (technical note, sections 6 and 9.6). All 16 runs were rerun on that plan and collected (`results/p4/sensitivity/sensitivity.csv`, which now also has the rider-weighted and newly-served-weighted waits and the riders per day). Current numbers: technical note, section 9.4. Feeder share α no longer changes anything. The tables below are from an older plan.
 
 > **Status: computed on the previous plan** (the plan in `docs/p4_technical_note.md` as of commit `47e827f`:

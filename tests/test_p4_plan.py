@@ -89,3 +89,16 @@ def test_copy_rule_merges_directions_by_default_and_old_rule_is_compared():
     assert P.Strategy().copy_merge_directions is True
     old = [s for s in p4_compare.VARIANTS if s.name == "copy_per_direction"]
     assert len(old) == 1 and old[0].copy_merge_directions is False
+
+
+def test_band_recovery_is_max_buffer_in_band_and_zero_without_column():
+    from types import SimpleNamespace
+    x = pd.DataFrame({"hour": [6, 7, 8, 9], "buffer_min": [1.0, 3.0, 9.0, 2.0]})
+    b = SimpleNamespace(start_min=6 * 60, end_min=8 * 60)
+    assert P.band_recovery(x, b) == 3.0                     # 8 時は時間帯の外
+    assert P.band_recovery(x.drop(columns="buffer_min"), b) == 0.0
+
+
+def test_strategy_trip_time_defaults():
+    s = P.Strategy()
+    assert s.route_speed and s.speed_direction and s.speed_p85 == "buffer"

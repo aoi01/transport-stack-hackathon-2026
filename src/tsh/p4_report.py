@@ -1,7 +1,7 @@
 """問題4: 計画（tsh.p4_plan.build）を、要項の成果物のファイルに書き出す（results/p4/）。
 
   feeder_routes.geojson       路線の道筋・バス停・台数・カバーする人
-  feeder_timetable.csv        路線 × 時間帯の台数・1 周の時間・運行間隔
+  feeder_timetable.csv        路線 × 時間帯の台数・1 周の時間（遅い日への余裕 recovery_min を含む）・運行間隔
   feeder_departures.csv       便ごとの発車時刻（駅を出る時刻、バスの番号）
   feeder_charging.csv         路線ごとの電池（1 台ずつ計算したいちばん少ない残り、1 日の距離、充電器の数）
   feeder_charging_events.csv  バスごとの充電（いつ・どこで・何分・何 km 分、充電の前後の残り）
@@ -36,6 +36,9 @@ def _features(net: dict) -> list[dict]:
             stops = gpd.GeoSeries.from_xy(r["stops"][:, 0], r["stops"][:, 1], crs=P.DATA.UTM).to_crs("EPSG:4326")
             feats.append({"type": "Feature", "properties": {
                 "route": r["name"], "station": p["station"], "kind": r["kind"],
+                # 候補の作り方（base = 行き先への最短の往復・循環、b_via = 経由地、c_pop* = 人の多い道、
+                # d_loop = 足した循環）
+                "candidate_origin": r.get("origin", "base"),
                 "length_km": round(r["length_m"] / 1000, 2), "cycle_km": round(r["cycle_m"] / 1000, 2),
                 "wrong_way_km": round(r["wrong_way_m"] / 1000, 3), "overlap_any_bus": round(r["overlap"], 2),
                 "copy_of_one_route": round(r["copy"], 2), "copy_of_one_line": round(r["copy_line"], 2),
@@ -74,8 +77,11 @@ def _bus_tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
 def _tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     tt, deps, ch = [], [], []
     for route, sch in net["sched"].items():
+        x = net["rt"][net["rt"].route == route]
         for b in sch.bands:
+            # recovery_min: 遅い日（85%）に備えて 1 周に入れた余裕（ふつうの日は折り返しで待つ）
             tt.append({"route": route, "band": b.name, "buses": b.buses, "cycle_min": round(b.cycle_min, 1),
+                       "recovery_min": round(P.band_recovery(x, b), 1),
                        "headway_min": round(b.cycle_min / max(b.buses, 1), 1)})
         deps += [{"route": route, "bus": bus + 1, "depart": _hhmm(t)} for bus, t in sch.departures]
         ch.append({"route": route, "buses": len(sch.km_per_bus), "range_ok": sch.ok,
@@ -98,7 +104,7 @@ def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame, st: pd.DataFr
         # 既存の 1 系統（GTFS の上り・下りをまとめる）と同じ道を通る割合が 70% 以下
         "not_a_copy_of_one_line_both_directions_le_70%": f["properties"]["copy_of_one_line"] <= P.MAX_COPY,
         "headway_le_20min_all_day": bool(worst.get(f["properties"]["route"], 99) <= F.MAX_HEADWAY + 1e-9),
-        # 1 周の時間は駅の周りの時間帯ごとのバスの速度から
+        # 1 周の時間は路線が通る道の、時間ごと・向きごとのバスの GPS の速さから（遅い日の余裕つき。tsh.p4_route_speed）
         "traffic_aware_trip_times": True,
         "every_bus_within_range": bool(ok.get(f["properties"]["route"], False)),
         # 一方通行を逆に走らない（往復は行き・帰りとも、循環は回る向きで）
@@ -137,6 +143,13 @@ def write(ctx, net: dict) -> dict:
         "headway_median_min": {b: float(tt[tt.band == b].headway_min.median()) for b in P.BANDS},
         "charging_events": int(len(ev)), "buses_within_range_incl_depot": int(day.within_range.sum()),
         "buses_total": int(len(day)),
+        # 路線の候補（候補を増やす方法ごとの本数）と、路線網の段（2 段の整数計画）の解き方
+        "route_candidates": int(net.get("n_candidates", 0)),
+        "route_candidates_by_kind": net.get("n_candidates_by_kind", {}),
+        "routes_by_candidate_origin": pd.Series([f["properties"]["candidate_origin"] for f in feats],
+                                                dtype=object).value_counts().to_dict(),
+        "route_selection": {k: (round(v, 4) if isinstance(v, float) else v)
+                            for k, v in net.get("select_info", {}).items()},
         "depot_km_per_bus_day": {"median": round(float(st.depot_km_per_bus_day.median()), 1),
                                  "max": round(float(st.depot_km_per_bus_day.max()), 1)} if len(st) else {},
         "assumptions": {"fleet_demand": net["strategy"].fleet_demand, "feeder_share": P.FEEDER_SHARE,
@@ -146,6 +159,13 @@ def write(ctx, net: dict) -> dict:
                         "copy_rule_merges_up_and_down": net["strategy"].copy_merge_directions,
                         "headway_bounds_min": [F.MIN_HEADWAY, F.MAX_HEADWAY],
                         "respect_oneway": net["strategy"].oneway,
+                        "coverage_slack": net["strategy"].coverage_slack,
+                        "candidates": {k: getattr(net["strategy"], k) for k in (
+                            "n_targets", "target_spacing_m", "via", "via_max_detour", "via_max_pairs",
+                            "pop_alphas", "loop_targets", "loop_pairs")},
+                        "trip_time_from_route_roads_gps": net["strategy"].route_speed,
+                        "trip_time_by_direction": net["strategy"].speed_direction,
+                        "trip_time_slow_day": net["strategy"].speed_p85,
                         "max_chargers_per_station_end": net["strategy"].charger_cap,
                         "depot_runs": "2 x nearest bus depot (GTFS stop named 'Depot') straight-line x "
                                       f"{P.DEPOT_DETOUR} road factor, per bus per day"

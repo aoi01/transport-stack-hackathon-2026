@@ -1,0 +1,134 @@
+{
+ "people_newly_served_base": 730933,
+ "people_newly_served_new": 755449,
+ "gained_people": 50344,
+ "lost_people": 25828,
+ "gained_by_route_origin": {
+  "b_via": 29801,
+  "base": 9927,
+  "d_loop": 5738,
+  "c_pop0.5": 4877
+ },
+ "top_routes": [
+  {
+   "route": "Govind Puri #1",
+   "gained_people": 6373,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.73,
+   "new_people": 7801
+  },
+  {
+   "route": "Chhattarpur #2",
+   "gained_people": 4499,
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 3.57,
+   "new_people": 4499
+  },
+  {
+   "route": "Chhattarpur #3",
+   "gained_people": 3930,
+   "origin": "d_loop",
+   "kind": "loop",
+   "length_km": 6.72,
+   "new_people": 3930
+  },
+  {
+   "route": "Pitampura #1",
+   "gained_people": 3421,
+   "origin": "c_pop0.5",
+   "kind": "out-and-back",
+   "length_km": 6.51,
+   "new_people": 3421
+  },
+  {
+   "route": "Dwarka Mor #2",
+   "gained_people": 2610,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 5.44,
+   "new_people": 2845
+  },
+  {
+   "route": "Rithala #3",
+   "gained_people": 2410,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 5.49,
+   "new_people": 2410
+  },
+  {
+   "route": "Adarsh Nagar #2",
+   "gained_people": 2051,
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 5.36,
+   "new_people": 6227
+  },
+  {
+   "route": "Maujpur - Babarpur #1",
+   "gained_people": 2049,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 3.97,
+   "new_people": 2049
+  },
+  {
+   "route": "Malviya Nagar #1",
+   "gained_people": 2015,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.04,
+   "new_people": 6980
+  },
+  {
+   "route": "New Delhi #1",
+   "gained_people": 1757,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.4,
+   "new_people": 41848
+  },
+  {
+   "route": "Adarsh Nagar #1",
+   "gained_people": 1644,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.93,
+   "new_people": 8339
+  },
+  {
+   "route": "Janak Puri East #1",
+   "gained_people": 1628,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.51,
+   "new_people": 3890
+  },
+  {
+   "route": "Samaypur Badli #3",
+   "gained_people": 1424,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.27,
+   "new_people": 3052
+  },
+  {
+   "route": "Central Secretariat #1",
+   "gained_people": 1389,
+   "origin": "base",
+   "kind": "out-and-back",
+   "length_km": 2.85,
+   "new_people": 1566
+  },
+  {
+   "route": "Nangloi #2",
+   "gained_people": 1359,
+   "origin": "b_via",
+   "kind": "out-and-back",
+   "length_km": 6.99,
+   "new_people": 6562
+  }
+ ]
+}

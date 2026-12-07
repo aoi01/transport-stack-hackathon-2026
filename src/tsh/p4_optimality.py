@@ -37,8 +37,10 @@ from . import common as C
 from . import p4_fleet as F
 from . import p4_routes as R
 
-DUMP_DIR = C.PROCESSED / "p4" / "optimality"
-DUMP = DUMP_DIR / "candidates.pkl"
+# 候補を増やした本番（a80 + b + c + d、路線ごとの所要時間）の候補。前の候補（p4/optimality/candidates.pkl）と、
+# data を共有するほかのブランチの候補（p4_optimality_final/）は上書きしない
+DUMP_DIR = C.PROCESSED / "p4_final_merge"
+DUMP = DUMP_DIR / "optimality_candidates.pkl"
 OUT = C.RESULTS / "p4" / "optimality"
 TIME_LIMIT_S = 600.0
 MIP_REL_GAP = 1e-6
@@ -183,10 +185,12 @@ def dump(path=DUMP) -> dict:
         p = P.plan_station(ctx, st, s, keep_candidates=True)
         if not p.get("candidates"):
             continue
-        speed = float(V.local_speed(ctx.links, st.stop_lat, st.stop_lon, fallback=ctx.city).loc[P.PEAK_HOUR])
+        speed = V.local_speed(ctx.links, st.stop_lat, st.stop_lon, fallback=ctx.city)
         rank = {c: j for j, c in enumerate(p["chosen_idx"])}
         for j, x in enumerate(p["candidates"]):
-            cyc, _ = P.cycle_minutes(x["kind"], x["length_m"] / 1000, speed)
+            # 1 周の時間は本番と同じ求め方（路線が通る道の GPS の速さ、遅い日の余裕つき。tsh.p4_route_speed）
+            hrs = P.route_hours(ctx, x, speed, s, st)
+            cyc = float(hrs.set_index("hour").cycle_min.loc[P.PEAK_HOUR])
             cands.append({"station": st.stop_name, "station_idx": k, "kind": x["kind"], "length_m": x["length_m"],
                           "cost": int(np.ceil(cyc / F.MAX_HEADWAY)), "cov": x["gcov"],
                           "shortlist_rank": rank.get(j, -1)})

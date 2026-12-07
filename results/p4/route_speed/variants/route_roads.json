@@ -1,0 +1,59 @@
+{
+ "people_newly_served": 738343,
+ "routes": 96,
+ "loops": 4,
+ "stations_with_routes": 54,
+ "buses_peak": 500,
+ "mean_wait_min": 5.67,
+ "mean_wait_riders_min": 3.62,
+ "mean_wait_newly_served_min": 6.17,
+ "chargers_total": 124,
+ "chargers_max_per_station": 4,
+ "min_km_left_incl_depot": 20.6,
+ "all_range_ok": true,
+ "riders_daily_total_mid": 19731,
+ "floor_buses": 301,
+ "demand_buses": 199,
+ "variant": "route_roads",
+ "strategy": {
+  "route_speed": true,
+  "speed_direction": false,
+  "speed_p85": "off"
+ },
+ "departures_per_weekday": 8286,
+ "all_constraints_met": true,
+ "chosen_cycle_min_18h": {
+  "n": 96,
+  "mean": 53.9,
+  "p10": 34.9,
+  "p25": 38.9,
+  "p50": 55.6,
+  "p75": 66.4,
+  "p90": 71.1,
+  "min": 22.0,
+  "max": 82.0
+ },
+ "chosen_speed_kmh_18h": {
+  "n": 96,
+  "mean": 12.6,
+  "p10": 10.2,
+  "p25": 11.5,
+  "p50": 12.4,
+  "p75": 13.6,
+  "p90": 14.9,
+  "min": 7.6,
+  "max": 20.9
+ },
+ "chosen_gps_share_by_km_18h": 0.724,
+ "candidates_cycle_min_18h": {
+  "n": 1817,
+  "mean": 60.8,
+  "p10": 38.3,
+  "p25": 49.9,
+  "p50": 61.5,
+  "p75": 71.7,
+  "p90": 81.0,
+  "min": 20.7,
+  "max": 110.5
+ }
+}

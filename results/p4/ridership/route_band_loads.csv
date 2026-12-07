@@ -1,456 +1,446 @@
 route,band,dir_riders_per_hour,load_per_departure,load_factor
-Akshardham #1,early 6-8,2.044,0.46,0.007
-Akshardham #1,am peak 8-11,7.077,0.873,0.014
-Akshardham #1,midday 11-16,2.899,0.503,0.008
-Akshardham #1,pm peak 16-20,5.988,0.689,0.011
-Akshardham #1,evening 20-22,4.054,0.547,0.009
-Mayur Vihar-I #1,early 6-8,0.065,0.015,0.0
+Akshardham #1,early 6-8,2.044,0.474,0.008
+Akshardham #1,am peak 8-11,7.077,1.238,0.02
+Akshardham #1,midday 11-16,2.899,0.527,0.008
+Akshardham #1,pm peak 16-20,5.988,0.968,0.015
+Akshardham #1,evening 20-22,4.054,0.865,0.014
+Mayur Vihar-I #1,early 6-8,0.065,0.016,0.0
 Mayur Vihar-I #1,am peak 8-11,0.26,0.071,0.001
-Mayur Vihar-I #1,midday 11-16,0.076,0.02,0.0
-Mayur Vihar-I #1,pm peak 16-20,0.223,0.07,0.001
-Mayur Vihar-I #1,evening 20-22,0.144,0.041,0.001
-Mayur Vihar-I #2,early 6-8,2.913,0.568,0.009
-Mayur Vihar-I #2,am peak 8-11,11.713,1.308,0.021
-Mayur Vihar-I #2,midday 11-16,3.428,0.594,0.009
-Mayur Vihar-I #2,pm peak 16-20,10.04,1.289,0.02
-Mayur Vihar-I #2,evening 20-22,6.466,1.013,0.016
-Samaypur Badli #1,early 6-8,1.849,0.456,0.007
-Samaypur Badli #1,am peak 8-11,3.74,0.835,0.013
-Samaypur Badli #1,midday 11-16,1.295,0.326,0.005
-Samaypur Badli #1,pm peak 16-20,2.703,0.761,0.012
-Samaypur Badli #1,evening 20-22,2.064,0.537,0.009
-Samaypur Badli #2,early 6-8,1.383,0.403,0.006
-Samaypur Badli #2,am peak 8-11,2.797,0.452,0.007
-Samaypur Badli #2,midday 11-16,0.969,0.168,0.003
-Samaypur Badli #2,pm peak 16-20,2.022,0.377,0.006
-Samaypur Badli #2,evening 20-22,1.544,0.275,0.004
-Dashrath Puri #1,early 6-8,0.403,0.083,0.001
-Dashrath Puri #1,am peak 8-11,0.862,0.198,0.003
-Dashrath Puri #1,midday 11-16,0.289,0.067,0.001
-Dashrath Puri #1,pm peak 16-20,0.915,0.244,0.004
-Dashrath Puri #1,evening 20-22,0.636,0.155,0.002
-Dwarka #1,early 6-8,38.068,3.997,0.063
-Dwarka #1,am peak 8-11,67.708,4.74,0.075
-Dwarka #1,midday 11-16,21.301,2.237,0.036
-Dwarka #1,pm peak 16-20,49.106,4.665,0.074
-Dwarka #1,evening 20-22,36.718,3.733,0.059
-Dwarka #2,early 6-8,8.63,1.05,0.017
-Dwarka #2,am peak 8-11,15.35,1.177,0.019
-Dwarka #2,midday 11-16,4.829,0.499,0.008
-Dwarka #2,pm peak 16-20,11.133,1.039,0.016
-Dwarka #2,evening 20-22,8.324,0.943,0.015
-Rithala #1,early 6-8,5.11,0.639,0.01
-Rithala #1,am peak 8-11,11.623,0.891,0.014
-Rithala #1,midday 11-16,6.071,0.587,0.009
-Rithala #1,pm peak 16-20,11.993,1.139,0.018
-Rithala #1,evening 20-22,9.648,0.949,0.015
-Rithala #2,early 6-8,1.524,0.31,0.005
-Rithala #2,am peak 8-11,3.466,0.341,0.005
-Rithala #2,midday 11-16,1.81,0.238,0.004
-Rithala #2,pm peak 16-20,3.577,0.441,0.007
-Rithala #2,evening 20-22,2.877,0.384,0.006
-Rithala #3,early 6-8,0.46,0.083,0.001
-Rithala #3,am peak 8-11,1.047,0.216,0.003
-Rithala #3,midday 11-16,0.547,0.119,0.002
-Rithala #3,pm peak 16-20,1.081,0.263,0.004
-Rithala #3,evening 20-22,0.869,0.188,0.003
-Chhattarpur #1,early 6-8,2.017,0.313,0.005
-Chhattarpur #1,am peak 8-11,5.835,0.613,0.01
-Chhattarpur #1,midday 11-16,2.424,0.327,0.005
-Chhattarpur #1,pm peak 16-20,6.016,0.732,0.012
-Chhattarpur #1,evening 20-22,4.403,0.616,0.01
-Chhattarpur #2,early 6-8,0.409,0.094,0.001
-Chhattarpur #2,am peak 8-11,1.182,0.372,0.006
-Chhattarpur #2,midday 11-16,0.491,0.148,0.002
-Chhattarpur #2,pm peak 16-20,1.219,0.333,0.005
-Chhattarpur #2,evening 20-22,0.892,0.279,0.004
-Kalindi Kunj #1,early 6-8,8.277,1.462,0.023
-Kalindi Kunj #1,am peak 8-11,31.771,2.806,0.045
-Kalindi Kunj #1,midday 11-16,7.106,1.125,0.018
-Kalindi Kunj #1,pm peak 16-20,35.403,3.54,0.056
-Kalindi Kunj #1,evening 20-22,25.218,2.354,0.037
-Kalindi Kunj #2,early 6-8,0.451,0.147,0.002
-Kalindi Kunj #2,am peak 8-11,1.732,0.384,0.006
-Kalindi Kunj #2,midday 11-16,0.387,0.102,0.002
-Kalindi Kunj #2,pm peak 16-20,1.93,0.483,0.008
-Kalindi Kunj #2,evening 20-22,1.375,0.371,0.006
-Subash Nagar #1,early 6-8,0.796,0.157,0.002
-Subash Nagar #1,am peak 8-11,2.245,0.516,0.008
-Subash Nagar #1,midday 11-16,1.133,0.281,0.004
-Subash Nagar #1,pm peak 16-20,2.358,0.7,0.011
-Subash Nagar #1,evening 20-22,1.738,0.469,0.007
-Uttam Nagar West #1,early 6-8,6.195,1.91,0.03
-Uttam Nagar West #1,am peak 8-11,15.237,2.87,0.046
-Uttam Nagar West #1,midday 11-16,5.665,1.369,0.022
-Uttam Nagar West #1,pm peak 16-20,14.877,3.521,0.056
-Uttam Nagar West #1,evening 20-22,11.984,2.596,0.041
-Nawada #1,early 6-8,8.955,1.567,0.025
-Nawada #1,am peak 8-11,20.397,2.176,0.035
-Nawada #1,midday 11-16,7.448,1.179,0.019
-Nawada #1,pm peak 16-20,19.967,2.596,0.041
-Nawada #1,evening 20-22,15.889,1.933,0.031
-Saket #1,early 6-8,6.492,0.866,0.014
-Saket #1,am peak 8-11,21.26,1.665,0.026
-Saket #1,midday 11-16,7.386,0.862,0.014
-Saket #1,pm peak 16-20,19.973,1.897,0.03
-Saket #1,evening 20-22,14.937,1.593,0.025
-Saket #2,early 6-8,0.355,0.103,0.002
-Saket #2,am peak 8-11,1.161,0.199,0.003
+Mayur Vihar-I #1,midday 11-16,0.076,0.022,0.0
+Mayur Vihar-I #1,pm peak 16-20,0.223,0.071,0.001
+Mayur Vihar-I #1,evening 20-22,0.144,0.043,0.001
+Mayur Vihar-I #2,early 6-8,2.913,0.748,0.012
+Mayur Vihar-I #2,am peak 8-11,11.713,1.679,0.027
+Mayur Vihar-I #2,midday 11-16,3.428,0.817,0.013
+Mayur Vihar-I #2,pm peak 16-20,10.04,1.941,0.031
+Mayur Vihar-I #2,evening 20-22,6.466,1.304,0.021
+Samaypur Badli #1,early 6-8,1.39,0.25,0.004
+Samaypur Badli #1,am peak 8-11,2.811,0.567,0.009
+Samaypur Badli #1,midday 11-16,0.973,0.217,0.003
+Samaypur Badli #1,pm peak 16-20,2.032,0.562,0.009
+Samaypur Badli #1,evening 20-22,1.551,0.45,0.007
+Dashrath Puri #1,early 6-8,0.403,0.093,0.001
+Dashrath Puri #1,am peak 8-11,0.862,0.214,0.003
+Dashrath Puri #1,midday 11-16,0.289,0.08,0.001
+Dashrath Puri #1,pm peak 16-20,0.915,0.281,0.004
+Dashrath Puri #1,evening 20-22,0.636,0.192,0.003
+Dwarka #1,early 6-8,8.63,1.899,0.03
+Dwarka #1,am peak 8-11,15.35,1.74,0.028
+Dwarka #1,midday 11-16,4.829,1.054,0.017
+Dwarka #1,pm peak 16-20,11.133,1.837,0.029
+Dwarka #1,evening 20-22,8.324,1.79,0.028
+Rithala #1,early 6-8,5.11,0.588,0.009
+Rithala #1,am peak 8-11,11.623,0.852,0.014
+Rithala #1,midday 11-16,6.071,0.577,0.009
+Rithala #1,pm peak 16-20,11.993,1.239,0.02
+Rithala #1,evening 20-22,9.648,1.061,0.017
+Rithala #2,early 6-8,1.524,0.312,0.005
+Rithala #2,am peak 8-11,3.466,0.474,0.008
+Rithala #2,midday 11-16,1.81,0.338,0.005
+Rithala #2,pm peak 16-20,3.577,0.793,0.013
+Rithala #2,evening 20-22,2.877,0.599,0.01
+Rithala #3,early 6-8,0.46,0.085,0.001
+Rithala #3,am peak 8-11,1.047,0.227,0.004
+Rithala #3,midday 11-16,0.547,0.144,0.002
+Rithala #3,pm peak 16-20,1.081,0.342,0.005
+Rithala #3,evening 20-22,0.869,0.249,0.004
+Chhattarpur #1,early 6-8,2.2,0.488,0.008
+Chhattarpur #1,am peak 8-11,6.364,0.785,0.012
+Chhattarpur #1,midday 11-16,2.644,0.436,0.007
+Chhattarpur #1,pm peak 16-20,6.562,0.995,0.016
+Chhattarpur #1,evening 20-22,4.803,0.825,0.013
+Chhattarpur #2,early 6-8,0.045,0.01,0.0
+Chhattarpur #2,am peak 8-11,0.129,0.041,0.001
+Chhattarpur #2,midday 11-16,0.054,0.018,0.0
+Chhattarpur #2,pm peak 16-20,0.133,0.039,0.001
+Chhattarpur #2,evening 20-22,0.097,0.026,0.0
+Chhattarpur #3,early 6-8,2.601,0.62,0.01
+Chhattarpur #3,am peak 8-11,7.524,1.016,0.016
+Chhattarpur #3,midday 11-16,3.126,0.516,0.008
+Chhattarpur #3,pm peak 16-20,7.759,1.047,0.017
+Chhattarpur #3,evening 20-22,5.679,0.909,0.014
+Kalindi Kunj #1,early 6-8,8.277,1.752,0.028
+Kalindi Kunj #1,am peak 8-11,31.771,4.024,0.064
+Kalindi Kunj #1,midday 11-16,7.106,1.551,0.025
+Kalindi Kunj #1,pm peak 16-20,35.403,4.189,0.066
+Kalindi Kunj #1,evening 20-22,25.218,3.699,0.059
+Kalindi Kunj #2,early 6-8,0.451,0.09,0.001
+Kalindi Kunj #2,am peak 8-11,1.732,0.468,0.007
+Kalindi Kunj #2,midday 11-16,0.387,0.095,0.002
+Kalindi Kunj #2,pm peak 16-20,1.93,0.64,0.01
+Kalindi Kunj #2,evening 20-22,1.375,0.38,0.006
+Karol Bagh #1,early 6-8,4.832,1.433,0.023
+Karol Bagh #1,am peak 8-11,14.597,2.919,0.046
+Karol Bagh #1,midday 11-16,13.079,2.812,0.045
+Karol Bagh #1,pm peak 16-20,12.009,2.282,0.036
+Karol Bagh #1,evening 20-22,11.659,2.487,0.039
+Shahdara #1,early 6-8,57.722,7.023,0.111
+Shahdara #1,am peak 8-11,127.793,10.862,0.172
+Shahdara #1,midday 11-16,54.785,6.118,0.097
+Shahdara #1,pm peak 16-20,119.635,11.365,0.18
+Shahdara #1,evening 20-22,93.804,10.475,0.166
+Subash Nagar #1,early 6-8,0.796,0.166,0.003
+Subash Nagar #1,am peak 8-11,2.245,0.543,0.009
+Subash Nagar #1,midday 11-16,1.133,0.323,0.005
+Subash Nagar #1,pm peak 16-20,2.358,0.57,0.009
+Subash Nagar #1,evening 20-22,1.738,0.542,0.009
+Jamia Millia Islamia #1,early 6-8,0.221,0.043,0.001
+Jamia Millia Islamia #1,am peak 8-11,0.615,0.157,0.002
+Jamia Millia Islamia #1,midday 11-16,0.222,0.073,0.001
+Jamia Millia Islamia #1,pm peak 16-20,0.662,0.212,0.003
+Jamia Millia Islamia #1,evening 20-22,0.53,0.151,0.002
+Uttam Nagar West #1,early 6-8,6.226,2.013,0.032
+Uttam Nagar West #1,am peak 8-11,15.314,2.935,0.047
+Uttam Nagar West #1,midday 11-16,5.694,1.898,0.03
+Uttam Nagar West #1,pm peak 16-20,14.952,3.514,0.056
+Uttam Nagar West #1,evening 20-22,12.044,3.071,0.049
+New Delhi #1,early 6-8,52.16,4.521,0.072
+New Delhi #1,am peak 8-11,71.668,5.495,0.087
+New Delhi #1,midday 11-16,75.303,6.526,0.104
+New Delhi #1,pm peak 16-20,77.155,7.073,0.112
+New Delhi #1,evening 20-22,70.681,6.597,0.105
+Hauz Khas #1,early 6-8,1.709,0.419,0.007
+Hauz Khas #1,am peak 8-11,10.303,2.198,0.035
+Hauz Khas #1,midday 11-16,4.369,1.231,0.02
+Hauz Khas #1,pm peak 16-20,8.674,2.299,0.036
+Hauz Khas #1,evening 20-22,3.811,1.099,0.017
+Nawada #1,early 6-8,8.955,2.269,0.036
+Nawada #1,am peak 8-11,20.397,2.992,0.047
+Nawada #1,midday 11-16,7.448,1.701,0.027
+Nawada #1,pm peak 16-20,19.967,3.86,0.061
+Nawada #1,evening 20-22,15.889,2.754,0.044
+Saket #1,early 6-8,7.881,1.103,0.018
+Saket #1,am peak 8-11,25.809,2.237,0.036
+Saket #1,midday 11-16,8.966,1.076,0.017
+Saket #1,pm peak 16-20,24.247,2.465,0.039
+Saket #1,evening 20-22,18.134,2.085,0.033
+Saket #2,early 6-8,0.355,0.099,0.002
+Saket #2,am peak 8-11,1.161,0.192,0.003
 Saket #2,midday 11-16,0.404,0.069,0.001
-Saket #2,pm peak 16-20,1.091,0.215,0.003
-Saket #2,evening 20-22,0.816,0.147,0.002
-Malviya Nagar #1,early 6-8,0.36,0.077,0.001
-Malviya Nagar #1,am peak 8-11,1.664,0.444,0.007
-Malviya Nagar #1,midday 11-16,0.793,0.221,0.004
-Malviya Nagar #1,pm peak 16-20,1.459,0.477,0.008
-Malviya Nagar #1,evening 20-22,1.016,0.291,0.005
-Dwarka Mor #1,early 6-8,0.74,0.213,0.003
-Dwarka Mor #1,am peak 8-11,1.41,0.376,0.006
-Dwarka Mor #1,midday 11-16,0.597,0.159,0.003
-Dwarka Mor #1,pm peak 16-20,1.546,0.484,0.008
-Dwarka Mor #1,evening 20-22,1.202,0.349,0.006
-Rohini West #1,early 6-8,9.138,1.493,0.024
-Rohini West #1,am peak 8-11,24.836,1.945,0.031
-Rohini West #1,midday 11-16,12.845,1.37,0.022
-Rohini West #1,pm peak 16-20,27.22,2.631,0.042
-Rohini West #1,evening 20-22,20.766,2.18,0.035
+Saket #2,pm peak 16-20,1.091,0.233,0.004
+Saket #2,evening 20-22,0.816,0.151,0.002
+Malviya Nagar #1,early 6-8,0.36,0.072,0.001
+Malviya Nagar #1,am peak 8-11,1.664,0.424,0.007
+Malviya Nagar #1,midday 11-16,0.793,0.231,0.004
+Malviya Nagar #1,pm peak 16-20,1.459,0.465,0.007
+Malviya Nagar #1,evening 20-22,1.016,0.303,0.005
+Dwarka Mor #1,early 6-8,0.74,0.215,0.003
+Dwarka Mor #1,am peak 8-11,1.41,0.362,0.006
+Dwarka Mor #1,midday 11-16,0.597,0.177,0.003
+Dwarka Mor #1,pm peak 16-20,1.546,0.51,0.008
+Dwarka Mor #1,evening 20-22,1.202,0.369,0.006
+Dwarka Mor #2,early 6-8,34.784,4.406,0.07
+Dwarka Mor #2,am peak 8-11,66.265,5.301,0.084
+Dwarka Mor #2,midday 11-16,28.068,3.368,0.053
+Dwarka Mor #2,pm peak 16-20,72.662,7.387,0.117
+Dwarka Mor #2,evening 20-22,56.523,6.029,0.096
+Rohini West #1,early 6-8,9.084,1.363,0.022
+Rohini West #1,am peak 8-11,24.69,2.016,0.032
+Rohini West #1,midday 11-16,12.769,1.383,0.022
+Rohini West #1,pm peak 16-20,27.059,2.661,0.042
+Rohini West #1,evening 20-22,20.644,2.202,0.035
 Rohini West #2,early 6-8,1.556,0.397,0.006
-Rohini West #2,am peak 8-11,4.228,1.297,0.021
-Rohini West #2,midday 11-16,2.187,0.55,0.009
-Rohini West #2,pm peak 16-20,4.634,1.336,0.021
-Rohini West #2,evening 20-22,3.535,1.178,0.019
-Rajiv Chowk #1,early 6-8,3.889,0.953,0.015
-Rajiv Chowk #1,am peak 8-11,25.384,3.469,0.055
-Rajiv Chowk #1,midday 11-16,17.368,2.113,0.034
-Rajiv Chowk #1,pm peak 16-20,29.583,3.303,0.052
-Rajiv Chowk #1,evening 20-22,17.333,2.542,0.04
-Rajiv Chowk #2,early 6-8,0.0,0.0,0.0
-Rajiv Chowk #2,am peak 8-11,0.0,0.0,0.0
-Rajiv Chowk #2,midday 11-16,0.0,0.0,0.0
-Rajiv Chowk #2,pm peak 16-20,0.0,0.0,0.0
-Rajiv Chowk #2,evening 20-22,0.0,0.0,0.0
-Dwarka Sector - 21 #1,early 6-8,0.946,0.262,0.004
-Dwarka Sector - 21 #1,am peak 8-11,3.029,0.621,0.01
-Dwarka Sector - 21 #1,midday 11-16,1.292,0.353,0.006
-Dwarka Sector - 21 #1,pm peak 16-20,2.781,0.565,0.009
-Dwarka Sector - 21 #1,evening 20-22,1.419,0.409,0.006
+Rohini West #2,am peak 8-11,4.228,1.289,0.02
+Rohini West #2,midday 11-16,2.187,0.572,0.009
+Rohini West #2,pm peak 16-20,4.634,1.49,0.024
+Rohini West #2,evening 20-22,3.535,0.919,0.015
+Rohini West #3,early 6-8,2.099,0.528,0.008
+Rohini West #3,am peak 8-11,5.704,0.837,0.013
+Rohini West #3,midday 11-16,2.95,0.536,0.009
+Rohini West #3,pm peak 16-20,6.252,0.948,0.015
+Rohini West #3,evening 20-22,4.77,0.835,0.013
+Dwarka Sector - 21 #1,early 6-8,0.946,0.225,0.004
+Dwarka Sector - 21 #1,am peak 8-11,3.029,0.631,0.01
+Dwarka Sector - 21 #1,midday 11-16,1.292,0.316,0.005
+Dwarka Sector - 21 #1,pm peak 16-20,2.781,0.76,0.012
+Dwarka Sector - 21 #1,evening 20-22,1.419,0.345,0.005
 Dwarka Sector - 21 #2,early 6-8,0.0,0.0,0.0
 Dwarka Sector - 21 #2,am peak 8-11,0.001,0.0,0.0
 Dwarka Sector - 21 #2,midday 11-16,0.0,0.0,0.0
 Dwarka Sector - 21 #2,pm peak 16-20,0.001,0.0,0.0
 Dwarka Sector - 21 #2,evening 20-22,0.0,0.0,0.0
-Dwarka Sector - 21 #3,early 6-8,1.884,0.33,0.005
-Dwarka Sector - 21 #3,am peak 8-11,6.034,0.583,0.009
-Dwarka Sector - 21 #3,midday 11-16,2.574,0.317,0.005
-Dwarka Sector - 21 #3,pm peak 16-20,5.54,0.6,0.01
-Dwarka Sector - 21 #3,evening 20-22,2.828,0.368,0.006
-Rajouri Garden #1,early 6-8,0.0,0.0,0.0
-Rajouri Garden #1,am peak 8-11,0.0,0.0,0.0
-Rajouri Garden #1,midday 11-16,0.0,0.0,0.0
-Rajouri Garden #1,pm peak 16-20,0.0,0.0,0.0
-Rajouri Garden #1,evening 20-22,0.0,0.0,0.0
-Rohini Sector 18-19 #1,early 6-8,0.606,0.16,0.003
-Rohini Sector 18-19 #1,am peak 8-11,1.165,0.371,0.006
-Rohini Sector 18-19 #1,midday 11-16,0.508,0.134,0.002
-Rohini Sector 18-19 #1,pm peak 16-20,1.154,0.356,0.006
-Rohini Sector 18-19 #1,evening 20-22,0.936,0.257,0.004
-Rohini Sector 18-19 #2,early 6-8,3.371,0.511,0.008
-Rohini Sector 18-19 #2,am peak 8-11,6.479,0.572,0.009
-Rohini Sector 18-19 #2,midday 11-16,2.824,0.325,0.005
-Rohini Sector 18-19 #2,pm peak 16-20,6.419,0.706,0.011
-Rohini Sector 18-19 #2,evening 20-22,5.205,0.625,0.01
-Lal Quila #1,early 6-8,0.023,0.006,0.0
-Lal Quila #1,am peak 8-11,0.205,0.052,0.001
-Lal Quila #1,midday 11-16,0.335,0.095,0.002
-Lal Quila #1,pm peak 16-20,0.364,0.113,0.002
-Lal Quila #1,evening 20-22,0.294,0.082,0.001
-Lal Quila #2,early 6-8,0.108,0.023,0.0
-Lal Quila #2,am peak 8-11,0.962,0.25,0.004
-Lal Quila #2,midday 11-16,1.572,0.451,0.007
-Lal Quila #2,pm peak 16-20,1.708,0.53,0.008
-Lal Quila #2,evening 20-22,1.379,0.388,0.006
-Uttam Nagar East #1,early 6-8,0.352,0.114,0.002
-Uttam Nagar East #1,am peak 8-11,0.869,0.23,0.004
-Uttam Nagar East #1,midday 11-16,0.387,0.109,0.002
-Uttam Nagar East #1,pm peak 16-20,0.878,0.293,0.005
-Uttam Nagar East #1,evening 20-22,0.667,0.2,0.003
-Govind Puri #1,early 6-8,1.252,0.303,0.005
-Govind Puri #1,am peak 8-11,8.128,1.626,0.026
-Govind Puri #1,midday 11-16,2.672,0.712,0.011
-Govind Puri #1,pm peak 16-20,6.205,1.634,0.026
-Govind Puri #1,evening 20-22,2.839,0.729,0.012
-Govind Puri #2,early 6-8,3.367,0.634,0.01
-Govind Puri #2,am peak 8-11,21.858,1.749,0.028
-Govind Puri #2,midday 11-16,7.184,0.886,0.014
-Govind Puri #2,pm peak 16-20,16.686,1.641,0.026
-Govind Puri #2,evening 20-22,7.634,1.018,0.016
-Govind Puri #3,early 6-8,1.079,0.333,0.005
-Govind Puri #3,am peak 8-11,7.003,1.179,0.019
-Govind Puri #3,midday 11-16,2.302,0.514,0.008
-Govind Puri #3,pm peak 16-20,5.346,1.167,0.019
-Govind Puri #3,evening 20-22,2.446,0.701,0.011
-Guru Tegh Bahadur Nagar #1,early 6-8,23.025,3.262,0.052
-Guru Tegh Bahadur Nagar #1,am peak 8-11,50.505,4.545,0.072
-Guru Tegh Bahadur Nagar #1,midday 11-16,28.626,3.053,0.048
-Guru Tegh Bahadur Nagar #1,pm peak 16-20,55.829,5.397,0.086
-Guru Tegh Bahadur Nagar #1,evening 20-22,47.439,5.139,0.082
-Guru Tegh Bahadur Nagar #2,early 6-8,0.564,0.152,0.002
-Guru Tegh Bahadur Nagar #2,am peak 8-11,1.238,0.322,0.005
-Guru Tegh Bahadur Nagar #2,midday 11-16,0.702,0.193,0.003
-Guru Tegh Bahadur Nagar #2,pm peak 16-20,1.369,0.42,0.007
-Guru Tegh Bahadur Nagar #2,evening 20-22,1.163,0.326,0.005
-Anand Vihar #1,early 6-8,6.74,0.865,0.014
-Anand Vihar #1,am peak 8-11,8.163,0.952,0.015
-Anand Vihar #1,midday 11-16,9.455,1.087,0.017
-Anand Vihar #1,pm peak 16-20,11.094,1.313,0.021
-Anand Vihar #1,evening 20-22,8.671,1.055,0.017
-Janak Puri West #1,early 6-8,9.934,1.639,0.026
-Janak Puri West #1,am peak 8-11,24.164,2.054,0.033
-Janak Puri West #1,midday 11-16,13.4,1.608,0.026
-Janak Puri West #1,pm peak 16-20,24.409,2.522,0.04
-Janak Puri West #1,evening 20-22,16.091,2.145,0.034
-Janak Puri West #2,early 6-8,3.451,1.024,0.016
-Janak Puri West #2,am peak 8-11,8.394,1.315,0.021
-Janak Puri West #2,midday 11-16,4.655,0.9,0.014
-Janak Puri West #2,pm peak 16-20,8.479,1.54,0.024
-Janak Puri West #2,evening 20-22,5.589,1.202,0.019
+Dwarka Sector - 21 #3,early 6-8,1.884,0.289,0.005
+Dwarka Sector - 21 #3,am peak 8-11,6.034,0.593,0.009
+Dwarka Sector - 21 #3,midday 11-16,2.574,0.343,0.005
+Dwarka Sector - 21 #3,pm peak 16-20,5.54,0.573,0.009
+Dwarka Sector - 21 #3,evening 20-22,2.828,0.335,0.005
+Rajouri Garden #1,early 6-8,0.63,0.152,0.002
+Rajouri Garden #1,am peak 8-11,2.941,0.917,0.015
+Rajouri Garden #1,midday 11-16,2.17,0.557,0.009
+Rajouri Garden #1,pm peak 16-20,2.451,0.674,0.011
+Rajouri Garden #1,evening 20-22,1.79,0.474,0.008
+Rajouri Garden #2,early 6-8,0.096,0.029,0.0
+Rajouri Garden #2,am peak 8-11,0.447,0.118,0.002
+Rajouri Garden #2,midday 11-16,0.33,0.101,0.002
+Rajouri Garden #2,pm peak 16-20,0.372,0.122,0.002
+Rajouri Garden #2,evening 20-22,0.272,0.085,0.001
+Rohini Sector 18-19 #1,early 6-8,3.52,0.933,0.015
+Rohini Sector 18-19 #1,am peak 8-11,6.766,1.06,0.017
+Rohini Sector 18-19 #1,midday 11-16,2.949,0.718,0.011
+Rohini Sector 18-19 #1,pm peak 16-20,6.703,1.117,0.018
+Rohini Sector 18-19 #1,evening 20-22,5.436,1.024,0.016
+Rohini Sector 18-19 #2,early 6-8,0.694,0.169,0.003
+Rohini Sector 18-19 #2,am peak 8-11,1.333,0.391,0.006
+Rohini Sector 18-19 #2,midday 11-16,0.581,0.186,0.003
+Rohini Sector 18-19 #2,pm peak 16-20,1.321,0.438,0.007
+Rohini Sector 18-19 #2,evening 20-22,1.071,0.321,0.005
+Lal Quila #1,early 6-8,0.781,0.254,0.004
+Lal Quila #1,am peak 8-11,6.994,1.947,0.031
+Lal Quila #1,midday 11-16,11.423,1.961,0.031
+Lal Quila #1,pm peak 16-20,12.411,2.275,0.036
+Lal Quila #1,evening 20-22,10.017,2.471,0.039
+Govind Puri #1,early 6-8,0.006,0.001,0.0
+Govind Puri #1,am peak 8-11,0.037,0.012,0.0
+Govind Puri #1,midday 11-16,0.012,0.004,0.0
+Govind Puri #1,pm peak 16-20,0.029,0.009,0.0
+Govind Puri #1,evening 20-22,0.013,0.004,0.0
+Govind Puri #2,early 6-8,4.446,1.052,0.017
+Govind Puri #2,am peak 8-11,28.862,2.79,0.044
+Govind Puri #2,midday 11-16,9.486,1.439,0.023
+Govind Puri #2,pm peak 16-20,22.033,2.534,0.04
+Govind Puri #2,evening 20-22,10.08,1.529,0.024
+Govind Puri #3,early 6-8,1.252,0.28,0.004
+Govind Puri #3,am peak 8-11,8.128,1.802,0.029
+Govind Puri #3,midday 11-16,2.672,0.672,0.011
+Govind Puri #3,pm peak 16-20,6.205,1.655,0.026
+Govind Puri #3,evening 20-22,2.839,0.833,0.013
+Guru Tegh Bahadur Nagar #1,early 6-8,20.833,2.5,0.04
+Guru Tegh Bahadur Nagar #1,am peak 8-11,45.696,3.808,0.06
+Guru Tegh Bahadur Nagar #1,midday 11-16,25.9,2.59,0.041
+Guru Tegh Bahadur Nagar #1,pm peak 16-20,50.513,4.799,0.076
+Guru Tegh Bahadur Nagar #1,evening 20-22,42.922,4.435,0.07
+Guru Tegh Bahadur Nagar #2,early 6-8,0.405,0.128,0.002
+Guru Tegh Bahadur Nagar #2,am peak 8-11,0.889,0.221,0.004
+Guru Tegh Bahadur Nagar #2,midday 11-16,0.504,0.144,0.002
+Guru Tegh Bahadur Nagar #2,pm peak 16-20,0.983,0.264,0.004
+Guru Tegh Bahadur Nagar #2,evening 20-22,0.835,0.259,0.004
+Central Secretariat #1,early 6-8,1.896,0.424,0.007
+Central Secretariat #1,am peak 8-11,22.627,4.224,0.067
+Central Secretariat #1,midday 11-16,4.738,1.437,0.023
+Central Secretariat #1,pm peak 16-20,19.826,4.56,0.072
+Central Secretariat #1,evening 20-22,4.531,1.329,0.021
+Shastri Nagar #1,early 6-8,1.306,0.292,0.005
+Shastri Nagar #1,am peak 8-11,2.844,0.611,0.01
+Shastri Nagar #1,midday 11-16,2.202,0.562,0.009
+Shastri Nagar #1,pm peak 16-20,3.209,0.818,0.013
+Shastri Nagar #1,evening 20-22,2.554,0.626,0.01
+Anand Vihar #1,early 6-8,6.74,1.247,0.02
+Anand Vihar #1,am peak 8-11,8.163,1.401,0.022
+Anand Vihar #1,midday 11-16,9.455,1.623,0.026
+Anand Vihar #1,pm peak 16-20,11.094,1.849,0.029
+Anand Vihar #1,evening 20-22,8.671,1.517,0.024
+Janak Puri West #1,early 6-8,9.934,1.457,0.023
+Janak Puri West #1,am peak 8-11,24.164,1.933,0.031
+Janak Puri West #1,midday 11-16,13.4,1.429,0.023
+Janak Puri West #1,pm peak 16-20,24.409,2.482,0.039
+Janak Puri West #1,evening 20-22,16.091,1.85,0.029
+Janak Puri West #2,early 6-8,3.451,0.92,0.015
+Janak Puri West #2,am peak 8-11,8.394,1.371,0.022
+Janak Puri West #2,midday 11-16,4.655,1.04,0.017
+Janak Puri West #2,pm peak 16-20,8.479,1.625,0.026
+Janak Puri West #2,evening 20-22,5.589,1.332,0.021
 Seelam Pur #1,early 6-8,0.0,0.0,0.0
 Seelam Pur #1,am peak 8-11,0.0,0.0,0.0
 Seelam Pur #1,midday 11-16,0.0,0.0,0.0
 Seelam Pur #1,pm peak 16-20,0.0,0.0,0.0
 Seelam Pur #1,evening 20-22,0.0,0.0,0.0
-Seelam Pur #2,early 6-8,2.186,0.492,0.008
-Seelam Pur #2,am peak 8-11,4.79,1.03,0.016
-Seelam Pur #2,midday 11-16,2.771,0.633,0.01
-Seelam Pur #2,pm peak 16-20,4.56,0.912,0.014
-Seelam Pur #2,evening 20-22,3.912,0.939,0.015
-Tughlakabad Station #1,early 6-8,1.566,0.485,0.008
-Tughlakabad Station #1,am peak 8-11,3.225,0.785,0.012
-Tughlakabad Station #1,midday 11-16,1.426,0.342,0.005
-Tughlakabad Station #1,pm peak 16-20,3.223,1.026,0.016
-Tughlakabad Station #1,evening 20-22,2.343,0.582,0.009
-Tughlakabad Station #2,early 6-8,1.157,0.27,0.004
-Tughlakabad Station #2,am peak 8-11,2.383,0.655,0.01
-Tughlakabad Station #2,midday 11-16,1.054,0.288,0.005
-Tughlakabad Station #2,pm peak 16-20,2.382,0.651,0.01
-Tughlakabad Station #2,evening 20-22,1.732,0.488,0.008
-Dilshad Garden #1,early 6-8,4.063,0.975,0.015
-Dilshad Garden #1,am peak 8-11,8.718,1.293,0.021
-Dilshad Garden #1,midday 11-16,4.076,0.876,0.014
-Dilshad Garden #1,pm peak 16-20,8.751,1.4,0.022
-Dilshad Garden #1,evening 20-22,6.771,1.275,0.02
-Vishwavidyalaya #1,early 6-8,0.496,0.141,0.002
-Vishwavidyalaya #1,am peak 8-11,1.604,0.433,0.007
-Vishwavidyalaya #1,midday 11-16,1.081,0.31,0.005
-Vishwavidyalaya #1,pm peak 16-20,1.323,0.417,0.007
-Vishwavidyalaya #1,evening 20-22,1.09,0.322,0.005
-Vishwavidyalaya #2,early 6-8,6.507,1.117,0.018
-Vishwavidyalaya #2,am peak 8-11,21.042,1.648,0.026
-Vishwavidyalaya #2,midday 11-16,14.174,1.299,0.021
-Vishwavidyalaya #2,pm peak 16-20,17.356,1.591,0.025
-Vishwavidyalaya #2,evening 20-22,14.302,1.669,0.026
-Rohini East #1,early 6-8,0.236,0.066,0.001
-Rohini East #1,am peak 8-11,0.762,0.196,0.003
-Rohini East #1,midday 11-16,0.452,0.129,0.002
-Rohini East #1,pm peak 16-20,0.859,0.283,0.004
-Rohini East #1,evening 20-22,0.665,0.187,0.003
-Maujpur - Babarpur #1,early 6-8,0.156,0.051,0.001
-Maujpur - Babarpur #1,am peak 8-11,0.339,0.091,0.001
-Maujpur - Babarpur #1,midday 11-16,0.14,0.04,0.001
-Maujpur - Babarpur #1,pm peak 16-20,0.4,0.124,0.002
-Maujpur - Babarpur #1,evening 20-22,0.345,0.102,0.002
-Jhandewalan #1,early 6-8,0.134,0.04,0.001
-Jhandewalan #1,am peak 8-11,1.037,0.18,0.003
-Jhandewalan #1,midday 11-16,0.581,0.112,0.002
-Jhandewalan #1,pm peak 16-20,0.918,0.188,0.003
-Jhandewalan #1,evening 20-22,0.351,0.065,0.001
-Durgabai Deshmukh South Campus #1,early 6-8,2.536,0.643,0.01
-Durgabai Deshmukh South Campus #1,am peak 8-11,15.029,2.004,0.032
-Durgabai Deshmukh South Campus #1,midday 11-16,7.837,1.319,0.021
-Durgabai Deshmukh South Campus #1,pm peak 16-20,9.467,1.594,0.025
-Durgabai Deshmukh South Campus #1,evening 20-22,3.047,0.751,0.012
-Inderlok #1,early 6-8,0.052,0.015,0.0
-Inderlok #1,am peak 8-11,0.205,0.056,0.001
-Inderlok #1,midday 11-16,0.116,0.036,0.001
-Inderlok #1,pm peak 16-20,0.165,0.046,0.001
-Inderlok #1,evening 20-22,0.1,0.032,0.001
-Inderlok #2,early 6-8,0.092,0.028,0.0
-Inderlok #2,am peak 8-11,0.362,0.091,0.001
-Inderlok #2,midday 11-16,0.206,0.058,0.001
-Inderlok #2,pm peak 16-20,0.292,0.092,0.001
-Inderlok #2,evening 20-22,0.177,0.051,0.001
-Inderlok #3,early 6-8,1.376,0.401,0.006
-Inderlok #3,am peak 8-11,5.439,0.988,0.016
-Inderlok #3,midday 11-16,3.089,0.628,0.01
-Inderlok #3,pm peak 16-20,4.389,0.797,0.013
-Inderlok #3,evening 20-22,2.658,0.735,0.012
-Bhikaji Cama Place #1,early 6-8,0.0,0.0,0.0
-Bhikaji Cama Place #1,am peak 8-11,0.0,0.0,0.0
-Bhikaji Cama Place #1,midday 11-16,0.0,0.0,0.0
-Bhikaji Cama Place #1,pm peak 16-20,0.0,0.0,0.0
-Bhikaji Cama Place #1,evening 20-22,0.0,0.0,0.0
-Shadipur #1,early 6-8,0.576,0.189,0.003
-Shadipur #1,am peak 8-11,1.342,0.367,0.006
-Shadipur #1,midday 11-16,0.691,0.218,0.003
-Shadipur #1,pm peak 16-20,1.465,0.391,0.006
-Shadipur #1,evening 20-22,1.236,0.397,0.006
-Moti Nagar #1,early 6-8,0.228,0.059,0.001
-Moti Nagar #1,am peak 8-11,1.427,0.459,0.007
-Moti Nagar #1,midday 11-16,0.527,0.145,0.002
-Moti Nagar #1,pm peak 16-20,1.126,0.362,0.006
-Moti Nagar #1,evening 20-22,0.522,0.148,0.002
-Moti Nagar #2,early 6-8,0.118,0.034,0.001
-Moti Nagar #2,am peak 8-11,0.737,0.177,0.003
-Moti Nagar #2,midday 11-16,0.272,0.073,0.001
-Moti Nagar #2,pm peak 16-20,0.581,0.182,0.003
-Moti Nagar #2,evening 20-22,0.269,0.075,0.001
-Moti Nagar #3,early 6-8,0.58,0.127,0.002
-Moti Nagar #3,am peak 8-11,3.622,0.954,0.015
-Moti Nagar #3,midday 11-16,1.337,0.39,0.006
-Moti Nagar #3,pm peak 16-20,2.857,0.638,0.01
-Moti Nagar #3,evening 20-22,1.324,0.397,0.006
-Tis Hazari #1,early 6-8,0.72,0.193,0.003
-Tis Hazari #1,am peak 8-11,4.26,1.115,0.018
-Tis Hazari #1,midday 11-16,2.827,0.829,0.013
-Tis Hazari #1,pm peak 16-20,2.556,0.826,0.013
-Tis Hazari #1,evening 20-22,1.309,0.395,0.006
-Nangloi #1,early 6-8,0.308,0.081,0.001
-Nangloi #1,am peak 8-11,0.562,0.12,0.002
-Nangloi #1,midday 11-16,0.28,0.063,0.001
-Nangloi #1,pm peak 16-20,0.685,0.183,0.003
-Nangloi #1,evening 20-22,0.593,0.146,0.002
-Nangloi #2,early 6-8,0.082,0.023,0.0
-Nangloi #2,am peak 8-11,0.15,0.039,0.001
-Nangloi #2,midday 11-16,0.075,0.021,0.0
-Nangloi #2,pm peak 16-20,0.183,0.049,0.001
-Nangloi #2,evening 20-22,0.159,0.048,0.001
-Nangloi #3,early 6-8,0.194,0.044,0.001
-Nangloi #3,am peak 8-11,0.354,0.097,0.002
-Nangloi #3,midday 11-16,0.177,0.051,0.001
-Nangloi #3,pm peak 16-20,0.432,0.097,0.002
-Nangloi #3,evening 20-22,0.374,0.117,0.002
-Patel Chowk #1,early 6-8,7.875,1.614,0.026
-Patel Chowk #1,am peak 8-11,54.029,4.683,0.074
-Patel Chowk #1,midday 11-16,17.593,2.111,0.034
-Patel Chowk #1,pm peak 16-20,44.594,4.682,0.074
-Patel Chowk #1,evening 20-22,10.262,1.847,0.029
-Supreme Court #1,early 6-8,0.453,0.118,0.002
-Supreme Court #1,am peak 8-11,4.278,1.412,0.022
-Supreme Court #1,midday 11-16,2.404,0.657,0.01
-Supreme Court #1,pm peak 16-20,3.918,1.241,0.02
-Supreme Court #1,evening 20-22,1.111,0.283,0.004
-Jama Masjid #1,early 6-8,0.065,0.019,0.0
-Jama Masjid #1,am peak 8-11,0.25,0.042,0.001
-Jama Masjid #1,midday 11-16,0.378,0.068,0.001
-Jama Masjid #1,pm peak 16-20,0.599,0.115,0.002
-Jama Masjid #1,evening 20-22,0.326,0.058,0.001
-Jama Masjid #2,early 6-8,0.732,0.2,0.003
-Jama Masjid #2,am peak 8-11,2.801,0.644,0.01
-Jama Masjid #2,midday 11-16,4.246,0.821,0.013
-Jama Masjid #2,pm peak 16-20,6.726,1.132,0.018
-Jama Masjid #2,evening 20-22,3.662,0.922,0.015
+Seelam Pur #2,early 6-8,2.329,0.559,0.009
+Seelam Pur #2,am peak 8-11,5.101,1.556,0.025
+Seelam Pur #2,midday 11-16,2.951,0.846,0.013
+Seelam Pur #2,pm peak 16-20,4.856,1.4,0.022
+Seelam Pur #2,evening 20-22,4.166,1.111,0.018
+Tughlakabad Station #1,early 6-8,1.566,0.467,0.007
+Tughlakabad Station #1,am peak 8-11,3.225,1.064,0.017
+Tughlakabad Station #1,midday 11-16,1.426,0.475,0.008
+Tughlakabad Station #1,pm peak 16-20,3.223,0.94,0.015
+Tughlakabad Station #1,evening 20-22,2.343,0.527,0.008
+Tughlakabad Station #2,early 6-8,1.157,0.26,0.004
+Tughlakabad Station #2,am peak 8-11,2.383,0.687,0.011
+Tughlakabad Station #2,midday 11-16,1.054,0.313,0.005
+Tughlakabad Station #2,pm peak 16-20,2.382,0.679,0.011
+Tughlakabad Station #2,evening 20-22,1.732,0.514,0.008
+Sarojini Nagar #1,early 6-8,0.249,0.042,0.001
+Sarojini Nagar #1,am peak 8-11,1.482,0.383,0.006
+Sarojini Nagar #1,midday 11-16,3.212,0.878,0.014
+Sarojini Nagar #1,pm peak 16-20,3.09,0.911,0.014
+Sarojini Nagar #1,evening 20-22,1.6,0.395,0.006
+Rohini East #1,early 6-8,0.236,0.058,0.001
+Rohini East #1,am peak 8-11,0.762,0.246,0.004
+Rohini East #1,midday 11-16,0.452,0.125,0.002
+Rohini East #1,pm peak 16-20,0.859,0.268,0.004
+Rohini East #1,evening 20-22,0.665,0.183,0.003
+Kashmere Gate #1,early 6-8,0.244,0.067,0.001
+Kashmere Gate #1,am peak 8-11,0.354,0.091,0.001
+Kashmere Gate #1,midday 11-16,0.277,0.073,0.001
+Kashmere Gate #1,pm peak 16-20,0.412,0.123,0.002
+Kashmere Gate #1,evening 20-22,0.352,0.104,0.002
+Durgabai Deshmukh South Campus #1,early 6-8,2.653,0.76,0.012
+Durgabai Deshmukh South Campus #1,am peak 8-11,15.718,1.677,0.027
+Durgabai Deshmukh South Campus #1,midday 11-16,8.196,1.011,0.016
+Durgabai Deshmukh South Campus #1,pm peak 16-20,9.901,1.287,0.02
+Durgabai Deshmukh South Campus #1,evening 20-22,3.186,0.765,0.012
+Inderlok #1,early 6-8,0.063,0.017,0.0
+Inderlok #1,am peak 8-11,0.25,0.063,0.001
+Inderlok #1,midday 11-16,0.142,0.043,0.001
+Inderlok #1,pm peak 16-20,0.202,0.067,0.001
+Inderlok #1,evening 20-22,0.122,0.036,0.001
+Inderlok #2,early 6-8,0.095,0.028,0.0
+Inderlok #2,am peak 8-11,0.376,0.083,0.001
+Inderlok #2,midday 11-16,0.214,0.063,0.001
+Inderlok #2,pm peak 16-20,0.303,0.101,0.002
+Inderlok #2,evening 20-22,0.184,0.05,0.001
+Shadipur #1,early 6-8,0.536,0.151,0.002
+Shadipur #1,am peak 8-11,1.248,0.289,0.005
+Shadipur #1,midday 11-16,0.643,0.184,0.003
+Shadipur #1,pm peak 16-20,1.362,0.445,0.007
+Shadipur #1,evening 20-22,1.149,0.293,0.005
+Moti Nagar #1,early 6-8,0.011,0.003,0.0
+Moti Nagar #1,am peak 8-11,0.068,0.019,0.0
+Moti Nagar #1,midday 11-16,0.025,0.008,0.0
+Moti Nagar #1,pm peak 16-20,0.053,0.016,0.0
+Moti Nagar #1,evening 20-22,0.025,0.008,0.0
+Janak Puri East #1,early 6-8,0.255,0.068,0.001
+Janak Puri East #1,am peak 8-11,0.809,0.27,0.004
+Janak Puri East #1,midday 11-16,0.471,0.122,0.002
+Janak Puri East #1,pm peak 16-20,0.763,0.244,0.004
+Janak Puri East #1,evening 20-22,0.578,0.161,0.003
+Nangloi #1,early 6-8,0.308,0.091,0.001
+Nangloi #1,am peak 8-11,0.562,0.183,0.003
+Nangloi #1,midday 11-16,0.28,0.065,0.001
+Nangloi #1,pm peak 16-20,0.685,0.171,0.003
+Nangloi #1,evening 20-22,0.593,0.191,0.003
+Nangloi #2,early 6-8,0.075,0.017,0.0
+Nangloi #2,am peak 8-11,0.137,0.039,0.001
+Nangloi #2,midday 11-16,0.068,0.017,0.0
+Nangloi #2,pm peak 16-20,0.167,0.052,0.001
+Nangloi #2,evening 20-22,0.145,0.045,0.001
+Nangloi #3,early 6-8,0.201,0.047,0.001
+Nangloi #3,am peak 8-11,0.366,0.1,0.002
+Nangloi #3,midday 11-16,0.183,0.059,0.001
+Nangloi #3,pm peak 16-20,0.447,0.145,0.002
+Nangloi #3,evening 20-22,0.387,0.11,0.002
+Patel Chowk #1,early 6-8,6.162,1.571,0.025
+Patel Chowk #1,am peak 8-11,42.282,4.933,0.078
+Patel Chowk #1,midday 11-16,13.768,2.432,0.039
+Patel Chowk #1,pm peak 16-20,34.898,4.653,0.074
+Patel Chowk #1,evening 20-22,8.031,1.78,0.028
+Patel Chowk #2,early 6-8,3.622,0.748,0.012
+Patel Chowk #2,am peak 8-11,24.849,2.112,0.034
+Patel Chowk #2,midday 11-16,8.091,1.079,0.017
+Patel Chowk #2,pm peak 16-20,20.509,2.393,0.038
+Patel Chowk #2,evening 20-22,4.72,0.842,0.013
+Supreme Court #1,early 6-8,0.453,0.106,0.002
+Supreme Court #1,am peak 8-11,4.278,1.369,0.022
+Supreme Court #1,midday 11-16,2.404,0.665,0.011
+Supreme Court #1,pm peak 16-20,3.918,1.058,0.017
+Supreme Court #1,evening 20-22,1.111,0.356,0.006
 Patel Nagar #1,early 6-8,0.584,0.113,0.002
-Patel Nagar #1,am peak 8-11,1.9,0.472,0.007
-Patel Nagar #1,midday 11-16,1.255,0.368,0.006
-Patel Nagar #1,pm peak 16-20,2.084,0.455,0.007
-Patel Nagar #1,evening 20-22,1.373,0.407,0.006
-Netaji Subash Place #1,early 6-8,0.077,0.018,0.0
-Netaji Subash Place #1,am peak 8-11,1.034,0.308,0.005
-Netaji Subash Place #1,midday 11-16,0.38,0.126,0.002
-Netaji Subash Place #1,pm peak 16-20,0.892,0.257,0.004
-Netaji Subash Place #1,evening 20-22,0.344,0.112,0.002
-Udyog Bhawan #1,early 6-8,0.976,0.171,0.003
-Udyog Bhawan #1,am peak 8-11,9.993,1.432,0.023
-Udyog Bhawan #1,midday 11-16,1.626,0.387,0.006
-Udyog Bhawan #1,pm peak 16-20,9.442,1.715,0.027
-Udyog Bhawan #1,evening 20-22,0.956,0.206,0.003
-Udyog Bhawan #2,early 6-8,0.844,0.225,0.004
-Udyog Bhawan #2,am peak 8-11,8.642,1.109,0.018
-Udyog Bhawan #2,midday 11-16,1.406,0.33,0.005
-Udyog Bhawan #2,pm peak 16-20,8.165,1.306,0.021
-Udyog Bhawan #2,evening 20-22,0.827,0.266,0.004
-Jawahar Lal Nehru Stadium #1,early 6-8,1.483,0.403,0.006
-Jawahar Lal Nehru Stadium #1,am peak 8-11,17.69,2.3,0.037
-Jawahar Lal Nehru Stadium #1,midday 11-16,4.277,0.734,0.012
-Jawahar Lal Nehru Stadium #1,pm peak 16-20,12.903,2.129,0.034
-Jawahar Lal Nehru Stadium #1,evening 20-22,1.754,0.585,0.009
+Patel Nagar #1,am peak 8-11,1.9,0.491,0.008
+Patel Nagar #1,midday 11-16,1.255,0.41,0.007
+Patel Nagar #1,pm peak 16-20,2.084,0.521,0.008
+Patel Nagar #1,evening 20-22,1.373,0.352,0.006
+Netaji Subash Place #1,early 6-8,0.077,0.022,0.0
+Netaji Subash Place #1,am peak 8-11,1.034,0.236,0.004
+Netaji Subash Place #1,midday 11-16,0.38,0.105,0.002
+Netaji Subash Place #1,pm peak 16-20,0.892,0.228,0.004
+Netaji Subash Place #1,evening 20-22,0.344,0.105,0.002
+Jawahar Lal Nehru Stadium #1,early 6-8,1.483,0.413,0.007
+Jawahar Lal Nehru Stadium #1,am peak 8-11,17.69,2.889,0.046
+Jawahar Lal Nehru Stadium #1,midday 11-16,4.277,1.133,0.018
+Jawahar Lal Nehru Stadium #1,pm peak 16-20,12.903,2.946,0.047
+Jawahar Lal Nehru Stadium #1,evening 20-22,1.754,0.412,0.007
 Jawahar Lal Nehru Stadium #2,early 6-8,0.014,0.004,0.0
-Jawahar Lal Nehru Stadium #2,am peak 8-11,0.165,0.054,0.001
-Jawahar Lal Nehru Stadium #2,midday 11-16,0.04,0.01,0.0
-Jawahar Lal Nehru Stadium #2,pm peak 16-20,0.12,0.039,0.001
-Jawahar Lal Nehru Stadium #2,evening 20-22,0.016,0.004,0.0
-Jawahar Lal Nehru Stadium #3,early 6-8,0.257,0.053,0.001
-Jawahar Lal Nehru Stadium #3,am peak 8-11,3.063,0.735,0.012
-Jawahar Lal Nehru Stadium #3,midday 11-16,0.74,0.188,0.003
-Jawahar Lal Nehru Stadium #3,pm peak 16-20,2.234,0.666,0.011
-Jawahar Lal Nehru Stadium #3,evening 20-22,0.304,0.074,0.001
-Azadpur #1,early 6-8,0.584,0.161,0.003
-Azadpur #1,am peak 8-11,1.532,0.35,0.006
-Azadpur #1,midday 11-16,0.909,0.22,0.003
-Azadpur #1,pm peak 16-20,1.589,0.432,0.007
-Azadpur #1,evening 20-22,1.386,0.344,0.005
-Mayapuri #1,early 6-8,0.819,0.226,0.004
-Mayapuri #1,am peak 8-11,4.552,0.941,0.015
-Mayapuri #1,midday 11-16,1.791,0.531,0.008
-Mayapuri #1,pm peak 16-20,3.219,0.896,0.014
-Mayapuri #1,evening 20-22,1.752,0.537,0.009
-Jahangirpuri #1,early 6-8,8.944,1.222,0.019
-Jahangirpuri #1,am peak 8-11,16.273,1.492,0.024
-Jahangirpuri #1,midday 11-16,9.77,1.172,0.019
-Jahangirpuri #1,pm peak 16-20,15.703,1.806,0.029
-Jahangirpuri #1,evening 20-22,14.351,1.722,0.027
-Jahangirpuri #2,early 6-8,0.047,0.012,0.0
-Jahangirpuri #2,am peak 8-11,0.085,0.02,0.0
-Jahangirpuri #2,midday 11-16,0.051,0.014,0.0
-Jahangirpuri #2,pm peak 16-20,0.082,0.025,0.0
-Jahangirpuri #2,evening 20-22,0.075,0.02,0.0
-Preet Vihar #1,early 6-8,0.75,0.209,0.003
-Preet Vihar #1,am peak 8-11,2.513,0.616,0.01
-Preet Vihar #1,midday 11-16,1.433,0.473,0.008
-Preet Vihar #1,pm peak 16-20,2.258,0.662,0.011
-Preet Vihar #1,evening 20-22,1.581,0.435,0.007
-Adarsh Nagar #1,early 6-8,5.419,0.957,0.015
-Adarsh Nagar #1,am peak 8-11,11.961,1.316,0.021
-Adarsh Nagar #1,midday 11-16,8.8,1.232,0.02
-Adarsh Nagar #1,pm peak 16-20,11.542,1.443,0.023
-Adarsh Nagar #1,evening 20-22,10.666,1.493,0.024
-Adarsh Nagar #2,early 6-8,6.309,0.852,0.014
-Adarsh Nagar #2,am peak 8-11,13.925,1.323,0.021
-Adarsh Nagar #2,midday 11-16,10.245,1.144,0.018
-Adarsh Nagar #2,pm peak 16-20,13.437,1.478,0.023
-Adarsh Nagar #2,evening 20-22,12.418,1.387,0.022
-Adarsh Nagar #3,early 6-8,0.134,0.044,0.001
-Adarsh Nagar #3,am peak 8-11,0.295,0.083,0.001
-Adarsh Nagar #3,midday 11-16,0.217,0.065,0.001
-Adarsh Nagar #3,pm peak 16-20,0.284,0.092,0.001
-Adarsh Nagar #3,evening 20-22,0.263,0.078,0.001
-Peera Garhi #1,early 6-8,5.277,0.897,0.014
-Peera Garhi #1,am peak 8-11,12.883,1.181,0.019
-Peera Garhi #1,midday 11-16,7.681,0.87,0.014
-Peera Garhi #1,pm peak 16-20,16.336,1.743,0.028
-Peera Garhi #1,evening 20-22,12.786,1.556,0.025
-Peera Garhi #2,early 6-8,1.688,0.445,0.007
-Peera Garhi #2,am peak 8-11,4.122,0.673,0.011
-Peera Garhi #2,midday 11-16,2.458,0.524,0.008
-Peera Garhi #2,pm peak 16-20,5.227,1.098,0.017
-Peera Garhi #2,evening 20-22,4.091,0.934,0.015
-Peera Garhi #3,early 6-8,0.169,0.035,0.001
-Peera Garhi #3,am peak 8-11,0.412,0.101,0.002
-Peera Garhi #3,midday 11-16,0.246,0.064,0.001
-Peera Garhi #3,pm peak 16-20,0.522,0.157,0.002
-Peera Garhi #3,evening 20-22,0.409,0.113,0.002
-Dhansa Bus Stand #1,early 6-8,0.65,0.212,0.003
-Dhansa Bus Stand #1,am peak 8-11,1.004,0.251,0.004
-Dhansa Bus Stand #1,midday 11-16,0.373,0.1,0.002
-Dhansa Bus Stand #1,pm peak 16-20,0.768,0.232,0.004
-Dhansa Bus Stand #1,evening 20-22,0.541,0.135,0.002
-Dhansa Bus Stand #2,early 6-8,2.687,0.788,0.013
-Dhansa Bus Stand #2,am peak 8-11,4.149,0.747,0.012
-Dhansa Bus Stand #2,midday 11-16,1.541,0.372,0.006
-Dhansa Bus Stand #2,pm peak 16-20,3.173,0.682,0.011
-Dhansa Bus Stand #2,evening 20-22,2.235,0.671,0.011
-Dhansa Bus Stand #3,early 6-8,1.942,0.531,0.008
-Dhansa Bus Stand #3,am peak 8-11,2.999,0.555,0.009
-Dhansa Bus Stand #3,midday 11-16,1.114,0.329,0.005
-Dhansa Bus Stand #3,pm peak 16-20,2.293,0.497,0.008
-Dhansa Bus Stand #3,evening 20-22,1.616,0.45,0.007
+Jawahar Lal Nehru Stadium #2,am peak 8-11,0.165,0.047,0.001
+Jawahar Lal Nehru Stadium #2,midday 11-16,0.04,0.012,0.0
+Jawahar Lal Nehru Stadium #2,pm peak 16-20,0.12,0.035,0.001
+Jawahar Lal Nehru Stadium #2,evening 20-22,0.016,0.005,0.0
+Jawahar Lal Nehru Stadium #3,early 6-8,0.257,0.056,0.001
+Jawahar Lal Nehru Stadium #3,am peak 8-11,3.063,0.761,0.012
+Jawahar Lal Nehru Stadium #3,midday 11-16,0.74,0.206,0.003
+Jawahar Lal Nehru Stadium #3,pm peak 16-20,2.234,0.719,0.011
+Jawahar Lal Nehru Stadium #3,evening 20-22,0.304,0.094,0.001
+Azadpur #1,early 6-8,0.526,0.132,0.002
+Azadpur #1,am peak 8-11,1.38,0.426,0.007
+Azadpur #1,midday 11-16,0.819,0.25,0.004
+Azadpur #1,pm peak 16-20,1.432,0.473,0.008
+Azadpur #1,evening 20-22,1.249,0.389,0.006
+Azadpur #2,early 6-8,0.656,0.195,0.003
+Azadpur #2,am peak 8-11,1.721,0.531,0.008
+Azadpur #2,midday 11-16,1.022,0.322,0.005
+Azadpur #2,pm peak 16-20,1.786,0.479,0.008
+Azadpur #2,evening 20-22,1.557,0.462,0.007
+Pitampura #1,early 6-8,3.038,0.537,0.009
+Pitampura #1,am peak 8-11,14.992,1.349,0.021
+Pitampura #1,midday 11-16,7.538,0.993,0.016
+Pitampura #1,pm peak 16-20,9.722,1.086,0.017
+Pitampura #1,evening 20-22,7.467,1.232,0.02
+Mayapuri #1,early 6-8,1.031,0.266,0.004
+Mayapuri #1,am peak 8-11,5.73,1.366,0.022
+Mayapuri #1,midday 11-16,2.255,0.59,0.009
+Mayapuri #1,pm peak 16-20,4.052,1.29,0.02
+Mayapuri #1,evening 20-22,2.206,0.603,0.01
+Jahangirpuri #1,early 6-8,0.047,0.015,0.0
+Jahangirpuri #1,am peak 8-11,0.085,0.021,0.0
+Jahangirpuri #1,midday 11-16,0.051,0.014,0.0
+Jahangirpuri #1,pm peak 16-20,0.082,0.023,0.0
+Jahangirpuri #1,evening 20-22,0.075,0.023,0.0
+Jahangirpuri #2,early 6-8,9.022,1.549,0.025
+Jahangirpuri #2,am peak 8-11,16.416,2.38,0.038
+Jahangirpuri #2,midday 11-16,9.856,1.807,0.029
+Jahangirpuri #2,pm peak 16-20,15.841,2.587,0.041
+Jahangirpuri #2,evening 20-22,14.478,2.606,0.041
+Jahangirpuri #3,early 6-8,7.649,1.262,0.02
+Jahangirpuri #3,am peak 8-11,13.918,1.925,0.031
+Jahangirpuri #3,midday 11-16,8.356,1.532,0.024
+Jahangirpuri #3,pm peak 16-20,13.43,2.149,0.034
+Jahangirpuri #3,evening 20-22,12.274,1.923,0.031
+Preet Vihar #1,early 6-8,2.793,0.666,0.011
+Preet Vihar #1,am peak 8-11,9.361,1.295,0.021
+Preet Vihar #1,midday 11-16,5.338,0.943,0.015
+Preet Vihar #1,pm peak 16-20,8.411,1.556,0.025
+Preet Vihar #1,evening 20-22,5.889,1.394,0.022
+Adarsh Nagar #1,early 6-8,11.132,1.299,0.021
+Adarsh Nagar #1,am peak 8-11,24.568,1.884,0.03
+Adarsh Nagar #1,midday 11-16,18.076,1.597,0.025
+Adarsh Nagar #1,pm peak 16-20,23.707,2.094,0.033
+Adarsh Nagar #1,evening 20-22,21.909,2.081,0.033
+Adarsh Nagar #2,early 6-8,6.055,0.989,0.016
+Adarsh Nagar #2,am peak 8-11,13.365,1.448,0.023
+Adarsh Nagar #2,midday 11-16,9.833,1.229,0.02
+Adarsh Nagar #2,pm peak 16-20,12.896,1.612,0.026
+Adarsh Nagar #2,evening 20-22,11.918,1.688,0.027
+Delhi Gate #1,early 6-8,0.292,0.064,0.001
+Delhi Gate #1,am peak 8-11,1.126,0.199,0.003
+Delhi Gate #1,midday 11-16,0.682,0.164,0.003
+Delhi Gate #1,pm peak 16-20,0.835,0.205,0.003
+Delhi Gate #1,evening 20-22,0.332,0.105,0.002
+Peera Garhi #1,early 6-8,5.277,0.8,0.013
+Peera Garhi #1,am peak 8-11,12.883,1.31,0.021
+Peera Garhi #1,midday 11-16,7.681,0.947,0.015
+Peera Garhi #1,pm peak 16-20,16.336,1.906,0.03
+Peera Garhi #1,evening 20-22,12.786,1.683,0.027
+Peera Garhi #2,early 6-8,1.736,0.515,0.008
+Peera Garhi #2,am peak 8-11,4.238,0.925,0.015
+Peera Garhi #2,midday 11-16,2.527,0.766,0.012
+Peera Garhi #2,pm peak 16-20,5.374,1.317,0.021
+Peera Garhi #2,evening 20-22,4.206,1.248,0.02
+Peera Garhi #3,early 6-8,0.169,0.031,0.0
+Peera Garhi #3,am peak 8-11,0.412,0.098,0.002
+Peera Garhi #3,midday 11-16,0.246,0.062,0.001
+Peera Garhi #3,pm peak 16-20,0.522,0.167,0.003
+Peera Garhi #3,evening 20-22,0.409,0.11,0.002
+Dhansa Bus Stand #1,early 6-8,0.65,0.177,0.003
+Dhansa Bus Stand #1,am peak 8-11,1.004,0.268,0.004
+Dhansa Bus Stand #1,midday 11-16,0.373,0.116,0.002
+Dhansa Bus Stand #1,pm peak 16-20,0.768,0.218,0.003
+Dhansa Bus Stand #1,evening 20-22,0.541,0.155,0.002
+Dhansa Bus Stand #2,early 6-8,2.687,0.873,0.014
+Dhansa Bus Stand #2,am peak 8-11,4.149,1.017,0.016
+Dhansa Bus Stand #2,midday 11-16,1.541,0.468,0.007
+Dhansa Bus Stand #2,pm peak 16-20,3.173,1.042,0.017
+Dhansa Bus Stand #2,evening 20-22,2.235,0.577,0.009
+Dhansa Bus Stand #3,early 6-8,1.942,0.534,0.008
+Dhansa Bus Stand #3,am peak 8-11,2.999,0.565,0.009
+Dhansa Bus Stand #3,midday 11-16,1.114,0.266,0.004
+Dhansa Bus Stand #3,pm peak 16-20,2.293,0.581,0.009
+Dhansa Bus Stand #3,evening 20-22,1.616,0.525,0.008

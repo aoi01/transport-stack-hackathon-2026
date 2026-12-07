@@ -1,6 +1,11 @@
 # Problem 4: do the planned routes really run on roads ≥ 12 m wide? (satellite check, 2026-12-05)
 
-> **Note (2026-12-05, evening):** the sample and the satellite judgements (`results/p4/width_check/`) were made on the routes of an earlier plan and were not redone after the copy rule changed to whole bus lines (current plan: 91 routes at 53 stations). The road rules they led to are the ones the current plan uses.
+> **Note (2026-12-08):** the production plan after the integration (candidates a80 + b + c + d, route-level trip
+> times, two-stage integer programme; 89 routes at 55 stations, 741,016 people newly served) uses the same road
+> rules, but **this satellite check was made on routes from before the integration and has to be redone on the final
+> routes**. The numbers below are about the earlier routes.
+
+> **Note (2026-12-05, evening):** the sample and the satellite judgements (`results/p4/width_check/`) were made on the routes of an earlier plan and were not redone after the copy rule changed to whole bus lines (the plan then: 91 routes at 53 stations; the current plan since 2026-12-06: 91 routes at 58 stations, route choice that keeps 99.75% of the best coverage and maximises riders — its routes were not satellite-checked either). The road rules they led to are the ones the current plan uses.
 
 > **Note (2026-12-05):** fixes 1–3 below were applied (technical note, section 2) and the plan was rebuilt: eligible road 6,639 → 4,483 km. Existing GTFS bus roads are still treated as eligible and remain the main risk.
 
