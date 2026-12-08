@@ -12,11 +12,11 @@
 目で見る判定は docs/p4_road_width_check_ja.md と同じ（物差し 12 m、片側 6 m × 2）:
   wide（車道 12 m 以上）/ borderline（10〜12 m）/ narrow（10 m 未満）/ not_visible（木・影で見えない）
 
-使い方: python -m tsh.p4_width_check sample → data/processed_v2/p4_maxcov/width_check/{pieces,sample}.parquet、
+使い方: python -m tsh.p4_width_check sample → data/processed_v2/p4_maxcov_oneway/width_check/{pieces,sample}.parquet、
         results/p4/width_check/route_reason_km.csv
-        python -m tsh.p4_width_check images → data/processed_v2/p4_maxcov/width_check/img/<番号>.png（タイルは tiles/ に置く）
+        python -m tsh.p4_width_check images → data/processed_v2/p4_maxcov_oneway/width_check/img/<番号>.png（タイルは tiles/ に置く）
         python -m tsh.p4_width_check extra → bus_route の点を 12 足す（2 回目）
-        画像を見て data/processed_v2/p4_maxcov/width_check/judgements.csv（id, judgement, note）に判定を書いてから
+        画像を見て data/processed_v2/p4_maxcov_oneway/width_check/judgements.csv（id, judgement, note）に判定を書いてから
         python -m tsh.p4_width_check summary → results/p4/width_check/{width_check.csv,suspect_routes.csv,summary.json}
 タイルの取得は数百枚まで・1 枚ずつ間を空ける。送るのはタイルの座標（公の地図の位置）だけ。
 """
@@ -38,7 +38,7 @@ from . import p4_data as _DATA
 ROADS = _DATA.ROADS
 ROUTES = C.RESULTS / "p4/feeder_routes.geojson"
 # カバー最大化の版はここに書く（main は p4/width_check）。読むときは、ここに無いファイルは前の置き場から読む
-WORK = C.PROCESSED / "p4_maxcov/width_check"
+WORK = C.PROCESSED / "p4_maxcov_oneway/width_check"
 WORK_PREV = C.PROCESSED / "p4/width_check"
 
 

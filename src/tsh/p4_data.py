@@ -15,7 +15,7 @@ UTM = "EPSG:32643"
 WORLDPOP = C.ROOT / "data/raw/worldpop/ind_pop_2025_CN_100m_R2025A_v1.tif"
 # カバー最大化の版（exp/p4-max-coverage）の新しいキャッシュの置き場。ほかの版の置き場（p4, p4_final_merge,
 # p4_route_speed など）は読むだけにし、この版が書くものはすべてここへ（docs/p4_max_coverage.md）
-MAXCOV = C.PROCESSED / "p4_maxcov"
+MAXCOV = C.PROCESSED / "p4_maxcov_oneway"
 
 
 def prefer(name: str, old) -> object:
@@ -26,6 +26,9 @@ def prefer(name: str, old) -> object:
 
 POP_CACHE = C.PROCESSED / "p4" / "pop_delhi.parquet"     # 読むだけ（無ければ MAXCOV に作る）
 ROADS = prefer("roads.parquet", C.PROCESSED / "p4" / "roads.parquet")
+# 一方通行の道は車道 6 m でよいとした道の表（feat/p4-final-oneway が作ったもの。読むだけ）。
+# python -m tsh.p4_oneway roads で作る。docs/p4_oneway_experiment.md
+ROADS_ONEWAY = C.PROCESSED / "p4_final_oneway" / "roads.parquet"
 
 
 def to_utm(lon, lat) -> np.ndarray:
@@ -99,10 +102,22 @@ def directed_edges(e: pd.DataFrame) -> pd.DataFrame:
     return e[e.eligible.to_numpy() | rev].assign(elig=lambda d: d.eligible.astype(bool)).reset_index(drop=True)
 
 
-def road_digraph() -> tuple[nx.DiGraph, dict]:
+def load_roads(oneway_6m: bool = True) -> gpd.GeoDataFrame:
+    """道の表。oneway_6m=True（この版の本番）: 一方通行の道は車道 6 m（OSM の車線 2 以上など）で使ってよいとした
+    判定（ROADS_ONEWAY の eligible）。False: 今までの判定（両方向の道と同じ「片側 6 m」。比べる版 no_oneway_6m）。"""
+    if not ROADS_ONEWAY.exists():
+        raise FileNotFoundError(f"{ROADS_ONEWAY} が無い。先に python -m tsh.p4_oneway roads")
+    e = gpd.read_parquet(ROADS_ONEWAY)
+    if not oneway_6m:
+        e = e.assign(eligible=e.eligible_base, reason=e.reason_base)
+    return e
+
+
+def road_digraph(oneway_6m: bool = True) -> tuple[nx.DiGraph, dict]:
     """使ってよい道だけの、向きを持つ網（一方通行は逆に走らない）と、節点の座標。
-    道には長さ、既存のバスが走るか（bus）、そこを通る既存の路線（routes）、その向き自体が使ってよい道か（elig）。"""
-    e = directed_edges(gpd.read_parquet(ROADS))
+    道には長さ、既存のバスが走るか（bus）、そこを通る既存の路線（routes）、その向き自体が使ってよい道か（elig）。
+    oneway_6m: load_roads を見る。"""
+    e = directed_edges(load_roads(oneway_6m))
     on = routes_on_edges(e)
     g = nx.DiGraph()
     xy = {}
@@ -124,9 +139,9 @@ def undirected(dg: nx.DiGraph) -> nx.Graph:
     return g
 
 
-def road_graph() -> tuple[nx.Graph, dict]:
+def road_graph(oneway_6m: bool = True) -> tuple[nx.Graph, dict]:
     """使ってよい道だけの、向きを持たない網（一方通行は無視する）と、節点の座標。前の版との比較用。"""
-    dg, xy = road_digraph()
+    dg, xy = road_digraph(oneway_6m)
     return undirected(dg), xy
 
 

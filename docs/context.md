@@ -219,7 +219,7 @@ WhereUElevate のページは閲覧している PC の時刻で表示し、「IS
 | 1 | フィーダーの需要を駅ごとの一定の割合としてよいか | "you can make that assumption ... use a fixed share of each station" | 駅の乗降数の 15% のまま |
 | 2 | 仮定の置き方 | "As long as it is fulfilling the basic problem statement ... assumptions ... can be reasonable and be used like a variable" | すべての仮定を設定値にし、変えたときの結果を感度分析で示す |
 | 3 | 「片側 6 m」は合計 12 m の車道の意味か | "it does mean around 12 meters because the buses are usually 2.5 to 3 meters wide ... some space around the bus ... not only the bus" / "around 6 m of space" | 1 方向あたり約 6 m、両方向の道で約 12 m（今の解釈どおり）。バス以外の車も通れる幅が前提 |
-| 4 | 一方通行の道・分離帯のある道の片側は車道約 6 m で足りるか | "Yeah, yeah, yeah." の後に別の参加者との会話が混ざり、**この質問への答えかどうかは不明** | **未確認**。一方通行を 6 m で使う版は別ブランチ（feat/p4-final-oneway）に分け、確認できたら切り替える |
+| 4 | 一方通行の道・分離帯のある道の片側は車道約 6 m で足りるか | 12/8 にメールで確認: "sure. if that's part of the feeder route" | **確認済み**。本番（カバー最大の版）に一方通行 6 m を入れた（docs/p4_maxcov_oneway.md） |
 | 5 | 仮定の一覧（航続距離・電費、充電器 120 kW・1 駅 4 基、最寄りの DTC 車庫、需要 15%、歩く距離 400 m、道幅 1 方向約 6 m）に、より正確なデータはあるか | "these are fair assumptions" の後、"Just on the range, let me confirm" → 航続距離は **100〜120 km と仮定してよい** | 航続距離だけ 160 km → 100 km（厳しいほう）。ほかはそのまま。より正確なデータの提供は無し |
 
 - 発表での言い方: 「メンターに妥当と確認した仮定（fair assumptions）」まで。運営は方法の良し悪しを言わない方針なので、「認めてもらった」とは言わない。

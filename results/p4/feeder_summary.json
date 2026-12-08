@@ -1,40 +1,40 @@
 {
  "strategy": "ours",
- "stations_with_routes": 99,
- "routes": 204,
- "loops": 9,
+ "stations_with_routes": 106,
+ "routes": 205,
+ "loops": 7,
  "buses_peak": 500,
- "people_within_400m_of_feeder_stop": 11499889,
- "people_newly_served": 1014171,
- "share_of_unserved_now_served_%": 17.29,
- "mean_wait_min": 11.71,
+ "people_within_400m_of_feeder_stop": 11636855,
+ "people_newly_served": 1062764,
+ "share_of_unserved_now_served_%": 18.12,
+ "mean_wait_min": 11.85,
  "all_range_ok": true,
- "chargers_total": 203,
+ "chargers_total": 206,
  "chargers_max_per_station": 4,
- "chargers_total_uncapped": 228,
- "chargers_sum_of_route_peaks": 223,
- "stations_over_charger_cap_before_capping": 10,
+ "chargers_total_uncapped": 229,
+ "chargers_sum_of_route_peaks": 228,
+ "stations_over_charger_cap_before_capping": 8,
  "min_km_left_incl_depot": 24.0,
  "route_km_driven_against_oneway_%": 0.0,
- "routes_respecting_oneway": 204,
- "riders_daily_existing": 8276,
- "riders_daily_induced_mid": 2528,
- "riders_daily_total_mid": 10804,
- "riders_per_bus_mid": 21.6,
- "mean_wait_riders_min": 11.83,
- "mean_wait_newly_served_min": 11.69,
- "max_peak_load_factor": 0.391,
+ "routes_respecting_oneway": 205,
+ "riders_daily_existing": 13114,
+ "riders_daily_induced_mid": 4178,
+ "riders_daily_total_mid": 17292,
+ "riders_per_bus_mid": 34.6,
+ "mean_wait_riders_min": 11.75,
+ "mean_wait_newly_served_min": 11.73,
+ "max_peak_load_factor": 0.805,
  "floor_buses": 500,
  "demand_buses": 0,
- "routes_under_50_riders": 159,
- "buses_on_low_rider_routes": 382,
- "low_rider_routes_at_floor": 159,
+ "routes_under_50_riders": 140,
+ "buses_on_low_rider_routes": 328,
+ "low_rider_routes_at_floor": 140,
  "fleet_demand": "riders",
  "fleet_iterations": [
   {
    "iteration": 1,
-   "riders_total_before": 10804,
-   "riders_induced_before": 2528,
+   "riders_total_before": 17292,
+   "riders_induced_before": 4178,
    "routes_changed": 0,
    "abs_bus_change": 0
   }
@@ -64,14 +64,6 @@
   {
    "station": "Yamuna Bank",
    "reason": "使ってよい道が 300 m 以内に無い（最寄り 558 m）"
-  },
-  {
-   "station": "Akshardham",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Arjan Garh",
-   "reason": "既存の 1 路線をなぞらず、新しく人をカバーできる候補が無い"
   },
   {
    "station": "Dwarka Sector - 12",
@@ -106,10 +98,6 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Karol Bagh",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Harkesh Nagar Okhla",
    "reason": "使ってよい道が 300 m 以内に無い（最寄り 513 m）"
   },
@@ -122,19 +110,7 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Qutab Minar",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Jamia Millia Islamia",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "New Delhi",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Nawada",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -166,10 +142,6 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Uttam Nagar East",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Jangpura",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
@@ -182,11 +154,11 @@
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Central Secretariat",
+   "station": "RK Ashram Marg",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Shastri Nagar",
+   "station": "Tilak Nagar",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -199,10 +171,6 @@
   },
   {
    "station": "Ramesh Nagar",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Anand Vihar",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -222,12 +190,20 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Mandawali - West Vinod Nagar",
+   "station": "Vishwavidyalaya",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "Okhla Vihar",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Maujpur - Babarpur",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Naraina Vihar",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "Jhandewalan",
@@ -238,28 +214,24 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "Bhikaji Cama Place",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "South Extension",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
+  },
+  {
+   "station": "Janak Puri East",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "IIT",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
   },
   {
-   "station": "Tis Hazari",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Trilokpuri Sanjay Lake",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Panchsheel Park",
    "reason": "使ってよい道で 1500 m 以上先に行けない"
-  },
-  {
-   "station": "Keshav Puram",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
    "station": "Karkarduma Court",
@@ -278,11 +250,7 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "ITO",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
-   "station": "Welcome",
+   "station": "Udyog Bhawan",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -290,7 +258,7 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Khan Market",
+   "station": "Preet Vihar",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
@@ -334,10 +302,6 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
-   "station": "Shalimar Bagh",
-   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
-  },
-  {
    "station": "Okhla NSIC",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
@@ -374,19 +338,27 @@
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   },
   {
+   "station": "Maharaja Surajmal Stadium",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
+   "station": "Shivaji Park",
+   "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
+  },
+  {
    "station": "Punjabi Bagh",
    "reason": "台数（500 台）に入らなかった（1 台あたりの新しくカバーする人が少ない）"
   }
  ],
  "fleet": 500,
- "route_km_median": 5.97,
- "departures_per_weekday": 8780,
+ "route_km_median": 5.72,
+ "departures_per_weekday": 8876,
  "delhi_people_without_bus_within_400m": 5864686,
  "all_constraints_met": true,
  "headway_median_min": {
-  "early 6-8": 22.1,
-  "am peak 8-11": 20.55,
-  "midday 11-16": 23.1,
+  "early 6-8": 21.9,
+  "am peak 8-11": 20.7,
+  "midday 11-16": 23.0,
   "pm peak 16-20": 25.4,
   "evening 20-22": 23.3
  },
@@ -394,50 +366,51 @@
   "early 6-8": 30.0,
   "am peak 8-11": 29.7,
   "midday 11-16": 30.0,
-  "pm peak 16-20": 30.0,
+  "pm peak 16-20": 29.9,
   "evening 20-22": 30.0
  },
  "max_gap_between_departures_min": 30.0,
- "charging_events": 8803,
+ "charging_events": 8901,
  "buses_within_range_incl_depot": 500,
  "buses_total": 500,
- "route_candidates": 8495,
+ "route_candidates": 8951,
  "route_candidates_by_kind": {
-  "base": 4491,
-  "b_via": 3184,
-  "d_loop": 449,
-  "c_pop0.5": 318,
-  "c_pop0.8": 53
+  "base": 4727,
+  "b_via": 3395,
+  "d_loop": 443,
+  "c_pop0.5": 348,
+  "c_pop0.8": 38
  },
  "routes_by_candidate_origin": {
-  "base": 138,
-  "b_via": 51,
-  "c_pop0.5": 10,
-  "d_loop": 5
+  "base": 145,
+  "b_via": 47,
+  "c_pop0.5": 8,
+  "d_loop": 4,
+  "c_pop0.8": 1
  },
  "route_selection": {
   "mode": "two_stage",
   "slack": 0.0025,
-  "cover_max": 1014171.0592,
+  "cover_max": 1065426.2078,
   "cover_first_optimal": true,
   "cover_first_gap": 0.0,
-  "cover": 1014171.0592,
-  "riders_ilp": 13360.5074,
-  "riders_split": 11240.3277,
-  "optimal": true,
-  "mip_gap": 0.0,
-  "solve_s": 164.73,
-  "first_solve_s": 164.73,
-  "candidate_riders_s": 248.8,
-  "n_routes": 204,
+  "cover": 1062763.7767,
+  "riders_ilp": 20825.296,
+  "riders_split": 18297.463,
+  "optimal": false,
+  "mip_gap": 0.0072,
+  "solve_s": 901.3,
+  "first_solve_s": 85.25,
+  "candidate_riders_s": 74.4,
+  "n_routes": 205,
   "time_limit_s": 900.0,
-  "candidates_second_stage": 8495,
-  "second_stage_fallback": true,
+  "candidates_second_stage": 8951,
+  "second_stage_fallback": false,
   "cached": false
  },
  "depot_km_per_bus_day": {
-  "median": 4.3,
-  "max": 19.2
+  "median": 4.7,
+  "max": 24.9
  },
  "assumptions": {
   "fleet_demand": "riders",

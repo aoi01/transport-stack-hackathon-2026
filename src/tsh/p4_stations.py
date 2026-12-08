@@ -25,8 +25,8 @@ RADIUS_M = 500
 MIN_DEMAND = 1               # 平日 1 日の入場 + 出場がこれ以上（= 需要 > 0）。本番（main）は 20_000
 FLEET = 500
 BUSES_PER_STATION = 8        # 目安（路線 2〜3 本 × 10 分間隔に足りる台数）。選ぶ駅の数 = FLEET // これ
-# 駅の表: この版（カバー最大化）は data/processed_v2/p4_maxcov に書き、読むときはそこに無ければ前の p4 を読む
-OUT = C.PROCESSED / "p4_maxcov"
+# 駅の表: この版（カバー最大化）は data/processed_v2/p4_maxcov_oneway に書き、読むときはそこに無ければ前の p4 を読む
+OUT = C.PROCESSED / "p4_maxcov_oneway"
 TABLE = OUT / "station_table.parquet" if (OUT / "station_table.parquet").exists() else \
     C.PROCESSED / "p4" / "station_table.parquet"
 RESULTS = C.RESULTS / "p4"

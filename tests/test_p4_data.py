@@ -30,3 +30,25 @@ def test_depot_stops_exclude_metro_depots_and_crossings():
     s = pd.DataFrame({"stop_name": ["Rohini Depot 3", "Shastri Park Metro Depot", "Rani Khera Depot Crossing",
                                     "Kalkaji Depot", "Lajpat Nagar"]})
     assert D.depot_stops(s).stop_name.tolist() == ["Rohini Depot 3", "Kalkaji Depot"]
+
+
+def test_load_roads_switches_between_oneway_6m_and_base(tmp_path, monkeypatch):
+    import geopandas as gpd
+    from shapely.geometry import LineString
+    e = gpd.GeoDataFrame({"u": [1, 2], "v": [2, 3], "eligible": [True, True], "eligible_base": [True, False],
+                          "reason": ["lanes", "lanes"], "reason_base": ["lanes", "narrow"]},
+                         geometry=[LineString([(0, 0), (1, 0)]), LineString([(1, 0), (2, 0)])], crs="EPSG:32643")
+    p = tmp_path / "roads.parquet"
+    e.to_parquet(p)
+    monkeypatch.setattr(D, "ROADS_ONEWAY", p)
+    assert D.load_roads().eligible.tolist() == [True, True]
+    base = D.load_roads(oneway_6m=False)
+    assert base.eligible.tolist() == [True, False]
+    assert base.reason.tolist() == ["lanes", "narrow"]
+
+
+def test_load_roads_requires_built_table(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(D, "ROADS_ONEWAY", tmp_path / "missing.parquet")
+    with pytest.raises(FileNotFoundError):
+        D.load_roads()

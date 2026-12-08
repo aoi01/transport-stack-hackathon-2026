@@ -3,7 +3,7 @@
 link_hour.parquet（tsh.traveltime.build）は区間 × 平日/休日 × 時の「中央値」だけなので、同じ材料
 （C.PASSAGES の通過、同じ按分・同じ外れ値の除き方）から、平日の 6〜21 時について日ごとの中央値を作る。
 キャッシュは data/processed_v2/p4_route_speed/link_day_hour.parquet（既存のファイルは触らない）。
-カバー最大化の版（exp/p4-max-coverage）は作り直すとき data/processed_v2/p4_maxcov/ に書き、読むときはそこに
+カバー最大化の版（exp/p4-max-coverage）は作り直すとき data/processed_v2/p4_maxcov_oneway/ に書き、読むときはそこに
 あればそれを、無ければ p4_route_speed/ のものを読む。
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ import pandas as pd
 from . import common as C
 from . import traveltime as TT
 
-OUT_DIR = C.PROCESSED / "p4_maxcov"            # この版が書く置き場
+OUT_DIR = C.PROCESSED / "p4_maxcov_oneway"            # この版が書く置き場
 LINK_DAY_HOUR = OUT_DIR / "link_day_hour.parquet"
 LINK_DAY_HOUR_PREV = C.PROCESSED / "p4_route_speed" / "link_day_hour.parquet"   # 読むだけ
 HOURS = (6, 22)     # 6 時から 21 時台まで（路線の時間帯と同じ）

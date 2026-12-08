@@ -1,0 +1,182 @@
+{
+ "km_total": 33302.3,
+ "km_eligible_base": 4482.7,
+ "km_eligible_oneway_half": 4507.1,
+ "oneway_km": 3694.8,
+ "oneway_edges": 27858,
+ "oneway_km_eligible_base": 3088.2,
+ "oneway_km_by_highway": {
+  "tertiary": 1134.0,
+  "secondary": 1086.1,
+  "primary": 439.3,
+  "trunk": 391.0,
+  "residential": 257.4,
+  "trunk_link": 96.6,
+  "motorway": 84.4,
+  "secondary_link": 57.9,
+  "primary_link": 46.1,
+  "unclassified": 41.8,
+  "motorway_link": 20.2,
+  "tertiary_link": 10.2,
+  "['trunk_link', 'secondary']": 8.1,
+  "['secondary', 'tertiary']": 3.2,
+  "['secondary', 'primary']": 2.7,
+  "['motorway_link', 'motorway']": 2.4,
+  "['trunk', 'motorway']": 1.7,
+  "['secondary', 'secondary_link']": 1.7,
+  "['primary_link', 'primary']": 1.5,
+  "['trunk', 'primary']": 1.4,
+  "['trunk', 'trunk_link']": 1.3,
+  "['motorway', 'primary']": 1.2,
+  "['primary', 'motorway']": 1.2,
+  "['trunk_link', 'primary']": 1.1,
+  "['unclassified', 'tertiary']": 1.1,
+  "['tertiary_link', 'tertiary']": 1.1,
+  "busway": 0.6,
+  "['trunk_link', 'tertiary']": 0.5,
+  "['trunk', 'secondary']": 0.4,
+  "['trunk_link', 'trunk']": 0.4,
+  "['tertiary', 'tertiary_link']": 0.3,
+  "['motorway', 'motorway_link']": 0.2,
+  "living_street": 0.1,
+  "['secondary_link', 'tertiary_link']": 0.1
+ },
+ "new_km": 24.4,
+ "new_edges": 249,
+ "new_km_by_highway": {
+  "tertiary": 17.6,
+  "residential": 3.8,
+  "secondary": 2.9,
+  "unclassified": 0.2
+ },
+ "new_km_by_reason": {
+  "osm_lanes": 24.5
+ },
+ "new_km_by_base_reason": {
+  "osm_minor": 24.5
+ },
+ "new_km_within_3500m_of_candidate_station": 21.6,
+ "new_km_within_3500m_by_highway": {
+  "tertiary": 15.3,
+  "residential": 3.3,
+  "secondary": 2.9,
+  "unclassified": 0.2
+ },
+ "oneway_km_within_3500m": 2842.7,
+ "new_km_with_opposite_oneway_within_40m": 19.9,
+ "new_km_without_opposite_oneway": 4.6,
+ "new_km_pwd_with_opposite_oneway": 0.0,
+ "pair_rule": "oneway, not a roundabout, an opposite oneway (local direction >= 150 deg) within 40 m of the midpoint, nearest point not within 5 m of its ends, same name or both unnamed",
+ "candidate_stations": 96,
+ "divided_pair_oneway_km": 2889.8,
+ "divided_pair_oneway_edges": 18590,
+ "oneway_km_not_divided_pair": 805.1,
+ "new_km_vs_all_oneway_variant": 41.4,
+ "examples_by_name": [
+  {
+   "name": "(no name)",
+   "km": 6.18,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 56
+  },
+  {
+   "name": "Niti Marg",
+   "km": 1.72,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 8
+  },
+  {
+   "name": "Maharaja Agrasen Marg",
+   "km": 1.54,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 18
+  },
+  {
+   "name": "शनि बाजार रोड",
+   "km": 1.31,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 12
+  },
+  {
+   "name": "Archbishop Makarios Marg",
+   "km": 1.29,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 11
+  },
+  {
+   "name": "Malik Ram Tandan Marg",
+   "km": 1.19,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 10
+  },
+  {
+   "name": "Najaf Khan Road",
+   "km": 0.92,
+   "highway": "residential",
+   "lanes": "2",
+   "edges": 12
+  },
+  {
+   "name": "Fifth Avenue Road",
+   "km": 0.77,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 9
+  },
+  {
+   "name": "Ch. Chandu Lal Balmiki Marg",
+   "km": 0.75,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 4
+  },
+  {
+   "name": "Nyaya Marg",
+   "km": 0.71,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 3
+  },
+  {
+   "name": "Copernicus Marg",
+   "km": 0.7,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 5
+  },
+  {
+   "name": "Model Town 2 Road",
+   "km": 0.67,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 12
+  },
+  {
+   "name": "Manhattan Drive",
+   "km": 0.66,
+   "highway": "tertiary",
+   "lanes": "3",
+   "edges": 5
+  },
+  {
+   "name": "Choudhary Hukum Chand Marg",
+   "km": 0.61,
+   "highway": "tertiary",
+   "lanes": "2",
+   "edges": 6
+  },
+  {
+   "name": "Shaheed Ramphal Chowk Road",
+   "km": 0.61,
+   "highway": "residential",
+   "lanes": "2",
+   "edges": 14
+  }
+ ]
+}
