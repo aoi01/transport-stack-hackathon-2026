@@ -199,6 +199,22 @@
     }, 3000);
   }
   const byStation = {};
+  const byRoute = {};
+  // 録画や発表のとき、路線を名前で開く（例: p4demo.openRoute("Rithala #1")）
+  window.p4demo = {
+    map,
+    openRoute(name, maxZoom = 14) {
+      const line = byRoute[name];
+      if (!line) return false;
+      // 地図が動き終わってから吹き出しを開く（動いている途中に開くと、吹き出しが画面の外にずれる）
+      let done = false;
+      const open = () => { if (!done) { done = true; line.openPopup(line.getCenter()); } };
+      map.once("moveend", open);
+      map.fitBounds(line.getBounds(), { padding: [60, 60], maxZoom });
+      setTimeout(open, 1500);     // 地図が動かなかったとき
+      return true;
+    },
+  };
 
   function routePopup(p) {
     const box = el("div", { class: "pop" },
@@ -337,6 +353,7 @@
       routeLayer.addLayer(line);
       for (const [x, y] of p.stops) stopLayer.addLayer(L.circleMarker([y, x], { radius: 2.5, color: color(p.station), weight: 1.5, fillColor: dark() ? "#1c1a16" : "#fff", fillOpacity: 1, interactive: false }));
       (byStation[p.station] ||= []).push(line);
+      byRoute[p.route] = line;
     }
     for (const st of data.stations) {
       const has = st.routes > 0;

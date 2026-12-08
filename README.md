@@ -20,7 +20,11 @@ wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of sta
 |---|---|
 | [![Demo video in English](docs/video/poster_en.jpg)](docs/video/demo_en.mp4) | [![日本語のデモ動画](docs/video/poster_ja.jpg)](docs/video/demo_ja.mp4) |
 
-The problem, how each constraint in the brief is met, how the routes are chosen (integer programming), the result on
+Finale versions, following the scripts in [`docs/p4_pitch.md`](docs/p4_pitch.md) (offline demo, synthetic voice, burnt-in
+captions; rebuilt with `python scripts/p4_video/build.py r1 r2`): [Round 1, 2 min 25 s](docs/video/finale_r1_en.mp4) ·
+[Round 2, 4 min 8 s](docs/video/finale_r2_en.mp4).
+
+The longer videos above cover the problem, how each constraint in the brief is met, how the routes are chosen (integer programming), the result on
 the map, the 10 automatic checks, the comparison with simpler methods, and who is still not reached. Click a picture
 to open the video. The interactive map is [`docs/p4/index.html`](docs/p4/index.html).
 

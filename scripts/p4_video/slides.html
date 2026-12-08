@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>P4 slides for the finale video</title>
+<!-- 決勝の動画用のスライド（1600×900）。?s=title など。数字は docs/p4_pitch.md と results/p4 と同じ -->
+<style>
+  :root { --paper: #f6f3ec; --panel: #fffdf8; --ink: #1d1b18; --muted: #6b665d; --rule: #e3ddd0; --accent: #c2410c; --ok: #15803d; --warn: #b45309; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1600px; height: 900px; background: var(--paper); color: var(--ink); font-family: Inter, system-ui, sans-serif; overflow: hidden; }
+  body::before { content: ""; position: fixed; left: 0; top: 0; bottom: 0; width: 10px; background: var(--accent); }
+  .s { display: none; position: absolute; inset: 0; padding: 70px 120px 150px 140px; }
+  .s.on { display: block; }
+  .eyebrow { color: var(--accent); font-weight: 700; font-size: 26px; letter-spacing: .01em; }
+  .num { font-family: "JetBrains Mono", monospace; font-weight: 800; color: var(--accent); font-size: 190px; line-height: 1; letter-spacing: -.03em; margin-top: 40px; }
+  .num small { font-family: Inter, sans-serif; color: var(--ink); font-size: 56px; letter-spacing: -.02em; font-weight: 800; }
+  .sub { font-size: 40px; font-weight: 700; line-height: 1.25; margin-top: 28px; max-width: 1300px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 56px; }
+  .chip { background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; padding: 14px 26px; font-size: 26px; font-weight: 600; }
+  .chip.ok { color: var(--ok); }
+  h1 { font-size: 52px; margin: 0 0 8px; letter-spacing: -.01em; }
+  h1 .no { display: inline-block; background: var(--accent); color: #fff; font: 700 28px "JetBrains Mono", monospace; padding: 6px 12px; border-radius: 6px; vertical-align: 10px; margin-right: 16px; }
+  .lead { font-size: 30px; color: var(--muted); margin: 0 0 32px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 28px 32px; box-shadow: 0 8px 24px rgba(29,27,24,.06); }
+  .card h2 { font-size: 26px; margin: 0 0 16px; color: var(--accent); }
+  .card p, .card li { font-size: 23px; line-height: 1.35; margin: 0 0 8px; }
+  ol, ul { padding-left: 30px; margin: 0; }
+  .big { font: 800 38px "JetBrains Mono", monospace; color: var(--ink); }
+  .formula { font: 500 24px "JetBrains Mono", monospace; line-height: 1.6; background: var(--paper); border-radius: 10px; padding: 14px 18px; margin: 10px 0 16px; }
+  .bars { display: grid; grid-template-columns: 520px 1fr 190px; gap: 18px 24px; align-items: center; font-size: 27px; }
+  .bar { height: 34px; background: var(--muted); border-radius: 4px; }
+  .bar.ours { background: var(--accent); }
+  .n { font-family: "JetBrains Mono", monospace; font-weight: 700; text-align: right; }
+  .warn { color: var(--warn); font-size: 22px; display: block; font-weight: 600; }
+  .note { margin-top: 40px; font-size: 27px; border-left: 6px solid var(--warn); background: var(--panel); padding: 18px 24px; border-radius: 0 10px 10px 0; }
+  .checks li { font-size: 29px; margin-bottom: 18px; list-style: none; }
+  .checks li::before { content: "✓"; color: var(--ok); font-weight: 800; margin-right: 16px; }
+  .checks li.w::before { content: "!"; color: var(--warn); margin-right: 24px; }
+  .checks b { font-family: "JetBrains Mono", monospace; }
+  .cmd { font: 600 30px "JetBrains Mono", monospace; background: var(--ink); color: #f6f3ec; padding: 24px 30px; border-radius: 12px; margin: 10px 0 40px; }
+</style>
+</head>
+<body>
+
+<section class="s" id="title">
+  <div class="eyebrow">Transport Stack Hackathon 2026 · Problem 4 · Team Promon</div>
+  <div class="num">1,062,764 <small>people</small></div>
+  <div class="sub">newly within 400 m of a feeder stop linked to a metro station: 18.1% of the 5.86 million people in Delhi with no bus stop within 400 m</div>
+  <div class="chips">
+    <span class="chip">500 electric buses</span>
+    <span class="chip">205 routes · 106 stations</span>
+    <span class="chip">every route ≤ 7 km</span>
+    <span class="chip ok">✓ every route meets every constraint</span>
+    <span class="chip">99.75% of the proven maximum</span>
+  </div>
+</section>
+
+<section class="s" id="compare">
+  <h1><span class="no">02</span>Proven optimal, and better than simpler methods</h1>
+  <p class="lead">One integer programme over 8,951 candidate routes. Proven maximum: 1,065,426 people (gap 0). Same 500 buses, same rules:</p>
+  <div class="bars">
+    <div><b>Our plan</b></div><div><div class="bar ours" style="width:100%"></div></div><div class="n">1,062,764</div>
+    <div>Busy stations fixed first: top 62 by demand <span class="warn">some buses run out of battery</span></div><div><div class="bar" style="width:82.4%"></div></div><div class="n">−18%</div>
+    <div>Busy stations fixed first: top 62 per bus departure <span class="warn">some buses run out of battery</span></div><div><div class="bar" style="width:72.3%"></div></div><div class="n">−28%</div>
+    <div>Radial routes, population ignored</div><div><div class="bar" style="width:58.7%"></div></div><div class="n">−41%</div>
+  </div>
+  <div class="note"><b>Not yet:</b> 19 routes (151,864 people) pass a spot that looked narrower than 10 m on satellite images and need a site check. One command reruns everything for any list of stations.</div>
+</section>
+
+<section class="s" id="method">
+  <h1><span class="no">02</span>Constraints first, then proven coverage</h1>
+  <p class="lead">Only roads a 12 m bus fits; then one choice across the whole city.</p>
+  <div class="cols">
+    <div class="card">
+      <h2>Which roads count (strongest evidence first)</h2>
+      <ol>
+        <li>Papli AI measured widths</li>
+        <li>Roads buses use today (GTFS, October 2026 GPS)</li>
+        <li>Delhi PWD road register</li>
+        <li>OpenStreetMap road class</li>
+      </ol>
+      <p style="margin-top:16px">More than 6 m per direction (one-way roads: 6 m).</p>
+      <div class="big">4,524 km usable</div>
+      <p style="margin-top:12px">8,951 candidate routes ≤ 7 km around 183 stations, legal on one-way streets, aimed at people with no bus stop.</p>
+    </div>
+    <div class="card">
+      <h2>Budgeted maximum coverage (integer programme)</h2>
+      <div class="formula">max Σ<sub>i</sub> pop<sub>i</sub>·y<sub>i</sub><br>s.t. Σ<sub>r</sub> buses<sub>r</sub>·x<sub>r</sub> ≤ 500<br>&nbsp;&nbsp;&nbsp;&nbsp;y<sub>i</sub> ≤ Σ<sub>r covers i</sub> x<sub>r</sub></div>
+      <p>buses<sub>r</sub> = buses to run route r every 30 min in its slowest hour (GPS speeds by hour and direction).</p>
+      <p>Proven maximum <b>1,065,426</b> (gap 0). We keep 99.75% of it and pick the routes more people ride.</p>
+      <p>Radial routes reach <b>41% fewer</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="checks">
+  <h1><span class="no">04</span>How we checked it</h1>
+  <p class="lead">Counted from the outputs, not from the plan's own claims.</p>
+  <ul class="checks">
+    <li>All <b>10</b> constraint checks pass on every one of the 205 routes</li>
+    <li>From the timetable itself: no gap over <b>30 min</b>; never more than <b>4</b> buses charging at a station end</li>
+    <li>All 500 buses simulated through the day, depot runs included: lowest battery <b>24.0 km</b> of 100</li>
+    <li>Coverage proven optimal (gap <b>0</b>); the rider stage within <b>0.72%</b> of its optimum</li>
+    <li class="w">Satellite width check on the final routes: <b>38</b> judged points, <b>8</b> look narrower than 10 m</li>
+  </ul>
+</section>
+
+<section class="s" id="limits">
+  <h1><span class="no">05</span>What it cannot do yet</h1>
+  <p class="lead">Said plainly, with numbers.</p>
+  <ul class="checks">
+    <li class="w">Road width is inferred, not measured: <b>19</b> routes (<b>151,864</b> people, 14%) pass a narrow-looking spot and need a site check</li>
+    <li class="w">A bus every 20–30 min is not attractive: about <b>17,300</b> riders a day, <b>35</b> per bus. A 20-minute floor: 789,037 people, 27,622 riders</li>
+    <li class="w">Sensitivity runs were made on the previous plan, not yet on this one</li>
+    <li class="w">Battery, charger and depot figures are assumptions (called fair by the mentors)</li>
+  </ul>
+</section>
+
+<section class="s" id="next">
+  <h1><span class="no">06</span>Rerunnable, and what is next</h1>
+  <p class="lead">Station list in; routes, timetable, charging plan and constraint check out.</p>
+  <div class="cmd">python -m tsh.p4_report "Mayur Vihar-I" "Dwarka Sector - 14"</div>
+  <ul class="checks">
+    <li class="w">A fresh satellite width sample on the 205 final routes</li>
+    <li class="w">Minibuses or e-rickshaws for the people who live only on narrow lanes (54% of the uncovered)</li>
+  </ul>
+  <div class="sub" style="margin-top:60px">Thank you.</div>
+</section>
+
+<script>
+  const id = new URLSearchParams(location.search).get("s") || "title";
+  document.getElementById(id).classList.add("on");
+</script>
+</body>
+</html>
