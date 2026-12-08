@@ -1,0 +1,40 @@
+{
+ "tickets_checked": 188979,
+ "share_with_gps_within_2min_%": 94.5,
+ "exact": {
+  "n": 118825,
+  "median_m": 205,
+  "within_300m_%": 64.4,
+  "within_1km_%": 94.7
+ },
+ "fuzzy": {
+  "n": 34303,
+  "median_m": 213,
+  "within_300m_%": 62.9,
+  "within_1km_%": 93.8
+ },
+ "gps": {
+  "n": 3336,
+  "median_m": 185,
+  "within_300m_%": 66.9,
+  "within_1km_%": 94.8
+ },
+ "nearby": {
+  "n": 12691,
+  "median_m": 245,
+  "within_300m_%": 57.8,
+  "within_1km_%": 92.7
+ },
+ "rule": {
+  "n": 19824,
+  "median_m": 200,
+  "within_300m_%": 64.7,
+  "within_1km_%": 94.4
+ },
+ "全体": {
+  "n": 188979,
+  "median_m": 208,
+  "within_300m_%": 63.7,
+  "within_1km_%": 94.4
+ }
+}

@@ -37,8 +37,9 @@ def extract(day: date) -> Path:
     if db.exists():
         return db
     TMP.mkdir(parents=True, exist_ok=True)
-    if SEVEN_ZIP.exists() or shutil.which("7z"):
-        exe = str(SEVEN_ZIP) if SEVEN_ZIP.exists() else "7z"
+    # Windows の 7-Zip、なければ PATH の 7z か 7zz（Mac の Homebrew の sevenzip は 7zz）
+    exe = str(SEVEN_ZIP) if SEVEN_ZIP.exists() else (shutil.which("7z") or shutil.which("7zz"))
+    if exe:
         subprocess.run([exe, "x", str(ARCHIVE), name, f"-o{TMP}", "-y", "-bso0", "-bsp0"], check=True)
     else:
         import py7zr

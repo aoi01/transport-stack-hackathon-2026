@@ -1,7 +1,8 @@
 {
- "rows": 1190807,
+ "title_top_table": "本数の多い便で定員を超えそうな区間（影響を受ける人の多い順）",
+ "rows": 1193878,
  "routes": 1894,
- "days": "2026-10-18〜2026-10-31",
+ "period": "2026-10-18〜2026-10-31",
  "days_per_type": {
   "weekday": 10,
   "weekend": 4
@@ -11,9 +12,71 @@
   "central": 28.6,
   "high": 46.6
  },
+ "tod_range": {
+  "8": [
+   0.8,
+   1.0
+  ],
+  "9": [
+   0.8,
+   1.0
+  ],
+  "10": [
+   0.8,
+   1.0
+  ],
+  "11": [
+   1.0,
+   1.7
+  ],
+  "12": [
+   1.0,
+   1.7
+  ],
+  "13": [
+   1.0,
+   1.7
+  ],
+  "14": [
+   1.0,
+   1.7
+  ],
+  "15": [
+   1.0,
+   1.7
+  ],
+  "16": [
+   1.0,
+   1.7
+  ]
+ },
+ "capacity": {
+  "routes": 2574,
+  "nine_m_vehicles_rule": "D- 路線を走った車両",
+  "share_9m_routes_all_9m": 477,
+  "share_9m_routes_zero": 1738,
+  "capacity_median": 63.0
+ },
  "level_share_weekday_high_conf_%": {
-  "seats": 48.2,
-  "standing": 32.2,
-  "crowded": 19.6
+  "seats": 47.1,
+  "crowded": 29.3,
+  "standing": 23.6
+ },
+ "capped_share_weekday_high_conf_%": 16.4,
+ "top_capped": 8,
+ "top_rows": 20,
+ "robust_cells": 812,
+ "report_robust_11_in_robust": {
+  "729 UP 9": false,
+  "502 DOWN 8": true,
+  "525STL DOWN 8": true,
+  "78 UP 9": true,
+  "578 DOWN 8": false,
+  "711 UP 8": false,
+  "543A DOWN 19": true,
+  "525STL DOWN 18": true,
+  "473 UP 19": false,
+  "778 UP 19": false,
+  "764 UP 19": false
  }
 }
