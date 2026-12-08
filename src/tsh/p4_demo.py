@@ -67,14 +67,47 @@ def build() -> dict:
     keep = ["stations_considered", "stations_with_routes", "routes", "loops", "buses_peak", "fleet",
             "route_km_median", "people_within_400m_of_feeder_stop", "people_newly_served",
             "delhi_people_without_bus_within_400m", "share_of_unserved_now_served_%", "all_constraints_met",
-            "mean_wait_min", "chargers_total", "chargers_max_per_station", "min_km_left_incl_depot",
+            "mean_wait_min", "mean_wait_riders_min", "chargers_total", "chargers_max_per_station", "min_km_left_incl_depot",
             "route_km_driven_against_oneway_%", "departures_per_weekday", "headway_median_min", "assumptions"]
     out = {"summary": {k: summary[k] for k in keep if k in summary}, "stations": st, "routes": routes}
     cmp_path = RES / "compare.csv"
     if cmp_path.exists():
-        out["compare"] = pd.read_csv(cmp_path)[["strategy", "people_newly_served", "mean_wait_min"]].to_dict(
-            orient="records")
+        out["compare"] = pd.read_csv(cmp_path)[["strategy", "people_newly_served", "mean_wait_min",
+                                                "mean_wait_riders_min", "all_range_ok"]].to_dict(orient="records")
+    from . import p4_uncovered as U
+    if U.CELLS.exists():
+        out["heat"] = heat_grid(pd.read_parquet(U.CELLS, columns=["layer", "pop", "x", "y"]))
     return out
+
+
+GRID_M = 500     # ヒートマップのマスの一辺（m）。100 m のマスをまとめる（データを小さく、点の場所をぼかす）
+
+
+def heat_grid(cells: pd.DataFrame, size_m: float = GRID_M) -> dict:
+    """カバーできていない人の理由のマス（tsh.p4_uncovered の uncovered_cells: layer, pop, x, y（UTM））を
+    size_m のマスにまとめる。行: [緯度, 経度, 今バス停から 400 m より遠い人, 人数のいちばん多い段の番号]。
+    段の番号は layers の並び（0 = 今の計画でカバー）。"""
+    from pyproj import Transformer
+
+    from . import p4_data as DATA
+    from . import p4_uncovered as U
+    if size_m <= 0:
+        raise ValueError("size_m は正")
+    d = cells[cells["pop"] > 0].assign(gx=lambda x: (x.x // size_m).astype(int),
+                                       gy=lambda x: (x.y // size_m).astype(int))
+    piv = d.pivot_table(index=["gx", "gy"], columns="layer", values="pop", aggfunc="sum", fill_value=0.0)
+    piv = piv.reindex(columns=list(U.LAYERS), fill_value=0.0)
+    tot = piv.sum(axis=1)
+    keep = (tot >= 1).to_numpy()
+    piv, tot = piv[keep], tot[keep]
+    gx = piv.index.get_level_values("gx").to_numpy()
+    gy = piv.index.get_level_values("gy").to_numpy()
+    lon, lat = Transformer.from_crs(DATA.UTM, "EPSG:4326", always_xy=True).transform((gx + 0.5) * size_m,
+                                                                                    (gy + 0.5) * size_m)
+    dom = piv.to_numpy().argmax(axis=1)
+    rows = [[round(float(a), 5), round(float(b), 5), round(float(c)), int(k)]
+            for a, b, c, k in zip(lat, lon, tot.to_numpy(), dom, strict=True)]
+    return {"size_m": size_m, "layers": [U.LABELS[n] for n in U.LAYERS], "cells": rows}
 
 
 def main() -> None:
