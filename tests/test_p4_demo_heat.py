@@ -24,3 +24,23 @@ def test_heat_grid_sums_people_and_picks_largest_layer():
 def test_heat_grid_rejects_bad_size():
     with pytest.raises(ValueError):
         D.heat_grid(pd.DataFrame(columns=["layer", "pop", "x", "y"]), size_m=0)
+
+
+def test_battery_profile_picks_lowest_bus_and_draws_charges():
+    bus_day = pd.DataFrame({"route": ["R", "R"], "bus": [1, 2], "range_km": [100.0, 100.0],
+                            "min_km_left_incl_depot": [60.0, 40.0], "km_left_at_depot_night": [55.0, 35.0],
+                            "charges": [1, 2], "km_driven_incl_depot": [100.0, 120.0]})
+    events = pd.DataFrame({"route": ["R", "R", "R"], "bus": [1, 2, 2], "start": ["07:00", "07:10", "08:10"],
+                           "end": ["07:05", "07:15", "08:15"], "km_before": [80.0, 70.0, 50.0],
+                           "km_after": [90.0, 80.0, 60.0]})
+    deps = pd.DataFrame({"route": ["R"] * 3, "bus": [1, 2, 2], "depart": ["06:00", "06:10", "09:00"]})
+    b = D.battery_profile("R", bus_day, events, deps)
+    assert b["bus"] == 2 and b["min_km_left"] == 40.0
+    assert b["points"][0] == [370, 100.0]                          # 06:10, leaves the depot full
+    assert b["points"][1:5] == [[430, 70.0], [435, 80.0], [490, 50.0], [495, 60.0]]
+    assert b["points"][-1] == [570, 35.0]                          # 30 min after the last departure (09:00)
+    assert D.battery_profile("other", bus_day, events, deps) is None
+
+
+def test_to_min():
+    assert D.to_min("06:05") == 365 and D.to_min("21:59") == 1319

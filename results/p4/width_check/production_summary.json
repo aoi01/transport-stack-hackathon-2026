@@ -1,0 +1,45 @@
+{
+ "tolerance_m": 12.0,
+ "points_judged": 102,
+ "points_on_production_routes": 38,
+ "judgement_on_production_routes": {
+  "wide": 14,
+  "not_visible": 9,
+  "narrow": 8,
+  "borderline": 7
+ },
+ "visible_share_%": {
+  "wide": 48.3,
+  "borderline": 24.1,
+  "narrow": 27.6
+ },
+ "routes": 205,
+ "routes_with_a_checked_point": 44,
+ "routes_with_narrow_spot": 19,
+ "routes_with_narrow_spot_names": [
+  "Samaypur Badli #2",
+  "Sultanpur #1",
+  "Sultanpur #3",
+  "Sultanpur #4",
+  "Ghitorni #1",
+  "Rithala #1",
+  "Rithala #2",
+  "Rithala #4",
+  "Rithala #5",
+  "Rithala #6",
+  "Chhattarpur #2",
+  "Chhattarpur #4",
+  "Shahdara #3",
+  "Mansrover park #1",
+  "New Delhi #1",
+  "Rohini West #2",
+  "Shadipur #1",
+  "Jahangirpuri #1",
+  "Pul Bangash #1"
+ ],
+ "people_newly_served_total": 1062760,
+ "people_newly_served_on_flagged_routes": 151864,
+ "people_newly_served_on_flagged_routes_%": 14.3,
+ "buses_on_flagged_routes": 54,
+ "note": "Points were sampled on an earlier plan's routes, not at random on the production routes. new_people is each route's own share of the newly served (the routes' values add up to the total), so dropping the flagged routes without re-planning loses at most this many people; re-planning with their 54 buses would win some back."
+}

@@ -20,7 +20,11 @@ wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of sta
 |---|---|
 | [![Demo video in English](docs/video/poster_en.jpg)](docs/video/demo_en.mp4) | [![日本語のデモ動画](docs/video/poster_ja.jpg)](docs/video/demo_ja.mp4) |
 
-The problem, how each constraint in the brief is met, how the routes are chosen (integer programming), the result on
+Finale versions, following the scripts in [`docs/p4_pitch.md`](docs/p4_pitch.md) (offline demo, synthetic voice, burnt-in
+captions; rebuilt with `python scripts/p4_video/build.py r1 r2`): [Round 1, 2 min 25 s](docs/video/finale_r1_en.mp4) ·
+[Round 2, 4 min 8 s](docs/video/finale_r2_en.mp4).
+
+The longer videos above cover the problem, how each constraint in the brief is met, how the routes are chosen (integer programming), the result on
 the map, the 10 automatic checks, the comparison with simpler methods, and who is still not reached. Click a picture
 to open the video. The interactive map is [`docs/p4/index.html`](docs/p4/index.html).
 
@@ -41,7 +45,7 @@ to open the video. The interactive map is [`docs/p4/index.html`](docs/p4/index.h
 | A check that every route meets every constraint | [`feeder_constraint_check.csv`](results/p4/feeder_constraint_check.csv) |
 | Code and a short technical note; rerun for a different set of stations | [`docs/p4_technical_note.md`](docs/p4_technical_note.md); [Run](#run-problem-4) below |
 | Why this method is better (with formulas) | Technical note, sections 5–6, 8 and 9 ([comparison](#compared-with-simpler-methods)) |
-| Map demo | [`docs/p4/index.html`](docs/p4/index.html) — routes, stops, headways, charging, and why each station did or did not get a feeder |
+| Map demo | [`docs/p4/index.html`](docs/p4/index.html) — routes, stops, headways, each route's battery through the day, routes flagged by the satellite width check, 20- vs 30-minute plans, and why each station did or did not get a feeder. Runs offline (Leaflet bundled; without map tiles it draws Delhi from our own population grid) |
 
 ### In one paragraph
 
@@ -122,7 +126,7 @@ methods are the same, the numbers have not yet been redone for the production pl
 | Is the route choice optimal? | Production plan: coverage proven optimal (C* = 1,065,426, gap 0); the riders stage stopped at 900 s within 0.72% of its optimum. Previous plan: both stages optimal; greedy reached 91.0% of the optimum | [`docs/p4_optimality.md`](docs/p4_optimality.md) |
 | Departure gaps and chargers in the timetable itself | Production plan: every route's longest gap ≤ 30 min (median 28 min); at most 4 buses charging at once at any station end | [`docs/p4_max_coverage.md`](docs/p4_max_coverage.md) |
 | Do more candidate routes help? | Via points, population-weighted paths and more loops: +2.5% people with the same rules (previous plan) | [`docs/p4_candidates.md`](docs/p4_candidates.md) |
-| Are the roads really ≥ 12 m? | Satellite check of 102 points on earlier routes: about 30% of route length looked under 10 m; road rules were tightened. **Not yet redone on the production routes** — the largest uncertainty | [`docs/p4_route_width_check.md`](docs/p4_route_width_check.md) |
+| Are the roads really ≥ 12 m? | Satellite check of 102 points on earlier routes: about 30% of route length looked under 10 m; road rules were tightened. **Production plan:** 38 judged points lie on the final routes (8 narrow); **19 of 205 routes pass a narrow point** (151,864 newly served people, 14.3%, 54 buses) and need a site check. No new random sample on the production routes yet — the largest uncertainty | [`docs/p4_route_width_check.md`](docs/p4_route_width_check.md) (section 0) |
 | One-way streets, chargers per station, depot runs | Measured, then built into the plan; one-way roads at 6 m (+41.4 km of usable road) confirmed by the mentors on 8 Dec | [`docs/p4_oneway_experiment.md`](docs/p4_oneway_experiment.md), [`docs/p4_operations.md`](docs/p4_operations.md) |
 | How many would ride? | Conservative estimate of metro riders using the feeders | [`docs/p4_ridership.md`](docs/p4_ridership.md) |
 | New riders the feeders create? | Distance decay of metro use fitted on our data (λ = 696 m) + TAG M3.2 weights for walk, wait and ride | [`docs/p4_induced_demand.md`](docs/p4_induced_demand.md) |
@@ -151,7 +155,8 @@ python -m tsh.p4_report stations   # only results/p4/feeder_stations.csv, from t
 python -m tsh.p4_compare      # comparison with simpler methods
 python -m tsh.p4_route_speed_compare && python -m tsh.p4_route_speed_compare routes && python -m tsh.p4_route_speed_compare summary   # trip-time methods -> results/p4/route_speed/
 python -m tsh.p4_induced --ridership  # riders (existing + created), fleet floor vs demand -> results/p4/ridership, induced/; rewrites the induced numbers in the docs
-python -m tsh.p4_demo         # data for the map -> docs/p4/data.json
+python -m tsh.p4_width_recheck   # satellite width judgements mapped onto the production routes -> results/p4/width_check/production_*
+python -m tsh.p4_demo         # data for the map -> docs/p4/data.json (`python -m tsh.p4_demo patch` refreshes it from results/p4 only)
 python -m http.server -d docs 8765   # map at http://localhost:8765/p4/
 ```
 

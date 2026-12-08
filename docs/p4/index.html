@@ -87,6 +87,13 @@
   .legend { font-size: 12px; margin: 6px 0 4px; }
   .legend div { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
   .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; flex: none; }
+  .pop svg.battery { display: block; width: 100%; height: auto; margin: 6px 0 2px; }
+  .pop .cap { color: var(--muted); font-size: 11px; }
+  .pop .flag { color: var(--warn); font-size: 12px; margin-top: 6px; }
+  .check { font-size: 12px; border-left: 3px solid var(--warn); padding: 6px 10px; background: var(--chip); margin-top: 10px; }
+  .offline { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .st-label { background: transparent; border: 0; box-shadow: none; font: 600 11px var(--sans); color: var(--ink); padding: 0; }
+  .st-label::before { display: none; }
 </style>
 </head>
 <body>
@@ -94,16 +101,20 @@
   <aside>
     <div class="eyebrow">Transport Stack Hackathon 2026 · Problem 4 · Team Promon</div>
     <h1>Feeder buses for Delhi metro stations</h1>
-    <p class="lede">500 electric buses on roads wider than 6&nbsp;m per side, routes of 7&nbsp;km or less, timed with real bus speeds by hour, charged at the station end.</p>
+    <p class="lede">500 electric buses on roads with more than 6&nbsp;m for each direction of traffic (one-way roads: 6&nbsp;m), routes of 7&nbsp;km or less, timed with real bus speeds by hour, charged at the station end.</p>
     <div class="hero"><div class="num" id="hero-num">–</div><div class="lab">people who today live more than 400&nbsp;m from any bus stop and would be within 400&nbsp;m of a feeder stop</div></div>
     <div class="grid" id="kpis"></div>
     <span class="badge" id="badge">Checking constraints…</span>
+    <div id="width"></div>
+    <div id="plans"></div>
     <div id="compare"></div>
     <h2>Show</h2>
     <div class="controls">
       <label><input type="checkbox" id="t-stops" checked> Feeder stops (zoom in)</label>
       <label><input type="checkbox" id="t-none" checked> Stations without a feeder</label>
+      <label><input type="checkbox" id="t-base"> Delhi outline and station names (works offline)</label>
     </div>
+    <div class="offline" id="offline-note" hidden>Background map tiles could not be loaded (offline?). Showing Delhi drawn from our own population grid instead.</div>
     <h2>Heat map</h2>
     <div class="controls" id="heat-controls">
       <label><input type="radio" name="heat" value="off" checked> Off</label>
@@ -122,7 +133,7 @@
 <script>
 (function () {
   "use strict";
-  const fmt = new Intl.NumberFormat("en-IN");
+  const fmt = new Intl.NumberFormat("en-US");   // スライドと README と同じ書き方（1,062,764）
   const dark = () => document.documentElement.dataset.theme === "dark" ||
     (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
 
@@ -142,10 +153,10 @@
     return `hsl(${h % 360} 70% ${dark() ? 62 : 42}%)`;
   }
 
-  // 路線は 79 本ほどなので SVG で描く（クリックの判定が確実）
+  // 路線は 205 本ほどなので SVG で描く（クリックの判定が確実）
   const map = L.map("map", { zoomControl: true }).setView([28.63, 77.21], 11);
   // OpenStreetMap の標準の地図（キー不要）。路線が目立つよう、明るいときは淡く、暗いときは色を反転する
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, className: "basemap",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
@@ -158,12 +169,57 @@
   const stopLayer = L.layerGroup().addTo(map);
   const stationLayer = L.layerGroup().addTo(map);
   const noneLayer = L.layerGroup().addTo(map);
+  // ネットが無く地図のタイルが読めないとき用の背景: 自分たちの 500 m の人口のマスでデリーの形を、駅の名前を添えて描く
+  map.createPane("base").style.zIndex = 340;
+  const baseRenderer = L.canvas({ pane: "base" });
+  const baseLayer = L.layerGroup();
+  const labelLayer = L.layerGroup();
+  let tilesOk = false, tileErrors = 0;
+  tiles.on("tileload", () => { tilesOk = true; });
+  tiles.on("tileerror", () => { tileErrors += 1; });
+  function setupBase(heat) {
+    const box = document.getElementById("t-base");
+    if (heat) {
+      const h = heat.size_m / 2, fill = dark() ? "#2e2b25" : "#e3ddd0";
+      for (const [lat, lon] of heat.cells) {
+        const dLat = h / 111320, dLon = h / (111320 * Math.cos(lat * Math.PI / 180));
+        baseLayer.addLayer(L.rectangle([[lat - dLat, lon - dLon], [lat + dLat, lon + dLon]],
+          { renderer: baseRenderer, stroke: false, fillColor: fill, fillOpacity: 1, interactive: false }));
+      }
+    }
+    const sync = () => {
+      if (box.checked) { baseLayer.addTo(map); if (map.getZoom() >= 12) labelLayer.addTo(map); else labelLayer.remove(); }
+      else { baseLayer.remove(); labelLayer.remove(); }
+    };
+    box.addEventListener("change", sync);
+    map.on("zoomend", sync);
+    // 3 秒たってもタイルが 1 枚も読めていなければ、オフラインとみなして背景を自動で出す
+    setTimeout(() => {
+      if (!tilesOk && tileErrors > 0) { box.checked = true; document.getElementById("offline-note").hidden = false; sync(); }
+    }, 3000);
+  }
   const byStation = {};
+  const byRoute = {};
+  // 録画や発表のとき、路線を名前で開く（例: p4demo.openRoute("Rithala #1")）
+  window.p4demo = {
+    map,
+    openRoute(name, maxZoom = 14) {
+      const line = byRoute[name];
+      if (!line) return false;
+      // 地図が動き終わってから吹き出しを開く（動いている途中に開くと、吹き出しが画面の外にずれる）
+      let done = false;
+      const open = () => { if (!done) { done = true; line.openPopup(line.getCenter()); } };
+      map.once("moveend", open);
+      map.fitBounds(line.getBounds(), { padding: [60, 60], maxZoom });
+      setTimeout(open, 1500);     // 地図が動かなかったとき
+      return true;
+    },
+  };
 
   function routePopup(p) {
     const box = el("div", { class: "pop" },
       el("h3", {}, p.route),
-      el("div", { class: "sub" }, `${p.kind === "loop" ? `${p.length_km} km loop` : `${p.length_km} km one way, out and back`} · ${p.buses_peak} buses at the evening peak`));
+      el("div", { class: "sub" }, `${p.kind === "loop" ? `${p.length_km} km loop` : `${p.length_km} km one way, out and back`} · up to ${p.buses_peak} bus${p.buses_peak === 1 ? "" : "es"}`));
     const kv = el("div", { class: "kv" });
     const add = (k, v) => { kv.append(el("span", {}, k), el("b", {}, v)); };
     add("People within 400 m of a stop", fmt.format(p.people_reached));
@@ -179,6 +235,39 @@
     const t = el("table", {}, el("tr", {}, el("td", {}, "Period"), el("td", { class: "n" }, "Buses"), el("td", { class: "n" }, "Every")));
     for (const h of p.headways || []) t.append(el("tr", {}, el("td", {}, h.band), el("td", { class: "n" }, h.buses), el("td", { class: "n" }, `${h.headway_min} min`)));
     box.append(t);
+    if (p.battery) box.append(batteryChart(p.battery));
+    if (p.width_check && p.width_check.status === "narrow spot found") {
+      box.append(el("div", { class: "flag" }, `⚠ Satellite check: this route passes a spot judged narrower than 10 m (${p.width_check.narrow_points}). Needs a site check before service.`));
+    } else if (p.width_check && p.width_check.status !== "not checked") {
+      box.append(el("div", { class: "cap" }, `Satellite check: ${p.width_check.points} point${p.width_check.points === 1 ? "" : "s"} on this route, ${p.width_check.status}.`));
+    }
+    return box;
+  }
+
+  // 1 台の 1 日の電池の残り（路線でいちばん減るバス）。横 = 時刻、縦 = 0〜航続距離 km
+  function batteryChart(b) {
+    const NS = "http://www.w3.org/2000/svg", W = 280, H = 96, L = 26, R = 6, T = 8, B = 18;
+    const xs = b.points.map((q) => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const X = (m) => L + (m - x0) / Math.max(1, x1 - x0) * (W - L - R);
+    const Y = (km) => T + (1 - km / b.range_km) * (H - T - B);
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "battery");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", `Battery of bus ${b.bus} through the day; lowest ${b.min_km_left} km of ${b.range_km} km`);
+    const add = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); if (text != null) n.textContent = text; svg.append(n); return n; };
+    const muted = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+    const rule = getComputedStyle(document.documentElement).getPropertyValue("--rule");
+    for (const km of [0, b.range_km / 2, b.range_km]) {
+      add("line", { x1: L, x2: W - R, y1: Y(km), y2: Y(km), stroke: rule, "stroke-width": 1 });
+      add("text", { x: L - 4, y: Y(km) + 3, "text-anchor": "end", "font-size": 9, fill: muted }, km);
+    }
+    for (let h = Math.ceil(x0 / 240) * 4; h * 60 <= x1; h += 4) {
+      add("text", { x: X(h * 60), y: H - 4, "text-anchor": "middle", "font-size": 9, fill: muted }, `${h}:00`);
+    }
+    add("polyline", { points: b.points.map(([m, km]) => `${X(m).toFixed(1)},${Y(km).toFixed(1)}`).join(" "), fill: "none",
+      stroke: getComputedStyle(document.documentElement).getPropertyValue("--ok"), "stroke-width": 1.6 });
+    const box = el("div", {}, svg, el("div", { class: "cap" },
+      `Bus ${b.bus}'s day (the route's lowest): ${b.km_driven} km driven, ${b.charges} five-minute charges at the station end, never below ${b.min_km_left} km of ${b.range_km} km.`));
     return box;
   }
 
@@ -196,16 +285,31 @@
   function drawCompare(rows) {
     const box = document.getElementById("compare");
     const best = Math.max(...rows.map((r) => r.people_newly_served));
-    const t = el("table", { class: "cmp" }, el("tr", {}, el("th", {}, "Same 500 buses"), el("th", { class: "n" }, "Newly served"), el("th", { class: "n" }, "Avg wait (riders)")));
+    const t = el("table", { class: "cmp" }, el("tr", {}, el("th", {}, "Same 500 buses"), el("th", { class: "n" }, "Newly served"), el("th", { class: "n" }, "Riders / day")));
     for (const r of rows) {
       const bar = el("span", { class: "bar", style: `width:${Math.round(r.people_newly_served / best * 100)}%` });
       t.append(el("tr", { class: r.strategy === "ours" ? "ours" : "" },
         el("td", {}, LABELS[r.strategy] || r.strategy, r.all_range_ok === false ? el("span", { class: "warn-note" }, " — some buses run out of battery") : "",
           el("div", { class: "track" }, bar)),
         el("td", { class: "n" }, fmt.format(r.people_newly_served)),
-        el("td", { class: "n" }, `${Number(r.mean_wait_riders_min ?? r.mean_wait_min).toFixed(1)} min`)));
+        el("td", { class: "n" }, r.riders_daily_total_mid != null ? fmt.format(r.riders_daily_total_mid) : "–")));
     }
     box.replaceChildren(el("h2", {}, "Compared with simpler methods"), t);
+  }
+
+  // 要項の「カバーと本数のバランス」: 同じ 500 台で作った 2 つの計画
+  function drawPlans(plans) {
+    const t = el("table", { class: "cmp" }, el("tr", {}, el("th", {}, "Reach against frequency"),
+      el("th", { class: "n" }, "Newly served"), el("th", { class: "n" }, "Avg wait"), el("th", { class: "n" }, "Riders / day")));
+    for (const r of plans) {
+      t.append(el("tr", { class: r.plan.includes("ours") ? "ours" : "" },
+        el("td", {}, `${r.plan} (${r.routes} routes)`),
+        el("td", { class: "n" }, fmt.format(r.people_newly_served)),
+        el("td", { class: "n" }, `${r.mean_wait_min} min`),
+        el("td", { class: "n" }, r.riders_daily_total_mid != null ? fmt.format(r.riders_daily_total_mid) : "–")));
+    }
+    document.getElementById("plans").replaceChildren(el("h2", {}, "Same 500 buses, two service floors"), t,
+      el("div", { class: "cap note" }, "The brief judges coverage, so the production plan takes the 30-minute floor. It is one parameter."));
   }
 
   function draw(data) {
@@ -214,17 +318,26 @@
     const kpis = document.getElementById("kpis");
     const hw = s.headway_median_min || {};
     const items = [
-      [`${s.routes}`, `routes (${s.loops} loops) at ${s.stations_with_routes} of ${s.stations_considered} candidate stations`],
-      [`${s.buses_peak}`, `buses at the evening peak (fleet ${s.fleet})`],
-      [`${s.route_km_median} km`, "median route length (max 7 km)"],
-      [`${s.mean_wait_riders_min ?? s.mean_wait_min} min`, s.mean_wait_riders_min != null ? "average wait, weighted by riders" : "average wait, weighted by demand"],
-      [`${hw["am peak 8-11"]} / ${hw["midday 11-16"]} min`, "median headway, morning peak / midday"],
-      [fmt.format(s.departures_per_weekday), "departures per weekday"],
-      [fmt.format(s.people_within_400m_of_feeder_stop), "people within 400 m of a feeder stop"],
-      [`${s.chargers_total}`, "station-end chargers (every bus checked to stay within range)"],
+      [`${s["share_of_unserved_now_served_%"]}%`, `of the ${(s.delhi_people_without_bus_within_400m / 1e6).toFixed(2)} M people in Delhi with no bus stop within 400 m`],
+      [`${s.routes}`, `routes (${s.loops} loops) at ${s.stations_with_routes} of ${s.stations_considered} stations, median ${s.route_km_median} km (max 7)`],
+      [`${s.fleet}`, "electric buses, every route at least every 30 min, 6 am to 10 pm"],
+      [`${Number(s.mean_wait_riders_min ?? s.mean_wait_min).toFixed(1)} min`, s.mean_wait_riders_min != null ? "average wait, weighted by riders" : "average wait, weighted by demand"],
+      [`${hw["am peak 8-11"]} / ${hw["pm peak 16-20"]} min`, "median headway, morning / evening peak (slower traffic in the evening)"],
+      [s.riders_daily_total_mid != null ? fmt.format(s.riders_daily_total_mid) : fmt.format(s.departures_per_weekday),
+        s.riders_daily_total_mid != null ? `estimated riders per weekday (${s.riders_per_bus_mid} per bus)` : "departures per weekday"],
+      [`${s.chargers_total}`, `station-end chargers, at most ${s.chargers_max_per_station} per station end`],
+      [`${s.min_km_left_incl_depot} km`, "lowest battery any bus reaches (range 100 km, depot runs included)"],
     ];
     for (const [b, t] of items) kpis.append(el("div", {}, el("b", {}, b), el("span", {}, t)));
     if (data.compare) drawCompare(data.compare);
+    if (data.plans) drawPlans(data.plans);
+    if (data.width_check) {
+      const w = data.width_check, j = w.judgement_on_production_routes || {};
+      document.getElementById("width").replaceChildren(el("div", { class: "check" },
+        el("b", {}, "Road width is inferred, not measured. "),
+        `Our satellite check puts ${w.points_on_production_routes} judged points on these routes: ${j.wide || 0} wide, ${j.borderline || 0} borderline, ${j.narrow || 0} narrow, ${j.not_visible || 0} not visible. `,
+        `${w.routes_with_narrow_spot} routes pass a narrow spot (${fmt.format(w.people_newly_served_on_flagged_routes)} people, ${w["people_newly_served_on_flagged_routes_%"]}%); they need a site check.`));
+    }
     const badge = document.getElementById("badge");
     badge.textContent = s.all_constraints_met ? "✓ Every route meets every constraint" : "Some routes break a constraint";
     badge.classList.add(s.all_constraints_met ? "ok" : "warn");
@@ -240,6 +353,7 @@
       routeLayer.addLayer(line);
       for (const [x, y] of p.stops) stopLayer.addLayer(L.circleMarker([y, x], { radius: 2.5, color: color(p.station), weight: 1.5, fillColor: dark() ? "#1c1a16" : "#fff", fillOpacity: 1, interactive: false }));
       (byStation[p.station] ||= []).push(line);
+      byRoute[p.route] = line;
     }
     for (const st of data.stations) {
       const has = st.routes > 0;
@@ -256,7 +370,10 @@
         st.reason ? el("div", { class: "sub" }, st.reason) : ""));
       (has ? stationLayer : noneLayer).addLayer(m);
       st.marker = m;
+      labelLayer.addLayer(L.marker([st.lat, st.lon], { opacity: 0, interactive: false, keyboard: false })
+        .bindTooltip(st.name, { permanent: true, direction: "right", offset: [8, 0], className: "st-label" }));
     }
+    setupBase(data.heat);
     if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
     renderList(data.stations, "");
     document.getElementById("q").addEventListener("input", (e) => renderList(data.stations, e.target.value.trim().toLowerCase()));

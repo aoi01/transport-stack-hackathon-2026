@@ -9,6 +9,43 @@
 
 > **Note (2026-12-05):** fixes 1–3 below were applied (technical note, section 2) and the plan was rebuilt: eligible road 6,639 → 4,483 km. Existing GTFS bus roads are still treated as eligible and remain the main risk.
 
+## 0. The production plan (2026-12-08, 205 routes): the same judged points, mapped onto the final routes
+
+`python -m tsh.p4_width_recheck` (needs only `results/p4/`). No new images: of the 102 points already judged, we
+keep those within 12 m of a production route line and count, for every production route, the points it passes.
+Outputs: `results/p4/width_check/production_recheck.csv` (points), `production_routes.csv` (routes),
+`production_summary.json`.
+
+| | |
+|---|---|
+| Judged points on production routes | **38** of 102 (14 wide, 7 borderline, **8 narrow**, 9 not visible) |
+| Of the visible ones | 48% wide, 24% borderline, 28% narrow — about the same as on the earlier routes |
+| Production routes with at least one judged point | 44 of 205 |
+| **Routes that pass a point judged narrow (< 10 m)** | **19**: Samaypur Badli #2, Sultanpur #1, #3, #4, Ghitorni #1, Rithala #1, #2, #4, #5, #6, Chhattarpur #2, #4, Shahdara #3, Mansrover park #1, New Delhi #1, Rohini West #2, Shadipur #1, Jahangirpuri #1, Pul Bangash #1 |
+| People newly served by those 19 routes | **151,864 (14.3%)**, with 54 of the 500 buses |
+
+Narrow points on production routes, by the evidence that admitted the segment in the earlier road table: bus GPS 3
+(p029, p062, p075), GTFS bus route 3 (p082, p087, p096), PWD register 2 (p047, p068). p087 may pass: OSM maps a twin
+carriageway 16 m away, hidden by trees, and one-way roads now need only 6 m.
+
+How to read it:
+
+- **This is not a random sample of the production routes.** The points were drawn on an earlier plan's routes;
+  161 of the 205 production routes have no judged point at all. The share of narrow length on the production routes
+  is therefore not measured; the 28% above only says the earlier picture still holds where the routes overlap.
+- `new_people` is each route's own share of the newly served (the 205 values add up to the total), so if the 19
+  routes could not run and nothing were re-planned, coverage would fall by at most 151,864 to about 910,900. Re-planning
+  with the freed 54 buses would win part of it back; that rerun needs `data/` (`python -m tsh.p4_report` after marking
+  the segments at these points as ineligible).
+- The road rules were tightened after the first check (fix 1–3 below), yet these points still lie on production
+  routes. The evidence groups above are from the earlier road table; on the production road table (one-way at 6 m)
+  the same segment may be admitted by other evidence. Checking that also needs `data/`.
+- Next step: sample new points on the 205 production routes (`python -m tsh.p4_width_check sample` on the
+  production plan) and judge them, and site-check the 19 routes before service.
+- The map demo shows these results: a note in the side panel, and a warning in the popup of each of the 19 routes.
+
+## Earlier routes (2026-12-05)
+
 The problem says feeder buses may use only roads wider than 6 m on each side (a carriageway of about 12 m). There is
 no width layer for Delhi, so `tsh.p4_roads` decides each road segment from the strongest evidence it has (technical
 note, section 2). Road width is the biggest uncertainty in our plan. Here we check **the road segments our 81 routes

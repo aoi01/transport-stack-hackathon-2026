@@ -1,6 +1,8 @@
 """問題4: 地図のデモページ（docs/p4/index.html）が読む 1 つの JSON を、results/p4 の結果から作る。
 
 python -m tsh.p4_demo → docs/p4/data.json（集計と路線の形だけ。行単位の元データは含まない）
+python -m tsh.p4_demo patch → 今の docs/p4/data.json に、results/p4 だけから作れる項目（電池の 1 日、道幅の点検、
+                               比較の利用者、計画の比べ）を足し直す（data/ が無くても動く）
 """
 from __future__ import annotations
 
@@ -72,11 +74,96 @@ def build() -> dict:
     out = {"summary": {k: summary[k] for k in keep if k in summary}, "stations": st, "routes": routes}
     cmp_path = RES / "compare.csv"
     if cmp_path.exists():
-        out["compare"] = pd.read_csv(cmp_path)[["strategy", "people_newly_served", "mean_wait_min",
-                                                "mean_wait_riders_min", "all_range_ok"]].to_dict(orient="records")
+        out["compare"] = compare_rows(pd.read_csv(cmp_path))
     from . import p4_uncovered as U
     if U.CELLS.exists():
         out["heat"] = heat_grid(pd.read_parquet(U.CELLS, columns=["layer", "pop", "x", "y"]))
+    add_results(out)
+    return out
+
+
+COMPARE_COLS = ["strategy", "people_newly_served", "mean_wait_min", "mean_wait_riders_min",
+                "riders_daily_total_mid", "all_range_ok"]
+
+
+def compare_rows(cmp: pd.DataFrame) -> list[dict]:
+    return cmp[[c for c in COMPARE_COLS if c in cmp.columns]].to_dict(orient="records")
+
+
+# 要項の「カバーと本数のバランス」: 同じ 500 台・同じ制約（一方通行 6 m）で作った 2 つの計画。
+# 出典: README「Coverage against waiting」、docs/p4_maxcov_oneway.md（30 分）、docs/p4_max_coverage.md（20 分）。
+# 30 分の行は data.json の summary と同じ数（patch のときに summary から取り直す）。
+PLANS = [
+    {"plan": "20-minute floor", "stations": 54, "routes": 91, "people_newly_served": 789037,
+     "mean_wait_min": 5.7, "riders_daily_total_mid": 27622},
+    {"plan": "30-minute floor (ours)", "stations": None, "routes": None, "people_newly_served": None,
+     "mean_wait_min": None, "riders_daily_total_mid": None},
+]
+
+
+def to_min(hhmm: str) -> int:
+    h, m = str(hhmm).split(":")
+    return int(h) * 60 + int(m)
+
+
+def battery_profile(route: str, bus_day: pd.DataFrame, events: pd.DataFrame, deps: pd.DataFrame) -> dict | None:
+    """路線でいちばん電池が減るバス 1 台の 1 日: [分, 残り km] の点。朝は車庫で満充電（range_km）で出て、
+    充電のたびに km_before → km_after。最後は夜に車庫に着いたときの残り（km_left_at_depot_night）。"""
+    b = bus_day[bus_day.route == route]
+    if b.empty:
+        return None
+    r = b.sort_values("min_km_left_incl_depot").iloc[0]
+    ev = events[(events.route == route) & (events.bus == r.bus)].sort_values("start")
+    dp = deps[(deps.route == route) & (deps.bus == r.bus)]
+    if dp.empty:
+        return None
+    first, last = min(map(to_min, dp.depart)), max(map(to_min, dp.depart))
+    pts = [[first, float(r.range_km)]]
+    for e in ev.itertuples():
+        pts += [[to_min(e.start), float(e.km_before)], [to_min(e.end), float(e.km_after)]]
+    end = max(last, pts[-1][0]) + 30                        # 最後の便のあと車庫へ（時刻はおおよそ）
+    pts.append([end, float(r.km_left_at_depot_night)])
+    return {"bus": int(r.bus), "range_km": float(r.range_km), "min_km_left": float(r.min_km_left_incl_depot),
+            "charges": int(r.charges), "km_driven": float(r.km_driven_incl_depot), "points": pts}
+
+
+def add_results(out: dict) -> dict:
+    """results/p4 の結果だけから作れる項目を data.json（out）に足す。data/ は要らない。"""
+    bus_day = pd.read_csv(RES / "feeder_bus_day.csv")
+    events = pd.read_csv(RES / "feeder_charging_events.csv")
+    deps = pd.read_csv(RES / "feeder_departures.csv")
+    wpath = RES / "width_check" / "production_routes.csv"
+    width = pd.read_csv(wpath).set_index("route") if wpath.exists() else None
+    for f in out["routes"]["features"]:
+        p = f["properties"]
+        bat = battery_profile(p["route"], bus_day, events, deps)
+        if bat:
+            p["battery"] = bat
+        if width is not None and p["route"] in width.index:
+            w = width.loc[p["route"]]
+            p["width_check"] = {"status": str(w.width_status),
+                                "narrow_points": "" if pd.isna(w.narrow_point_ids) else str(w.narrow_point_ids),
+                                "points": int(w.points_wide + w.points_borderline + w.points_narrow + w.points_not_visible)}
+    spath = RES / "width_check" / "production_summary.json"
+    if spath.exists():
+        ws = json.loads(spath.read_text(encoding="utf-8"))
+        out["width_check"] = {k: ws[k] for k in ("points_on_production_routes", "judgement_on_production_routes",
+                                                  "routes_with_a_checked_point", "routes_with_narrow_spot",
+                                                  "people_newly_served_on_flagged_routes",
+                                                  "people_newly_served_on_flagged_routes_%",
+                                                  "buses_on_flagged_routes")}
+    summary = json.loads((RES / "feeder_summary.json").read_text(encoding="utf-8"))
+    for k in ("riders_daily_total_mid", "riders_per_bus_mid", "routes_under_50_riders"):
+        if k in summary:
+            out["summary"][k] = summary[k]
+    s = out["summary"]
+    ours = {"plan": "30-minute floor (ours)", "stations": s["stations_with_routes"], "routes": s["routes"],
+            "people_newly_served": s["people_newly_served"], "mean_wait_min": round(float(s["mean_wait_min"]) + 1e-9, 1),
+            "riders_daily_total_mid": s.get("riders_daily_total_mid")}
+    out["plans"] = [PLANS[0], ours]
+    cmp_path = RES / "compare.csv"
+    if cmp_path.exists():
+        out["compare"] = compare_rows(pd.read_csv(cmp_path))
     return out
 
 
@@ -112,7 +199,10 @@ def heat_grid(cells: pd.DataFrame, size_m: float = GRID_M) -> dict:
 
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    data = build()
+    if sys.argv[1:] == ["patch"]:
+        data = add_results(json.loads(OUT.read_text(encoding="utf-8")))
+    else:
+        data = build()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{OUT}  {OUT.stat().st_size / 1024:.0f} KB, routes {len(data['routes']['features'])}, "

@@ -340,6 +340,12 @@ and have not been redone for the current plan (`results/p4/width_check/` holds t
 they led to are the ones the current plan uses. **The satellite check was made on routes from before the
 2026-12-08 integration; it has to be redone on the final 89 routes**.
 
+**Mapped onto the production plan (205 routes, `python -m tsh.p4_width_recheck`):** 38 of the judged points lie within
+12 m of a production route (14 wide, 7 borderline, 8 narrow, 9 not visible). 19 routes pass a point judged narrow;
+they newly serve 151,864 people (14.3%) with 54 buses. If they could not run and nothing were re-planned, coverage
+would fall to about 910,900. The points were not sampled on the production routes (161 routes have none), so this
+flags routes to site-check; it does not measure the share of narrow road (`docs/p4_route_width_check.md`, section 0).
+
 ### 9.3 How many people would ride?
 Coverage is the brief's criterion, but we also estimated riders (`docs/p4_ridership.md`). A rider is an existing
 metro user who switches the home-to-station leg to the feeder. Metro use per resident comes from each station's
@@ -544,7 +550,8 @@ are the answer we computed.
 - **Road width** is the largest uncertainty: measured only in central Delhi; elsewhere we rely on existing buses
   (GTFS and GPS on major roads), PWD and OSM class. A road that buses use today is taken as wide enough, which a
   satellite check shows is not always true. That satellite check was made on routes from before the 2026-12-08
-  integration and must be redone on the final routes (section 9.2).
+  integration. Mapped onto the production routes, 19 of 205 routes (151,864 newly served people, 14.3%) pass a point
+  judged narrower than 10 m; a new sample on the production routes is still to be done (section 9.2).
 - People living along a road that buses use today (GPS) but with no GTFS stop count as "unserved" — some may in fact
   be served by buses missing from GTFS.
 - Buses are shared by estimated riders (sections 6, 9.3, 9.6). Those estimates rest on survey mode shares (bus share
