@@ -14,6 +14,16 @@ Team **Promon** (Doshisha University, Miyazaki Seminar) ·
 A feeder route network, fleet plan, per-bus timetable and charging plan for about **500 electric buses**, on roads
 wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of stations.
 
+### Demo video
+
+| English (4 min 14 s) | 日本語 (5 min 7 s) |
+|---|---|
+| [![Demo video in English](docs/video/poster_en.jpg)](docs/video/demo_en.mp4) | [![日本語のデモ動画](docs/video/poster_ja.jpg)](docs/video/demo_ja.mp4) |
+
+The problem, how each constraint in the brief is met, how the routes are chosen (integer programming), the result on
+the map, the 10 automatic checks, the comparison with simpler methods, and who is still not reached. Click a picture
+to open the video. The interactive map is [`docs/p4/index.html`](docs/p4/index.html).
+
 > Numbers updated on 2026-12-08 (evening) to the **maximum-coverage production plan with one-way roads**: all 183
 > Delhi metro stations with demand, a 30-minute service floor on every route all day, all 500 buses on that floor, no
 > cap on routes per station, and one-way roads usable when their carriageway is wider than 6 m (confirmed by the
