@@ -1,129 +1,134 @@
 route,band,buses,cycle_min,recovery_min,headway_min
-Mayur Vihar-I #1,early 6-8,2,48.8,1.4,24.4
-Mayur Vihar-I #1,am peak 8-11,3,61.5,6.8,20.5
-Mayur Vihar-I #1,midday 11-16,2,57.1,5.1,28.6
-Mayur Vihar-I #1,pm peak 16-20,3,62.6,3.1,20.9
-Mayur Vihar-I #1,evening 20-22,2,58.6,2.8,29.3
-Mayur Vihar-I #2,early 6-8,2,35.4,0.9,17.7
-Mayur Vihar-I #2,am peak 8-11,2,39.7,1.4,19.8
-Mayur Vihar-I #2,midday 11-16,2,42.1,3.5,21.0
-Mayur Vihar-I #2,pm peak 16-20,2,46.3,2.9,23.1
-Mayur Vihar-I #2,evening 20-22,2,44.7,3.9,22.3
-Samaypur Badli #1,early 6-8,2,47.9,2.2,23.9
-Samaypur Badli #1,am peak 8-11,3,60.5,4.4,20.2
-Samaypur Badli #1,midday 11-16,4,95.4,32.0,23.9
-Samaypur Badli #1,pm peak 16-20,4,98.1,30.2,24.5
-Samaypur Badli #1,evening 20-22,3,73.5,8.9,24.5
-Samaypur Badli #2,early 6-8,1,21.6,1.0,21.6
-Samaypur Badli #2,am peak 8-11,2,24.2,1.0,12.1
-Samaypur Badli #2,midday 11-16,1,26.8,3.1,26.8
-Samaypur Badli #2,pm peak 16-20,2,33.2,9.3,16.6
-Samaypur Badli #2,evening 20-22,2,34.8,10.6,17.4
-Samaypur Badli #3,early 6-8,2,42.7,1.4,21.3
-Samaypur Badli #3,am peak 8-11,3,56.0,7.4,18.7
-Samaypur Badli #3,midday 11-16,3,76.5,22.1,25.5
-Samaypur Badli #3,pm peak 16-20,3,67.7,12.3,22.6
-Samaypur Badli #3,evening 20-22,3,61.9,7.3,20.6
-Sultanpur #1,early 6-8,2,43.4,4.0,21.7
-Sultanpur #1,am peak 8-11,3,61.7,6.8,20.6
-Sultanpur #1,midday 11-16,3,62.0,9.6,20.7
-Sultanpur #1,pm peak 16-20,3,77.6,8.9,25.9
-Sultanpur #1,evening 20-22,3,73.2,13.5,24.4
-Sultanpur #2,early 6-8,2,43.6,1.3,21.8
-Sultanpur #2,am peak 8-11,3,67.6,9.5,22.5
-Sultanpur #2,midday 11-16,3,67.6,13.8,22.5
-Sultanpur #2,pm peak 16-20,3,78.5,8.8,26.2
-Sultanpur #2,evening 20-22,3,68.9,9.9,23.0
-Sultanpur #3,early 6-8,2,33.4,1.7,16.7
-Sultanpur #3,am peak 8-11,3,50.8,9.8,16.9
-Sultanpur #3,midday 11-16,2,46.3,7.6,23.1
-Sultanpur #3,pm peak 16-20,3,61.3,10.4,20.4
-Sultanpur #3,evening 20-22,2,52.9,7.8,26.4
-Sultanpur #4,early 6-8,2,47.5,7.0,23.7
-Sultanpur #4,am peak 8-11,2,59.1,6.9,29.6
-Sultanpur #4,midday 11-16,3,62.7,9.0,20.9
-Sultanpur #4,pm peak 16-20,3,75.7,13.9,25.2
-Sultanpur #4,evening 20-22,3,65.1,9.4,21.7
-Sultanpur #5,early 6-8,2,34.1,2.8,17.0
-Sultanpur #5,am peak 8-11,2,47.5,6.2,23.8
-Sultanpur #5,midday 11-16,2,46.2,6.1,23.1
-Sultanpur #5,pm peak 16-20,2,59.0,8.1,29.5
-Sultanpur #5,evening 20-22,2,57.3,11.5,28.7
-Sultanpur #6,early 6-8,2,37.9,3.5,19.0
-Sultanpur #6,am peak 8-11,3,54.2,9.0,18.1
-Sultanpur #6,midday 11-16,2,53.1,7.4,26.5
-Sultanpur #6,pm peak 16-20,3,64.2,8.7,21.4
-Sultanpur #6,evening 20-22,3,62.8,13.0,20.9
+Akshardham #1,early 6-8,2,38.9,1.0,19.4
+Akshardham #1,am peak 8-11,2,43.6,1.8,21.8
+Akshardham #1,midday 11-16,2,45.7,2.6,22.9
+Akshardham #1,pm peak 16-20,2,54.2,4.2,27.1
+Akshardham #1,evening 20-22,2,51.1,3.9,25.5
+Mayur Vihar-I #1,early 6-8,2,46.1,2.6,23.0
+Mayur Vihar-I #1,am peak 8-11,2,51.5,5.1,25.7
+Mayur Vihar-I #1,midday 11-16,2,57.1,10.8,28.6
+Mayur Vihar-I #1,pm peak 16-20,3,69.4,12.7,23.1
+Mayur Vihar-I #1,evening 20-22,3,60.7,10.0,20.2
+Arjan Garh #1,early 6-8,2,32.1,1.9,16.0
+Arjan Garh #1,am peak 8-11,2,46.3,8.3,23.1
+Arjan Garh #1,midday 11-16,2,42.8,8.9,21.4
+Arjan Garh #1,pm peak 16-20,3,68.6,17.8,22.9
+Arjan Garh #1,evening 20-22,2,59.4,16.5,29.7
+Samaypur Badli #1,early 6-8,1,21.6,1.0,21.6
+Samaypur Badli #1,am peak 8-11,2,24.2,1.0,12.1
+Samaypur Badli #1,midday 11-16,1,26.8,3.1,26.8
+Samaypur Badli #1,pm peak 16-20,2,33.2,9.3,16.6
+Samaypur Badli #1,evening 20-22,2,34.8,10.6,17.4
+Samaypur Badli #2,early 6-8,2,42.7,1.4,21.3
+Samaypur Badli #2,am peak 8-11,3,56.0,7.4,18.7
+Samaypur Badli #2,midday 11-16,3,76.5,22.1,25.5
+Samaypur Badli #2,pm peak 16-20,3,67.7,12.3,22.6
+Samaypur Badli #2,evening 20-22,3,61.9,7.3,20.6
+Samaypur Badli #3,early 6-8,2,35.0,1.1,17.5
+Samaypur Badli #3,am peak 8-11,3,45.8,5.1,15.3
+Samaypur Badli #3,midday 11-16,3,65.0,19.2,21.7
+Samaypur Badli #3,pm peak 16-20,3,61.7,14.9,20.6
+Samaypur Badli #3,evening 20-22,2,54.9,8.3,27.5
+Samaypur Badli #4,early 6-8,2,38.7,1.2,19.4
+Samaypur Badli #4,am peak 8-11,3,51.1,5.8,17.0
+Samaypur Badli #4,midday 11-16,3,72.8,21.7,24.3
+Samaypur Badli #4,pm peak 16-20,3,70.5,17.3,23.5
+Samaypur Badli #4,evening 20-22,3,61.6,9.5,20.5
+Sultanpur #1,early 6-8,2,42.5,4.7,21.2
+Sultanpur #1,am peak 8-11,3,59.6,7.6,19.9
+Sultanpur #1,midday 11-16,2,59.2,8.1,29.6
+Sultanpur #1,pm peak 16-20,3,71.4,9.0,23.8
+Sultanpur #1,evening 20-22,3,64.3,8.7,21.4
+Sultanpur #2,early 6-8,2,33.4,1.7,16.7
+Sultanpur #2,am peak 8-11,3,50.8,9.8,16.9
+Sultanpur #2,midday 11-16,2,46.3,7.6,23.1
+Sultanpur #2,pm peak 16-20,3,61.3,10.4,20.4
+Sultanpur #2,evening 20-22,2,52.9,7.8,26.4
+Sultanpur #3,early 6-8,2,47.5,7.0,23.7
+Sultanpur #3,am peak 8-11,2,59.1,6.9,29.6
+Sultanpur #3,midday 11-16,3,62.7,9.0,20.9
+Sultanpur #3,pm peak 16-20,3,75.7,13.9,25.2
+Sultanpur #3,evening 20-22,3,65.1,9.4,21.7
+Sultanpur #4,early 6-8,2,51.9,7.8,26.0
+Sultanpur #4,am peak 8-11,3,64.2,7.2,21.4
+Sultanpur #4,midday 11-16,3,67.8,8.8,22.6
+Sultanpur #4,pm peak 16-20,3,83.4,14.0,27.8
+Sultanpur #4,evening 20-22,3,70.8,9.9,23.6
+Sultanpur #5,early 6-8,1,16.4,0.7,16.4
+Sultanpur #5,am peak 8-11,1,20.7,2.1,20.7
+Sultanpur #5,midday 11-16,1,24.2,4.8,24.2
+Sultanpur #5,pm peak 16-20,1,28.2,6.0,28.2
+Sultanpur #5,evening 20-22,1,24.5,7.0,24.5
 Ghitorni #1,early 6-8,2,51.2,6.5,25.6
 Ghitorni #1,am peak 8-11,3,65.2,6.3,21.7
 Ghitorni #1,midday 11-16,3,69.3,13.6,23.1
 Ghitorni #1,pm peak 16-20,3,82.2,13.7,27.4
 Ghitorni #1,evening 20-22,3,74.7,10.6,24.9
-Ghitorni #2,early 6-8,1,16.6,0.7,16.6
-Ghitorni #2,am peak 8-11,1,21.2,2.1,21.2
-Ghitorni #2,midday 11-16,1,24.3,4.7,24.3
-Ghitorni #2,pm peak 16-20,1,29.2,6.1,29.2
-Ghitorni #2,evening 20-22,1,25.7,7.2,25.7
-Ghitorni #3,early 6-8,1,17.5,0.4,17.5
-Ghitorni #3,am peak 8-11,1,21.4,1.5,21.4
-Ghitorni #3,midday 11-16,1,23.4,4.2,23.4
-Ghitorni #3,pm peak 16-20,1,26.5,4.5,26.5
-Ghitorni #3,evening 20-22,1,24.1,3.6,24.1
-Dashrath Puri #1,early 6-8,2,42.2,4.9,21.1
-Dashrath Puri #1,am peak 8-11,2,51.1,3.7,25.6
-Dashrath Puri #1,midday 11-16,2,56.7,5.1,28.4
-Dashrath Puri #1,pm peak 16-20,2,56.2,3.1,28.1
-Dashrath Puri #1,evening 20-22,2,59.5,6.2,29.8
-Dashrath Puri #2,early 6-8,1,27.8,2.1,27.8
-Dashrath Puri #2,am peak 8-11,2,29.8,2.6,14.9
-Dashrath Puri #2,midday 11-16,2,33.3,4.4,16.7
-Dashrath Puri #2,pm peak 16-20,2,36.9,3.0,18.4
-Dashrath Puri #2,evening 20-22,2,36.1,3.5,18.1
-Dwarka #1,early 6-8,2,44.5,3.1,22.3
+Dashrath Puri #1,early 6-8,1,27.8,2.1,27.8
+Dashrath Puri #1,am peak 8-11,2,29.8,2.6,14.9
+Dashrath Puri #1,midday 11-16,2,33.3,4.4,16.7
+Dashrath Puri #1,pm peak 16-20,2,36.9,3.0,18.4
+Dashrath Puri #1,evening 20-22,2,36.1,3.5,18.1
+Dashrath Puri #2,early 6-8,1,21.9,0.6,21.9
+Dashrath Puri #2,am peak 8-11,1,25.9,1.8,25.9
+Dashrath Puri #2,midday 11-16,1,29.7,4.7,29.7
+Dashrath Puri #2,pm peak 16-20,1,28.2,1.7,28.2
+Dashrath Puri #2,evening 20-22,1,27.7,2.1,27.7
+Dwarka #1,early 6-8,2,44.4,3.1,22.2
 Dwarka #1,am peak 8-11,2,50.8,7.1,25.4
 Dwarka #1,midday 11-16,2,49.0,2.6,24.5
 Dwarka #1,pm peak 16-20,2,59.4,6.9,29.7
-Dwarka #1,evening 20-22,2,54.2,4.3,27.1
+Dwarka #1,evening 20-22,2,54.1,4.3,27.1
+Dwarka #2,early 6-8,2,39.1,2.4,19.6
+Dwarka #2,am peak 8-11,2,44.2,5.5,22.1
+Dwarka #2,midday 11-16,2,43.0,2.1,21.5
+Dwarka #2,pm peak 16-20,2,51.9,5.7,25.9
+Dwarka #2,evening 20-22,2,47.4,3.8,23.7
 Rithala #1,early 6-8,2,41.5,2.4,20.8
 Rithala #1,am peak 8-11,3,57.7,7.4,19.2
 Rithala #1,midday 11-16,2,57.4,6.6,28.7
 Rithala #1,pm peak 16-20,3,86.4,18.2,28.8
 Rithala #1,evening 20-22,3,65.6,9.9,21.9
-Rithala #2,early 6-8,2,44.2,2.9,22.1
-Rithala #2,am peak 8-11,3,56.4,5.0,18.8
-Rithala #2,midday 11-16,2,59.7,8.2,29.8
-Rithala #2,pm peak 16-20,3,81.8,13.1,27.3
-Rithala #2,evening 20-22,3,68.7,11.7,22.9
-Rithala #3,early 6-8,1,27.2,1.6,27.2
-Rithala #3,am peak 8-11,2,35.0,3.8,17.5
-Rithala #3,midday 11-16,2,36.1,5.4,18.0
-Rithala #3,pm peak 16-20,2,51.4,10.7,25.7
-Rithala #3,evening 20-22,2,38.7,4.5,19.3
+Rithala #2,early 6-8,2,42.8,3.2,21.4
+Rithala #2,am peak 8-11,3,55.2,4.8,18.4
+Rithala #2,midday 11-16,2,59.7,9.7,29.8
+Rithala #2,pm peak 16-20,3,84.1,19.4,28.0
+Rithala #2,evening 20-22,3,63.5,8.6,21.2
+Rithala #3,early 6-8,2,40.8,3.1,20.4
+Rithala #3,am peak 8-11,3,50.9,5.1,17.0
+Rithala #3,midday 11-16,3,61.7,12.3,20.6
+Rithala #3,pm peak 16-20,3,68.3,13.5,22.8
+Rithala #3,evening 20-22,2,58.4,10.5,29.2
 Rithala #4,early 6-8,2,47.2,2.7,23.6
 Rithala #4,am peak 8-11,3,62.8,5.9,20.9
 Rithala #4,midday 11-16,3,65.5,8.4,21.8
 Rithala #4,pm peak 16-20,3,88.0,13.0,29.3
 Rithala #4,evening 20-22,3,75.8,13.6,25.3
-Rithala #5,early 6-8,1,22.1,2.1,22.1
-Rithala #5,am peak 8-11,2,26.0,0.9,13.0
-Rithala #5,midday 11-16,2,31.5,5.7,15.8
-Rithala #5,pm peak 16-20,2,37.9,7.7,19.0
-Rithala #5,evening 20-22,2,34.4,6.6,17.2
-Chhattarpur #1,early 6-8,2,39.9,5.6,19.9
-Chhattarpur #1,am peak 8-11,3,51.6,6.7,17.2
-Chhattarpur #1,midday 11-16,2,59.6,13.2,29.8
-Chhattarpur #1,pm peak 16-20,3,63.6,11.4,21.2
-Chhattarpur #1,evening 20-22,2,51.5,4.0,25.7
-Chhattarpur #2,early 6-8,2,44.0,2.4,22.0
-Chhattarpur #2,am peak 8-11,3,60.5,9.7,20.2
-Chhattarpur #2,midday 11-16,3,63.7,8.9,21.2
-Chhattarpur #2,pm peak 16-20,3,70.2,7.6,23.4
-Chhattarpur #2,evening 20-22,3,63.8,8.2,21.3
-Chhattarpur #3,early 6-8,2,49.2,7.4,24.6
-Chhattarpur #3,am peak 8-11,3,61.7,7.0,20.6
-Chhattarpur #3,midday 11-16,3,67.2,9.6,22.4
-Chhattarpur #3,pm peak 16-20,3,80.9,13.7,27.0
-Chhattarpur #3,evening 20-22,3,62.4,4.0,20.8
+Rithala #5,early 6-8,1,21.1,2.8,21.1
+Rithala #5,am peak 8-11,2,26.0,1.2,13.0
+Rithala #5,midday 11-16,2,32.5,7.1,16.2
+Rithala #5,pm peak 16-20,2,37.9,8.9,19.0
+Rithala #5,evening 20-22,2,35.2,7.1,17.6
+Rithala #6,early 6-8,2,47.6,2.1,23.8
+Rithala #6,am peak 8-11,3,66.3,9.3,22.1
+Rithala #6,midday 11-16,3,67.3,9.8,22.4
+Rithala #6,pm peak 16-20,3,87.8,15.4,29.3
+Rithala #6,evening 20-22,3,71.6,9.0,23.9
+Chhattarpur #1,early 6-8,2,44.3,3.7,22.2
+Chhattarpur #1,am peak 8-11,3,67.2,12.2,22.4
+Chhattarpur #1,midday 11-16,3,61.6,12.7,20.5
+Chhattarpur #1,pm peak 16-20,3,71.2,9.1,23.7
+Chhattarpur #1,evening 20-22,3,61.6,10.6,20.5
+Chhattarpur #2,early 6-8,2,39.9,5.6,19.9
+Chhattarpur #2,am peak 8-11,3,51.6,6.7,17.2
+Chhattarpur #2,midday 11-16,2,59.6,13.2,29.8
+Chhattarpur #2,pm peak 16-20,3,63.6,11.4,21.2
+Chhattarpur #2,evening 20-22,2,51.5,4.0,25.7
+Chhattarpur #3,early 6-8,2,42.1,1.9,21.0
+Chhattarpur #3,am peak 8-11,3,59.8,9.0,19.9
+Chhattarpur #3,midday 11-16,3,64.5,9.3,21.5
+Chhattarpur #3,pm peak 16-20,3,71.8,6.1,23.9
+Chhattarpur #3,evening 20-22,3,61.3,8.6,20.4
 Chhattarpur #4,early 6-8,2,35.3,4.0,17.6
 Chhattarpur #4,am peak 8-11,2,47.3,6.5,23.6
 Chhattarpur #4,midday 11-16,2,53.9,11.7,26.9
@@ -139,151 +144,161 @@ Kalindi Kunj #2,am peak 8-11,2,32.4,7.0,16.2
 Kalindi Kunj #2,midday 11-16,1,29.3,4.6,29.3
 Kalindi Kunj #2,pm peak 16-20,2,39.8,6.5,19.9
 Kalindi Kunj #2,evening 20-22,2,33.2,7.1,16.6
-Shahdara #1,early 6-8,2,34.7,2.0,17.4
-Shahdara #1,am peak 8-11,2,43.0,3.7,21.5
-Shahdara #1,midday 11-16,2,47.0,5.0,23.5
-Shahdara #1,pm peak 16-20,2,48.5,3.1,24.3
-Shahdara #1,evening 20-22,2,45.2,4.6,22.6
-Shahdara #2,early 6-8,2,32.1,4.3,16.1
-Shahdara #2,am peak 8-11,2,35.0,2.8,17.5
-Shahdara #2,midday 11-16,2,40.8,5.0,20.4
-Shahdara #2,pm peak 16-20,2,43.4,5.7,21.7
-Shahdara #2,evening 20-22,2,41.1,4.0,20.5
+Karol Bagh #1,early 6-8,2,35.5,1.5,17.8
+Karol Bagh #1,am peak 8-11,2,48.0,3.2,24.0
+Karol Bagh #1,midday 11-16,3,64.4,8.9,21.5
+Karol Bagh #1,pm peak 16-20,3,68.1,10.4,22.7
+Karol Bagh #1,evening 20-22,3,64.1,11.1,21.4
+Shahdara #1,early 6-8,2,41.1,3.0,20.6
+Shahdara #1,am peak 8-11,2,49.8,4.2,24.9
+Shahdara #1,midday 11-16,2,55.1,6.0,27.6
+Shahdara #1,pm peak 16-20,2,59.3,6.7,29.6
+Shahdara #1,evening 20-22,2,52.9,3.0,26.4
+Shahdara #2,early 6-8,2,34.6,1.8,17.3
+Shahdara #2,am peak 8-11,2,43.2,3.7,21.6
+Shahdara #2,midday 11-16,2,47.3,5.2,23.6
+Shahdara #2,pm peak 16-20,2,48.6,3.0,24.3
+Shahdara #2,evening 20-22,2,45.3,4.6,22.7
+Shahdara #3,early 6-8,2,49.8,1.9,24.9
+Shahdara #3,am peak 8-11,3,59.3,2.8,19.8
+Shahdara #3,midday 11-16,3,65.8,4.4,21.9
+Shahdara #3,pm peak 16-20,3,72.8,6.5,24.3
+Shahdara #3,evening 20-22,3,70.3,6.9,23.4
+Shahdara #4,early 6-8,2,32.1,4.3,16.1
+Shahdara #4,am peak 8-11,2,35.0,2.8,17.5
+Shahdara #4,midday 11-16,2,40.8,5.0,20.4
+Shahdara #4,pm peak 16-20,2,43.4,5.7,21.7
+Shahdara #4,evening 20-22,2,41.1,4.0,20.5
 Majlis Park #1,early 6-8,2,31.2,1.7,15.6
 Majlis Park #1,am peak 8-11,2,40.6,5.7,20.3
 Majlis Park #1,midday 11-16,2,39.6,4.8,19.8
 Majlis Park #1,pm peak 16-20,2,51.9,11.6,26.0
 Majlis Park #1,evening 20-22,2,41.7,5.0,20.9
+Majlis Park #2,early 6-8,2,44.7,1.7,22.3
+Majlis Park #2,am peak 8-11,3,63.0,7.8,21.0
+Majlis Park #2,midday 11-16,3,63.8,12.1,21.3
+Majlis Park #2,pm peak 16-20,3,85.6,23.8,28.5
+Majlis Park #2,evening 20-22,3,68.7,11.2,22.9
 Subash Nagar #1,early 6-8,2,33.5,1.2,16.7
 Subash Nagar #1,am peak 8-11,2,39.7,1.0,19.8
 Subash Nagar #1,midday 11-16,2,50.6,7.0,25.3
 Subash Nagar #1,pm peak 16-20,2,59.2,5.5,29.6
 Subash Nagar #1,evening 20-22,2,50.3,3.5,25.1
-Mansrover park #1,early 6-8,2,47.0,1.8,23.5
-Mansrover park #1,am peak 8-11,3,59.1,4.7,19.7
-Mansrover park #1,midday 11-16,3,67.1,9.8,22.4
-Mansrover park #1,pm peak 16-20,3,68.3,8.1,22.8
-Mansrover park #1,evening 20-22,3,64.0,3.8,21.3
-Mansrover park #2,early 6-8,1,19.3,0.7,19.3
-Mansrover park #2,am peak 8-11,1,23.6,1.8,23.6
-Mansrover park #2,midday 11-16,1,25.8,3.1,25.8
-Mansrover park #2,pm peak 16-20,1,28.3,4.7,28.3
-Mansrover park #2,evening 20-22,1,26.5,2.8,26.5
-Mayur Vihar Ext #1,early 6-8,2,52.7,7.9,26.4
-Mayur Vihar Ext #1,am peak 8-11,2,54.1,8.1,27.1
-Mayur Vihar Ext #1,midday 11-16,2,57.8,11.1,28.9
-Mayur Vihar Ext #1,pm peak 16-20,3,73.8,24.7,24.6
-Mayur Vihar Ext #1,evening 20-22,3,62.0,10.6,20.7
-Karkarduma #1,early 6-8,2,34.4,2.7,17.2
-Karkarduma #1,am peak 8-11,2,38.5,3.1,19.2
-Karkarduma #1,midday 11-16,2,42.8,5.7,21.4
-Karkarduma #1,pm peak 16-20,2,47.5,6.3,23.8
-Karkarduma #1,evening 20-22,2,43.4,3.9,21.7
-Karkarduma #2,early 6-8,2,35.1,1.8,17.5
-Karkarduma #2,am peak 8-11,2,39.2,2.4,19.6
-Karkarduma #2,midday 11-16,2,48.9,7.0,24.4
-Karkarduma #2,pm peak 16-20,2,52.5,5.4,26.3
-Karkarduma #2,evening 20-22,2,46.9,4.1,23.4
-Uttam Nagar West #1,early 6-8,2,48.7,11.2,24.4
-Uttam Nagar West #1,am peak 8-11,3,68.5,8.8,22.8
-Uttam Nagar West #1,midday 11-16,3,72.6,14.0,24.2
-Uttam Nagar West #1,pm peak 16-20,3,86.9,13.0,29.0
-Uttam Nagar West #1,evening 20-22,3,76.1,11.5,25.4
+Mansrover park #1,early 6-8,2,38.4,1.9,19.2
+Mansrover park #1,am peak 8-11,2,46.4,3.8,23.2
+Mansrover park #1,midday 11-16,2,50.7,5.8,25.3
+Mansrover park #1,pm peak 16-20,2,54.1,6.5,27.0
+Mansrover park #1,evening 20-22,2,51.6,4.9,25.8
+Qutab Minar #1,early 6-8,2,37.6,4.6,18.8
+Qutab Minar #1,am peak 8-11,2,53.8,8.7,26.9
+Qutab Minar #1,midday 11-16,2,51.1,7.7,25.6
+Qutab Minar #1,pm peak 16-20,2,59.0,6.5,29.5
+Qutab Minar #1,evening 20-22,2,53.0,7.5,26.5
+Mayur Vihar Ext #1,early 6-8,2,45.3,1.8,22.7
+Mayur Vihar Ext #1,am peak 8-11,2,53.0,2.9,26.5
+Mayur Vihar Ext #1,midday 11-16,2,53.6,4.7,26.8
+Mayur Vihar Ext #1,pm peak 16-20,2,59.4,3.9,29.7
+Mayur Vihar Ext #1,evening 20-22,2,55.7,3.6,27.9
+Karkarduma #1,early 6-8,2,46.0,3.0,23.0
+Karkarduma #1,am peak 8-11,3,54.8,3.1,18.3
+Karkarduma #1,midday 11-16,3,63.2,7.0,21.1
+Karkarduma #1,pm peak 16-20,3,74.9,11.4,25.0
+Karkarduma #1,evening 20-22,3,64.2,5.4,21.4
+Uttam Nagar West #1,early 6-8,2,58.1,10.4,29.1
+Uttam Nagar West #1,am peak 8-11,3,69.2,11.0,23.1
+Uttam Nagar West #1,midday 11-16,3,79.8,16.4,26.6
+Uttam Nagar West #1,pm peak 16-20,3,84.4,11.8,28.1
+Uttam Nagar West #1,evening 20-22,3,76.7,9.0,25.6
 Uttam Nagar West #2,early 6-8,2,47.0,3.0,23.5
 Uttam Nagar West #2,am peak 8-11,3,61.6,3.6,20.5
 Uttam Nagar West #2,midday 11-16,3,68.4,8.5,22.8
 Uttam Nagar West #2,pm peak 16-20,3,76.3,4.9,25.4
 Uttam Nagar West #2,evening 20-22,3,69.5,5.4,23.2
-Uttam Nagar West #3,early 6-8,2,34.3,8.6,17.2
-Uttam Nagar West #3,am peak 8-11,2,40.7,3.9,20.3
-Uttam Nagar West #3,midday 11-16,2,48.5,8.4,24.2
-Uttam Nagar West #3,pm peak 16-20,2,48.7,7.9,24.4
-Uttam Nagar West #3,evening 20-22,2,44.7,4.2,22.4
-Hauz Khas #1,early 6-8,2,48.9,4.2,24.4
-Hauz Khas #1,am peak 8-11,3,66.9,4.3,22.3
-Hauz Khas #1,midday 11-16,3,67.7,8.8,22.6
-Hauz Khas #1,pm peak 16-20,3,84.7,11.5,28.2
-Hauz Khas #1,evening 20-22,3,78.0,8.1,26.0
-Hauz Khas #2,early 6-8,2,30.1,1.0,15.0
-Hauz Khas #2,am peak 8-11,2,46.4,9.5,23.2
-Hauz Khas #2,midday 11-16,2,44.8,6.3,22.4
-Hauz Khas #2,pm peak 16-20,2,58.1,5.6,29.0
-Hauz Khas #2,evening 20-22,2,49.4,8.0,24.7
-Saket #1,early 6-8,1,16.8,0.4,16.8
-Saket #1,am peak 8-11,1,19.9,0.8,19.9
-Saket #1,midday 11-16,1,20.5,1.1,20.5
-Saket #1,pm peak 16-20,1,25.7,3.9,25.7
-Saket #1,evening 20-22,1,22.2,2.4,22.2
-Malviya Nagar #1,early 6-8,2,39.3,1.7,19.7
-Malviya Nagar #1,am peak 8-11,3,49.5,2.7,16.5
-Malviya Nagar #1,midday 11-16,2,57.3,6.3,28.7
-Malviya Nagar #1,pm peak 16-20,3,60.1,5.1,20.0
-Malviya Nagar #1,evening 20-22,2,52.9,3.6,26.5
-Malviya Nagar #2,early 6-8,1,23.9,0.5,23.9
-Malviya Nagar #2,am peak 8-11,2,30.6,2.0,15.3
-Malviya Nagar #2,midday 11-16,2,34.9,4.2,17.5
-Malviya Nagar #2,pm peak 16-20,2,38.2,3.7,19.1
-Malviya Nagar #2,evening 20-22,2,35.8,4.5,17.9
-Malviya Nagar #3,early 6-8,2,37.4,1.5,18.7
-Malviya Nagar #3,am peak 8-11,2,50.0,3.7,25.0
-Malviya Nagar #3,midday 11-16,2,51.4,3.7,25.7
-Malviya Nagar #3,pm peak 16-20,2,59.9,6.2,29.9
-Malviya Nagar #3,evening 20-22,2,53.6,5.6,26.8
-Vasant Vihar #1,early 6-8,3,66.7,22.7,22.2
-Vasant Vihar #1,am peak 8-11,3,55.3,5.8,18.4
-Vasant Vihar #1,midday 11-16,3,72.9,13.6,24.3
-Vasant Vihar #1,pm peak 16-20,3,74.8,20.8,24.9
-Vasant Vihar #1,evening 20-22,3,71.5,20.2,23.8
-Vasant Vihar #2,early 6-8,2,47.3,3.0,23.7
-Vasant Vihar #2,am peak 8-11,3,57.3,6.3,19.1
-Vasant Vihar #2,midday 11-16,3,63.3,6.9,21.1
-Vasant Vihar #2,pm peak 16-20,3,68.2,7.3,22.7
-Vasant Vihar #2,evening 20-22,2,59.1,4.9,29.6
+New Delhi #1,early 6-8,2,56.9,4.7,28.4
+New Delhi #1,am peak 8-11,3,73.6,5.4,24.5
+New Delhi #1,midday 11-16,4,98.6,11.6,24.7
+New Delhi #1,pm peak 16-20,4,96.9,11.4,24.2
+New Delhi #1,evening 20-22,3,82.9,8.2,27.6
+Hauz Khas #1,early 6-8,2,30.1,1.0,15.0
+Hauz Khas #1,am peak 8-11,2,46.4,9.5,23.2
+Hauz Khas #1,midday 11-16,2,44.8,6.3,22.4
+Hauz Khas #1,pm peak 16-20,2,58.1,5.6,29.0
+Hauz Khas #1,evening 20-22,2,49.4,8.0,24.7
+Nawada #1,early 6-8,2,33.3,6.9,16.6
+Nawada #1,am peak 8-11,2,38.3,4.3,19.1
+Nawada #1,midday 11-16,2,45.7,5.9,22.8
+Nawada #1,pm peak 16-20,2,52.0,13.3,26.0
+Nawada #1,evening 20-22,2,45.9,4.5,22.9
+Saket #1,early 6-8,2,50.2,3.1,25.1
+Saket #1,am peak 8-11,3,67.2,8.2,22.4
+Saket #1,midday 11-16,3,64.9,7.1,21.6
+Saket #1,pm peak 16-20,3,79.1,8.5,26.4
+Saket #1,evening 20-22,3,69.1,6.6,23.0
+Saket #2,early 6-8,1,16.8,0.4,16.8
+Saket #2,am peak 8-11,1,19.9,0.8,19.9
+Saket #2,midday 11-16,1,20.5,1.1,20.5
+Saket #2,pm peak 16-20,1,25.7,3.9,25.7
+Saket #2,evening 20-22,1,22.2,2.4,22.2
+Saket #3,early 6-8,2,47.0,4.6,23.5
+Saket #3,am peak 8-11,3,68.1,10.7,22.7
+Saket #3,midday 11-16,3,62.9,6.9,21.0
+Saket #3,pm peak 16-20,3,79.5,11.2,26.5
+Saket #3,evening 20-22,3,67.3,8.3,22.4
+Malviya Nagar #1,early 6-8,1,23.9,0.5,23.9
+Malviya Nagar #1,am peak 8-11,2,30.6,2.0,15.3
+Malviya Nagar #1,midday 11-16,2,34.9,4.2,17.5
+Malviya Nagar #1,pm peak 16-20,2,38.2,3.7,19.1
+Malviya Nagar #1,evening 20-22,2,35.8,4.5,17.9
+Malviya Nagar #2,early 6-8,2,34.2,1.9,17.1
+Malviya Nagar #2,am peak 8-11,2,44.9,2.9,22.5
+Malviya Nagar #2,midday 11-16,2,47.4,4.0,23.7
+Malviya Nagar #2,pm peak 16-20,2,54.1,6.3,27.1
+Malviya Nagar #2,evening 20-22,2,45.6,4.2,22.8
+Vasant Vihar #1,early 6-8,3,72.9,23.9,24.3
+Vasant Vihar #1,am peak 8-11,3,62.8,6.3,20.9
+Vasant Vihar #1,midday 11-16,3,79.3,13.8,26.4
+Vasant Vihar #1,pm peak 16-20,3,82.8,22.1,27.6
+Vasant Vihar #1,evening 20-22,3,78.2,20.7,26.1
 Dwarka Mor #1,early 6-8,2,53.1,5.7,26.6
 Dwarka Mor #1,am peak 8-11,3,62.6,6.2,20.9
 Dwarka Mor #1,midday 11-16,3,72.3,14.7,24.1
 Dwarka Mor #1,pm peak 16-20,3,79.5,10.2,26.5
 Dwarka Mor #1,evening 20-22,3,77.1,10.3,25.7
-Dwarka Mor #2,early 6-8,1,22.5,2.9,22.5
-Dwarka Mor #2,am peak 8-11,2,24.3,2.6,12.2
-Dwarka Mor #2,midday 11-16,2,31.7,7.3,15.8
-Dwarka Mor #2,pm peak 16-20,2,33.5,4.6,16.7
-Dwarka Mor #2,evening 20-22,2,30.7,2.7,15.4
-Dwarka Mor #3,early 6-8,2,31.7,2.0,15.8
-Dwarka Mor #3,am peak 8-11,2,36.4,2.4,18.2
-Dwarka Mor #3,midday 11-16,2,45.4,9.3,22.7
-Dwarka Mor #3,pm peak 16-20,2,50.2,6.3,25.1
-Dwarka Mor #3,evening 20-22,2,44.1,3.2,22.0
-Dwarka Mor #4,early 6-8,1,29.5,6.3,29.5
-Dwarka Mor #4,am peak 8-11,2,33.0,3.1,16.5
-Dwarka Mor #4,midday 11-16,2,40.4,6.6,20.2
-Dwarka Mor #4,pm peak 16-20,2,43.7,10.6,21.8
-Dwarka Mor #4,evening 20-22,2,39.3,3.8,19.7
-Rohini West #1,early 6-8,1,25.4,2.5,25.4
-Rohini West #1,am peak 8-11,2,32.5,1.8,16.3
-Rohini West #1,midday 11-16,2,44.1,9.8,22.0
-Rohini West #1,pm peak 16-20,2,50.3,8.0,25.1
-Rohini West #1,evening 20-22,2,48.1,12.4,24.0
+Dwarka Mor #2,early 6-8,2,37.0,3.6,18.5
+Dwarka Mor #2,am peak 8-11,2,43.4,4.2,21.7
+Dwarka Mor #2,midday 11-16,2,50.9,8.8,25.5
+Dwarka Mor #2,pm peak 16-20,2,58.6,6.1,29.3
+Dwarka Mor #2,evening 20-22,2,53.7,5.1,26.8
+Rohini West #1,early 6-8,2,44.0,1.5,22.0
+Rohini West #1,am peak 8-11,3,53.7,3.4,17.9
+Rohini West #1,midday 11-16,3,64.6,7.7,21.5
+Rohini West #1,pm peak 16-20,3,72.5,5.1,24.2
+Rohini West #1,evening 20-22,2,57.7,2.9,28.8
+Rohini West #2,early 6-8,2,41.9,2.6,21.0
+Rohini West #2,am peak 8-11,2,53.9,4.1,26.9
+Rohini West #2,midday 11-16,3,61.9,11.2,20.6
+Rohini West #2,pm peak 16-20,3,83.9,16.4,28.0
+Rohini West #2,evening 20-22,3,68.3,12.2,22.8
 Dwarka Sector - 9 #1,early 6-8,2,44.8,3.0,22.4
 Dwarka Sector - 9 #1,am peak 8-11,2,46.3,2.6,23.1
 Dwarka Sector - 9 #1,midday 11-16,2,47.9,3.8,23.9
 Dwarka Sector - 9 #1,pm peak 16-20,2,59.1,7.3,29.5
 Dwarka Sector - 9 #1,evening 20-22,2,49.7,4.4,24.8
-Dwarka Sector - 9 #2,early 6-8,2,59.7,4.7,29.8
-Dwarka Sector - 9 #2,am peak 8-11,3,60.4,3.9,20.1
-Dwarka Sector - 9 #2,midday 11-16,3,67.1,4.8,22.4
-Dwarka Sector - 9 #2,pm peak 16-20,3,80.0,9.0,26.7
-Dwarka Sector - 9 #2,evening 20-22,3,68.7,4.8,22.9
-Dwarka Sector - 9 #3,early 6-8,2,56.8,7.6,28.4
-Dwarka Sector - 9 #3,am peak 8-11,3,57.6,6.7,19.2
-Dwarka Sector - 9 #3,midday 11-16,2,58.5,5.7,29.2
-Dwarka Sector - 9 #3,pm peak 16-20,3,70.2,10.0,23.4
-Dwarka Sector - 9 #3,evening 20-22,3,60.9,7.6,20.3
-Dwarka Sector - 9 #4,early 6-8,2,42.7,3.2,21.4
-Dwarka Sector - 9 #4,am peak 8-11,2,46.2,5.1,23.1
-Dwarka Sector - 9 #4,midday 11-16,2,48.3,5.1,24.2
-Dwarka Sector - 9 #4,pm peak 16-20,2,57.6,8.0,28.8
-Dwarka Sector - 9 #4,evening 20-22,2,48.7,7.4,24.4
+Dwarka Sector - 9 #2,early 6-8,2,56.8,7.6,28.4
+Dwarka Sector - 9 #2,am peak 8-11,3,57.6,6.7,19.2
+Dwarka Sector - 9 #2,midday 11-16,2,58.5,5.7,29.2
+Dwarka Sector - 9 #2,pm peak 16-20,3,70.2,10.0,23.4
+Dwarka Sector - 9 #2,evening 20-22,3,60.9,7.6,20.3
+Dwarka Sector - 9 #3,early 6-8,2,55.6,4.8,27.8
+Dwarka Sector - 9 #3,am peak 8-11,3,57.4,4.5,19.1
+Dwarka Sector - 9 #3,midday 11-16,2,58.8,7.4,29.4
+Dwarka Sector - 9 #3,pm peak 16-20,3,72.0,9.2,24.0
+Dwarka Sector - 9 #3,evening 20-22,3,62.5,5.3,20.8
+Dwarka Sector - 9 #4,early 6-8,3,62.6,6.0,20.9
+Dwarka Sector - 9 #4,am peak 8-11,3,64.9,8.4,21.6
+Dwarka Sector - 9 #4,midday 11-16,3,71.2,5.2,23.7
+Dwarka Sector - 9 #4,pm peak 16-20,3,79.8,5.9,26.6
+Dwarka Sector - 9 #4,evening 20-22,3,76.7,9.2,25.6
 Dwarka Sector - 21 #1,early 6-8,2,42.8,1.8,21.4
 Dwarka Sector - 21 #1,am peak 8-11,2,50.1,4.7,25.0
 Dwarka Sector - 21 #1,midday 11-16,2,44.2,3.5,22.1
@@ -339,76 +354,101 @@ Rohini Sector 18-19 #1,am peak 8-11,2,37.5,2.3,18.8
 Rohini Sector 18-19 #1,midday 11-16,2,43.8,5.0,21.9
 Rohini Sector 18-19 #1,pm peak 16-20,2,50.2,5.2,25.1
 Rohini Sector 18-19 #1,evening 20-22,2,45.0,5.5,22.5
-Rohini Sector 18-19 #2,early 6-8,2,30.5,0.9,15.3
-Rohini Sector 18-19 #2,am peak 8-11,2,35.3,0.9,17.6
-Rohini Sector 18-19 #2,midday 11-16,2,42.8,4.4,21.4
-Rohini Sector 18-19 #2,pm peak 16-20,2,48.8,5.8,24.4
-Rohini Sector 18-19 #2,evening 20-22,2,41.2,3.7,20.6
-Rohini Sector 18-19 #3,early 6-8,2,33.9,1.6,17.0
-Rohini Sector 18-19 #3,am peak 8-11,2,39.2,1.7,19.6
-Rohini Sector 18-19 #3,midday 11-16,2,52.4,10.7,26.2
-Rohini Sector 18-19 #3,pm peak 16-20,2,51.4,6.0,25.7
-Rohini Sector 18-19 #3,evening 20-22,2,55.3,13.3,27.7
+Rohini Sector 18-19 #2,early 6-8,1,29.1,0.6,29.1
+Rohini Sector 18-19 #2,am peak 8-11,2,35.3,2.1,17.6
+Rohini Sector 18-19 #2,midday 11-16,2,38.5,4.1,19.2
+Rohini Sector 18-19 #2,pm peak 16-20,2,39.7,2.1,19.9
+Rohini Sector 18-19 #2,evening 20-22,2,36.0,1.8,18.0
+Rohini Sector 18-19 #3,early 6-8,2,30.5,0.9,15.3
+Rohini Sector 18-19 #3,am peak 8-11,2,35.3,0.9,17.6
+Rohini Sector 18-19 #3,midday 11-16,2,42.8,4.4,21.4
+Rohini Sector 18-19 #3,pm peak 16-20,2,48.8,5.8,24.4
+Rohini Sector 18-19 #3,evening 20-22,2,41.2,3.7,20.6
+Rohini Sector 18-19 #4,early 6-8,2,34.7,1.5,17.3
+Rohini Sector 18-19 #4,am peak 8-11,2,42.7,3.9,21.3
+Rohini Sector 18-19 #4,midday 11-16,2,49.1,5.5,24.6
+Rohini Sector 18-19 #4,pm peak 16-20,2,57.8,6.7,28.9
+Rohini Sector 18-19 #4,evening 20-22,2,52.5,7.2,26.2
 Lal Quila #1,early 6-8,1,25.4,0.9,25.4
 Lal Quila #1,am peak 8-11,2,32.1,2.5,16.0
 Lal Quila #1,midday 11-16,2,49.9,10.6,24.9
 Lal Quila #1,pm peak 16-20,2,49.1,8.8,24.5
 Lal Quila #1,evening 20-22,2,44.8,7.9,22.4
-Govind Puri #1,early 6-8,2,55.7,2.9,27.9
-Govind Puri #1,am peak 8-11,3,74.3,8.1,24.8
-Govind Puri #1,midday 11-16,3,80.0,9.7,26.7
-Govind Puri #1,pm peak 16-20,3,87.2,12.3,29.1
-Govind Puri #1,evening 20-22,3,79.9,8.8,26.6
+Uttam Nagar East #1,early 6-8,2,52.7,10.1,26.3
+Uttam Nagar East #1,am peak 8-11,4,75.8,9.5,19.0
+Uttam Nagar East #1,midday 11-16,3,78.8,12.8,26.3
+Uttam Nagar East #1,pm peak 16-20,4,94.2,13.2,23.5
+Uttam Nagar East #1,evening 20-22,3,84.5,12.0,28.2
+Uttam Nagar East #2,early 6-8,2,33.8,8.4,16.9
+Uttam Nagar East #2,am peak 8-11,2,40.1,3.8,20.0
+Uttam Nagar East #2,midday 11-16,2,47.8,8.3,23.9
+Uttam Nagar East #2,pm peak 16-20,2,48.1,7.8,24.0
+Uttam Nagar East #2,evening 20-22,2,44.0,4.1,22.0
+Govind Puri #1,early 6-8,2,56.7,3.0,28.4
+Govind Puri #1,am peak 8-11,3,75.8,8.3,25.3
+Govind Puri #1,midday 11-16,3,81.7,10.0,27.2
+Govind Puri #1,pm peak 16-20,3,89.2,12.6,29.7
+Govind Puri #1,evening 20-22,3,81.5,9.0,27.2
 Govind Puri #2,early 6-8,1,29.3,1.0,29.3
 Govind Puri #2,am peak 8-11,2,44.0,7.1,22.0
 Govind Puri #2,midday 11-16,2,45.4,5.4,22.7
 Govind Puri #2,pm peak 16-20,2,55.2,7.8,27.6
 Govind Puri #2,evening 20-22,2,38.1,3.4,19.0
-Govind Puri #3,early 6-8,1,27.2,1.9,27.2
-Govind Puri #3,am peak 8-11,2,35.1,3.2,17.6
-Govind Puri #3,midday 11-16,2,39.6,6.2,19.8
-Govind Puri #3,pm peak 16-20,2,41.5,5.3,20.7
-Govind Puri #3,evening 20-22,2,36.4,4.9,18.2
-Guru Tegh Bahadur Nagar #1,early 6-8,2,54.6,2.5,27.3
-Guru Tegh Bahadur Nagar #1,am peak 8-11,3,71.0,4.4,23.7
-Guru Tegh Bahadur Nagar #1,midday 11-16,3,75.5,7.6,25.2
-Guru Tegh Bahadur Nagar #1,pm peak 16-20,4,90.0,7.5,22.5
-Guru Tegh Bahadur Nagar #1,evening 20-22,3,84.3,9.7,28.1
-Guru Tegh Bahadur Nagar #2,early 6-8,2,39.6,2.1,19.8
-Guru Tegh Bahadur Nagar #2,am peak 8-11,2,47.4,4.2,23.7
-Guru Tegh Bahadur Nagar #2,midday 11-16,2,51.7,5.4,25.8
-Guru Tegh Bahadur Nagar #2,pm peak 16-20,2,57.0,5.3,28.5
-Guru Tegh Bahadur Nagar #2,evening 20-22,2,51.7,5.1,25.9
-Guru Tegh Bahadur Nagar #3,early 6-8,2,43.7,2.0,21.8
-Guru Tegh Bahadur Nagar #3,am peak 8-11,2,53.0,2.8,26.5
-Guru Tegh Bahadur Nagar #3,midday 11-16,3,60.8,6.8,20.3
-Guru Tegh Bahadur Nagar #3,pm peak 16-20,3,68.1,6.4,22.7
-Guru Tegh Bahadur Nagar #3,evening 20-22,3,60.8,8.0,20.3
-RK Ashram Marg #1,early 6-8,2,36.6,1.2,18.3
-RK Ashram Marg #1,am peak 8-11,2,55.1,4.2,27.5
-RK Ashram Marg #1,midday 11-16,3,70.4,13.6,23.5
-RK Ashram Marg #1,pm peak 16-20,3,74.0,7.8,24.7
-RK Ashram Marg #1,evening 20-22,3,70.4,9.5,23.5
-RK Ashram Marg #2,early 6-8,2,47.6,4.8,23.8
-RK Ashram Marg #2,am peak 8-11,3,70.7,12.2,23.6
-RK Ashram Marg #2,midday 11-16,3,81.0,15.1,27.0
-RK Ashram Marg #2,pm peak 16-20,3,83.6,14.5,27.9
-RK Ashram Marg #2,evening 20-22,3,73.9,11.6,24.6
-Ghevra Metro station #1,early 6-8,2,42.7,2.0,21.4
-Ghevra Metro station #1,am peak 8-11,2,46.0,4.1,23.0
-Ghevra Metro station #1,midday 11-16,2,48.9,5.6,24.4
-Ghevra Metro station #1,pm peak 16-20,2,59.9,9.2,30.0
-Ghevra Metro station #1,evening 20-22,2,47.6,2.4,23.8
-Ghevra Metro station #2,early 6-8,2,44.9,3.6,22.5
-Ghevra Metro station #2,am peak 8-11,2,45.5,2.6,22.7
-Ghevra Metro station #2,midday 11-16,2,48.7,5.2,24.3
-Ghevra Metro station #2,pm peak 16-20,2,59.9,13.0,29.9
-Ghevra Metro station #2,evening 20-22,2,57.1,6.3,28.5
-Tilak Nagar #1,early 6-8,2,46.7,3.4,23.4
-Tilak Nagar #1,am peak 8-11,2,58.9,6.0,29.4
-Tilak Nagar #1,midday 11-16,2,60.0,5.4,30.0
-Tilak Nagar #1,pm peak 16-20,3,76.3,10.5,25.4
-Tilak Nagar #1,evening 20-22,3,70.0,7.1,23.3
+Guru Tegh Bahadur Nagar #1,early 6-8,2,45.2,3.0,22.6
+Guru Tegh Bahadur Nagar #1,am peak 8-11,2,58.0,6.0,29.0
+Guru Tegh Bahadur Nagar #1,midday 11-16,3,63.2,7.5,21.1
+Guru Tegh Bahadur Nagar #1,pm peak 16-20,3,71.7,8.2,23.9
+Guru Tegh Bahadur Nagar #1,evening 20-22,3,65.7,8.9,21.9
+Guru Tegh Bahadur Nagar #2,early 6-8,2,35.3,3.3,17.7
+Guru Tegh Bahadur Nagar #2,am peak 8-11,2,41.3,2.9,20.7
+Guru Tegh Bahadur Nagar #2,midday 11-16,2,50.6,6.3,25.3
+Guru Tegh Bahadur Nagar #2,pm peak 16-20,2,57.2,9.4,28.6
+Guru Tegh Bahadur Nagar #2,evening 20-22,2,48.5,4.0,24.2
+Guru Tegh Bahadur Nagar #3,early 6-8,2,47.8,3.7,23.9
+Guru Tegh Bahadur Nagar #3,am peak 8-11,3,61.7,5.9,20.6
+Guru Tegh Bahadur Nagar #3,midday 11-16,3,66.3,8.7,22.1
+Guru Tegh Bahadur Nagar #3,pm peak 16-20,3,77.0,10.5,25.7
+Guru Tegh Bahadur Nagar #3,evening 20-22,3,66.3,6.4,22.1
+Guru Tegh Bahadur Nagar #4,early 6-8,2,54.6,2.5,27.3
+Guru Tegh Bahadur Nagar #4,am peak 8-11,3,71.0,4.4,23.7
+Guru Tegh Bahadur Nagar #4,midday 11-16,3,75.5,7.6,25.2
+Guru Tegh Bahadur Nagar #4,pm peak 16-20,4,90.0,7.5,22.5
+Guru Tegh Bahadur Nagar #4,evening 20-22,3,84.3,9.7,28.1
+Central Secretariat #1,early 6-8,2,40.1,0.9,20.1
+Central Secretariat #1,am peak 8-11,2,55.8,10.5,27.9
+Central Secretariat #1,midday 11-16,3,72.7,21.2,24.2
+Central Secretariat #1,pm peak 16-20,3,82.8,23.3,27.6
+Central Secretariat #1,evening 20-22,2,52.9,5.6,26.4
+Central Secretariat #2,early 6-8,1,24.8,0.4,24.8
+Central Secretariat #2,am peak 8-11,2,30.2,2.5,15.1
+Central Secretariat #2,midday 11-16,2,35.3,5.2,17.7
+Central Secretariat #2,pm peak 16-20,2,41.5,8.0,20.8
+Central Secretariat #2,evening 20-22,1,29.9,1.6,29.9
+Central Secretariat #3,early 6-8,2,44.3,1.1,22.2
+Central Secretariat #3,am peak 8-11,2,58.3,7.3,29.1
+Central Secretariat #3,midday 11-16,3,66.9,14.4,22.3
+Central Secretariat #3,pm peak 16-20,3,87.9,20.4,29.3
+Central Secretariat #3,evening 20-22,3,64.1,11.4,21.4
+Shastri Nagar #1,early 6-8,1,26.8,1.1,26.8
+Shastri Nagar #1,am peak 8-11,2,38.7,3.9,19.4
+Shastri Nagar #1,midday 11-16,2,45.9,8.0,23.0
+Shastri Nagar #1,pm peak 16-20,2,45.9,5.4,23.0
+Shastri Nagar #1,evening 20-22,2,44.2,5.4,22.1
+Shastri Nagar #2,early 6-8,2,39.6,1.4,19.8
+Shastri Nagar #2,am peak 8-11,3,51.1,2.1,17.0
+Shastri Nagar #2,midday 11-16,3,70.2,14.5,23.4
+Shastri Nagar #2,pm peak 16-20,3,64.2,6.2,21.4
+Shastri Nagar #2,evening 20-22,3,67.9,9.9,22.6
+Ghevra Metro station #1,early 6-8,2,44.0,3.3,22.0
+Ghevra Metro station #1,am peak 8-11,2,44.6,2.5,22.3
+Ghevra Metro station #1,midday 11-16,2,48.0,5.1,24.0
+Ghevra Metro station #1,pm peak 16-20,2,59.1,12.9,29.5
+Ghevra Metro station #1,evening 20-22,2,56.4,6.3,28.2
+Anand Vihar #1,early 6-8,2,55.1,13.7,27.5
+Anand Vihar #1,am peak 8-11,3,61.6,6.6,20.5
+Anand Vihar #1,midday 11-16,3,62.5,7.9,20.8
+Anand Vihar #1,pm peak 16-20,3,69.3,6.1,23.1
+Anand Vihar #1,evening 20-22,3,60.9,5.1,20.3
 Mohan Estate #1,early 6-8,2,45.7,2.5,22.8
 Mohan Estate #1,am peak 8-11,2,57.9,4.4,29.0
 Mohan Estate #1,midday 11-16,2,54.1,3.9,27.1
@@ -419,41 +459,46 @@ Kanhaiya Nagar #1,am peak 8-11,2,43.4,1.6,21.7
 Kanhaiya Nagar #1,midday 11-16,2,51.2,4.4,25.6
 Kanhaiya Nagar #1,pm peak 16-20,3,59.5,6.0,19.8
 Kanhaiya Nagar #1,evening 20-22,3,66.2,18.8,22.1
-Kanhaiya Nagar #2,early 6-8,2,50.1,1.4,25.0
-Kanhaiya Nagar #2,am peak 8-11,3,70.4,5.5,23.5
-Kanhaiya Nagar #2,midday 11-16,3,84.8,11.4,28.3
-Kanhaiya Nagar #2,pm peak 16-20,3,87.6,8.0,29.2
-Kanhaiya Nagar #2,evening 20-22,3,82.8,10.3,27.6
-Janak Puri West #1,early 6-8,2,47.9,1.4,23.9
-Janak Puri West #1,am peak 8-11,2,59.1,2.6,29.5
-Janak Puri West #1,midday 11-16,3,67.0,5.2,22.3
-Janak Puri West #1,pm peak 16-20,3,80.3,5.5,26.8
-Janak Puri West #1,evening 20-22,3,71.6,5.4,23.9
-Janak Puri West #2,early 6-8,2,46.5,2.0,23.3
-Janak Puri West #2,am peak 8-11,2,57.4,3.2,28.7
-Janak Puri West #2,midday 11-16,3,61.0,5.2,20.3
-Janak Puri West #2,pm peak 16-20,3,74.9,5.9,25.0
-Janak Puri West #2,evening 20-22,3,66.6,5.4,22.2
-Janak Puri West #3,early 6-8,2,50.9,2.6,25.5
-Janak Puri West #3,am peak 8-11,3,63.5,3.1,21.2
-Janak Puri West #3,midday 11-16,3,74.8,11.7,24.9
-Janak Puri West #3,pm peak 16-20,3,86.1,7.5,28.7
-Janak Puri West #3,evening 20-22,3,77.2,7.9,25.7
-Janak Puri West #4,early 6-8,2,30.0,1.0,15.0
-Janak Puri West #4,am peak 8-11,2,35.1,1.1,17.6
-Janak Puri West #4,midday 11-16,2,38.7,3.2,19.4
-Janak Puri West #4,pm peak 16-20,2,48.9,4.3,24.5
-Janak Puri West #4,evening 20-22,2,43.0,4.3,21.5
+Janak Puri West #1,early 6-8,2,41.8,1.0,20.9
+Janak Puri West #1,am peak 8-11,2,49.1,0.9,24.6
+Janak Puri West #1,midday 11-16,2,52.0,2.5,26.0
+Janak Puri West #1,pm peak 16-20,3,64.5,3.6,21.5
+Janak Puri West #1,evening 20-22,2,57.5,3.2,28.8
+Janak Puri West #2,early 6-8,2,48.2,1.4,24.1
+Janak Puri West #2,am peak 8-11,2,59.5,2.6,29.7
+Janak Puri West #2,midday 11-16,3,67.5,5.3,22.5
+Janak Puri West #2,pm peak 16-20,3,80.8,5.5,26.9
+Janak Puri West #2,evening 20-22,3,72.1,5.5,24.0
+Janak Puri West #3,early 6-8,2,48.0,2.5,24.0
+Janak Puri West #3,am peak 8-11,2,58.1,3.6,29.1
+Janak Puri West #3,midday 11-16,3,62.3,5.5,20.8
+Janak Puri West #3,pm peak 16-20,3,76.5,4.7,25.5
+Janak Puri West #3,evening 20-22,3,67.0,4.8,22.3
+Janak Puri West #4,early 6-8,2,38.8,1.2,19.4
+Janak Puri West #4,am peak 8-11,2,45.3,1.1,22.7
+Janak Puri West #4,midday 11-16,2,48.6,2.9,24.3
+Janak Puri West #4,pm peak 16-20,2,58.3,3.1,29.2
+Janak Puri West #4,evening 20-22,2,51.8,2.4,25.9
+Janak Puri West #5,early 6-8,2,30.0,1.0,15.0
+Janak Puri West #5,am peak 8-11,2,35.1,1.1,17.6
+Janak Puri West #5,midday 11-16,2,38.7,3.2,19.4
+Janak Puri West #5,pm peak 16-20,2,48.9,4.3,24.5
+Janak Puri West #5,evening 20-22,2,43.0,4.3,21.5
 Seelam Pur #1,early 6-8,2,43.2,3.4,21.6
 Seelam Pur #1,am peak 8-11,3,54.8,3.6,18.3
 Seelam Pur #1,midday 11-16,3,68.8,13.0,22.9
 Seelam Pur #1,pm peak 16-20,3,69.1,7.8,23.0
 Seelam Pur #1,evening 20-22,3,64.0,6.7,21.3
-Seelam Pur #2,early 6-8,2,45.4,3.0,22.7
-Seelam Pur #2,am peak 8-11,3,57.9,5.3,19.3
-Seelam Pur #2,midday 11-16,3,62.7,11.1,20.9
-Seelam Pur #2,pm peak 16-20,3,74.6,13.3,24.9
-Seelam Pur #2,evening 20-22,3,68.0,10.7,22.7
+Seelam Pur #2,early 6-8,2,41.5,0.6,20.7
+Seelam Pur #2,am peak 8-11,2,55.3,3.1,27.6
+Seelam Pur #2,midday 11-16,2,59.6,6.2,29.8
+Seelam Pur #2,pm peak 16-20,3,67.9,6.5,22.6
+Seelam Pur #2,evening 20-22,3,60.9,3.4,20.3
+Seelam Pur #3,early 6-8,2,45.4,3.0,22.7
+Seelam Pur #3,am peak 8-11,3,57.9,5.3,19.3
+Seelam Pur #3,midday 11-16,3,62.7,11.1,20.9
+Seelam Pur #3,pm peak 16-20,3,74.6,13.3,24.9
+Seelam Pur #3,evening 20-22,3,68.0,10.7,22.7
 Tughlakabad Station #1,early 6-8,2,35.8,1.4,17.9
 Tughlakabad Station #1,am peak 8-11,2,39.6,1.5,19.8
 Tughlakabad Station #1,midday 11-16,2,39.9,2.2,20.0
@@ -474,31 +519,31 @@ Tagore Garden #1,am peak 8-11,2,36.0,0.8,18.0
 Tagore Garden #1,midday 11-16,2,43.5,4.5,21.8
 Tagore Garden #1,pm peak 16-20,2,52.6,4.8,26.3
 Tagore Garden #1,evening 20-22,2,44.9,3.4,22.5
-Sarojini Nagar #1,early 6-8,1,25.3,1.5,25.3
-Sarojini Nagar #1,am peak 8-11,2,36.0,4.7,18.0
-Sarojini Nagar #1,midday 11-16,2,37.9,6.3,18.9
-Sarojini Nagar #1,pm peak 16-20,2,40.3,4.2,20.2
-Sarojini Nagar #1,evening 20-22,2,34.7,5.0,17.3
-Vishwavidyalaya #1,early 6-8,2,33.3,2.8,16.7
-Vishwavidyalaya #1,am peak 8-11,2,39.7,2.3,19.9
-Vishwavidyalaya #1,midday 11-16,2,48.5,6.7,24.3
-Vishwavidyalaya #1,pm peak 16-20,2,58.0,12.2,29.0
-Vishwavidyalaya #1,evening 20-22,2,48.6,7.2,24.3
-Rohini East #1,early 6-8,2,44.0,2.2,22.0
-Rohini East #1,am peak 8-11,2,52.1,2.2,26.0
-Rohini East #1,midday 11-16,3,70.5,8.0,23.5
-Rohini East #1,pm peak 16-20,3,73.2,5.7,24.4
-Rohini East #1,evening 20-22,3,60.2,3.4,20.1
-Rohini East #2,early 6-8,2,44.1,1.5,22.0
-Rohini East #2,am peak 8-11,3,58.1,2.8,19.4
-Rohini East #2,midday 11-16,3,66.4,6.5,22.1
-Rohini East #2,pm peak 16-20,3,74.9,8.4,25.0
-Rohini East #2,evening 20-22,3,65.9,6.3,22.0
-Rohini East #3,early 6-8,2,38.8,1.2,19.4
-Rohini East #3,am peak 8-11,3,48.4,2.6,16.1
-Rohini East #3,midday 11-16,3,61.4,5.8,20.5
-Rohini East #3,pm peak 16-20,3,63.2,4.6,21.1
-Rohini East #3,evening 20-22,2,53.1,3.1,26.5
+Mandawali - West Vinod Nagar #1,early 6-8,1,23.1,0.6,23.1
+Mandawali - West Vinod Nagar #1,am peak 8-11,1,24.0,0.9,24.0
+Mandawali - West Vinod Nagar #1,midday 11-16,1,24.5,1.1,24.5
+Mandawali - West Vinod Nagar #1,pm peak 16-20,1,26.8,0.9,26.8
+Mandawali - West Vinod Nagar #1,evening 20-22,1,25.7,1.7,25.7
+Sarojini Nagar #1,early 6-8,2,49.8,2.0,24.9
+Sarojini Nagar #1,am peak 8-11,3,64.9,5.2,21.6
+Sarojini Nagar #1,midday 11-16,3,71.0,5.4,23.7
+Sarojini Nagar #1,pm peak 16-20,3,89.8,11.8,29.9
+Sarojini Nagar #1,evening 20-22,3,67.6,6.5,22.5
+Sarojini Nagar #2,early 6-8,2,33.9,1.7,16.9
+Sarojini Nagar #2,am peak 8-11,2,47.1,4.4,23.6
+Sarojini Nagar #2,midday 11-16,2,51.6,8.5,25.8
+Sarojini Nagar #2,pm peak 16-20,2,58.9,6.5,29.4
+Sarojini Nagar #2,evening 20-22,2,47.4,6.9,23.7
+Rohini East #1,early 6-8,2,44.1,1.5,22.0
+Rohini East #1,am peak 8-11,3,58.1,2.8,19.4
+Rohini East #1,midday 11-16,3,66.4,6.5,22.1
+Rohini East #1,pm peak 16-20,3,74.9,8.4,25.0
+Rohini East #1,evening 20-22,3,65.9,6.3,22.0
+Rohini East #2,early 6-8,2,38.8,1.2,19.4
+Rohini East #2,am peak 8-11,3,48.4,2.6,16.1
+Rohini East #2,midday 11-16,3,61.4,5.8,20.5
+Rohini East #2,pm peak 16-20,3,63.2,4.6,21.1
+Rohini East #2,evening 20-22,2,53.1,3.1,26.5
 Terminal 1- IGI Airport #1,early 6-8,2,47.6,3.5,23.8
 Terminal 1- IGI Airport #1,am peak 8-11,3,64.8,16.6,21.6
 Terminal 1- IGI Airport #1,midday 11-16,3,80.5,32.1,26.8
@@ -524,26 +569,26 @@ Kashmere Gate #1,am peak 8-11,3,61.5,7.4,20.5
 Kashmere Gate #1,midday 11-16,3,63.3,6.9,21.1
 Kashmere Gate #1,pm peak 16-20,3,71.8,8.2,23.9
 Kashmere Gate #1,evening 20-22,3,71.3,9.2,23.8
-Maujpur - Babarpur #1,early 6-8,2,42.4,1.3,21.2
-Maujpur - Babarpur #1,am peak 8-11,3,56.0,5.5,18.7
-Maujpur - Babarpur #1,midday 11-16,3,65.9,8.6,22.0
-Maujpur - Babarpur #1,pm peak 16-20,3,69.8,12.3,23.3
-Maujpur - Babarpur #1,evening 20-22,3,62.8,3.3,20.9
-Naraina Vihar #1,early 6-8,2,44.7,2.2,22.3
-Naraina Vihar #1,am peak 8-11,2,52.1,4.6,26.0
-Naraina Vihar #1,midday 11-16,3,60.8,7.9,20.3
-Naraina Vihar #1,pm peak 16-20,3,67.1,9.8,22.4
-Naraina Vihar #1,evening 20-22,3,62.8,9.9,20.9
 Ashram #1,early 6-8,2,38.1,1.2,19.1
 Ashram #1,am peak 8-11,2,46.6,2.1,23.3
 Ashram #1,midday 11-16,2,59.7,9.8,29.9
 Ashram #1,pm peak 16-20,3,66.0,5.5,22.0
 Ashram #1,evening 20-22,3,64.0,13.8,21.3
-Ashram #2,early 6-8,2,36.2,0.8,18.1
-Ashram #2,am peak 8-11,2,51.2,4.6,25.6
-Ashram #2,midday 11-16,2,55.5,9.3,27.8
-Ashram #2,pm peak 16-20,2,59.5,7.7,29.7
-Ashram #2,evening 20-22,2,51.7,7.2,25.9
+Ashram #2,early 6-8,2,36.2,1.0,18.1
+Ashram #2,am peak 8-11,2,51.1,4.6,25.6
+Ashram #2,midday 11-16,2,55.3,9.2,27.7
+Ashram #2,pm peak 16-20,2,59.6,7.6,29.8
+Ashram #2,evening 20-22,2,51.2,6.7,25.6
+Ashram #3,early 6-8,1,22.7,0.5,22.7
+Ashram #3,am peak 8-11,2,26.5,1.4,13.3
+Ashram #3,midday 11-16,2,31.3,5.0,15.6
+Ashram #3,pm peak 16-20,2,34.1,4.8,17.1
+Ashram #3,evening 20-22,2,31.8,5.4,15.9
+Ashram #4,early 6-8,2,46.2,1.9,23.1
+Ashram #4,am peak 8-11,3,74.6,6.6,24.9
+Ashram #4,midday 11-16,3,77.9,10.7,26.0
+Ashram #4,pm peak 16-20,3,86.2,7.0,28.7
+Ashram #4,evening 20-22,3,63.3,5.4,21.1
 Durgabai Deshmukh South Campus #1,early 6-8,2,34.5,6.7,17.2
 Durgabai Deshmukh South Campus #1,am peak 8-11,2,38.5,4.8,19.3
 Durgabai Deshmukh South Campus #1,midday 11-16,2,44.6,8.3,22.3
@@ -554,11 +599,11 @@ Jhilmil #1,am peak 8-11,2,49.1,4.2,24.5
 Jhilmil #1,midday 11-16,2,51.4,6.7,25.7
 Jhilmil #1,pm peak 16-20,2,55.3,8.6,27.7
 Jhilmil #1,evening 20-22,2,52.0,4.0,26.0
-Inderlok #1,early 6-8,2,48.9,2.5,24.4
-Inderlok #1,am peak 8-11,3,61.7,3.1,20.6
-Inderlok #1,midday 11-16,3,75.5,7.4,25.2
-Inderlok #1,pm peak 16-20,3,80.0,5.8,26.7
-Inderlok #1,evening 20-22,3,81.8,14.1,27.3
+Inderlok #1,early 6-8,2,31.1,1.5,15.5
+Inderlok #1,am peak 8-11,2,38.7,2.3,19.4
+Inderlok #1,midday 11-16,2,47.6,4.7,23.8
+Inderlok #1,pm peak 16-20,2,51.1,4.7,25.6
+Inderlok #1,evening 20-22,2,48.4,6.0,24.2
 Tikri Border #1,early 6-8,2,41.7,6.3,20.8
 Tikri Border #1,am peak 8-11,2,39.8,2.6,19.9
 Tikri Border #1,midday 11-16,2,40.7,3.6,20.4
@@ -569,16 +614,11 @@ Tikri Border #2,am peak 8-11,1,23.9,3.6,23.9
 Tikri Border #2,midday 11-16,1,25.5,4.6,25.5
 Tikri Border #2,pm peak 16-20,1,25.1,2.3,25.1
 Tikri Border #2,evening 20-22,1,24.6,3.0,24.6
-Jafrabad #1,early 6-8,2,49.0,1.9,24.5
-Jafrabad #1,am peak 8-11,3,59.1,4.1,19.7
-Jafrabad #1,midday 11-16,3,66.9,7.8,22.3
-Jafrabad #1,pm peak 16-20,3,72.6,7.0,24.2
-Jafrabad #1,evening 20-22,3,67.2,4.6,22.4
-Bhikaji Cama Place #1,early 6-8,2,33.9,1.7,16.9
-Bhikaji Cama Place #1,am peak 8-11,2,47.1,4.4,23.6
-Bhikaji Cama Place #1,midday 11-16,2,51.6,8.5,25.8
-Bhikaji Cama Place #1,pm peak 16-20,2,58.9,6.5,29.4
-Bhikaji Cama Place #1,evening 20-22,2,47.4,6.9,23.7
+Jafrabad #1,early 6-8,1,26.3,1.0,26.3
+Jafrabad #1,am peak 8-11,2,39.2,8.5,19.6
+Jafrabad #1,midday 11-16,2,41.1,7.5,20.5
+Jafrabad #1,pm peak 16-20,2,41.6,7.9,20.8
+Jafrabad #1,evening 20-22,2,37.2,2.8,18.6
 Shadipur #1,early 6-8,2,33.8,0.8,16.9
 Shadipur #1,am peak 8-11,2,41.6,2.0,20.8
 Shadipur #1,midday 11-16,2,51.5,5.9,25.7
@@ -589,26 +629,31 @@ Delhi Cantt. #1,am peak 8-11,2,45.6,9.3,22.8
 Delhi Cantt. #1,midday 11-16,2,40.1,4.4,20.1
 Delhi Cantt. #1,pm peak 16-20,2,46.7,5.3,23.4
 Delhi Cantt. #1,evening 20-22,2,41.7,4.8,20.8
-Moti Nagar #1,early 6-8,2,38.3,0.8,19.2
-Moti Nagar #1,am peak 8-11,2,49.3,2.1,24.7
-Moti Nagar #1,midday 11-16,2,58.9,6.6,29.5
-Moti Nagar #1,pm peak 16-20,3,71.1,7.0,23.7
-Moti Nagar #1,evening 20-22,2,59.4,4.5,29.7
-Janak Puri East #1,early 6-8,2,34.4,0.7,17.2
-Janak Puri East #1,am peak 8-11,2,39.7,1.0,19.8
-Janak Puri East #1,midday 11-16,2,43.8,3.3,21.9
-Janak Puri East #1,pm peak 16-20,2,55.0,6.0,27.5
-Janak Puri East #1,evening 20-22,2,45.4,1.7,22.7
-Udyog Nagar #1,early 6-8,2,40.4,1.4,20.2
-Udyog Nagar #1,am peak 8-11,3,53.0,5.0,17.7
-Udyog Nagar #1,midday 11-16,2,59.7,10.4,29.8
-Udyog Nagar #1,pm peak 16-20,3,75.6,15.2,25.2
-Udyog Nagar #1,evening 20-22,3,60.4,7.1,20.1
-Udyog Nagar #2,early 6-8,2,57.3,5.7,28.6
-Udyog Nagar #2,am peak 8-11,3,69.4,6.8,23.1
-Udyog Nagar #2,midday 11-16,3,75.5,10.7,25.2
-Udyog Nagar #2,pm peak 16-20,3,87.5,6.7,29.2
-Udyog Nagar #2,evening 20-22,3,76.1,6.2,25.4
+Delhi Cantt. #2,early 6-8,2,36.2,2.0,18.1
+Delhi Cantt. #2,am peak 8-11,2,42.8,5.0,21.4
+Delhi Cantt. #2,midday 11-16,2,48.2,7.2,24.1
+Delhi Cantt. #2,pm peak 16-20,2,53.5,10.2,26.8
+Delhi Cantt. #2,evening 20-22,2,46.6,6.4,23.3
+Delhi Cantt. #3,early 6-8,2,44.4,3.5,22.2
+Delhi Cantt. #3,am peak 8-11,3,56.1,5.7,18.7
+Delhi Cantt. #3,midday 11-16,3,60.0,11.0,20.0
+Delhi Cantt. #3,pm peak 16-20,3,67.9,10.6,22.6
+Delhi Cantt. #3,evening 20-22,3,62.6,9.2,20.9
+Moti Nagar #1,early 6-8,1,26.1,1.1,26.1
+Moti Nagar #1,am peak 8-11,2,30.3,1.2,15.1
+Moti Nagar #1,midday 11-16,2,38.0,4.5,19.0
+Moti Nagar #1,pm peak 16-20,2,44.3,4.7,22.2
+Moti Nagar #1,evening 20-22,2,37.3,4.0,18.7
+Udyog Nagar #1,early 6-8,2,57.3,5.7,28.6
+Udyog Nagar #1,am peak 8-11,3,69.4,6.8,23.1
+Udyog Nagar #1,midday 11-16,3,75.5,10.7,25.2
+Udyog Nagar #1,pm peak 16-20,3,87.5,6.7,29.2
+Udyog Nagar #1,evening 20-22,3,76.1,6.2,25.4
+Udyog Nagar #2,early 6-8,2,47.1,1.5,23.6
+Udyog Nagar #2,am peak 8-11,3,60.8,3.6,20.3
+Udyog Nagar #2,midday 11-16,3,71.9,10.0,24.0
+Udyog Nagar #2,pm peak 16-20,3,85.3,10.2,28.4
+Udyog Nagar #2,evening 20-22,3,75.3,9.3,25.1
 Sadar Bazar Contonment #1,early 6-8,1,23.3,0.8,23.3
 Sadar Bazar Contonment #1,am peak 8-11,2,31.8,8.9,15.9
 Sadar Bazar Contonment #1,midday 11-16,2,33.4,10.5,16.7
@@ -629,81 +674,86 @@ Sukhdev Vihar #2,am peak 8-11,2,44.5,3.1,22.3
 Sukhdev Vihar #2,midday 11-16,2,48.9,4.2,24.4
 Sukhdev Vihar #2,pm peak 16-20,2,51.7,3.0,25.8
 Sukhdev Vihar #2,evening 20-22,2,41.9,2.3,21.0
-Chirag Delhi #1,early 6-8,2,55.4,5.6,27.7
-Chirag Delhi #1,am peak 8-11,3,73.3,12.6,24.4
-Chirag Delhi #1,midday 11-16,3,70.4,9.1,23.5
-Chirag Delhi #1,pm peak 16-20,3,86.1,14.9,28.7
-Chirag Delhi #1,evening 20-22,3,72.7,8.9,24.2
-Chirag Delhi #2,early 6-8,2,33.0,1.6,16.5
-Chirag Delhi #2,am peak 8-11,2,41.8,3.1,20.9
-Chirag Delhi #2,midday 11-16,2,50.9,7.9,25.4
-Chirag Delhi #2,pm peak 16-20,2,54.8,8.9,27.4
-Chirag Delhi #2,evening 20-22,2,46.5,5.2,23.3
-Indraprastha #1,early 6-8,2,30.4,1.0,15.2
-Indraprastha #1,am peak 8-11,2,38.9,3.4,19.4
-Indraprastha #1,midday 11-16,2,43.2,6.6,21.6
-Indraprastha #1,pm peak 16-20,2,55.8,7.9,27.9
-Indraprastha #1,evening 20-22,2,46.2,8.5,23.1
-Lok Kalyan Marg #1,early 6-8,2,43.0,3.2,21.5
-Lok Kalyan Marg #1,am peak 8-11,2,55.2,8.0,27.6
-Lok Kalyan Marg #1,midday 11-16,3,66.3,13.7,22.1
-Lok Kalyan Marg #1,pm peak 16-20,3,82.2,27.6,27.4
-Lok Kalyan Marg #1,evening 20-22,2,53.0,6.1,26.5
-Lok Kalyan Marg #2,early 6-8,2,35.0,1.8,17.5
-Lok Kalyan Marg #2,am peak 8-11,2,43.6,3.8,21.8
-Lok Kalyan Marg #2,midday 11-16,2,52.9,8.4,26.5
-Lok Kalyan Marg #2,pm peak 16-20,3,66.4,10.4,22.1
-Lok Kalyan Marg #2,evening 20-22,2,49.6,8.8,24.8
-Lok Kalyan Marg #3,early 6-8,1,24.3,0.7,24.3
-Lok Kalyan Marg #3,am peak 8-11,2,35.6,8.6,17.8
-Lok Kalyan Marg #3,midday 11-16,2,41.9,12.1,21.0
-Lok Kalyan Marg #3,pm peak 16-20,2,42.1,7.4,21.1
-Lok Kalyan Marg #3,evening 20-22,2,39.0,12.2,19.5
-Lok Kalyan Marg #4,early 6-8,1,29.2,1.3,29.2
-Lok Kalyan Marg #4,am peak 8-11,2,38.9,5.5,19.4
-Lok Kalyan Marg #4,midday 11-16,2,39.8,5.9,19.9
-Lok Kalyan Marg #4,pm peak 16-20,2,52.8,7.1,26.4
-Lok Kalyan Marg #4,evening 20-22,2,43.5,10.1,21.7
-Nangloi #1,early 6-8,2,40.2,2.9,20.1
-Nangloi #1,am peak 8-11,2,47.0,2.7,23.5
-Nangloi #1,midday 11-16,2,52.2,9.2,26.1
-Nangloi #1,pm peak 16-20,2,53.4,9.4,26.7
-Nangloi #1,evening 20-22,2,48.4,2.9,24.2
-Mundka Industrial Area (M.I.A) #1,early 6-8,1,30.0,0.5,30.0
-Mundka Industrial Area (M.I.A) #1,am peak 8-11,2,32.2,1.0,16.1
-Mundka Industrial Area (M.I.A) #1,midday 11-16,2,36.1,4.3,18.1
-Mundka Industrial Area (M.I.A) #1,pm peak 16-20,2,48.7,14.9,24.4
-Mundka Industrial Area (M.I.A) #1,evening 20-22,2,34.5,1.0,17.2
-Mundka Industrial Area (M.I.A) #2,early 6-8,1,27.4,0.5,27.4
-Mundka Industrial Area (M.I.A) #2,am peak 8-11,2,30.9,1.2,15.5
-Mundka Industrial Area (M.I.A) #2,midday 11-16,2,36.6,5.3,18.3
-Mundka Industrial Area (M.I.A) #2,pm peak 16-20,2,44.6,10.9,22.3
-Mundka Industrial Area (M.I.A) #2,evening 20-22,2,46.9,8.5,23.4
+Chirag Delhi #1,early 6-8,2,54.3,5.5,27.1
+Chirag Delhi #1,am peak 8-11,3,71.7,12.3,23.9
+Chirag Delhi #1,midday 11-16,3,68.8,8.8,22.9
+Chirag Delhi #1,pm peak 16-20,3,83.8,14.5,27.9
+Chirag Delhi #1,evening 20-22,3,70.9,8.7,23.6
+Tis Hazari #1,early 6-8,2,43.9,3.0,22.0
+Tis Hazari #1,am peak 8-11,3,60.7,2.5,20.2
+Tis Hazari #1,midday 11-16,3,79.3,11.7,26.4
+Tis Hazari #1,pm peak 16-20,3,79.0,4.7,26.3
+Tis Hazari #1,evening 20-22,3,73.2,8.4,24.4
+Indraprastha #1,early 6-8,2,32.0,1.1,16.0
+Indraprastha #1,am peak 8-11,2,41.2,3.7,20.6
+Indraprastha #1,midday 11-16,2,45.9,7.1,22.9
+Indraprastha #1,pm peak 16-20,2,58.9,8.4,29.4
+Indraprastha #1,evening 20-22,2,49.0,9.1,24.5
+Lok Kalyan Marg #1,early 6-8,2,34.1,1.7,17.1
+Lok Kalyan Marg #1,am peak 8-11,2,42.3,3.6,21.1
+Lok Kalyan Marg #1,midday 11-16,2,51.4,8.1,25.7
+Lok Kalyan Marg #1,pm peak 16-20,3,64.5,10.1,21.5
+Lok Kalyan Marg #1,evening 20-22,2,48.2,8.4,24.1
+Nangloi #1,early 6-8,2,31.8,2.5,15.9
+Nangloi #1,am peak 8-11,2,36.6,2.2,18.3
+Nangloi #1,midday 11-16,2,42.6,8.5,21.3
+Nangloi #1,pm peak 16-20,2,42.5,3.8,21.2
+Nangloi #1,evening 20-22,2,37.7,2.0,18.9
+Nangloi #2,early 6-8,1,21.0,1.0,21.0
+Nangloi #2,am peak 8-11,1,24.4,2.0,24.4
+Nangloi #2,midday 11-16,1,26.9,2.8,26.9
+Nangloi #2,pm peak 16-20,1,29.0,3.8,29.0
+Nangloi #2,evening 20-22,1,24.7,1.4,24.7
+Mundka Industrial Area (M.I.A) #1,early 6-8,2,38.2,2.3,19.1
+Mundka Industrial Area (M.I.A) #1,am peak 8-11,2,40.1,3.1,20.1
+Mundka Industrial Area (M.I.A) #1,midday 11-16,2,43.8,5.8,21.9
+Mundka Industrial Area (M.I.A) #1,pm peak 16-20,2,48.2,8.8,24.1
+Mundka Industrial Area (M.I.A) #1,evening 20-22,2,43.0,5.1,21.5
+Mundka Industrial Area (M.I.A) #2,early 6-8,1,30.0,0.5,30.0
+Mundka Industrial Area (M.I.A) #2,am peak 8-11,2,32.2,1.0,16.1
+Mundka Industrial Area (M.I.A) #2,midday 11-16,2,36.1,4.3,18.1
+Mundka Industrial Area (M.I.A) #2,pm peak 16-20,2,48.7,14.9,24.4
+Mundka Industrial Area (M.I.A) #2,evening 20-22,2,34.5,1.0,17.2
 Mundka Industrial Area (M.I.A) #3,early 6-8,2,41.9,1.7,20.9
 Mundka Industrial Area (M.I.A) #3,am peak 8-11,2,45.1,3.2,22.6
 Mundka Industrial Area (M.I.A) #3,midday 11-16,2,49.6,6.9,24.8
 Mundka Industrial Area (M.I.A) #3,pm peak 16-20,2,58.3,8.9,29.1
 Mundka Industrial Area (M.I.A) #3,evening 20-22,2,46.9,2.4,23.4
+Mundka Industrial Area (M.I.A) #4,early 6-8,1,27.4,0.5,27.4
+Mundka Industrial Area (M.I.A) #4,am peak 8-11,2,30.9,1.2,15.5
+Mundka Industrial Area (M.I.A) #4,midday 11-16,2,36.6,5.3,18.3
+Mundka Industrial Area (M.I.A) #4,pm peak 16-20,2,44.6,10.9,22.3
+Mundka Industrial Area (M.I.A) #4,evening 20-22,2,46.9,8.5,23.4
 Patel Chowk #1,early 6-8,2,45.9,1.0,23.0
 Patel Chowk #1,am peak 8-11,3,62.7,7.6,20.9
 Patel Chowk #1,midday 11-16,3,85.0,19.0,28.3
 Patel Chowk #1,pm peak 16-20,3,79.5,9.8,26.5
 Patel Chowk #1,evening 20-22,3,66.7,9.3,22.2
+Trilokpuri Sanjay Lake #1,early 6-8,1,25.4,0.7,25.4
+Trilokpuri Sanjay Lake #1,am peak 8-11,2,29.6,1.9,14.8
+Trilokpuri Sanjay Lake #1,midday 11-16,2,32.2,5.0,16.1
+Trilokpuri Sanjay Lake #1,pm peak 16-20,2,34.1,3.3,17.1
+Trilokpuri Sanjay Lake #1,evening 20-22,2,31.1,2.4,15.6
 Supreme Court #1,early 6-8,2,42.1,1.0,21.1
 Supreme Court #1,am peak 8-11,3,57.5,3.8,19.2
 Supreme Court #1,midday 11-16,3,66.5,11.1,22.2
 Supreme Court #1,pm peak 16-20,3,81.2,13.9,27.1
 Supreme Court #1,evening 20-22,2,57.6,7.0,28.8
-Supreme Court #2,early 6-8,2,34.4,0.9,17.2
-Supreme Court #2,am peak 8-11,2,53.3,8.8,26.6
-Supreme Court #2,midday 11-16,2,57.6,16.2,28.8
-Supreme Court #2,pm peak 16-20,2,55.2,7.4,27.6
-Supreme Court #2,evening 20-22,2,47.7,5.1,23.8
+Keshav Puram #1,early 6-8,2,37.9,0.8,19.0
+Keshav Puram #1,am peak 8-11,2,48.0,2.4,24.0
+Keshav Puram #1,midday 11-16,2,59.9,11.0,30.0
+Keshav Puram #1,pm peak 16-20,2,58.8,4.3,29.4
+Keshav Puram #1,evening 20-22,2,51.7,3.4,25.9
 Jama Masjid #1,early 6-8,1,17.4,0.6,17.4
 Jama Masjid #1,am peak 8-11,1,20.7,2.0,20.7
 Jama Masjid #1,midday 11-16,1,27.0,3.8,27.0
 Jama Masjid #1,pm peak 16-20,1,29.8,6.3,29.8
 Jama Masjid #1,evening 20-22,1,27.9,5.9,27.9
+Jama Masjid #2,early 6-8,2,35.3,1.9,17.6
+Jama Masjid #2,am peak 8-11,2,47.2,4.1,23.6
+Jama Masjid #2,midday 11-16,2,58.6,9.2,29.3
+Jama Masjid #2,pm peak 16-20,2,59.2,9.9,29.6
+Jama Masjid #2,evening 20-22,2,51.4,3.8,25.7
 Patel Nagar #1,early 6-8,1,23.3,1.0,23.3
 Patel Nagar #1,am peak 8-11,2,30.9,2.4,15.5
 Patel Nagar #1,midday 11-16,2,39.3,7.5,19.6
@@ -719,101 +769,96 @@ Netaji Subash Place #1,am peak 8-11,2,33.0,1.7,16.5
 Netaji Subash Place #1,midday 11-16,2,47.9,6.2,24.0
 Netaji Subash Place #1,pm peak 16-20,2,56.2,9.2,28.1
 Netaji Subash Place #1,evening 20-22,2,44.4,4.9,22.2
-Udyog Bhawan #1,early 6-8,2,45.5,3.5,22.8
-Udyog Bhawan #1,am peak 8-11,3,57.1,5.1,19.0
-Udyog Bhawan #1,midday 11-16,3,66.0,7.5,22.0
-Udyog Bhawan #1,pm peak 16-20,3,85.1,16.6,28.4
-Udyog Bhawan #1,evening 20-22,2,59.1,6.5,29.5
-Jawahar Lal Nehru Stadium #1,early 6-8,2,33.5,1.8,16.7
-Jawahar Lal Nehru Stadium #1,am peak 8-11,2,39.0,2.9,19.5
-Jawahar Lal Nehru Stadium #1,midday 11-16,2,47.7,8.0,23.9
-Jawahar Lal Nehru Stadium #1,pm peak 16-20,2,54.6,8.2,27.3
-Jawahar Lal Nehru Stadium #1,evening 20-22,2,42.4,3.4,21.2
-Azadpur #1,early 6-8,2,44.5,1.8,22.3
-Azadpur #1,am peak 8-11,3,65.8,9.0,21.9
-Azadpur #1,midday 11-16,3,76.8,19.3,25.6
-Azadpur #1,pm peak 16-20,3,81.5,20.9,27.2
-Azadpur #1,evening 20-22,3,63.4,5.0,21.1
-Azadpur #2,early 6-8,2,47.8,1.6,23.9
-Azadpur #2,am peak 8-11,3,66.2,7.2,22.1
-Azadpur #2,midday 11-16,3,67.2,10.5,22.4
-Azadpur #2,pm peak 16-20,3,89.3,21.8,29.8
-Azadpur #2,evening 20-22,3,77.1,14.9,25.7
-Azadpur #3,early 6-8,2,48.8,1.6,24.4
-Azadpur #3,am peak 8-11,4,65.6,5.5,16.4
-Azadpur #3,midday 11-16,3,66.9,9.6,22.3
-Azadpur #3,pm peak 16-20,4,92.0,22.6,23.0
-Azadpur #3,evening 20-22,3,76.3,11.9,25.4
-Kirti Nagar #1,early 6-8,2,44.0,1.5,22.0
-Kirti Nagar #1,am peak 8-11,3,60.8,4.9,20.3
+Jawahar Lal Nehru Stadium #1,early 6-8,2,36.8,1.8,18.4
+Jawahar Lal Nehru Stadium #1,am peak 8-11,2,43.5,2.6,21.8
+Jawahar Lal Nehru Stadium #1,midday 11-16,2,47.9,3.9,23.9
+Jawahar Lal Nehru Stadium #1,pm peak 16-20,2,56.7,6.1,28.3
+Jawahar Lal Nehru Stadium #1,evening 20-22,2,44.6,3.6,22.3
+Azadpur #1,early 6-8,1,19.0,1.0,19.0
+Azadpur #1,am peak 8-11,2,23.5,1.9,11.8
+Azadpur #1,midday 11-16,2,30.4,7.4,15.2
+Azadpur #1,pm peak 16-20,2,35.7,9.3,17.9
+Azadpur #1,evening 20-22,1,25.8,2.5,25.8
+Azadpur #2,early 6-8,2,48.8,1.6,24.4
+Azadpur #2,am peak 8-11,4,65.6,5.5,16.4
+Azadpur #2,midday 11-16,3,66.9,9.6,22.3
+Azadpur #2,pm peak 16-20,4,92.0,22.6,23.0
+Azadpur #2,evening 20-22,3,76.3,11.9,25.4
+Kirti Nagar #1,early 6-8,2,43.9,1.5,22.0
+Kirti Nagar #1,am peak 8-11,3,60.7,4.9,20.2
 Kirti Nagar #1,midday 11-16,3,74.8,12.7,24.9
-Kirti Nagar #1,pm peak 16-20,3,81.2,9.8,27.1
-Kirti Nagar #1,evening 20-22,3,72.2,7.3,24.1
-Kirti Nagar #2,early 6-8,2,44.1,3.4,22.1
-Kirti Nagar #2,am peak 8-11,2,57.7,3.6,28.8
-Kirti Nagar #2,midday 11-16,3,72.4,9.0,24.1
-Kirti Nagar #2,pm peak 16-20,3,79.7,8.1,26.6
-Kirti Nagar #2,evening 20-22,3,69.9,10.4,23.3
-Pitampura #1,early 6-8,2,40.1,1.2,20.1
-Pitampura #1,am peak 8-11,3,49.9,1.9,16.6
-Pitampura #1,midday 11-16,3,63.0,6.7,21.0
-Pitampura #1,pm peak 16-20,3,73.8,8.4,24.6
-Pitampura #1,evening 20-22,3,62.3,6.2,20.8
-Pitampura #2,early 6-8,2,50.8,6.5,25.4
-Pitampura #2,am peak 8-11,3,58.0,6.1,19.3
-Pitampura #2,midday 11-16,3,64.5,5.6,21.5
-Pitampura #2,pm peak 16-20,3,74.3,9.5,24.8
-Pitampura #2,evening 20-22,3,60.1,5.3,20.0
-Mayapuri #1,early 6-8,2,43.3,1.9,21.7
-Mayapuri #1,am peak 8-11,3,54.6,2.7,18.2
-Mayapuri #1,midday 11-16,3,62.6,4.7,20.9
-Mayapuri #1,pm peak 16-20,3,74.8,5.7,24.9
-Mayapuri #1,evening 20-22,3,64.2,3.4,21.4
-Mayapuri #2,early 6-8,1,25.6,1.1,25.6
-Mayapuri #2,am peak 8-11,2,33.0,1.6,16.5
-Mayapuri #2,midday 11-16,2,41.9,3.6,20.9
-Mayapuri #2,pm peak 16-20,2,50.2,7.4,25.1
-Mayapuri #2,evening 20-22,2,45.8,7.4,22.9
-Jahangirpuri #1,early 6-8,2,41.3,3.3,20.7
-Jahangirpuri #1,am peak 8-11,3,52.4,7.4,17.5
-Jahangirpuri #1,midday 11-16,3,66.2,18.1,22.1
-Jahangirpuri #1,pm peak 16-20,3,68.7,18.7,22.9
-Jahangirpuri #1,evening 20-22,2,53.8,6.4,26.9
-Jahangirpuri #2,early 6-8,2,39.1,1.3,19.6
-Jahangirpuri #2,am peak 8-11,3,58.5,12.7,19.5
-Jahangirpuri #2,midday 11-16,3,63.9,15.1,21.3
-Jahangirpuri #2,pm peak 16-20,3,68.4,13.4,22.8
-Jahangirpuri #2,evening 20-22,2,54.9,5.4,27.4
-Jahangirpuri #3,early 6-8,2,39.3,1.5,19.6
-Jahangirpuri #3,am peak 8-11,3,50.9,5.1,17.0
-Jahangirpuri #3,midday 11-16,3,65.6,15.0,21.9
-Jahangirpuri #3,pm peak 16-20,3,71.2,18.1,23.7
-Jahangirpuri #3,evening 20-22,2,58.5,7.5,29.3
-Jahangirpuri #4,early 6-8,2,30.4,1.4,15.2
-Jahangirpuri #4,am peak 8-11,2,40.5,5.8,20.2
-Jahangirpuri #4,midday 11-16,2,52.3,14.9,26.1
-Jahangirpuri #4,pm peak 16-20,2,54.1,16.0,27.1
-Jahangirpuri #4,evening 20-22,2,42.2,4.4,21.1
-Preet Vihar #1,early 6-8,2,54.6,3.5,27.3
-Preet Vihar #1,am peak 8-11,3,61.7,4.7,20.6
-Preet Vihar #1,midday 11-16,3,66.7,6.4,22.2
-Preet Vihar #1,pm peak 16-20,3,77.0,5.1,25.7
-Preet Vihar #1,evening 20-22,3,70.3,5.9,23.4
-Preet Vihar #2,early 6-8,2,53.3,3.3,26.6
-Preet Vihar #2,am peak 8-11,3,63.5,4.5,21.2
-Preet Vihar #2,midday 11-16,3,70.7,7.1,23.6
-Preet Vihar #2,pm peak 16-20,3,85.5,13.3,28.5
-Preet Vihar #2,evening 20-22,3,74.1,7.4,24.7
-Greater Kailash #1,early 6-8,1,26.8,0.5,26.8
-Greater Kailash #1,am peak 8-11,2,31.3,1.4,15.7
-Greater Kailash #1,midday 11-16,2,40.1,8.5,20.0
-Greater Kailash #1,pm peak 16-20,2,48.7,12.2,24.4
-Greater Kailash #1,evening 20-22,2,43.4,10.4,21.7
-Shakurpur #1,early 6-8,2,42.9,1.4,21.5
-Shakurpur #1,am peak 8-11,2,57.1,3.3,28.5
-Shakurpur #1,midday 11-16,3,70.9,9.4,23.6
-Shakurpur #1,pm peak 16-20,3,86.0,12.9,28.7
-Shakurpur #1,evening 20-22,3,69.0,9.2,23.0
+Kirti Nagar #1,pm peak 16-20,3,81.1,9.8,27.0
+Kirti Nagar #1,evening 20-22,3,72.1,7.3,24.0
+Kirti Nagar #2,early 6-8,1,19.4,0.6,19.4
+Kirti Nagar #2,am peak 8-11,1,21.7,0.6,21.7
+Kirti Nagar #2,midday 11-16,1,29.3,4.8,29.3
+Kirti Nagar #2,pm peak 16-20,2,34.1,8.8,17.0
+Kirti Nagar #2,evening 20-22,1,26.3,2.0,26.3
+ITO #1,early 6-8,2,33.4,0.9,16.7
+ITO #1,am peak 8-11,2,54.4,12.9,27.2
+ITO #1,midday 11-16,2,57.3,18.4,28.7
+ITO #1,pm peak 16-20,2,52.5,7.7,26.2
+ITO #1,evening 20-22,2,46.1,6.4,23.1
+Pitampura #1,early 6-8,2,50.8,6.5,25.4
+Pitampura #1,am peak 8-11,3,58.0,6.1,19.3
+Pitampura #1,midday 11-16,3,64.5,5.6,21.5
+Pitampura #1,pm peak 16-20,3,74.3,9.5,24.8
+Pitampura #1,evening 20-22,3,60.1,5.3,20.0
+Pitampura #2,early 6-8,2,38.4,0.9,19.2
+Pitampura #2,am peak 8-11,3,49.7,2.8,16.6
+Pitampura #2,midday 11-16,2,59.6,5.4,29.8
+Pitampura #2,pm peak 16-20,3,70.9,6.3,23.6
+Pitampura #2,evening 20-22,3,61.8,6.2,20.6
+Mayapuri #1,early 6-8,2,46.6,2.3,23.3
+Mayapuri #1,am peak 8-11,3,57.2,4.9,19.1
+Mayapuri #1,midday 11-16,3,62.6,7.7,20.9
+Mayapuri #1,pm peak 16-20,3,76.4,6.6,25.5
+Mayapuri #1,evening 20-22,3,65.6,5.1,21.9
+Mayapuri #2,early 6-8,2,47.3,1.2,23.6
+Mayapuri #2,am peak 8-11,3,60.4,2.1,20.1
+Mayapuri #2,midday 11-16,3,74.9,6.5,25.0
+Mayapuri #2,pm peak 16-20,3,85.1,6.6,28.4
+Mayapuri #2,evening 20-22,3,74.7,3.9,24.9
+Jahangirpuri #1,early 6-8,2,39.1,1.3,19.6
+Jahangirpuri #1,am peak 8-11,3,58.5,12.7,19.5
+Jahangirpuri #1,midday 11-16,3,63.9,15.1,21.3
+Jahangirpuri #1,pm peak 16-20,3,68.4,13.4,22.8
+Jahangirpuri #1,evening 20-22,2,54.9,5.4,27.4
+Jahangirpuri #2,early 6-8,2,41.3,3.3,20.7
+Jahangirpuri #2,am peak 8-11,3,52.4,7.4,17.5
+Jahangirpuri #2,midday 11-16,3,66.2,18.1,22.1
+Jahangirpuri #2,pm peak 16-20,3,68.7,18.7,22.9
+Jahangirpuri #2,evening 20-22,2,53.8,6.4,26.9
+Jahangirpuri #3,early 6-8,2,39.4,2.8,19.7
+Jahangirpuri #3,am peak 8-11,3,58.4,11.8,19.5
+Jahangirpuri #3,midday 11-16,3,76.8,26.0,25.6
+Jahangirpuri #3,pm peak 16-20,3,77.1,25.0,25.7
+Jahangirpuri #3,evening 20-22,2,56.6,5.5,28.3
+Welcome #1,early 6-8,1,29.2,2.2,29.2
+Welcome #1,am peak 8-11,2,35.4,2.8,17.7
+Welcome #1,midday 11-16,2,38.8,5.1,19.4
+Welcome #1,pm peak 16-20,2,39.4,3.3,19.7
+Welcome #1,evening 20-22,2,36.5,2.4,18.2
+Khan Market #1,early 6-8,2,32.1,1.8,16.1
+Khan Market #1,am peak 8-11,2,38.6,2.7,19.3
+Khan Market #1,midday 11-16,2,43.8,5.1,21.9
+Khan Market #1,pm peak 16-20,2,51.3,7.9,25.6
+Khan Market #1,evening 20-22,2,48.8,11.8,24.4
+Greater Kailash #1,early 6-8,2,32.5,1.4,16.2
+Greater Kailash #1,am peak 8-11,2,47.8,2.5,23.9
+Greater Kailash #1,midday 11-16,2,55.0,10.7,27.5
+Greater Kailash #1,pm peak 16-20,2,59.2,9.3,29.6
+Greater Kailash #1,evening 20-22,2,51.8,6.2,25.9
+Greater Kailash #2,early 6-8,1,26.8,0.5,26.8
+Greater Kailash #2,am peak 8-11,2,31.3,1.3,15.6
+Greater Kailash #2,midday 11-16,2,40.1,8.6,20.1
+Greater Kailash #2,pm peak 16-20,2,48.6,12.3,24.3
+Greater Kailash #2,evening 20-22,2,43.4,10.4,21.7
+Shakurpur #1,early 6-8,1,28.8,0.9,28.8
+Shakurpur #1,am peak 8-11,2,34.4,2.0,17.2
+Shakurpur #1,midday 11-16,2,38.4,3.9,19.2
+Shakurpur #1,pm peak 16-20,2,49.9,7.1,25.0
+Shakurpur #1,evening 20-22,2,44.4,7.8,22.2
 Mundka #1,early 6-8,1,25.9,2.6,25.9
 Mundka #1,am peak 8-11,2,30.8,2.3,15.4
 Mundka #1,midday 11-16,2,37.3,5.6,18.6
@@ -829,56 +874,31 @@ Pul Bangash #1,am peak 8-11,3,54.2,4.3,18.1
 Pul Bangash #1,midday 11-16,3,67.0,8.6,22.3
 Pul Bangash #1,pm peak 16-20,3,71.1,11.0,23.7
 Pul Bangash #1,evening 20-22,3,62.1,6.8,20.7
-Pul Bangash #2,early 6-8,2,45.2,3.5,22.6
-Pul Bangash #2,am peak 8-11,3,60.8,7.2,20.3
-Pul Bangash #2,midday 11-16,3,71.6,16.8,23.9
-Pul Bangash #2,pm peak 16-20,3,77.2,10.7,25.7
-Pul Bangash #2,evening 20-22,3,68.3,11.0,22.8
-East Azad Nagar #1,early 6-8,2,47.8,2.9,23.9
-East Azad Nagar #1,am peak 8-11,3,56.5,3.2,18.8
-East Azad Nagar #1,midday 11-16,3,68.0,6.8,22.7
-East Azad Nagar #1,pm peak 16-20,3,72.1,9.1,24.0
-East Azad Nagar #1,evening 20-22,3,69.0,7.8,23.0
-Civil Lines #1,early 6-8,2,46.4,1.5,23.2
-Civil Lines #1,am peak 8-11,3,60.9,6.7,20.3
-Civil Lines #1,midday 11-16,3,62.3,5.4,20.8
-Civil Lines #1,pm peak 16-20,3,68.9,7.6,23.0
-Civil Lines #1,evening 20-22,3,70.8,10.7,23.6
-Adarsh Nagar #1,early 6-8,2,44.4,2.9,22.2
-Adarsh Nagar #1,am peak 8-11,3,55.6,5.3,18.5
-Adarsh Nagar #1,midday 11-16,3,61.6,7.3,20.5
-Adarsh Nagar #1,pm peak 16-20,3,69.3,7.8,23.1
-Adarsh Nagar #1,evening 20-22,3,62.6,7.8,20.9
-Adarsh Nagar #2,early 6-8,2,49.0,3.9,24.5
-Adarsh Nagar #2,am peak 8-11,3,58.8,2.1,19.6
-Adarsh Nagar #2,midday 11-16,3,79.8,13.7,26.6
-Adarsh Nagar #2,pm peak 16-20,3,86.1,11.6,28.7
-Adarsh Nagar #2,evening 20-22,3,76.0,12.0,25.3
-Adarsh Nagar #3,early 6-8,2,49.0,2.8,24.5
-Adarsh Nagar #3,am peak 8-11,3,65.4,9.6,21.8
-Adarsh Nagar #3,midday 11-16,3,67.1,9.8,22.4
-Adarsh Nagar #3,pm peak 16-20,3,74.6,9.7,24.9
-Adarsh Nagar #3,evening 20-22,3,68.3,7.4,22.8
-Adarsh Nagar #4,early 6-8,2,38.7,1.9,19.3
-Adarsh Nagar #4,am peak 8-11,2,50.6,5.7,25.3
-Adarsh Nagar #4,midday 11-16,2,51.7,5.7,25.8
-Adarsh Nagar #4,pm peak 16-20,2,59.3,8.7,29.7
-Adarsh Nagar #4,evening 20-22,2,52.2,5.3,26.1
-Adarsh Nagar #5,early 6-8,1,20.6,0.7,20.6
-Adarsh Nagar #5,am peak 8-11,1,24.4,1.3,24.4
-Adarsh Nagar #5,midday 11-16,1,26.8,2.2,26.8
-Adarsh Nagar #5,pm peak 16-20,1,28.4,3.6,28.4
-Adarsh Nagar #5,evening 20-22,1,26.3,2.5,26.3
-Delhi Gate #1,early 6-8,2,32.2,1.7,16.1
-Delhi Gate #1,am peak 8-11,2,42.8,3.6,21.4
-Delhi Gate #1,midday 11-16,2,53.6,8.1,26.8
-Delhi Gate #1,pm peak 16-20,2,53.6,8.7,26.8
-Delhi Gate #1,evening 20-22,2,46.4,3.4,23.2
-Delhi Gate #2,early 6-8,2,57.5,5.1,28.8
-Delhi Gate #2,am peak 8-11,4,70.7,4.4,17.7
-Delhi Gate #2,midday 11-16,4,91.4,11.8,22.9
-Delhi Gate #2,pm peak 16-20,4,94.7,10.6,23.7
-Delhi Gate #2,evening 20-22,3,86.2,10.2,28.7
+East Azad Nagar #1,early 6-8,2,43.7,1.8,21.9
+East Azad Nagar #1,am peak 8-11,3,52.0,2.2,17.3
+East Azad Nagar #1,midday 11-16,3,62.8,7.3,20.9
+East Azad Nagar #1,pm peak 16-20,3,66.9,4.4,22.3
+East Azad Nagar #1,evening 20-22,3,61.3,5.1,20.4
+Civil Lines #1,early 6-8,2,37.6,1.5,18.8
+Civil Lines #1,am peak 8-11,3,55.5,4.3,18.5
+Civil Lines #1,midday 11-16,3,65.2,9.4,21.7
+Civil Lines #1,pm peak 16-20,3,63.9,7.4,21.3
+Civil Lines #1,evening 20-22,3,61.2,8.7,20.4
+Adarsh Nagar #1,early 6-8,2,49.0,2.8,24.5
+Adarsh Nagar #1,am peak 8-11,3,65.4,9.6,21.8
+Adarsh Nagar #1,midday 11-16,3,67.1,9.8,22.4
+Adarsh Nagar #1,pm peak 16-20,3,74.6,9.7,24.9
+Adarsh Nagar #1,evening 20-22,3,68.3,7.4,22.8
+Adarsh Nagar #2,early 6-8,1,20.9,0.7,20.9
+Adarsh Nagar #2,am peak 8-11,1,25.7,2.3,25.7
+Adarsh Nagar #2,midday 11-16,1,27.3,2.3,27.3
+Adarsh Nagar #2,pm peak 16-20,1,29.8,3.6,29.8
+Adarsh Nagar #2,evening 20-22,1,28.7,3.4,28.7
+Delhi Gate #1,early 6-8,2,57.5,5.1,28.8
+Delhi Gate #1,am peak 8-11,4,70.7,4.4,17.7
+Delhi Gate #1,midday 11-16,4,91.4,11.8,22.9
+Delhi Gate #1,pm peak 16-20,4,94.7,10.6,23.7
+Delhi Gate #1,evening 20-22,3,86.2,10.2,28.7
 Rajdhani Park #1,early 6-8,3,62.1,8.7,20.7
 Rajdhani Park #1,am peak 8-11,3,74.6,11.4,24.9
 Rajdhani Park #1,midday 11-16,3,80.8,10.1,26.9
@@ -889,11 +909,6 @@ Model Town #1,am peak 8-11,2,57.5,2.4,28.8
 Model Town #1,midday 11-16,3,74.0,12.4,24.7
 Model Town #1,pm peak 16-20,3,79.2,12.4,26.4
 Model Town #1,evening 20-22,3,68.1,7.4,22.7
-Model Town #2,early 6-8,2,44.0,1.1,22.0
-Model Town #2,am peak 8-11,3,55.8,2.2,18.6
-Model Town #2,midday 11-16,3,73.9,13.9,24.6
-Model Town #2,pm peak 16-20,3,71.5,8.6,23.8
-Model Town #2,evening 20-22,3,75.1,16.1,25.0
 Najafgarh #1,early 6-8,3,61.5,5.5,20.5
 Najafgarh #1,am peak 8-11,3,60.8,3.2,20.3
 Najafgarh #1,midday 11-16,3,68.6,7.6,22.9
@@ -909,113 +924,103 @@ Najafgarh #3,am peak 8-11,2,54.6,2.7,27.3
 Najafgarh #3,midday 11-16,3,60.9,6.7,20.3
 Najafgarh #3,pm peak 16-20,3,68.0,6.6,22.7
 Najafgarh #3,evening 20-22,2,60.0,6.4,30.0
-Najafgarh #4,early 6-8,2,56.9,4.1,28.4
-Najafgarh #4,am peak 8-11,2,54.6,2.1,27.3
-Najafgarh #4,midday 11-16,3,63.6,7.8,21.2
-Najafgarh #4,pm peak 16-20,3,65.3,6.5,21.8
-Najafgarh #4,evening 20-22,2,58.7,4.7,29.4
-Najafgarh #5,early 6-8,1,21.8,0.5,21.8
-Najafgarh #5,am peak 8-11,1,22.2,1.2,22.2
-Najafgarh #5,midday 11-16,1,28.3,2.9,28.3
-Najafgarh #5,pm peak 16-20,1,28.8,3.6,28.8
-Najafgarh #5,evening 20-22,1,26.7,3.6,26.7
-Najafgarh #6,early 6-8,2,47.5,2.1,23.8
-Najafgarh #6,am peak 8-11,2,48.1,2.6,24.1
-Najafgarh #6,midday 11-16,2,53.8,6.1,26.9
-Najafgarh #6,pm peak 16-20,2,57.5,5.1,28.7
-Najafgarh #6,evening 20-22,2,51.1,4.0,25.5
-Peera Garhi #1,early 6-8,2,46.1,1.2,23.1
-Peera Garhi #1,am peak 8-11,3,61.7,6.3,20.6
-Peera Garhi #1,midday 11-16,3,68.4,11.5,22.8
-Peera Garhi #1,pm peak 16-20,3,89.0,18.5,29.7
-Peera Garhi #1,evening 20-22,3,71.2,8.9,23.7
+Najafgarh #4,early 6-8,2,30.1,1.4,15.1
+Najafgarh #4,am peak 8-11,2,30.4,1.1,15.2
+Najafgarh #4,midday 11-16,2,37.6,2.7,18.8
+Najafgarh #4,pm peak 16-20,2,40.1,4.3,20.0
+Najafgarh #4,evening 20-22,2,35.5,3.3,17.8
+Najafgarh #5,early 6-8,2,56.9,4.1,28.4
+Najafgarh #5,am peak 8-11,2,54.6,2.1,27.3
+Najafgarh #5,midday 11-16,3,63.6,7.8,21.2
+Najafgarh #5,pm peak 16-20,3,65.3,6.5,21.8
+Najafgarh #5,evening 20-22,2,58.7,4.7,29.4
+Najafgarh #6,early 6-8,1,21.8,0.5,21.8
+Najafgarh #6,am peak 8-11,1,22.2,1.2,22.2
+Najafgarh #6,midday 11-16,1,28.3,2.9,28.3
+Najafgarh #6,pm peak 16-20,1,28.8,3.6,28.8
+Najafgarh #6,evening 20-22,1,26.7,3.6,26.7
+Najafgarh #7,early 6-8,2,47.5,2.1,23.8
+Najafgarh #7,am peak 8-11,2,48.1,2.6,24.1
+Najafgarh #7,midday 11-16,2,53.8,6.1,26.9
+Najafgarh #7,pm peak 16-20,2,57.5,5.1,28.7
+Najafgarh #7,evening 20-22,2,51.1,4.0,25.5
+Shalimar Bagh #1,early 6-8,1,24.9,0.8,24.9
+Shalimar Bagh #1,am peak 8-11,2,31.2,1.8,15.6
+Shalimar Bagh #1,midday 11-16,2,38.7,7.1,19.4
+Shalimar Bagh #1,pm peak 16-20,2,36.6,2.1,18.3
+Shalimar Bagh #1,evening 20-22,2,33.1,2.7,16.6
+Shalimar Bagh #2,early 6-8,2,31.2,1.2,15.6
+Shalimar Bagh #2,am peak 8-11,2,39.7,2.3,19.9
+Shalimar Bagh #2,midday 11-16,2,55.7,11.5,27.8
+Shalimar Bagh #2,pm peak 16-20,2,57.8,15.2,28.9
+Shalimar Bagh #2,evening 20-22,2,48.3,6.7,24.2
+Peera Garhi #1,early 6-8,2,36.3,1.0,18.2
+Peera Garhi #1,am peak 8-11,2,48.8,5.6,24.4
+Peera Garhi #1,midday 11-16,2,52.0,6.7,26.0
+Peera Garhi #1,pm peak 16-20,3,70.3,15.3,23.4
+Peera Garhi #1,evening 20-22,2,55.4,7.1,27.7
 Peera Garhi #2,early 6-8,1,22.2,0.5,22.2
 Peera Garhi #2,am peak 8-11,2,28.6,2.6,14.3
 Peera Garhi #2,midday 11-16,2,30.3,3.9,15.1
 Peera Garhi #2,pm peak 16-20,2,38.3,6.2,19.2
 Peera Garhi #2,evening 20-22,2,32.3,4.2,16.2
-Dhansa Bus Stand #1,early 6-8,2,33.1,1.4,16.5
-Dhansa Bus Stand #1,am peak 8-11,2,33.8,1.1,16.9
-Dhansa Bus Stand #1,midday 11-16,2,42.8,5.6,21.4
-Dhansa Bus Stand #1,pm peak 16-20,2,45.5,4.6,22.7
-Dhansa Bus Stand #1,evening 20-22,2,39.1,3.7,19.5
-Dhansa Bus Stand #2,early 6-8,2,50.4,2.1,25.2
-Dhansa Bus Stand #2,am peak 8-11,3,53.1,3.2,17.7
-Dhansa Bus Stand #2,midday 11-16,3,77.5,24.6,25.8
-Dhansa Bus Stand #2,pm peak 16-20,3,72.2,18.3,24.1
-Dhansa Bus Stand #2,evening 20-22,2,57.7,8.0,28.8
-Dhansa Bus Stand #3,early 6-8,1,21.0,0.5,21.0
-Dhansa Bus Stand #3,am peak 8-11,1,21.6,0.9,21.6
-Dhansa Bus Stand #3,midday 11-16,1,23.0,2.4,23.0
-Dhansa Bus Stand #3,pm peak 16-20,1,28.0,5.5,28.0
-Dhansa Bus Stand #3,evening 20-22,1,20.9,0.7,20.9
-Dhansa Bus Stand #4,early 6-8,2,53.3,1.0,26.7
-Dhansa Bus Stand #4,am peak 8-11,3,55.2,2.1,18.4
-Dhansa Bus Stand #4,midday 11-16,3,65.1,7.0,21.7
-Dhansa Bus Stand #4,pm peak 16-20,3,82.8,15.8,27.6
-Dhansa Bus Stand #4,evening 20-22,3,61.7,4.5,20.6
-Dhansa Bus Stand #5,early 6-8,2,41.6,2.7,20.8
-Dhansa Bus Stand #5,am peak 8-11,2,41.8,1.8,20.9
-Dhansa Bus Stand #5,midday 11-16,2,51.2,7.0,25.6
-Dhansa Bus Stand #5,pm peak 16-20,2,58.8,7.4,29.4
-Dhansa Bus Stand #5,evening 20-22,2,49.3,5.9,24.7
-Dhansa Bus Stand #6,early 6-8,2,55.6,4.3,27.8
-Dhansa Bus Stand #6,am peak 8-11,3,59.1,6.7,19.7
-Dhansa Bus Stand #6,midday 11-16,3,85.6,28.6,28.5
-Dhansa Bus Stand #6,pm peak 16-20,3,76.1,21.1,25.4
-Dhansa Bus Stand #6,evening 20-22,2,58.9,5.4,29.4
-Dhansa Bus Stand #7,early 6-8,1,24.4,1.5,24.4
-Dhansa Bus Stand #7,am peak 8-11,2,24.4,1.0,12.2
-Dhansa Bus Stand #7,midday 11-16,1,27.6,3.4,27.6
-Dhansa Bus Stand #7,pm peak 16-20,2,30.4,2.7,15.2
-Dhansa Bus Stand #7,evening 20-22,1,25.7,2.0,25.7
-Dhansa Bus Stand #8,early 6-8,1,21.4,0.5,21.4
-Dhansa Bus Stand #8,am peak 8-11,1,22.0,0.9,22.0
-Dhansa Bus Stand #8,midday 11-16,1,23.4,2.4,23.4
-Dhansa Bus Stand #8,pm peak 16-20,1,28.5,5.7,28.5
-Dhansa Bus Stand #8,evening 20-22,1,21.3,0.8,21.3
+Dhansa Bus Stand #1,early 6-8,2,50.4,2.1,25.2
+Dhansa Bus Stand #1,am peak 8-11,3,53.1,3.2,17.7
+Dhansa Bus Stand #1,midday 11-16,3,77.5,24.6,25.8
+Dhansa Bus Stand #1,pm peak 16-20,3,72.2,18.3,24.1
+Dhansa Bus Stand #1,evening 20-22,2,57.7,8.0,28.8
+Dhansa Bus Stand #2,early 6-8,1,21.0,0.5,21.0
+Dhansa Bus Stand #2,am peak 8-11,1,21.6,0.9,21.6
+Dhansa Bus Stand #2,midday 11-16,1,23.0,2.4,23.0
+Dhansa Bus Stand #2,pm peak 16-20,1,28.0,5.5,28.0
+Dhansa Bus Stand #2,evening 20-22,1,20.9,0.7,20.9
+Dhansa Bus Stand #3,early 6-8,2,53.3,1.0,26.7
+Dhansa Bus Stand #3,am peak 8-11,3,55.2,2.1,18.4
+Dhansa Bus Stand #3,midday 11-16,3,65.1,7.0,21.7
+Dhansa Bus Stand #3,pm peak 16-20,3,82.8,15.8,27.6
+Dhansa Bus Stand #3,evening 20-22,3,61.7,4.5,20.6
+Dhansa Bus Stand #4,early 6-8,2,55.6,4.3,27.8
+Dhansa Bus Stand #4,am peak 8-11,3,59.1,6.7,19.7
+Dhansa Bus Stand #4,midday 11-16,3,85.6,28.6,28.5
+Dhansa Bus Stand #4,pm peak 16-20,3,76.1,21.1,25.4
+Dhansa Bus Stand #4,evening 20-22,2,58.9,5.4,29.4
+Dhansa Bus Stand #5,early 6-8,1,24.4,1.5,24.4
+Dhansa Bus Stand #5,am peak 8-11,2,24.4,1.0,12.2
+Dhansa Bus Stand #5,midday 11-16,1,27.6,3.4,27.6
+Dhansa Bus Stand #5,pm peak 16-20,2,30.4,2.7,15.2
+Dhansa Bus Stand #5,evening 20-22,1,25.7,2.0,25.7
+Dhansa Bus Stand #6,early 6-8,1,21.4,0.5,21.4
+Dhansa Bus Stand #6,am peak 8-11,1,22.0,0.9,22.0
+Dhansa Bus Stand #6,midday 11-16,1,23.4,2.4,23.4
+Dhansa Bus Stand #6,pm peak 16-20,1,28.5,5.7,28.5
+Dhansa Bus Stand #6,evening 20-22,1,21.3,0.8,21.3
 Tikri Kalan #1,early 6-8,1,25.3,6.5,25.3
 Tikri Kalan #1,am peak 8-11,1,20.6,2.0,20.6
 Tikri Kalan #1,midday 11-16,1,23.4,4.7,23.4
 Tikri Kalan #1,pm peak 16-20,1,26.5,6.6,26.5
 Tikri Kalan #1,evening 20-22,1,22.0,2.4,22.0
-Nangli #1,early 6-8,2,36.0,1.8,18.0
-Nangli #1,am peak 8-11,2,38.5,2.3,19.2
-Nangli #1,midday 11-16,2,46.0,7.2,23.0
-Nangli #1,pm peak 16-20,2,49.5,7.3,24.8
-Nangli #1,evening 20-22,2,43.8,3.7,21.9
-Nangli #2,early 6-8,1,23.5,1.5,23.5
-Nangli #2,am peak 8-11,1,26.1,2.8,26.1
-Nangli #2,midday 11-16,1,25.6,1.6,25.6
-Nangli #2,pm peak 16-20,1,29.5,3.1,29.5
-Nangli #2,evening 20-22,1,26.8,1.8,26.8
-Nangli #3,early 6-8,2,39.5,3.7,19.8
-Nangli #3,am peak 8-11,2,44.2,6.0,22.1
-Nangli #3,midday 11-16,2,45.3,5.1,22.7
-Nangli #3,pm peak 16-20,2,52.0,6.8,26.0
-Nangli #3,evening 20-22,2,50.6,8.3,25.3
+Nangli #1,early 6-8,1,23.5,1.5,23.5
+Nangli #1,am peak 8-11,1,26.1,2.8,26.1
+Nangli #1,midday 11-16,1,25.6,1.6,25.6
+Nangli #1,pm peak 16-20,1,29.5,3.1,29.5
+Nangli #1,evening 20-22,1,26.8,1.8,26.8
+Nangli #2,early 6-8,2,39.5,3.7,19.8
+Nangli #2,am peak 8-11,2,44.2,6.0,22.1
+Nangli #2,midday 11-16,2,45.3,5.1,22.7
+Nangli #2,pm peak 16-20,2,52.0,6.8,26.0
+Nangli #2,evening 20-22,2,50.6,8.3,25.3
+Nangli #3,early 6-8,2,30.9,1.0,15.5
+Nangli #3,am peak 8-11,2,32.8,1.0,16.4
+Nangli #3,midday 11-16,2,35.3,1.9,17.6
+Nangli #3,pm peak 16-20,2,40.0,3.6,20.0
+Nangli #3,evening 20-22,2,38.0,3.0,19.0
 ESI Basai Darapur #1,early 6-8,2,38.3,1.1,19.2
 ESI Basai Darapur #1,am peak 8-11,2,44.4,3.0,22.2
 ESI Basai Darapur #1,midday 11-16,2,51.7,6.3,25.9
 ESI Basai Darapur #1,pm peak 16-20,2,57.0,3.5,28.5
 ESI Basai Darapur #1,evening 20-22,2,51.4,4.6,25.7
-Paschim Vihar (West) #1,early 6-8,2,41.0,0.7,20.5
-Paschim Vihar (West) #1,am peak 8-11,2,51.4,2.9,25.7
-Paschim Vihar (West) #1,midday 11-16,3,63.7,7.5,21.2
-Paschim Vihar (West) #1,pm peak 16-20,3,74.9,8.9,25.0
-Paschim Vihar (West) #1,evening 20-22,3,62.6,6.8,20.9
-Paschim Vihar (West) #2,early 6-8,2,44.7,1.6,22.4
-Paschim Vihar (West) #2,am peak 8-11,2,55.6,3.1,27.8
-Paschim Vihar (West) #2,midday 11-16,3,66.3,4.8,22.1
-Paschim Vihar (West) #2,pm peak 16-20,3,88.8,10.0,29.6
-Paschim Vihar (West) #2,evening 20-22,3,83.0,13.9,27.7
-Maharaja Surajmal Stadium #1,early 6-8,1,20.5,1.9,20.5
-Maharaja Surajmal Stadium #1,am peak 8-11,1,22.5,1.8,22.5
-Maharaja Surajmal Stadium #1,midday 11-16,1,26.2,4.2,26.2
-Maharaja Surajmal Stadium #1,pm peak 16-20,1,24.5,1.9,24.5
-Maharaja Surajmal Stadium #1,evening 20-22,1,23.2,1.7,23.2
-Shivaji Park #1,early 6-8,1,24.6,1.2,24.6
-Shivaji Park #1,am peak 8-11,2,30.6,2.6,15.3
-Shivaji Park #1,midday 11-16,2,35.9,3.9,18.0
-Shivaji Park #1,pm peak 16-20,2,38.5,3.4,19.2
-Shivaji Park #1,evening 20-22,2,30.8,2.5,15.4
+Paschim Vihar (West) #1,early 6-8,2,45.5,1.7,22.8
+Paschim Vihar (West) #1,am peak 8-11,2,55.0,2.1,27.5
+Paschim Vihar (West) #1,midday 11-16,3,66.7,4.5,22.2
+Paschim Vihar (West) #1,pm peak 16-20,3,87.3,9.5,29.1
+Paschim Vihar (West) #1,evening 20-22,3,78.5,10.6,26.2
