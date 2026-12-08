@@ -288,24 +288,27 @@ the extra routes reach quieter stations. Without the one-way rule the two plans 
 
 ### Why this method — comparison with simpler methods
 
-Same 183 stations, 500 buses and constraints, **run before one-way roads were allowed at 6 m** (so ours is 1,014,171
-here; `python -m tsh.p4_compare`, main 7 variants, `results/p4/compare.csv` of that run):
+Same 183 stations, 500 buses and constraints, including one-way roads at 6 m (`python -m tsh.p4_compare`, main 8
+variants, `results/p4/compare.csv`):
 
 | Method | Stations / routes | Newly served | vs ours | Riders per weekday | Every bus in range |
 |---|---|---|---|---|---|
-| **Ours** (integer programme; candidates a80 + b + c + d; route-level trip times) | 99 / 204 | **1,014,171** | — | 10,804 | yes |
-| Maximum coverage only (slack 0; another optimum) | 101 / 204 | 1,014,171 | 0% | 11,170 | yes |
-| Previous candidates and station-average trip times, maximum coverage only | 103 / 226 | 996,546 | −1.7% | 11,390 | yes |
-| Stations fixed in advance: top 62 by demand | 46 / 194 | 819,954 | −19.2% | 16,949 | **no** (−13.1 km) |
-| Stations fixed in advance: top 62 by gap | 37 / 190 | 724,332 | −28.6% | 10,840 | **no** (−18.1 km) |
-| Radial routes (6 directions, farthest node, population ignored) | 98 / 172 | 625,202 | **−38.4%** | 5,929 | yes |
-| Same routes, buses shared equally or by population-based demand | 99 / 204 | 1,014,171 | 0% | 10,804 | yes |
+| **Ours** (integer programme; candidates a80 + b + c + d; route-level trip times) | 106 / 205 | **1,062,764** | — | 17,292 | yes |
+| Maximum coverage only (slack 0) | 107 / 205 | 1,065,441 | +0.3% | 12,729 | yes |
+| Previous candidates and station-average trip times, maximum coverage only | 106 / 223 | 1,051,252 | −1.1% | 11,355 | yes |
+| Ours, but one-way roads need 12 m like two-way roads | 100 / 206 | 1,011,729 | −4.8% | 15,381 | yes |
+| Stations fixed in advance: top 62 by demand | 44 / 193 | 875,645 | −17.6% | 17,866 | **no** (−13.1 km) |
+| Stations fixed in advance: top 62 by gap | 40 / 190 | 768,778 | −27.7% | 10,721 | **no** (−18.1 km) |
+| Radial routes (6 directions, farthest node, population ignored) | 100 / 172 | 624,002 | **−41.3%** | 5,748 | yes |
+| Same routes, buses shared equally or by population-based demand | 106 / 205 | 1,062,764 | 0% | 17,292 | yes |
 
-- **Route choice** matters most: aiming routes at people without a bus reaches 1.6 times as many people as radial
+- **Route choice** matters most: aiming routes at people without a bus reaches 1.7 times as many people as radial
   routes.
-- **Letting the network pick stations** beats a fixed list: choosing among all 183 stations reaches 24% more people
+- **Letting the network pick stations** beats a fixed list: choosing among all 183 stations reaches 21% more people
   than the top 62 by demand, and a fixed list crowds many routes onto few stations, where the 4 chargers per station
   end can no longer keep every bus in range.
+- **One-way roads at 6 m** add 51,035 people (+5.0%) in this run.
+- **The second stage** gives up 0.3% of the maximum coverage for 36% more riders.
 - **Sharing rules** make no difference here, because every bus is on the 30-minute floor.
 - The previous plan's comparison (20-minute floor; ratio-greedy 8.8% below the integer programme, the square-root rule
   cutting the riders' wait by 42% against equal sharing, one-way streets and the copy rule as costed rules) is in

@@ -83,6 +83,10 @@
     #map { order: -1; height: 55vh; }
     aside { border-right: 0; border-top: 1px solid var(--rule); padding: 16px; }
   }
+  .warn-note { color: #b45309; font-size: .85em; }
+  .legend { font-size: 12px; margin: 6px 0 4px; }
+  .legend div { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+  .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; flex: none; }
 </style>
 </head>
 <body>
@@ -100,6 +104,13 @@
       <label><input type="checkbox" id="t-stops" checked> Feeder stops (zoom in)</label>
       <label><input type="checkbox" id="t-none" checked> Stations without a feeder</label>
     </div>
+    <h2>Heat map</h2>
+    <div class="controls" id="heat-controls">
+      <label><input type="radio" name="heat" value="off" checked> Off</label>
+      <label><input type="radio" name="heat" value="density"> People with no bus stop within 400&nbsp;m today</label>
+      <label><input type="radio" name="heat" value="reason"> Why they are (not) covered</label>
+    </div>
+    <div id="heat-legend" class="legend"></div>
     <h2>Stations</h2>
     <input type="search" id="q" placeholder="Filter stations" aria-label="Filter stations">
     <ul class="stations" id="list"></ul>
@@ -139,6 +150,10 @@
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
+  // ヒートマップ（500 m のマス）は路線の下に、canvas で描く（マスが 4,000 ほどあるので）
+  map.createPane("heat").style.zIndex = 350;
+  const heatRenderer = L.canvas({ pane: "heat" });
+  const heatLayer = L.layerGroup();
   const routeLayer = L.layerGroup().addTo(map);
   const stopLayer = L.layerGroup().addTo(map);
   const stationLayer = L.layerGroup().addTo(map);
@@ -169,19 +184,26 @@
 
   // 単純な方法との比較（同じ 500 台・同じ制約）
   const LABELS = {
-    ours: "Our plan", gap_62: "Our station rule, 62 stations", demand_62: "Stations by demand only, 62",
-    radial: "Radial routes, population ignored", equal_fleet: "Same buses on every route", no_loops: "No loop routes",
+    ours: "Our plan", max_coverage_only: "Maximum coverage only (fewer riders)",
+    previous_main: "Earlier candidates and trip times", no_oneway_6m: "One-way roads need 12 m, like two-way roads",
+    gap_62: "Stations fixed in advance: 62 by our gap score", demand_62: "Stations fixed in advance: 62 by demand",
+    radial: "Radial routes, population ignored", equal_fleet: "Same buses on every route",
+    fleet_by_population: "Buses shared by population", no_loops: "No loop routes",
+    no_extra_candidates: "Earlier candidates only", no_route_speed: "Station-average trip times",
+    greedy_two_stage: "Earlier greedy route choice", ignore_operations: "Ignoring one-way streets and charger limits",
+    copy_per_direction: "Bus line directions counted separately",
   };
   function drawCompare(rows) {
     const box = document.getElementById("compare");
     const best = Math.max(...rows.map((r) => r.people_newly_served));
-    const t = el("table", { class: "cmp" }, el("tr", {}, el("th", {}, "Same 500 buses"), el("th", { class: "n" }, "Newly served"), el("th", { class: "n" }, "Avg wait")));
+    const t = el("table", { class: "cmp" }, el("tr", {}, el("th", {}, "Same 500 buses"), el("th", { class: "n" }, "Newly served"), el("th", { class: "n" }, "Avg wait (riders)")));
     for (const r of rows) {
       const bar = el("span", { class: "bar", style: `width:${Math.round(r.people_newly_served / best * 100)}%` });
       t.append(el("tr", { class: r.strategy === "ours" ? "ours" : "" },
-        el("td", {}, LABELS[r.strategy] || r.strategy, el("div", { class: "track" }, bar)),
+        el("td", {}, LABELS[r.strategy] || r.strategy, r.all_range_ok === false ? el("span", { class: "warn-note" }, " — some buses run out of battery") : "",
+          el("div", { class: "track" }, bar)),
         el("td", { class: "n" }, fmt.format(r.people_newly_served)),
-        el("td", { class: "n" }, `${Number(r.mean_wait_min).toFixed(2)} min`)));
+        el("td", { class: "n" }, `${Number(r.mean_wait_riders_min ?? r.mean_wait_min).toFixed(1)} min`)));
     }
     box.replaceChildren(el("h2", {}, "Compared with simpler methods"), t);
   }
@@ -195,7 +217,7 @@
       [`${s.routes}`, `routes (${s.loops} loops) at ${s.stations_with_routes} of ${s.stations_considered} candidate stations`],
       [`${s.buses_peak}`, `buses at the evening peak (fleet ${s.fleet})`],
       [`${s.route_km_median} km`, "median route length (max 7 km)"],
-      [`${s.mean_wait_min} min`, "average wait, weighted by riders"],
+      [`${s.mean_wait_riders_min ?? s.mean_wait_min} min`, s.mean_wait_riders_min != null ? "average wait, weighted by riders" : "average wait, weighted by demand"],
       [`${hw["am peak 8-11"]} / ${hw["midday 11-16"]} min`, "median headway, morning peak / midday"],
       [fmt.format(s.departures_per_weekday), "departures per weekday"],
       [fmt.format(s.people_within_400m_of_feeder_stop), "people within 400 m of a feeder stop"],
@@ -245,6 +267,39 @@
     map.on("zoomend", syncStops);
     syncStops();
     document.getElementById("t-none").addEventListener("change", (e) => e.target.checked ? noneLayer.addTo(map) : noneLayer.remove());
+    if (data.heat) {
+      for (const r of document.querySelectorAll('input[name="heat"]')) r.addEventListener("change", (e) => drawHeat(data.heat, e.target.value));
+    } else {
+      document.getElementById("heat-controls").replaceChildren(el("span", { class: "note" }, "No heat-map data in data.json."));
+    }
+  }
+
+  // ヒートマップ: density = 今バス停から 400 m より遠い人の数、reason = マスでいちばん多い段（docs/p4_uncovered.md）
+  const DENSITY = [[250, "#ffffb2"], [1000, "#fed976"], [2500, "#feb24c"], [5000, "#fd8d3c"], [10000, "#f03b20"], [Infinity, "#bd0026"]];
+  const REASON = ["#1b9e77", "#7570b3", "#e7298a", "#d95f02", "#9e9e9e", "#555555"];
+  function drawHeat(heat, mode) {
+    heatLayer.clearLayers();
+    const legend = document.getElementById("heat-legend");
+    legend.replaceChildren();
+    if (!heat || mode === "off") { heatLayer.remove(); return; }
+    const h = heat.size_m / 2;
+    for (const [lat, lon, pop, k] of heat.cells) {
+      const dLat = h / 111320, dLon = h / (111320 * Math.cos(lat * Math.PI / 180));
+      const fill = mode === "density" ? DENSITY.find(([lim]) => pop < lim)[1] : REASON[k];
+      const op = mode === "density" ? 0.6 : 0.25 + 0.6 * Math.min(1, pop / 5000);
+      heatLayer.addLayer(L.rectangle([[lat - dLat, lon - dLon], [lat + dLat, lon + dLon]],
+        { renderer: heatRenderer, stroke: false, fillColor: fill, fillOpacity: op, interactive: false }));
+    }
+    heatLayer.addTo(map);
+    const item = (c, txt) => el("div", {}, el("i", { style: `background:${c}` }), txt);
+    if (mode === "density") {
+      let lo = 0;
+      legend.append(el("div", {}, `People per ${heat.size_m} m square with no bus stop within 400 m:`));
+      for (const [lim, c] of DENSITY) { legend.append(item(c, lim === Infinity ? `${fmt.format(lo)}+` : `${fmt.format(lo)}–${fmt.format(lim)}`)); lo = lim; }
+    } else {
+      legend.append(el("div", {}, `Largest group in each ${heat.size_m} m square (darker = more people):`));
+      heat.layers.forEach((name, i) => legend.append(item(REASON[i], name)));
+    }
   }
 
   function renderList(stations, q) {

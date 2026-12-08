@@ -2,105 +2,104 @@
  "unserved_in_delhi": 5864686,
  "layers": {
   "1_chosen": {
-   "people": 741016,
-   "share_%": 12.64,
-   "cells": 4603,
-   "median_metro_km": 1.6,
+   "people": 1062576,
+   "share_%": 18.12,
+   "cells": 7630,
+   "median_metro_km": 1.27,
    "people_by_metro_km": {
-    "(0, 2]": 516936,
-    "(2, 4]": 194731,
-    "(4, 7]": 29348,
-    "(7, 10]": 0,
-    "(10, 99]": 0
-   }
-  },
-  "2_candidate_not_chosen": {
-   "people": 231984,
-   "share_%": 3.96,
-   "cells": 2067,
-   "median_metro_km": 1.99,
-   "people_by_metro_km": {
-    "(0, 2]": 155262,
-    "(2, 4]": 62095,
-    "(4, 7]": 14367,
+    "(0, 2]": 864548,
+    "(2, 4]": 169575,
+    "(4, 7]": 28192,
     "(7, 10]": 260,
     "(10, 99]": 0
    }
   },
-  "3_reachable_road_no_candidate": {
-   "people": 136557,
-   "share_%": 2.33,
-   "cells": 1194,
-   "median_metro_km": 2.15,
+  "2_candidate_not_chosen": {
+   "people": 82184,
+   "share_%": 1.4,
+   "cells": 905,
+   "median_metro_km": 1.75,
    "people_by_metro_km": {
-    "(0, 2]": 83174,
-    "(2, 4]": 44974,
-    "(4, 7]": 8409,
+    "(0, 2]": 60234,
+    "(2, 4]": 20095,
+    "(4, 7]": 1854,
+    "(7, 10]": 0,
+    "(10, 99]": 0
+   }
+  },
+  "3_reachable_road_no_candidate": {
+   "people": 141389,
+   "share_%": 2.41,
+   "cells": 1465,
+   "median_metro_km": 1.79,
+   "people_by_metro_km": {
+    "(0, 2]": 107145,
+    "(2, 4]": 23898,
+    "(4, 7]": 10345,
     "(7, 10]": 0,
     "(10, 99]": 0
    }
   },
   "4_eligible_road_too_far_from_metro": {
-   "people": 1372948,
-   "share_%": 23.41,
-   "cells": 15856,
-   "median_metro_km": 5.95,
+   "people": 1250502,
+   "share_%": 21.32,
+   "cells": 14017,
+   "median_metro_km": 5.96,
    "people_by_metro_km": {
-    "(0, 2]": 527515,
-    "(2, 4]": 292171,
-    "(4, 7]": 238161,
-    "(7, 10]": 212385,
-    "(10, 99]": 102717
+    "(0, 2]": 567479,
+    "(2, 4]": 247063,
+    "(4, 7]": 157460,
+    "(7, 10]": 181798,
+    "(10, 99]": 96701
    }
   },
   "5_only_narrow_roads": {
-   "people": 3234359,
-   "share_%": 55.15,
-   "cells": 35686,
-   "median_metro_km": 3.75,
+   "people": 3182399,
+   "share_%": 54.26,
+   "cells": 35413,
+   "median_metro_km": 3.26,
    "people_by_metro_km": {
-    "(0, 2]": 1360368,
-    "(2, 4]": 1160583,
-    "(4, 7]": 507979,
-    "(7, 10]": 121427,
-    "(10, 99]": 84001
+    "(0, 2]": 1642905,
+    "(2, 4]": 963577,
+    "(4, 7]": 405242,
+    "(7, 10]": 93314,
+    "(10, 99]": 77361
    }
   },
   "6_no_road_in_data": {
-   "people": 147822,
-   "share_%": 2.52,
-   "cells": 4368,
-   "median_metro_km": 4.04,
+   "people": 145639,
+   "share_%": 2.48,
+   "cells": 4344,
+   "median_metro_km": 3.34,
    "people_by_metro_km": {
-    "(0, 2]": 38030,
-    "(2, 4]": 63418,
-    "(4, 7]": 24180,
-    "(7, 10]": 14672,
-    "(10, 99]": 7522
+    "(0, 2]": 82842,
+    "(2, 4]": 35271,
+    "(4, 7]": 13678,
+    "(7, 10]": 6858,
+    "(10, 99]": 6990
    }
   }
  },
  "narrow_by_reason": {
-  "osm_minor": 3231895,
+  "osm_minor": 3179935,
   "measured": 2464
  },
  "narrow_by_highway": {
-  "residential": 2747467,
-  "tertiary": 245312,
-  "living_street": 103560,
-  "unclassified": 100687,
-  "secondary": 13065,
+  "residential": 2699330,
+  "tertiary": 243237,
+  "living_street": 102288,
+  "unclassified": 100612,
+  "secondary": 12662,
   "['living_street', 'residential']": 10792,
   "['unclassified', 'residential']": 10779,
   "['unclassified', 'tertiary']": 1971
  },
  "stations": {
-  "candidate_stations": 96,
-  "stations_with_no_candidate": 22,
+  "candidate_stations": 183,
+  "stations_with_no_candidate": 39,
   "no_candidate_reasons": {
-   "使ってよい道で 1500 m 以上先に行けない": 18,
-   "使ってよい道が 300 m 以内に無い": 3,
-   "既存の 1 路線をなぞらず、新しく人をカバーできる候補が無い": 1
+   "使ってよい道で 1500 m 以上先に行けない": 32,
+   "使ってよい道が 300 m 以内に無い": 7
   }
  }
 }

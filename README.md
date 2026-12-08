@@ -84,22 +84,23 @@ the wait. One-way roads at 6 m add 48,593 people to the 30-minute plan (1,014,17
 
 #### Compared with simpler methods
 
-Same 183 stations, 500 buses and constraints, **run before one-way roads were allowed at 6 m** (1,014,171 for ours
-there; `python -m tsh.p4_compare`, the main 7 variants):
+Same 183 stations, 500 buses and constraints, including one-way roads at 6 m (`python -m tsh.p4_compare`, the main
+8 variants):
 
 | Method | Stations / routes | Newly served | Riders per weekday | Every bus in range |
 |---|---|---|---|---|
-| **Ours** | 99 / 204 | **1,014,171** | 10,804 | yes |
-| Maximum coverage, other optimal solution | 101 / 204 | 1,014,171 | 11,170 | yes |
-| Previous candidates and trip times | 103 / 226 | 996,546 (−1.7%) | 11,390 | yes |
-| Stations fixed in advance: top 62 by demand | 46 / 194 | 819,954 (−19.2%) | 16,949 | **no** |
-| Stations fixed in advance: top 62 by demand per bus departure | 37 / 190 | 724,332 (−28.6%) | 10,840 | **no** |
-| Radial routes (population ignored) | 98 / 172 | 625,202 (−38.4%) | 5,929 | yes |
-| Same routes, buses shared equally or by population | 99 / 204 | 1,014,171 | 10,804 | yes |
+| **Ours** | 106 / 205 | **1,062,764** | 17,292 | yes |
+| Maximum coverage only (fewer riders) | 107 / 205 | 1,065,441 (+0.3%) | 12,729 | yes |
+| Previous candidates and trip times | 106 / 223 | 1,051,252 (−1.1%) | 11,355 | yes |
+| Ours, but one-way roads need 12 m like two-way roads | 100 / 206 | 1,011,729 (−4.8%) | 15,381 | yes |
+| Stations fixed in advance: top 62 by demand | 44 / 193 | 875,645 (−17.6%) | 17,866 | **no** |
+| Stations fixed in advance: top 62 by demand per bus departure | 40 / 190 | 768,778 (−27.7%) | 10,721 | **no** |
+| Radial routes (population ignored) | 100 / 172 | 624,002 (−41.3%) | 5,748 | yes |
+| Same routes, buses shared equally or by population | 106 / 205 | 1,062,764 | 17,292 | yes |
 
-In that run our second stage (keep 99.75% of the coverage, then most riders) did not finish in 900 s with 8,495 candidates, so the
-plan is the first-stage optimum; another optimum has 366 more riders a day. Sharing rules make no difference because
-every bus is on the floor. All rows: `results/p4/compare.csv`.
+Our second stage keeps 99.75% of the maximum coverage and then takes the most riders: 0.3% fewer people than maximum
+coverage alone, 36% more riders. Sharing rules make no difference because every bus is on the floor. All rows:
+`results/p4/compare.csv`.
 
 #### How we checked it
 
@@ -118,7 +119,7 @@ methods are the same, the numbers have not yet been redone for the production pl
 | Are the trip times realistic for each route? | Bus GPS speed on each route's own roads, by hour and direction, plus recovery time for the 85th-percentile weekday | [`docs/p4_route_speed.md`](docs/p4_route_speed.md) |
 | What if the assumptions are wrong? | Plan rerun with each assumption changed (previous plan) | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
 | Coverage vs ridership? | ε-constraint on the route-choice ILP (previous plan) | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
-| Who is still not covered, and why? | Previous plan: of the 5.86 million people > 400 m from a bus stop, **55.1% have only narrow roads (< 12 m assumed)** and 23.4% are near usable roads not reachable ≤ 7 km from a metro — more buses cannot reach them | [`docs/p4_uncovered.md`](docs/p4_uncovered.md) |
+| Who is still not covered, and why? | Production plan: of the 5.86 million people > 400 m from a bus stop, at most **21.9% (1.29 million) can be reached by 12 m buses within 7 km of a metro station, whatever the fleet**; we reach 18.1%. **54.3% have only narrow roads** and 21.3% are near usable roads not reachable ≤ 7 km from a metro | [`docs/p4_uncovered.md`](docs/p4_uncovered.md) |
 | Do routes just copy existing buses? | No route shares > 70% with one bus line (both directions), checked on every production route | [`docs/p4_overlap.md`](docs/p4_overlap.md) |
 
 Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 400 m walk, 12 m roads) were

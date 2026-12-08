@@ -86,7 +86,6 @@ def _near(tree, xy: np.ndarray, r: float) -> tuple[np.ndarray, np.ndarray]:
 
 
 def build_cells() -> tuple[pd.DataFrame, dict]:
-    import geopandas as gpd
     import networkx as nx
     import shapely
     from scipy.spatial import cKDTree
@@ -126,7 +125,7 @@ def build_cells() -> tuple[pd.DataFrame, dict]:
             reach_nodes |= {n for n in dist if n in back}
         print(f"[stations] {k + 1}/{len(stations)} {st.stop_name}", flush=True)
 
-    roads = gpd.read_parquet(DATA.ROADS)
+    roads = DATA.load_roads(getattr(ctx, "oneway_6m", True))   # 計画と同じ道の判定（一方通行は車道 6 m）
     elig = roads[roads.eligible.astype(bool)]
     reach = elig[elig.u.isin(reach_nodes) & elig.v.isin(reach_nodes)]
     uxy = xy[un]
