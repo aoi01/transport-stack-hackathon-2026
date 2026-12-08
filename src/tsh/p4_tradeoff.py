@@ -4,7 +4,7 @@
 の制約を足し、ε を変えて解く（ε 制約法）。候補・台数（コスト）・予算・1 駅 3 本までは本番と同じ。
 
 ■ 候補ごとの利用者（選ぶ前に決まる量）
-  最低限の運行（ピークの 1 周 / 20 分 の切り上げの台数を終日走らせる）での、マスごとの 1 日の利用者
+  最低限の運行（ピークの 1 周 / 30 分（この版。main は 20 分） の切り上げの台数を終日走らせる）での、マスごとの 1 日の利用者
   ρ_rc = 既存の乗りかえ + 増える分（中央）。式は tsh.p4_riders.daily_riders と同じで、マスの重み w_rc = 1
   （その路線だけがマスをカバーするとき）。本番の数え方では、同じマスを n 本でカバーすると 1/n ずつに分ける
   （cover_weights）ので、路線の組 X の利用者は Σ_c Σ_{r∈X} ρ_rc / n_c(X)（「分ける」数え方）。
@@ -43,8 +43,9 @@ from . import common as C
 from . import p4_routes as R
 
 # 候補を増やした本番（a80 + b + c + d）・路線ごとの所要時間での候補。前の版の候補（p4_tradeoff/candidates.pkl）と、
-# data を共有するほかのブランチの候補（p4_tradeoff_final/）は上書きしない
-DUMP = C.PROCESSED / "p4_final_merge" / "tradeoff_candidates.pkl"
+# data を共有するほかのブランチの候補（p4_tradeoff_final/, p4_final_merge/）は上書きしない。
+# カバー最大化の版（exp/p4-max-coverage）は data/processed_v2/p4_maxcov にだけ書く
+DUMP = C.PROCESSED / "p4_maxcov" / "tradeoff_candidates.pkl"
 OUT = C.RESULTS / "p4" / "tradeoff"
 IMG = C.ROOT / "docs" / "img" / "p4_tradeoff.png"
 N_POINTS = 10              # 曲線の点（両端を含む）
@@ -52,7 +53,8 @@ TIME_LIMIT_S = 300.0
 # 本番の 2 段の整数計画の各段の時間の上限（候補 4,857 本で 2 段目は約 380 秒かかった）
 TWO_STAGE_TIME_LIMIT_S = 900.0
 # 2 段の整数計画の答えの置き場（同じ候補・重み・利用者・予算なら同じ答えなので、感度分析・比較で使い回す）
-SELECT_CACHE = C.PROCESSED / "p4_final_select_cache"
+# （カバー最大化の版はほかの版の置き場 p4_final_select_cache に書かない）
+SELECT_CACHE = C.PROCESSED / "p4_maxcov" / "select_cache"
 MIP_REL_GAP = 1e-3
 COVER_TIE = 1e-6           # 両端の 2 段目: 1 段目の最適値の (1 − COVER_TIE) 以上を保つ
 PLAN_POINTS = ("cover_max", "middle", "knee", "riders_max")
@@ -198,7 +200,7 @@ def ridership_share(r: float, r_lo: float, r_hi: float) -> float:
 
 
 def walker_split(floor_buses: int, demand_buses: int) -> dict:
-    """Walker の比率の見せ方: 台数のうち、カバーのための最低限の運行（20 分間隔）と、利用者で配った増便の割合。"""
+    """Walker の比率の見せ方: 台数のうち、カバーのための最低限の運行（30 分間隔）と、利用者で配った増便の割合。"""
     tot = max(floor_buses + demand_buses, 1)
     return {"coverage_buses": int(floor_buses), "ridership_buses": int(demand_buses),
             "coverage_%": round(100 * floor_buses / tot, 1), "ridership_%": round(100 * demand_buses / tot, 1)}

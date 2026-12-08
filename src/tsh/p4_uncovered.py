@@ -23,7 +23,7 @@ import pandas as pd
 from . import common as C
 
 OUT = C.RESULTS / "p4" / "uncovered"
-CELLS = C.PROCESSED / "p4_uncovered" / "uncovered_cells.parquet"
+CELLS = C.PROCESSED / "p4_maxcov" / "uncovered_cells.parquet"   # カバー最大化の版の置き場（main は p4_uncovered/）
 IMG = C.ROOT / "docs" / "img" / "p4_uncovered.png"
 LAYERS = ("1_chosen", "2_candidate_not_chosen", "3_reachable_road_no_candidate",
           "4_eligible_road_too_far_from_metro", "5_only_narrow_roads", "6_no_road_in_data")

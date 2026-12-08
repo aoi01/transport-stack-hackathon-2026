@@ -79,10 +79,12 @@ def _tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     for route, sch in net["sched"].items():
         x = net["rt"][net["rt"].route == route]
         for b in sch.bands:
+            # 走るのは路線のバスの数まで（tsh.p4_schedule._simulate と同じ）
+            n = min(b.buses, len(sch.km_per_bus))
             # recovery_min: 遅い日（85%）に備えて 1 周に入れた余裕（ふつうの日は折り返しで待つ）
-            tt.append({"route": route, "band": b.name, "buses": b.buses, "cycle_min": round(b.cycle_min, 1),
+            tt.append({"route": route, "band": b.name, "buses": n, "cycle_min": round(b.cycle_min, 1),
                        "recovery_min": round(P.band_recovery(x, b), 1),
-                       "headway_min": round(b.cycle_min / max(b.buses, 1), 1)})
+                       "headway_min": round(b.cycle_min / max(n, 1), 1)})
         deps += [{"route": route, "bus": bus + 1, "depart": _hhmm(t)} for bus, t in sch.departures]
         ch.append({"route": route, "buses": len(sch.km_per_bus), "range_ok": sch.ok,
                    "min_km_left": round(sch.min_km_left, 1), "range_km": F.RANGE_KM,
@@ -92,8 +94,16 @@ def _tables(net: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     return pd.DataFrame(tt), pd.DataFrame(deps), pd.DataFrame(ch)
 
 
-def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame, st: pd.DataFrame) -> pd.DataFrame:
+def departure_gaps(deps: pd.DataFrame) -> pd.Series:
+    """路線ごとの、実際の発車時刻の便と便の間の最大（分）。"""
+    m = deps.depart.map(lambda s: int(s[:2]) * 60 + int(s[3:]))
+    return m.groupby(deps.route).apply(lambda x: float(np.diff(np.sort(x.to_numpy())).max()) if len(x) > 1 else 0.0)
+
+
+def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame, st: pd.DataFrame,
+            gaps: pd.Series | None = None) -> pd.DataFrame:
     worst = tt.groupby("route").headway_min.max()
+    gaps = pd.Series(dtype=float) if gaps is None else gaps
     ok = ch.set_index("route").range_ok
     cap_ok = st.set_index("station").within_cap if len(st) else pd.Series(dtype=bool)
     return pd.DataFrame([{
@@ -103,7 +113,9 @@ def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame, st: pd.DataFr
         "only_roads_wider_than_6m_per_side": True,
         # 既存の 1 系統（GTFS の上り・下りをまとめる）と同じ道を通る割合が 70% 以下
         "not_a_copy_of_one_line_both_directions_le_70%": f["properties"]["copy_of_one_line"] <= P.MAX_COPY,
-        "headway_le_20min_all_day": bool(worst.get(f["properties"]["route"], 99) <= F.MAX_HEADWAY + 1e-9),
+        f"headway_le_{F.MAX_HEADWAY:g}min_all_day": bool(worst.get(f["properties"]["route"], 99) <= F.MAX_HEADWAY + 1e-9),
+        # 実際の時刻表（feeder_departures.csv）の便と便の間も上限以下（時刻は 1 分に丸めるので 1 分の余裕）
+        f"departure_gaps_le_{F.MAX_HEADWAY:g}min": bool(gaps.get(f["properties"]["route"], 99) <= F.MAX_HEADWAY + 1),
         # 1 周の時間は路線が通る道の、時間ごと・向きごとのバスの GPS の速さから（遅い日の余裕つき。tsh.p4_route_speed）
         "traffic_aware_trip_times": True,
         "every_bus_within_range": bool(ok.get(f["properties"]["route"], False)),
@@ -122,7 +134,8 @@ def write(ctx, net: dict) -> dict:
     tt, deps, ch = _tables(net)
     ev, day = _bus_tables(net)
     st = net["stations"]
-    checks = _checks(feats, tt, ch, st)
+    gaps = departure_gaps(deps)
+    checks = _checks(feats, tt, ch, st, gaps)
     (P.RESULTS / "feeder_routes.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": feats}, ensure_ascii=False), encoding="utf-8")
     tt.to_csv(P.RESULTS / "feeder_timetable.csv", index=False)
@@ -141,6 +154,8 @@ def write(ctx, net: dict) -> dict:
         "delhi_people_without_bus_within_400m": round(float(ctx.pop["pop"][~ctx.pop.served].sum())),
         "all_constraints_met": bool(checks.drop(columns="route").all(axis=None)),
         "headway_median_min": {b: float(tt[tt.band == b].headway_min.median()) for b in P.BANDS},
+        "headway_max_min": {b: float(tt[tt.band == b].headway_min.max()) for b in P.BANDS},
+        "max_gap_between_departures_min": float(gaps.max()),
         "charging_events": int(len(ev)), "buses_within_range_incl_depot": int(day.within_range.sum()),
         "buses_total": int(len(day)),
         # 路線の候補（候補を増やす方法ごとの本数）と、路線網の段（2 段の整数計画）の解き方

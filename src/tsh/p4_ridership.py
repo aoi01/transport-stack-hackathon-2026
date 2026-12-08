@@ -38,13 +38,15 @@ from . import p4_fleet as F
 
 RESULTS = C.RESULTS / "p4"
 OUT = RESULTS / "ridership"
+# 前の置き場（p4/）は読むだけ。カバー最大化の版が新しく書くキャッシュは p4_maxcov/ へ
+MAXCOV = C.PROCESSED / "p4_maxcov"
 CACHE = C.PROCESSED / "p4" / "ridership"
-STATION_TABLE = C.PROCESSED / "p4" / "station_table.parquet"
-POP = C.PROCESSED / "p4" / "pop_delhi.parquet"
+STATION_TABLE = MAXCOV / "station_table.parquet" if (MAXCOV / "station_table.parquet").exists() else     C.PROCESSED / "p4" / "station_table.parquet"
+POP = MAXCOV / "pop_delhi.parquet" if (MAXCOV / "pop_delhi.parquet").exists() else     C.PROCESSED / "p4" / "pop_delhi.parquet"
 
 WALK_M = 400                # バス停まで歩く距離（tsh.p4_routes.WALK_M と同じ）
 CATCHMENT_M = 3500          # 駅の圏域（tsh.p4_plan.CATCHMENT_M と同じ）
-MIN_DEMAND = 20_000         # 候補の駅（tsh.p4_stations.MIN_DEMAND と同じ）
+MIN_DEMAND = 1              # 候補の駅（tsh.p4_stations.MIN_DEMAND と同じ。この版は需要 > 0。main は 20_000）
 SERVICE_HOURS = range(6, 22)
 HOME_SHARE = 0.5            # 駅の入場 + 出場のうち、その駅のまわりに住む人の分（1 往復は両端で 2 ずつ）
 RATE_CAP = 3.0              # 住民 1 人あたりの利用の上限（市の平均の何倍か）
@@ -143,8 +145,8 @@ def efficiency_flag(load_factors: pd.Series, headways: pd.Series, max_headway: f
                     low: float = LOW_LOAD, high: float = HIGH_LOAD) -> str:
     """路線の本数が乗客に見合うか。
     too_low:  どこかの時間帯で 1 便の乗客が定員を超える
-    too_high: いちばん混む時間帯でも定員の low 未満で、運行間隔を 20 分の上限まで延ばす余地がある
-    floor:    いちばん混む時間帯でも low 未満だが、どの時間帯も最低限（20 分間隔）近くしか走っていない
+    too_high: いちばん混む時間帯でも定員の low 未満で、運行間隔を 30 分（F.MAX_HEADWAY）の上限まで延ばす余地がある
+    floor:    いちばん混む時間帯でも low 未満だが、どの時間帯も最低限（30 分間隔）近くしか走っていない
     ok:       それ以外"""
     if (load_factors > high).any():
         return "too_low"
@@ -187,6 +189,8 @@ def weighted_share(df: pd.DataFrame, col: str, weight: str = "home_demand") -> f
 def station_hourly(stop_ids: list[int]) -> tuple[pd.DataFrame, pd.DataFrame]:
     """駅 × 時の平日の入場・出場（tsh.metro_estimate と同じ集計）。data/processed_v2/p4/ridership にとっておく。"""
     path = CACHE / "station_hourly.parquet"
+    if not path.exists():
+        path = MAXCOV / "station_hourly.parquet"
     if path.exists():
         x = pd.read_parquet(path)
     else:
@@ -198,7 +202,7 @@ def station_hourly(stop_ids: list[int]) -> tuple[pd.DataFrame, pd.DataFrame]:
         x = pd.concat([ent.stack().rename("entry"), ext.stack().rename("exit")], axis=1)
         x.index.names = ["hour", "stop_id"]
         x = x.reset_index()
-        CACHE.mkdir(parents=True, exist_ok=True)
+        MAXCOV.mkdir(parents=True, exist_ok=True)
         x.to_parquet(path, index=False)
     ent = x.pivot(index="hour", columns="stop_id", values="entry").reindex(columns=stop_ids, fill_value=0.0)
     ext = x.pivot(index="hour", columns="stop_id", values="exit").reindex(columns=stop_ids, fill_value=0.0)
@@ -294,7 +298,7 @@ def _route_row(r, ctx: dict, wt: np.ndarray, cells: np.ndarray, capture: float, 
         "daily_riders": round(daily),
         "daily_riders_if_served_people_also_ride": round(pot_all * float(split.to_numpy().sum())),
         "peak_hour_riders_one_way": round(float(pk.dir_riders_per_hour)),
-        "peak_band": pk.band, "buses_peak": r.buses_peak, "buses_for_20min_all_day": floor_buses,
+        "peak_band": pk.band, "buses_peak": r.buses_peak, "buses_for_30min_all_day": floor_buses,
         "riders_per_bus": round(daily / max(r.buses_peak, 1), 1),
         "departures_per_day": int(extra["deps"].get(r.route, 0)), "bus_km_per_day": round(bus_km, 1),
         "riders_per_bus_km": round(daily / max(bus_km, 1e-9), 3),
@@ -328,7 +332,7 @@ def estimate(ctx: dict, capture: float = FEEDER_CAPTURE) -> tuple[pd.DataFrame, 
 
 
 def station_demand(ctx: dict, routes: pd.DataFrame) -> pd.DataFrame:
-    """候補の駅（デリー市内・需要 2 万以上）ごとの、駅の需要のうちフィーダーのバス停から 400 m 以内の割合。"""
+    """候補の駅（デリー市内・需要 MIN_DEMAND 以上）ごとの、駅の需要のうちフィーダーのバス停から 400 m 以内の割合。"""
     st = ctx["st"]
     cand = st[st.in_delhi & (st.demand >= MIN_DEMAND)]
     near = np.zeros(len(ctx["w"]), bool)
@@ -380,10 +384,10 @@ def summarize(df: pd.DataFrame, low: pd.DataFrame, high: pd.DataFrame, ctx: dict
         "top_10_routes_share_%": round(float(df.daily_riders.head(10).sum()) / tot * 100, 1),
         "max_peak_load_factor": float(df.peak_load_factor.max()),
         "efficiency_counts": df.efficiency.value_counts().to_dict(),
-        "buses_above_20min_floor_on_too_high_routes": int((excess.buses_peak - excess.buses_for_20min_all_day).sum()),
+        "buses_above_30min_floor_on_too_high_routes": int((excess.buses_peak - excess.buses_for_30min_all_day).sum()),
         "routes_flagged": df[df.efficiency.isin(["too_high", "too_low"])][
             ["route", "efficiency", "daily_riders", "peak_load_factor", "min_headway_min", "buses_peak",
-             "buses_for_20min_all_day"]].to_dict("records"),
+             "buses_for_30min_all_day"]].to_dict("records"),
         "alpha15_daily_demand": round(float(df.alpha15_daily_demand.sum())),
         "ratio_to_alpha15": round(tot / float(df.alpha15_daily_demand.sum()), 3),
         "rank_correlation_with_alpha15": round(float(df.daily_riders.corr(df.alpha15_daily_demand,

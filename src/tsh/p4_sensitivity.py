@@ -11,7 +11,7 @@
   walk_m         p4_routes.WALK_M と covered の半径。既存のバス停から歩ける人（served）も同じ距離で数え直す
   max_copy       p4_plan.MAX_COPY（既存の 1 系統（上り・下りをまとめる）と同じ道を通ってよい割合の上限）
   fleet          p4_plan.FLEET（バスの台数）
-  base_share     p4_plan.BASE_SHARE（路線網の段で、最低限の 20 分間隔の運行に使ってよい台数の割合）
+  base_share     p4_plan.BASE_SHARE（路線網の段で、最低限の 30 分間隔の運行に使ってよい台数の割合）
 
 新しくバスが使える人は、デリー市の境界の中だけでも数える（市の外の NCR には GTFS のバス停が無く、
 「今バスが無い人」に見えるため）。
@@ -57,7 +57,7 @@ VARIANTS = [
     Variant("walk_300", "walk_m", 300.0), Variant("walk_500", "walk_m", 500.0),
     Variant("copy_0.5", "max_copy", 0.5), Variant("copy_0.9", "max_copy", 0.9),
     Variant("fleet_400", "fleet", 400.0), Variant("fleet_600", "fleet", 600.0),
-    Variant("base_share_0.8", "base_share", 0.8), Variant("base_share_1.0", "base_share", 1.0),
+    Variant("base_share_0.6", "base_share", 0.6), Variant("base_share_0.8", "base_share", 0.8),
 ]
 
 

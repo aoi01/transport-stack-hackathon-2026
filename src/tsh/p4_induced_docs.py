@@ -41,7 +41,7 @@ rate of that distance instead of its own (`python -m tsh.p4_induced`, `docs/p4_i
 **The plan now shares the buses by these estimated riders** (existing + induced, mid; `tsh.p4_riders`) instead of
 the population-based demand (α = 15%); the square-root rule, the 20-minute floor and the route choice are unchanged.
 Induced riders depend on the headway, so we iterate buses → riders → buses (at most 3 times): {{iters_en}}.
-Of the {{fleet}} buses, **{{v_floor}} are the floor** needed to run every route every 20 minutes all day and
+Of the {{fleet}} buses, **{{v_floor}} are the floor** needed to run every route every 30 minutes all day and
 {{v_demand}} follow demand; {{v_low_floor}} of the {{v_low_n}} routes with fewer than {{low_th}} riders a day run at
 the floor.
 
@@ -82,7 +82,7 @@ README_ROWS = {   # 行の書き出し（正規表現）→ 置きかえる 1 �
         "{{rpbk_mid}} per bus-km |",
     r"\| How the [\d,]+ buses are used \|":
         "| How the {{fleet}} buses are used | shared by estimated riders (square-root rule); {{v_floor}} run every "
-        "route every 20 min all day (the floor), {{v_demand}} follow riders; {{v_low_floor}} of {{v_low_n}} routes "
+        "route every 30 min all day (the floor), {{v_demand}} follow riders; {{v_low_floor}} of {{v_low_n}} routes "
         "with < {{low_th}} riders/day run at the floor; fullest bus {{v_lf}} of capacity |",
     r"\| New riders the feeders create\? \|":
         "| New riders the feeders create? | Distance decay of metro use fitted on "

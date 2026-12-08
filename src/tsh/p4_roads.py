@@ -20,7 +20,7 @@ Papli のデータの注意:
     （近い地点どうしの道幅の相関が lat/long で 0.42、URL の座標で 0.98）
   - 道幅は 25 ft（7.6 m）付近で頭打ち。走った道の片側の幅を測っているとみなす。空欄（26%）は使わない
 
-使い方: python -m tsh.p4_roads → data/processed_v2/p4/roads.parquet、results/p4/roads_summary.json
+使い方: python -m tsh.p4_roads → data/processed_v2/p4_maxcov/roads.parquet（カバー最大化の版。main は p4/）、results/p4/roads_summary.json
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ from . import common as C
 
 OSM_GRAPH = C.ROOT / "data/raw/osm/delhi_drive.graphml"
 PAPLI = C.ROOT / "data/raw/papli_road/Data Layer 04_Road.xlsb"
-OUT = C.PROCESSED / "p4"
+OUT = C.PROCESSED / "p4_maxcov"     # カバー最大化の版の置き場（main は p4/。tsh.p4_data.ROADS はここを先に読む）
 RESULTS = C.RESULTS / "p4"
 UTM = "EPSG:32643"           # UTM 43N（デリー）
 MIN_WIDTH_FT = 6 / 0.3048    # 片側 6 m = 19.69 ft

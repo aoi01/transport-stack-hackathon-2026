@@ -12,11 +12,11 @@
 目で見る判定は docs/p4_road_width_check_ja.md と同じ（物差し 12 m、片側 6 m × 2）:
   wide（車道 12 m 以上）/ borderline（10〜12 m）/ narrow（10 m 未満）/ not_visible（木・影で見えない）
 
-使い方: python -m tsh.p4_width_check sample → data/processed_v2/p4/width_check/{pieces,sample}.parquet、
+使い方: python -m tsh.p4_width_check sample → data/processed_v2/p4_maxcov/width_check/{pieces,sample}.parquet、
         results/p4/width_check/route_reason_km.csv
-        python -m tsh.p4_width_check images → data/processed_v2/p4/width_check/img/<番号>.png（タイルは tiles/ に置く）
+        python -m tsh.p4_width_check images → data/processed_v2/p4_maxcov/width_check/img/<番号>.png（タイルは tiles/ に置く）
         python -m tsh.p4_width_check extra → bus_route の点を 12 足す（2 回目）
-        画像を見て data/processed_v2/p4/width_check/judgements.csv（id, judgement, note）に判定を書いてから
+        画像を見て data/processed_v2/p4_maxcov/width_check/judgements.csv（id, judgement, note）に判定を書いてから
         python -m tsh.p4_width_check summary → results/p4/width_check/{width_check.csv,suspect_routes.csv,summary.json}
 タイルの取得は数百枚まで・1 枚ずつ間を空ける。送るのはタイルの座標（公の地図の位置）だけ。
 """
@@ -33,10 +33,18 @@ import numpy as np
 import pandas as pd
 
 from . import common as C
+from . import p4_data as _DATA
 
-ROADS = C.PROCESSED / "p4/roads.parquet"
+ROADS = _DATA.ROADS
 ROUTES = C.RESULTS / "p4/feeder_routes.geojson"
-WORK = C.PROCESSED / "p4/width_check"
+# カバー最大化の版はここに書く（main は p4/width_check）。読むときは、ここに無いファイルは前の置き場から読む
+WORK = C.PROCESSED / "p4_maxcov/width_check"
+WORK_PREV = C.PROCESSED / "p4/width_check"
+
+
+def _work(name: str) -> Path:
+    return WORK / name if (WORK / name).exists() else WORK_PREV / name
+
 OUT = C.RESULTS / "p4/width_check"
 UTM = "EPSG:32643"
 STEP_M = 10.0               # 路線を区切る長さ
@@ -355,14 +363,14 @@ def suspect_km(pieces: pd.DataFrame, roads) -> pd.DataFrame:
 def run_summary() -> dict:
     """判定（WORK/judgements.csv: id, judgement, note）と標本を結んで、results に表を書く。"""
     import geopandas as gpd
-    s = pd.read_parquet(WORK / "sample.parquet")
-    j = pd.read_csv(WORK / "judgements.csv")
+    s = pd.read_parquet(_work("sample.parquet"))
+    j = pd.read_csv(_work("judgements.csv"))
     m = s.merge(j, on="id", how="inner")
     OUT.mkdir(parents=True, exist_ok=True)
     # コミットする表には公の情報（座標・OSM・PWD）と判定だけを入れる。Papli の値・GPS の台数は入れない（利用条件）
     cols = ["id", "lat", "lon", "routes", "reason", "highway", "lanes", "pwd_row_m", "pwd_lanes", "judgement", "note"]
     m[cols].sort_values("id").to_csv(OUT / "width_check.csv", index=False, encoding="utf-8")
-    pieces = pd.read_parquet(WORK / "pieces.parquet")
+    pieces = pd.read_parquet(_work("pieces.parquet"))
     km = (pieces.groupby("reason").len_m.sum() / 1000).to_dict()
     nk = narrow_km(m[m.reason != "measured_narrow"], {k: v for k, v in km.items() if k != "measured"})
     roads = gpd.read_parquet(ROADS).reset_index(drop=True)
@@ -423,10 +431,10 @@ def run_extra() -> pd.DataFrame:
     """2 回目の標本（EXTRA_QUOTAS）を足して画像を作る。番号は 1 回目の続き（根拠と関係なく混ぜる）。"""
     import geopandas as gpd
     import requests
-    s = pd.read_parquet(WORK / "sample.parquet")
+    s = pd.read_parquet(_work("sample.parquet"))
     if "round" in s and (s["round"] == 2).any():
         return s
-    pieces = pd.read_parquet(WORK / "pieces.parquet")
+    pieces = pd.read_parquet(_work("pieces.parquet"))
     roads = gpd.read_parquet(ROADS).reset_index(drop=True)
     x = sample_points(pieces, EXTRA_QUOTAS, seed=SEED + 1, avoid=list(zip(s.x, s.y, strict=True)))
     x = _annotate(x, pieces, roads).sample(frac=1, random_state=SEED + 1).reset_index(drop=True)
@@ -441,7 +449,7 @@ def run_extra() -> pd.DataFrame:
 
 def run_images() -> None:
     import requests
-    s = pd.read_parquet(WORK / "sample.parquet")
+    s = pd.read_parquet(_work("sample.parquet"))
     with requests.Session() as sess:
         for r in s.itertuples():
             out = WORK / "img" / f"{r.id}.png"

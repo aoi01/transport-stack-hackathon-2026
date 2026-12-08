@@ -79,3 +79,12 @@ def test_allocate_buses_never_exceeds_fleet_when_minimum_uses_most_of_it():
         assert (out >= np.ceil(routes.cycle_min / F.MAX_HEADWAY)).all()
         hi = np.maximum(np.floor(routes.cycle_min / F.MIN_HEADWAY), np.ceil(routes.cycle_min / F.MAX_HEADWAY))
         assert (out <= hi).all()
+
+
+def test_floor_uses_longest_cycle_of_the_day():
+    # 18 時の 1 周は 55 分でも、終日の最大が 65 分なら 30 分間隔に 3 台要る（55 分なら 2 台）
+    r = pd.DataFrame({"demand": [1e-6], "cycle_min": [55.0]})
+    assert F.allocate_buses(r, fleet=2, max_headway=30).tolist() == [2]
+    with pytest.raises(ValueError):
+        F.allocate_buses(r.assign(floor_cycle_min=65.0), fleet=2, max_headway=30)
+    assert F.allocate_buses(r.assign(floor_cycle_min=65.0), fleet=3, max_headway=30).tolist() == [3]

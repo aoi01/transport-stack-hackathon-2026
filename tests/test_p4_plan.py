@@ -102,3 +102,28 @@ def test_band_recovery_is_max_buffer_in_band_and_zero_without_column():
 def test_strategy_trip_time_defaults():
     s = P.Strategy()
     assert s.route_speed and s.speed_direction and s.speed_p85 == "buffer"
+
+
+def test_peak_concurrent_counts_overlapping_charges():
+    from tsh import p4_schedule as S
+
+    def mk(spans):
+        ev = tuple(S.ChargeEvent(0, a, b, 0.0, 0.0, 0.0, "layover") for a, b in spans)
+        return S.RoutePlan(True, (), (), 0.0, (), 1, (1,), charge_events=ev)
+    # 0〜5 と 3〜8 は重なる（2 台）。5〜10 は 0〜5 の終わりと同じ時刻に始まるので重ならない
+    assert P.peak_concurrent([mk([(0, 5), (5, 10)]), mk([(3, 8)])]) == 2
+    assert P.peak_concurrent([mk([(0, 5)]), mk([(5, 10)])]) == 1
+    assert P.peak_concurrent([]) == 0
+
+
+def test_share_station_staggers_routes():
+    # 同じ 1 周 30 分・1 台の路線 3 本。ずらさなければ折り返しの充電（5 分）が 3 本とも重なる → ずらして 1 基に
+    from tsh import p4_schedule as S
+    bands = [S.Band("am", 6 * 60, 8 * 60, 1, 30.0)]
+    inputs = {n: (6.0, bands, 1, [1.0], 0.0) for n in ("a", "b", "c")}
+    out = {n: P._schedule_one(inputs[n]) for n in inputs}
+    assert P.peak_concurrent(list(out.values())) == 3
+    k = P._share_station(list(inputs), inputs, out, 1)
+    assert k == 1 and P.peak_concurrent(list(out.values())) == 1
+    assert len({p.offset_min for p in out.values()}) == 3          # 発車をずらして、どの路線も充電できる
+    assert all(len(p.charge_events) == 4 and p.ok for p in out.values())

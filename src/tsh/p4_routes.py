@@ -29,7 +29,8 @@ MAX_M = 7000
 STOP_SPACING_M = 400
 WALK_M = 400
 MAX_OVERLAP = 0.5   # 参考値（候補は外さない。tsh.p4_plan.Strategy.max_any_bus で試せる）
-MAX_ROUTES = 3
+# 1 駅あたりの路線の上限。カバー最大化の版は None（上限なし）。本番（main）は 3
+MAX_ROUTES: int | None = None
 
 
 def stops_along(xy: np.ndarray, spacing_m: float = STOP_SPACING_M) -> np.ndarray:
@@ -52,12 +53,12 @@ def new_people(pop: pd.DataFrame, mask: np.ndarray) -> float:
     return float(pop["pop"].to_numpy()[mask & ~pop.served.to_numpy()].sum())
 
 
-def greedy(pop: pd.DataFrame, masks: list[np.ndarray], max_routes: int = MAX_ROUTES) -> list[int]:
-    """新しくカバーする人が最も増える候補から順に選ぶ。増えなくなったら止める。"""
+def greedy(pop: pd.DataFrame, masks: list[np.ndarray], max_routes: int | None = MAX_ROUTES) -> list[int]:
+    """新しくカバーする人が最も増える候補から順に選ぶ。増えなくなったら止める（max_routes = None なら本数の上限なし）。"""
     done = pop.served.to_numpy().copy()
     w = pop["pop"].to_numpy()
     chosen: list[int] = []
-    for _ in range(max_routes):
+    for _ in range(len(masks) if max_routes is None else max_routes):
         gains = [(-1.0 if i in chosen else float(w[m & ~done].sum())) for i, m in enumerate(masks)]
         best = int(np.argmax(gains)) if gains else -1
         if best < 0 or gains[best] <= 0:
