@@ -25,3 +25,11 @@ def test_stations_table_with_no_routes_at_all():
                        "demand": [1.0], "bus_departures": [0]})
     out = R.stations_table(st, [], [{"station": "A", "reason": "x"}])
     assert out.routes.tolist() == [0] and out.reason_no_route.tolist() == ["x"]
+
+
+def test_hhmm_never_shows_60_minutes():
+    from tsh.p4_report import _hhmm
+    assert _hhmm(8 * 60 + 59.6) == "09:00"
+    assert _hhmm(21 * 60 + 59.5) == "22:00"
+    assert _hhmm(6 * 60 + 15.6) == "06:16"
+    assert _hhmm(360) == "06:00"
