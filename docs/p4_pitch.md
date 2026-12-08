@@ -1,61 +1,64 @@
-# 問題4 決勝の発表（7 分 + 質疑 3 分）の骨組み
+# 問題4 決勝の発表: Round 1（3 分）と Round 2（5 分 + 質疑 5 分）
 
-- 決勝: 12/11、上位 5 チームが 17:10 JST から発表（約 7 分 + 質疑 3 分）。審査員は Priyadarshi（BCG MD）、Sreenivas Bandari（ONDC）、Pravesh Biyani 教授（IIIT Delhi）。
-- 要項の審査基準: **Coverage achieved while meeting every operating constraint**（すべての運行の条件を守ったうえで、どれだけカバーしたか）。
-- 話の筋: **「条件を 1 つも破らずに、500 台でどこまでカバーできるか」に、証明された最大（106.5 万人）の 99.75% を保った解（106 万人）で答える。そのうえで、要項の「カバーと本数のバランス」に、両端の 2 つの計画（20 分間隔なら 79 万人・待ち半分）を数字で見せて答える。** 1 枚のスライドで大きく見せる数字は 1 つだけにする。
-- 7 分は英語でおよそ 900 語（1 分 130 語）。
-- 数字は 2026-12-08 夕方のカバー最大・一方通行 6 m の本番（183 駅、全路線・終日 30 分間隔以内、500 台すべてを最低限の運行に、1 駅あたりの路線の上限なし、一方通行の道は車道 6 m で可。106 駅・205 路線）。出典は `results/p4/feeder_summary.json`, `feeder_stations.csv`、前の版との比較は `docs/p4_maxcov_oneway.md`, `docs/p4_max_coverage.md`。比べた案の表（`compare.csv`）も同じ条件（一方通行 6 m）。
-- 感度・利用者の幅・重なり・衛星写真・電気バスの厳しい条件は、**前の本番（20 分間隔・89 路線）で調べた数字**。発表で使うときは「前の計画で確かめた方法」と言うか、今の本番で回し直してから使う。
-- 仮定（航続距離・充電器・歩く距離など）について、発表では **"fair assumptions"** とだけ言う。一方通行の道は車道 6 m で可（12/8 にメンターに確認済み: "sure, if that's part of the feeder route"）。両方向の道は片側 6 m 以上（両方向で 12 m）。
+- 決勝: 2026-12-11、IIIT Delhi R&D Block。**Round 1**: 全 10 チーム、12:00–13:00 IST、**3 分（時間で打ち切り）+ 質問 1 分、スライドは 3 枚まで、または動くものを直接見せる**。**Round 2**: 上位 5 チーム、13:40–14:30 IST、**5 分 + 質疑 5 分**。表彰 14:40。
+- スライドの PDF は **12/10 18:00（IST）** までに運営へ。デモはオフラインかローカルサーバーで動かし、Wi-Fi が落ちたとき用の短い録画を持っていく。HDMI の出るノートPCと充電器。
+- 審査の点（要項の原文は `cmsg_01Pi3KDjjwPGV8hJCqnaFCBV1WhhfeyS8XkmP4WtAe1YMQ`）:
+  - R1: Problem and solution 30 / **Working results 30（ライブデモ）** / Innovation 20 / Clarity and timing 20
+  - R2: Relevance and fit 20 / **Technical quality, data use and validation 35（同点のときの決め手）** / Innovation 20 / Presentation, demo and Q&A 25（チーム全員が答える）
+  - R2 の要項: 「動くデモを見せ、方法と、結果をどう確かめたかを説明し、**まだできないことを正直に言う**」
+- 問題4 の要項の審査軸: **Coverage achieved while meeting every operating constraint**
+- 数字は 2026-12-08 夕方の本番（183 駅、全路線・終日 30 分以内、500 台、一方通行の道は車道 6 m）。出典は `results/p4/feeder_summary.json`、道幅は `results/p4/width_check/production_summary.json`。数字の書き方は 1,062,764（デモの画面も同じ）
+- 感度分析・利用者の幅・トレードオフ・電気バスの厳しい条件は、**前の計画（20 分・89 路線）で調べた数字**。使うときは「前の計画で確かめた方法」と言う
+- 仮定（航続距離・充電器・歩く距離）は **"fair assumptions"**（12/5 にメンター確認）。一方通行の道は車道 6 m で可（12/8 にメンター確認）
 
 ---
 
-## スライドごとの構成
+## Round 1（3 分）: スライド 1 枚 → ライブデモ → スライド 1 枚
 
-| # | 時間 | タイトル | 画面に出すもの | 伝えること |
+英語で 1 分 130 語として約 360 語。**2 分 45 秒で終わる**ように練習する（打ち切りに備えて、最後の 15 秒は削れる内容にする）。
+
+| 時間 | 画面 | 審査の点 |
+|---|---|---|
+| 0:00–0:30 | スライド 1: 問題と答え。地図（205 路線）と大きく **1,062,764** | Problem and solution |
+| 0:30–2:00 | ライブデモ（`http://localhost:8765/p4/`）: 全体 → Rithala を拡大 → 路線を 1 本クリック（間隔の表、電池のグラフ、道幅の警告）→ 「Why they are (not) covered」のヒートマップ | Working results |
+| 2:00–2:45 | スライド 2: 比較の棒（放射状 −41%、駅を先に 62 に決めると −18〜−28% で電池が足りない）と、限界 1 行 | Innovation, results |
+
+### 台本（英語）
+
+**Slide 1 (30 s)** — "Delhi's metro is fast once you reach it. 5.86 million people in Delhi live more than 400 metres from any bus stop. With 500 electric buses, we connect **1,062,764** of them to a metro station — and every route keeps every rule in the brief: 7 km, roads wide enough for a 12-metre bus, real traffic, and batteries that last the day. That is within a quarter of one percent of the proven maximum."
+
+**Demo (90 s)** — "This runs on this laptop, offline. 205 routes at 106 stations. Every route meets all ten constraint checks — the badge is computed from the plan, not typed. Let me zoom into Rithala. Each route has its stops every 400 metres, buses by time of day, and a bus every 20 to 30 minutes from 6 am to 10 pm. Trip times come from real October 2026 bus GPS on these exact roads, by hour — so the evening peak is planned at evening speed. This chart is one bus's whole day: 15 five-minute top-ups at the station end, never below 65 km of its 100. And here our own satellite check flags a narrow spot — we show that, because road width is our biggest uncertainty. Last, who is still left out, and why: grey is people whose only roads are too narrow for any 12-metre bus."
+
+**Slide 2 (45 s)** — "How we choose: an integer programme over 8,951 candidate routes, which proves the best coverage the rules allow. Simpler methods with the same 500 buses: radial routes reach 41% fewer people; picking busy stations first reaches up to 28% fewer, and their buses run out of battery. What it cannot do yet: 19 routes pass a spot that looked narrow on satellite images and need a site check. One command reruns everything for any list of stations. Thank you."
+
+---
+
+## Round 2（5 分）: 5 枚 + デモ
+
+約 650 語。**検証とできないことに 1 枚ずつ**使う（技術点 35 点と、要項の「正直に」）。
+
+| # | 時間 | タイトル | 画面 | 審査の点 |
 |---|---|---|---|---|
-| 1 | 0:00–0:30 | One million people, every rule kept | 地図（205 路線を色分け）と、大きく **1,062,764 people** | 結論を先に |
-| 2 | 0:30–1:10 | The gap: 5.86 M people, no bus stop within 400 m | 地下鉄の駅と、バス停の無い地域の濃淡 | 何が問題か |
-| 3 | 1:10–2:10 | Constraints first, then coverage | 条件（道幅: 両方向 12 m・一方通行 6 m、一方通行の向き、7 km、渋滞、航続距離）と、使ってよい道 4,524 km の地図 | 条件を先に固めた |
-| 4 | 2:10–3:10 | Proven optimal coverage | 整数計画の式（予算つき最大カバー）。候補 8,951 本・183 駅。「proven maximum 1,065,426; we keep 99.75% for more riders」。比較の棒（放射状 −41%、駅を先に 62 に決める −18%〜−28%、しかも電池が足りない） | 選び方が最適 |
-| 5 | 3:10–4:00 | Reach against frequency | 2 つの計画の表: 20 分間隔 78.9 万人・待ち 5.7 分 / 30 分間隔 106.3 万人・待ち 11.9 分 | 要項の「バランス」に数字で答える。審査基準がカバーなので 30 分を選んだ |
-| 6 | 4:00–4:45 | Every bus finishes the day | 1 台の 1 日の電池の残り。500 台すべて 100 km 以内、最も少ない残り 24.0 km。充電器 206 台、どの駅の端でも同時に充電するのは 4 台まで（路線が 8 本の駅でも順番に使う） | 電気バスとして動く |
-| 7 | 4:45–5:35 | Not a copy of today's buses | 全 205 路線が、既存の 1 系統と 70% を超えて重ならない（上り・下り合わせて）。バス停 400 m 間隔で、今のバス停の隙間を埋めて駅につなぐ | 要項「既存路線をなぞらない」 |
-| 8 | 5:35–6:20 | Who is still not covered, and why | 残りの人の半分以上は 12 m のバスが入れない細い道の地域（前の計画で調べた内訳）。台数を足しても届かない → ミニバス・e-rickshaw の出番 | 限界を正直に |
-| 9 | 6:20–7:00 | Checked, and rerunnable | 制約チェック 10 項目すべて合格、時刻表の便の間を数え直し（最大 30 分）、コマンド 1 行、デモの URL / QR | 検証と再現性 |
+| 1 | 0:00–0:30 | One million people, every rule kept | 地図と 1,062,764、18.1% of 5.86 M | Fit |
+| 2 | 0:30–1:30 | Constraints first, then proven coverage | 道の根拠の順（Papli 実測 → GTFS/GPS → PWD → OSM）、使ってよい道 4,524 km、整数計画の式、C* = 1,065,426（gap 0）、比較の棒 | Technical, Innovation |
+| 3 | 1:30–2:45 | Live demo | 上の R1 と同じ流れを短く + 「Same 500 buses, two service floors」の表 | Demo |
+| 4 | 2:45–3:45 | How we checked it | 10 項目の制約チェック、時刻表から便の間（最大 30 分）と同時充電（4 台以下）を数え直し、全 500 台が電池内（最小 24.0 km）、最適性の証明、道幅の衛星点検を本番の路線に当てた結果 | Validation |
+| 5 | 3:45–4:30 | What it cannot do yet | 道幅は推定（19 路線・151,864 人が要現地確認）、30 分間隔で利用者は 1 日 17,292 人、感度分析は前の計画、電気バスの数値は仮定 | Validation（正直さ） |
+| 6 | 4:30–5:00 | Rerunnable, and what is next | コマンド 1 行、対象駅は入力。次: 本番の路線で道幅の新しい標本、ミニバス・e-rickshaw で細い道の人へ | Fit |
 
-予備スライド（質疑用）: 駅ごとの結果と路線の無い理由（`feeder_stations.csv`）/ 時間帯ごとの所要時間 / 充電の時刻表 / 待ち時間 3 通りの表 / 比べた案の表 / 衛星写真の道幅の表（前の計画）/ 前の計画の感度分析の表。
+### 台本（英語）
 
----
+**1 (30 s)** — "We designed feeder routes for 500 electric buses that break none of the operating rules in the brief. They bring **1,062,764 people** who today have no bus stop within 400 metres to within 400 metres of a feeder stop linked to a metro station — 18% of everyone in Delhi without a bus stop nearby."
 
-## 台本（英語）
+**2 (60 s)** — "We started from the rules. A road counts only if a 12-metre bus fits — more than 6 metres for each direction — using measured widths first, then roads where buses run today, the PWD register, and OpenStreetMap. That leaves 4,524 km. Around all 183 stations with metro demand we built 8,951 candidate routes up to 7 km, legal on one-way streets, aimed at people with no bus stop. Then one integer programme chooses across the whole city: the most people covered, each counted once, where each route costs the buses it needs to run every 30 minutes even in its slowest hour. The solver proves the maximum, 1,065,426; we keep 99.75% of it and pick the routes more people will ride. Radial routes reach 41% fewer."
 
-### 1. One million people, every rule kept（30 秒）
-"Delhi's metro is fast — once you reach it. We designed feeder routes for 500 electric buses that break none of the operating rules. With them, **1,062,764 people who today have no bus stop within 400 metres** get one, linked to a metro station — within a quarter of one percent of the proven maximum under the rules. Here is how, and what it costs."
+**3 (75 s)** — デモ（R1 の台本の中ほどを短く）。最後に: "The brief asks us to balance reach against frequency. Same 500 buses: a 20-minute floor reaches 789,000 people with a 6-minute wait; a 30-minute floor reaches 1,063,000 with 12. The judging criterion is coverage, so we chose 30. It is one parameter."
 
-### 2. The gap（40 秒）
-"Inside Delhi, 5.86 million people live more than 400 metres from any bus stop. Many are near enough to a metro station to use it, but too far to walk. That is the first-and-last-mile gap. Our job: close as much of it as we can with 500 buses."
+**4 (60 s)** — "How we checked it. Ten constraint checks on every route, all pass. We did not trust the plan: we counted gaps and chargers from the timetable itself — no gap over 30 minutes, never more than four buses charging at a station end — and simulated all 500 buses through the day, depot runs included: the lowest any bus reaches is 24 km of 100. Coverage is proven optimal. And we checked road width on satellite images: 38 judged points lie on our final routes, and 8 look narrower than 10 metres."
 
-### 3. Constraints first（60 秒）
-"We started from the rules, not from the map. A road counts only if a 12-metre bus really fits: more than 6 metres for each direction — so 12 metres on a two-way road, 6 on a one-way road. Measured road widths first, then PWD records, roads where buses already run, and OpenStreetMap. That leaves 4,524 km of road. On it, every route is at most 7 km each way, follows one-way streets legally, and runs at least every 30 minutes all day. Trip times come from bus GPS on the very roads each route uses, by hour and direction, with slack for a slow day — so a route is planned at its 6 pm time on a bad weekday, not its noon time."
+**5 (45 s)** — "What it cannot do yet. Road width is inferred, not measured: 19 of our 205 routes pass a spot that looked narrow; they carry 14% of the people we reach, and need a site check before service. A 30-minute bus is not attractive: we estimate 17,300 riders a day, 35 per bus. Our sensitivity runs were made on the previous plan. Battery and charger figures are assumptions the mentors called fair."
 
-### 4. Proven optimal coverage（60 秒）
-"Which routes? Adding the best route one at a time wastes buses on overlap. We wrote it as an integer programme over 8,951 candidate routes around all 183 Delhi stations with metro demand, including detours through dense neighbourhoods: maximise the people covered, each person counted once, where each route costs the buses it needs to run every 30 minutes even in the slowest hour. The solver proves the maximum: 1,065,426 people. We keep 99.75% of it and, within that, pick the routes more people will ride: 1,062,764 people, 205 routes at 106 stations. Radial routes reach 38% fewer. Fixing a list of 62 busy stations in advance reaches 19 to 29% fewer — and then the buses crowd onto too few stations to charge."
-
-### 5. Reach against frequency（50 秒）
-"The brief asks us to balance reach against frequency, so we built both ends. With a 20-minute floor, the same 500 buses reach 789,000 people and riders wait under 6 minutes. With a 30-minute floor they reach 1,063,000 — 35% more people — and the wait doubles to about 12 minutes. The judging criterion is coverage, so we chose the second. It is one parameter: a city that prefers frequency sets it to 20 and reruns."
-
-### 6. Every bus finishes the day（45 秒）
-"These are electric buses, so we simulated every bus through the day: trips, 5-minute layovers on 120-kilowatt chargers at the station end, and depot runs. With a 100-kilometre range — the cautious end of our fair assumptions — all 500 buses finish the day, the tightest with 24 km left. At busy stations with up to eight routes, the routes take turns on at most four chargers, and we stagger their departures — we checked minute by minute that no station end ever charges more than four buses."
-
-### 7. Not a copy of today's buses（50 秒）
-"The brief says: don't copy existing services. No feeder shares more than 70% of its path with any existing bus line, counting both directions. Yes, we share roads with buses — those are the roads we know a bus fits. What we add are stops every 400 metres that fill the gaps, and a direct link to the metro."
-
-### 8. Who is still not covered（45 秒）
-"Who is left? We sorted every uncovered person by the reason. More than half live where the only roads are too narrow for a 12-metre bus; another fifth are near usable roads that do not connect to a station within 7 km. More buses cannot reach them. That is where minibuses or e-rickshaws come in — and where measuring road widths would pay off most."
-
-### 9. Checked, and rerunnable（40 秒）
-"Every route passes all ten constraint checks, and we read the departure gaps and charger use from the timetable itself, not from the plan. One command rebuilds routes, timetable, charging and the constraint check for any list of stations. Thank you."
+**6 (30 s)** — "Station list in, routes, timetable, charging plan and constraint check out — one command. Next: a fresh width sample on the final routes, and minibuses or e-rickshaws for the half of the uncovered who live on narrow lanes. Thank you."
 
 ---
 
@@ -63,18 +66,21 @@
 
 | 質問 | 答えの要点 |
 |---|---|
-| Why only 18% of the unserved? | 500 buses and roads a 12 m bus fits. The ILP proves 1,065,426 is the most possible under these rules; we keep 99.75% of it for more riders. Of the rest, more than half have only narrow roads (measured on the previous plan) — no number of 12 m buses reaches them. |
-| A 30-minute bus is not attractive. | True — riders wait about 12 min. The brief judges coverage, and every route still runs all day. With a 20-minute floor we reach 789,037 people at half the wait; it is one parameter. |
-| 17,300 riders for 500 buses is low. | Feeders at the edge of the network, by design, and long headways bring fewer new trips. 140 routes carry < 50 riders a day. The 20-minute plan carries 27,600. |
-| Are the roads really wide enough? | Satellite check of 102 points on earlier routes; we tightened the rules where roads were narrow. Remaining risk: some narrow spots even on roads DTC buses use today, and the check has to be redone on the final routes. |
-| Is it really optimal? | Coverage: the maximum is proven (gap 0); we keep 99.75% of it. The second step that picks the most riders stopped at 900 s within 0.72% of its optimum. |
-| Don't you copy existing routes? | No route shares more than 70% with any one line, both directions together. |
-| Why 100 km / 120 kW / 400 m? | Fair assumptions; all are parameters. |
-| Chargers and depots? | Station end, at most 4 per station end at any minute, 206 in total; nearest of 96 DTC depots for night charging. |
-| Other stations? | Station list is an input; one command reruns everything. |
+| Why only 18% of the unserved? | 500 buses and roads a 12 m bus fits. The ILP proves 1,065,426 is the most possible under these rules. Of 5.86 M, at most 21.9% can be reached by 12 m buses within 7 km of a metro whatever the fleet; 54% have only narrow roads. |
+| 17,300 riders for 500 buses (35 per bus) is low. Would an operator run this? | The brief judges coverage; these are edge-of-network feeders with 30-min headways. The 20-minute plan carries 27,600 with a 6-minute wait — one parameter. |
+| Why is the evening peak headway the longest (25 min)? | Same buses all day; evening traffic makes each round trip longer. Moving buses between periods is next work. |
+| Are the roads really wide enough? | Inferred from measured widths, bus routes, PWD and OSM. Our satellite check: 8 of 38 judged points on the final routes look < 10 m; 19 routes (14% of people) flagged for site check. If they are dropped without re-planning, ~910,900 people remain. |
+| How did you use the metro entry/exit data? | Station demand decides which stations are candidates and drives the rider estimate that picks among equally good coverage plans and shares buses. Coverage itself is people (WorldPop), as the brief's coverage metric suggests. |
+| Is it really optimal? | Coverage: proven (gap 0). The rider stage stopped at 900 s within 0.72% of its optimum. |
+| Where are chargers? Power? Night charging? | At the station end, at most 4 per end, 206 in total; nights at the nearest of 96 DTC depots. Grid connection and land are not checked. |
+| Don't you copy existing routes? | No route shares more than 70% with any one bus line, both directions together. We share roads where we know a bus fits, and add stops every 400 m. |
+| What did you carry over from Phase 1? | The bus GPS processing: link speeds by hour and direction, used for every route's trip time. |
+| Other stations? | The station list is an input; one command reruns everything. |
 
 ## 決勝までに用意するもの
-- [ ] 9 枚のスライド（地図は docs/p4 のデモのスクリーンショット）
-- [ ] 通しで 7 分を測る（2 回）
-- [ ] 予備スライド
-- [ ] デモ動画（提出用）
+
+- [ ] R1 のスライド 2 枚 + R2 のスライド 5 枚（地図はデモの画面）→ PDF にして 12/10 18:00 IST までに送る
+- [ ] Wi-Fi を切ったノートPCで、R1 を 2 分 45 秒以内で 2 回、R2 を 5 分以内で 2 回通す
+- [ ] バックアップ録画: R1 用 60〜90 秒、R2 用 2 分（今の動画は 4 分 14 秒）
+- [ ] 質問の担当を決める（方法 / 検証・道幅 / 運行・電気バス / デモ）
+- [ ] 予備スライド: 駅ごとの結果、充電の時刻表、比較の全行、前の計画の感度分析、道幅の点検の表

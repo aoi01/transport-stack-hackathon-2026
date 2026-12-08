@@ -1,0 +1,206 @@
+route,points_wide,points_borderline,points_narrow,points_not_visible,narrow_point_ids,station,new_people,buses_peak,length_km,width_status
+Akshardham #1,0,0,0,0,,Akshardham,1283,2,6.06,not checked
+Mayur Vihar-I #1,1,0,0,0,,Mayur Vihar-I,6174,3,6.59,checked points wide
+Arjan Garh #1,0,0,0,0,,Arjan Garh,10047,3,4.13,not checked
+Samaypur Badli #1,0,0,0,0,,Samaypur Badli,6158,2,2.18,not checked
+Samaypur Badli #2,0,0,1,0,p075,Samaypur Badli,4122,3,6.27,narrow spot found
+Samaypur Badli #3,0,0,0,0,,Samaypur Badli,3408,3,5.8,not checked
+Samaypur Badli #4,0,0,0,0,,Samaypur Badli,3085,3,4.79,not checked
+Sultanpur #1,0,0,1,0,p087,Sultanpur,2997,3,5.42,narrow spot found
+Sultanpur #2,0,0,0,0,,Sultanpur,2926,3,4.09,not checked
+Sultanpur #3,0,0,2,0,p029;p082,Sultanpur,2874,3,6.0,narrow spot found
+Sultanpur #4,0,0,2,0,p029;p082,Sultanpur,1432,3,6.66,narrow spot found
+Sultanpur #5,0,0,0,0,,Sultanpur,546,1,4.77,not checked
+Ghitorni #1,0,0,2,0,p029;p082,Ghitorni,6443,3,6.83,narrow spot found
+Dashrath Puri #1,0,0,0,0,,Dashrath Puri,2991,2,2.08,not checked
+Dashrath Puri #2,0,0,0,1,,Dashrath Puri,1715,1,1.55,not checked
+Dwarka #1,0,0,0,1,,Dwarka,24160,2,6.2,not checked
+Dwarka #2,0,0,0,1,,Dwarka,1466,2,4.59,not checked
+Rithala #1,1,0,1,0,p062,Rithala,13361,3,6.36,narrow spot found
+Rithala #2,0,0,1,0,p062,Rithala,7118,3,6.98,narrow spot found
+Rithala #3,0,0,0,0,,Rithala,4293,3,5.84,not checked
+Rithala #4,0,0,1,0,p062,Rithala,2513,3,6.96,narrow spot found
+Rithala #5,0,0,1,0,p062,Rithala,2212,2,4.95,narrow spot found
+Rithala #6,0,0,1,0,p062,Rithala,2194,3,6.93,narrow spot found
+Chhattarpur #1,0,0,0,0,,Chhattarpur,14118,3,5.66,not checked
+Chhattarpur #2,0,0,2,0,p029;p082,Chhattarpur,3664,3,4.95,narrow spot found
+Chhattarpur #3,0,0,0,0,,Chhattarpur,1390,3,6.62,not checked
+Chhattarpur #4,0,0,2,0,p029;p082,Chhattarpur,1116,2,4.46,narrow spot found
+Kalindi Kunj #1,0,0,0,0,,Kalindi Kunj,17069,3,3.9,not checked
+Kalindi Kunj #2,0,0,0,0,,Kalindi Kunj,2244,2,2.95,not checked
+Karol Bagh #1,0,0,0,0,,Karol Bagh,4329,3,4.44,not checked
+Shahdara #1,1,0,0,0,,Shahdara,2046,2,6.2,checked points wide
+Shahdara #2,1,1,0,0,,Shahdara,1817,2,4.15,borderline spot found
+Shahdara #3,2,1,1,0,p047,Shahdara,1741,3,6.58,narrow spot found
+Shahdara #4,1,1,0,0,,Shahdara,734,2,3.78,borderline spot found
+Majlis Park #1,0,0,0,0,,Majlis Park,7404,2,3.91,not checked
+Majlis Park #2,0,0,0,0,,Majlis Park,2405,3,6.95,not checked
+Subash Nagar #1,0,0,0,0,,Subash Nagar,769,2,5.28,not checked
+Mansrover park #1,1,1,1,0,p047,Mansrover park,21869,2,5.48,narrow spot found
+Qutab Minar #1,0,0,0,0,,Qutab Minar,5418,2,4.78,not checked
+Mayur Vihar Ext #1,0,0,0,0,,Mayur Vihar Ext,1001,2,6.91,not checked
+Karkarduma #1,0,0,0,1,,Karkarduma,2419,3,6.92,not checked
+Uttam Nagar West #1,1,0,0,1,,Uttam Nagar West,7069,3,6.98,checked points wide
+Uttam Nagar West #2,1,0,0,1,,Uttam Nagar West,2899,3,6.68,checked points wide
+New Delhi #1,0,1,1,0,p068,New Delhi,42876,4,5.76,narrow spot found
+Hauz Khas #1,0,0,0,0,,Hauz Khas,1264,2,4.45,not checked
+Nawada #1,0,0,0,1,,Nawada,1690,2,3.14,not checked
+Saket #1,0,0,0,0,,Saket,6530,3,6.03,not checked
+Saket #2,0,0,0,0,,Saket,4506,1,1.87,not checked
+Saket #3,0,0,0,0,,Saket,1770,3,6.52,not checked
+Malviya Nagar #1,0,0,0,0,,Malviya Nagar,3164,2,2.55,not checked
+Malviya Nagar #2,0,0,0,0,,Malviya Nagar,1268,2,3.57,not checked
+Vasant Vihar #1,0,0,0,0,,Vasant Vihar,3201,3,6.98,not checked
+Dwarka Mor #1,0,0,0,1,,Dwarka Mor,25106,3,5.89,not checked
+Dwarka Mor #2,0,0,0,2,,Dwarka Mor,964,2,4.61,not checked
+Rohini West #1,0,0,0,0,,Rohini West,11225,3,6.52,not checked
+Rohini West #2,0,0,1,0,p062,Rohini West,2946,3,6.2,narrow spot found
+Dwarka Sector - 9 #1,0,0,0,1,,Dwarka Sector - 9,7505,2,6.33,not checked
+Dwarka Sector - 9 #2,0,0,0,0,,Dwarka Sector - 9,3284,3,6.68,not checked
+Dwarka Sector - 9 #3,0,0,0,0,,Dwarka Sector - 9,1977,3,6.25,not checked
+Dwarka Sector - 9 #4,0,0,0,0,,Dwarka Sector - 9,1899,3,6.79,not checked
+Dwarka Sector - 21 #1,0,0,0,0,,Dwarka Sector - 21,15388,2,6.58,not checked
+Dwarka Sector - 21 #2,0,0,0,0,,Dwarka Sector - 21,3265,2,6.77,not checked
+Dwarka Sector - 21 #3,0,0,0,0,,Dwarka Sector - 21,2286,2,5.59,not checked
+Dwarka Sector - 21 #4,0,0,0,1,,Dwarka Sector - 21,1917,2,6.91,not checked
+Dwarka Sector - 21 #5,0,0,0,0,,Dwarka Sector - 21,1599,3,6.95,not checked
+Dwarka Sector - 21 #6,0,0,0,0,,Dwarka Sector - 21,958,2,5.96,not checked
+Dwarka Sector - 21 #7,0,0,0,0,,Dwarka Sector - 21,813,2,4.32,not checked
+Rajouri Garden #1,0,0,0,0,,Rajouri Garden,13689,3,6.77,not checked
+Rajouri Garden #2,0,0,0,0,,Rajouri Garden,1986,2,6.44,not checked
+Jasola-Apollo #1,0,0,0,1,,Jasola-Apollo,9963,3,6.56,not checked
+Rohini Sector 18-19 #1,0,0,0,0,,Rohini Sector 18-19,9885,2,4.73,not checked
+Rohini Sector 18-19 #2,0,0,0,0,,Rohini Sector 18-19,2350,2,3.76,not checked
+Rohini Sector 18-19 #3,0,0,0,0,,Rohini Sector 18-19,2221,2,4.73,not checked
+Rohini Sector 18-19 #4,0,0,0,0,,Rohini Sector 18-19,713,2,4.75,not checked
+Lal Quila #1,0,0,0,0,,Lal Quila,1939,2,2.49,not checked
+Uttam Nagar East #1,0,0,0,0,,Uttam Nagar East,8196,4,6.85,not checked
+Uttam Nagar East #2,0,0,0,0,,Uttam Nagar East,1411,2,3.06,not checked
+Govind Puri #1,0,0,0,0,,Govind Puri,5791,3,6.32,not checked
+Govind Puri #2,0,0,0,0,,Govind Puri,2668,2,4.06,not checked
+Guru Tegh Bahadur Nagar #1,0,0,0,0,,Guru Tegh Bahadur Nagar,26396,3,5.98,not checked
+Guru Tegh Bahadur Nagar #2,0,0,0,0,,Guru Tegh Bahadur Nagar,5908,2,4.26,not checked
+Guru Tegh Bahadur Nagar #3,0,0,0,0,,Guru Tegh Bahadur Nagar,4511,3,6.51,not checked
+Guru Tegh Bahadur Nagar #4,0,0,0,0,,Guru Tegh Bahadur Nagar,2854,4,6.94,not checked
+Central Secretariat #1,0,0,0,0,,Central Secretariat,10567,3,6.07,not checked
+Central Secretariat #2,0,0,0,0,,Central Secretariat,1746,2,2.85,not checked
+Central Secretariat #3,0,0,0,0,,Central Secretariat,1415,3,6.94,not checked
+Shastri Nagar #1,0,0,0,0,,Shastri Nagar,2702,2,3.58,not checked
+Shastri Nagar #2,0,0,0,0,,Shastri Nagar,1939,3,5.42,not checked
+Ghevra Metro station #1,0,0,0,0,,Ghevra Metro station,1402,2,6.1,not checked
+Anand Vihar #1,0,0,0,1,,Anand Vihar,9807,3,7.0,not checked
+Mohan Estate #1,0,0,0,0,,Mohan Estate,14111,3,6.67,not checked
+Kanhaiya Nagar #1,0,0,0,0,,Kanhaiya Nagar,7190,3,4.86,not checked
+Janak Puri West #1,0,0,0,0,,Janak Puri West,12712,3,6.75,not checked
+Janak Puri West #2,0,0,0,0,,Janak Puri West,9538,3,6.95,not checked
+Janak Puri West #3,1,0,0,0,,Janak Puri West,2644,3,5.99,checked points wide
+Janak Puri West #4,0,0,0,0,,Janak Puri West,1882,2,6.94,not checked
+Janak Puri West #5,0,0,0,0,,Janak Puri West,1627,2,3.31,not checked
+Seelam Pur #1,1,0,0,0,,Seelam Pur,5537,3,5.35,checked points wide
+Seelam Pur #2,0,0,0,0,,Seelam Pur,2531,3,5.74,not checked
+Seelam Pur #3,0,0,0,0,,Seelam Pur,2452,3,6.65,not checked
+Tughlakabad Station #1,0,0,0,0,,Tughlakabad Station,4433,2,6.95,not checked
+Laxmi Nagar #1,0,1,0,0,,Laxmi Nagar,3898,2,5.44,borderline spot found
+Sarita Vihar #1,0,0,0,0,,Sarita Vihar,3111,3,6.98,not checked
+Tagore Garden #1,0,0,0,0,,Tagore Garden,6499,2,3.81,not checked
+Mandawali - West Vinod Nagar #1,0,0,0,0,,Mandawali - West Vinod Nagar,2200,1,2.17,not checked
+Sarojini Nagar #1,0,0,0,0,,Sarojini Nagar,5704,3,6.3,not checked
+Sarojini Nagar #2,0,0,0,0,,Sarojini Nagar,1875,2,4.56,not checked
+Rohini East #1,0,0,0,0,,Rohini East,3783,3,6.91,not checked
+Rohini East #2,0,0,0,0,,Rohini East,3092,3,5.53,not checked
+Terminal 1- IGI Airport #1,0,0,0,0,,Terminal 1- IGI Airport,12858,3,6.53,not checked
+Terminal 1- IGI Airport #2,0,0,0,0,,Terminal 1- IGI Airport,2257,3,6.2,not checked
+Terminal 1- IGI Airport #3,0,0,0,0,,Terminal 1- IGI Airport,2066,3,6.03,not checked
+Terminal 1- IGI Airport #4,0,0,0,0,,Terminal 1- IGI Airport,1076,2,6.83,not checked
+Kashmere Gate #1,0,0,0,0,,Kashmere Gate,4755,3,6.58,not checked
+Ashram #1,1,0,0,0,,Ashram,24265,3,5.33,checked points wide
+Ashram #2,1,0,0,0,,Ashram,5041,2,5.67,checked points wide
+Ashram #3,2,0,0,0,,Ashram,2068,2,2.89,checked points wide
+Ashram #4,1,0,0,0,,Ashram,1811,3,6.18,checked points wide
+Durgabai Deshmukh South Campus #1,1,0,0,1,,Durgabai Deshmukh South Campus,5277,2,6.89,checked points wide
+Jhilmil #1,1,0,0,0,,Jhilmil,4330,2,5.17,checked points wide
+Inderlok #1,0,0,0,0,,Inderlok,1176,2,3.8,not checked
+Tikri Border #1,0,0,0,0,,Tikri Border,12739,2,6.42,not checked
+Tikri Border #2,0,0,0,0,,Tikri Border,5203,1,5.39,not checked
+Jafrabad #1,0,0,0,0,,Jafrabad,1126,2,3.25,not checked
+Shadipur #1,0,1,1,0,p096,Shadipur,10594,2,4.9,narrow spot found
+Delhi Cantt. #1,0,0,0,0,,Delhi Cantt.,3333,2,6.06,not checked
+Delhi Cantt. #2,0,0,0,0,,Delhi Cantt.,1524,2,5.48,not checked
+Delhi Cantt. #3,0,0,0,0,,Delhi Cantt.,1308,3,6.3,not checked
+Moti Nagar #1,0,0,0,0,,Moti Nagar,1702,2,2.78,not checked
+Udyog Nagar #1,1,1,0,0,,Udyog Nagar,8553,3,6.91,borderline spot found
+Udyog Nagar #2,0,1,0,0,,Udyog Nagar,3572,3,6.73,borderline spot found
+Sadar Bazar Contonment #1,0,1,0,0,,Sadar Bazar Contonment,9113,2,2.22,borderline spot found
+Sadar Bazar Contonment #2,0,0,0,0,,Sadar Bazar Contonment,615,1,6.4,not checked
+Sukhdev Vihar #1,0,0,0,1,,Sukhdev Vihar,4333,2,3.01,not checked
+Sukhdev Vihar #2,0,0,0,0,,Sukhdev Vihar,4155,2,6.8,not checked
+Chirag Delhi #1,0,0,0,0,,Chirag Delhi,8588,3,5.98,not checked
+Tis Hazari #1,0,0,0,0,,Tis Hazari,1669,3,5.33,not checked
+Indraprastha #1,0,0,0,0,,Indraprastha,1042,2,4.34,not checked
+Lok Kalyan Marg #1,1,0,0,0,,Lok Kalyan Marg,4269,3,5.3,checked points wide
+Nangloi #1,0,1,0,0,,Nangloi,6460,2,4.45,borderline spot found
+Nangloi #2,0,0,0,0,,Nangloi,558,1,2.52,not checked
+Mundka Industrial Area (M.I.A) #1,0,0,0,0,,Mundka Industrial Area (M.I.A),14671,2,6.0,not checked
+Mundka Industrial Area (M.I.A) #2,0,0,0,0,,Mundka Industrial Area (M.I.A),7476,2,4.98,not checked
+Mundka Industrial Area (M.I.A) #3,0,0,0,0,,Mundka Industrial Area (M.I.A),2473,2,6.84,not checked
+Mundka Industrial Area (M.I.A) #4,0,0,0,0,,Mundka Industrial Area (M.I.A),2082,2,4.47,not checked
+Patel Chowk #1,0,0,0,0,,Patel Chowk,6309,3,6.56,not checked
+Trilokpuri Sanjay Lake #1,0,0,0,0,,Trilokpuri Sanjay Lake,7712,2,2.21,not checked
+Supreme Court #1,0,0,0,0,,Supreme Court,2670,3,6.63,not checked
+Keshav Puram #1,0,0,0,0,,Keshav Puram,13295,2,6.43,not checked
+Jama Masjid #1,0,0,0,0,,Jama Masjid,15653,1,1.65,not checked
+Jama Masjid #2,0,0,0,0,,Jama Masjid,4495,2,3.34,not checked
+Patel Nagar #1,0,0,0,1,,Patel Nagar,2287,2,6.21,not checked
+Patel Nagar #2,0,1,0,0,,Patel Nagar,1183,2,5.13,borderline spot found
+Netaji Subash Place #1,0,0,0,0,,Netaji Subash Place,10320,2,3.6,not checked
+Jawahar Lal Nehru Stadium #1,0,0,0,0,,Jawahar Lal Nehru Stadium,18308,2,5.22,not checked
+Azadpur #1,0,0,0,0,,Azadpur,10570,2,4.42,not checked
+Azadpur #2,0,0,0,0,,Azadpur,1860,4,6.26,not checked
+Kirti Nagar #1,0,0,0,1,,Kirti Nagar,5644,3,5.56,not checked
+Kirti Nagar #2,0,0,0,0,,Kirti Nagar,909,2,1.75,not checked
+ITO #1,0,0,0,0,,ITO,1644,2,4.71,not checked
+Pitampura #1,0,0,0,1,,Pitampura,3597,3,6.51,not checked
+Pitampura #2,0,0,0,1,,Pitampura,1957,3,4.88,not checked
+Mayapuri #1,1,0,0,0,,Mayapuri,5988,3,6.71,checked points wide
+Mayapuri #2,0,0,0,0,,Mayapuri,5169,3,6.78,not checked
+Jahangirpuri #1,0,0,1,0,p075,Jahangirpuri,17398,3,6.41,narrow spot found
+Jahangirpuri #2,0,1,0,0,,Jahangirpuri,12913,3,4.73,borderline spot found
+Jahangirpuri #3,0,0,0,0,,Jahangirpuri,9052,3,5.6,not checked
+Welcome #1,2,0,0,0,,Welcome,13364,2,4.6,checked points wide
+Khan Market #1,0,0,0,0,,Khan Market,1304,2,3.75,not checked
+Greater Kailash #1,0,0,0,0,,Greater Kailash,2012,2,3.78,not checked
+Greater Kailash #2,0,0,0,0,,Greater Kailash,1627,2,4.19,not checked
+Shakurpur #1,0,0,0,0,,Shakurpur,1745,2,3.79,not checked
+Mundka #1,0,0,0,0,,Mundka,4999,2,3.22,not checked
+Mundka #2,0,0,0,0,,Mundka,1975,3,6.31,not checked
+Pul Bangash #1,0,1,1,0,p068,Pul Bangash,4394,3,5.9,narrow spot found
+East Azad Nagar #1,0,0,0,1,,East Azad Nagar,2363,3,6.22,not checked
+Civil Lines #1,0,0,0,0,,Civil Lines,1344,3,4.69,not checked
+Adarsh Nagar #1,0,0,0,0,,Adarsh Nagar,4103,3,6.91,not checked
+Adarsh Nagar #2,0,0,0,0,,Adarsh Nagar,1097,1,2.19,not checked
+Delhi Gate #1,0,0,0,0,,Delhi Gate,2180,4,6.97,not checked
+Rajdhani Park #1,0,0,0,0,,Rajdhani Park,1733,3,6.89,not checked
+Model Town #1,0,0,0,0,,Model Town,4322,3,6.23,not checked
+Najafgarh #1,0,0,0,0,,Najafgarh,13414,3,6.6,not checked
+Najafgarh #2,0,0,0,0,,Najafgarh,5477,3,6.37,not checked
+Najafgarh #3,0,0,0,1,,Najafgarh,4126,3,6.96,not checked
+Najafgarh #4,0,0,0,0,,Najafgarh,3058,2,3.69,not checked
+Najafgarh #5,0,0,0,0,,Najafgarh,2848,3,6.25,not checked
+Najafgarh #6,0,0,0,0,,Najafgarh,1919,1,1.58,not checked
+Najafgarh #7,0,0,0,0,,Najafgarh,818,2,5.7,not checked
+Shalimar Bagh #1,1,0,0,0,,Shalimar Bagh,3710,2,2.31,checked points wide
+Shalimar Bagh #2,0,0,0,0,,Shalimar Bagh,1850,2,3.91,not checked
+Peera Garhi #1,0,0,0,0,,Peera Garhi,23058,3,5.72,not checked
+Peera Garhi #2,0,0,0,0,,Peera Garhi,2525,2,3.72,not checked
+Dhansa Bus Stand #1,0,0,0,0,,Dhansa Bus Stand,2964,3,6.94,not checked
+Dhansa Bus Stand #2,0,0,0,0,,Dhansa Bus Stand,2011,1,2.22,not checked
+Dhansa Bus Stand #3,0,0,0,0,,Dhansa Bus Stand,1579,3,6.92,not checked
+Dhansa Bus Stand #4,0,0,0,0,,Dhansa Bus Stand,1448,3,6.12,not checked
+Dhansa Bus Stand #5,0,0,0,0,,Dhansa Bus Stand,777,2,1.9,not checked
+Dhansa Bus Stand #6,0,0,0,0,,Dhansa Bus Stand,520,1,3.11,not checked
+Tikri Kalan #1,0,0,0,0,,Tikri Kalan,500,1,1.92,not checked
+Nangli #1,0,0,0,1,,Nangli,2352,1,2.35,not checked
+Nangli #2,0,0,0,1,,Nangli,1741,2,4.41,not checked
+Nangli #3,0,0,0,0,,Nangli,853,2,4.08,not checked
+ESI Basai Darapur #1,0,0,0,0,,ESI Basai Darapur,3096,2,6.79,not checked
+Paschim Vihar (West) #1,0,0,0,0,,Paschim Vihar (West),3165,3,6.84,not checked
