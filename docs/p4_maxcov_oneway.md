@@ -1,7 +1,7 @@
-# 問題4: カバー最大の版 + 一方通行の道は車道 6 m（exp/p4-maxcov-oneway、メンター未確認）
+# 問題4: カバー最大の版 + 一方通行の道は車道 6 m（本番）
 
-> 2026-12-08 16:54〜17:35 の実行。**メンターに「一方通行の道は車道 6 m（片方向分）でよいか」を確認できていない**ので、
-> main には入れない。確認できたら本番にする候補。
+> 2026-12-08 16:54〜17:35 の実行。12/8 にメンターに「一方通行の道は車道 6 m でよいか」を確認し、
+> "sure. if that's part of the feeder route" と返事があったので、この版を本番にする。
 
 main（PR #9、カバー最大の版）に `feat/p4-final-oneway` の「一方通行の道は車道 6 m で使ってよい」判定
 （`docs/p4_oneway_experiment.md`、`tsh.p4_oneway`、道の表 `data/processed_v2/p4_final_oneway/roads.parquet`）を合わせた版。
