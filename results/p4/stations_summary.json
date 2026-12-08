@@ -1,8 +1,0 @@
-{
- "stations_with_demand": 236,
- "in_delhi": 187,
- "eligible_min_demand": 96,
- "selected": 62,
- "rule": "gap = demand / (1 + bus departures within 500 m)",
- "selected_demand_share_%": 45.3
-}

@@ -128,6 +128,23 @@ def _checks(feats: list[dict], tt: pd.DataFrame, ch: pd.DataFrame, st: pd.DataFr
     } for f in feats])
 
 
+def stations_table(stations: pd.DataFrame, feats: list[dict], no_route: list[dict]) -> pd.DataFrame:
+    """候補の駅（ctx.stations: デリー市内・需要 >= MIN_DEMAND）ごとの路線の数・台数・新しくカバーする人。
+    路線の無い駅は reason（net["plans"] の理由）。"""
+    r = pd.DataFrame([{"stop_name": f["properties"]["station"], "buses": f["properties"]["buses_peak"],
+                       "new_people": f["properties"]["new_people"]} for f in feats],
+                     columns=["stop_name", "buses", "new_people"])
+    agg = r.groupby("stop_name").agg(routes=("buses", "size"), buses=("buses", "sum"),
+                                     new_people_sum_of_routes=("new_people", "sum"))
+    why = {x["station"]: x.get("reason") for x in no_route}
+    out = stations[["stop_id", "stop_name", "stop_lat", "stop_lon", "demand", "bus_departures"]].merge(
+        agg, left_on="stop_name", right_index=True, how="left")
+    out[["routes", "buses"]] = out[["routes", "buses"]].fillna(0).astype(int)
+    out["new_people_sum_of_routes"] = out.new_people_sum_of_routes.fillna(0).round().astype(int)
+    out["reason_no_route"] = out.stop_name.map(why)
+    return out.sort_values(["routes", "demand"], ascending=False).reset_index(drop=True)
+
+
 def write(ctx, net: dict) -> dict:
     P.RESULTS.mkdir(parents=True, exist_ok=True)
     feats = _features(net)
@@ -147,6 +164,8 @@ def write(ctx, net: dict) -> dict:
     checks.to_csv(P.RESULTS / "feeder_constraint_check.csv", index=False)
     m = P.metrics(ctx, net)
     no_route = [{"station": p["station"], "reason": p.get("reason")} for p in net["plans"] if not p["routes"]]
+    stations_table(P.candidate_stations(ctx, P.Strategy()), feats, no_route).to_csv(
+        P.RESULTS / "feeder_stations.csv", index=False)
     summary = m | {
         "stations_considered": len(net["plans"]), "stations_without": no_route, "fleet": P.FLEET,
         "route_km_median": round(float(np.median([f["properties"]["length_km"] for f in feats])), 2),
@@ -192,9 +211,26 @@ def write(ctx, net: dict) -> dict:
     return summary
 
 
+def write_stations_only() -> None:
+    """feeder_stations.csv を、計画を作り直さずに今の feeder_routes.geojson・feeder_summary.json から作る。"""
+    from . import p4_stations as ST
+    t = pd.read_parquet(ST.TABLE)
+    t = t[t.in_delhi & (t.demand >= ST.MIN_DEMAND)]
+    s = json.loads((P.RESULTS / "feeder_summary.json").read_text(encoding="utf-8"))
+    if s["stations_considered"] != len(t):
+        raise ValueError(f"駅の数が合わない: summary {s['stations_considered']}、表 {len(t)}")
+    feats = json.loads((P.RESULTS / "feeder_routes.geojson").read_text(encoding="utf-8"))["features"]
+    out = stations_table(t, feats, s["stations_without"])
+    out.to_csv(P.RESULTS / "feeder_stations.csv", index=False)
+    print(f"feeder_stations.csv: {len(out)} 駅、路線のある駅 {int((out.routes > 0).sum())}")
+
+
 def main() -> None:
     import sys
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:] == ["stations"]:       # 駅の表だけ、今の results（geojson・summary）から作り直す
+        write_stations_only()
+        return
     ctx = P.load_context()
     names = tuple(sys.argv[1:])            # python -m tsh.p4_report <駅名 ...> で駅を指定できる
     s = write(ctx, P.build(ctx, P.Strategy(stations=names)))
