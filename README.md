@@ -118,7 +118,7 @@ methods are the same, the numbers have not yet been redone for the production pl
 | Are the trip times realistic for each route? | Bus GPS speed on each route's own roads, by hour and direction, plus recovery time for the 85th-percentile weekday | [`docs/p4_route_speed.md`](docs/p4_route_speed.md) |
 | What if the assumptions are wrong? | Plan rerun with each assumption changed (previous plan) | [`docs/p4_sensitivity.md`](docs/p4_sensitivity.md) |
 | Coverage vs ridership? | ε-constraint on the route-choice ILP (previous plan) | [`docs/p4_tradeoff.md`](docs/p4_tradeoff.md) |
-| Who is still not covered, and why? | Previous plan: of the 5.86 million people > 400 m from a bus stop, **55.1% have only narrow roads (< 12 m assumed)** and 23.4% are near usable roads not reachable ≤ 7 km from a metro — more buses cannot reach them | [`docs/p4_uncovered.md`](docs/p4_uncovered.md) |
+| Who is still not covered, and why? | Production plan: of the 5.86 million people > 400 m from a bus stop, at most **21.9% (1.29 million) can be reached by 12 m buses within 7 km of a metro station, whatever the fleet**; we reach 18.1%. **54.3% have only narrow roads** and 21.3% are near usable roads not reachable ≤ 7 km from a metro | [`docs/p4_uncovered.md`](docs/p4_uncovered.md) |
 | Do routes just copy existing buses? | No route shares > 70% with one bus line (both directions), checked on every production route | [`docs/p4_overlap.md`](docs/p4_overlap.md) |
 
 Assumptions (100 km e-bus range, 120 kW chargers, max 4 per station, 400 m walk, 12 m roads) were
