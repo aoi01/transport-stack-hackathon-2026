@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root {
     --paper: #f6f3ec; --panel: #fffdf8; --ink: #1d1b18; --muted: #6b665d; --rule: #e3ddd0;
@@ -114,11 +114,11 @@
     <h2>Stations</h2>
     <input type="search" id="q" placeholder="Filter stations" aria-label="Filter stations">
     <ul class="stations" id="list"></ul>
-    <p class="note">Roads: Papli AI widths (measured), existing bus routes (GTFS), OpenStreetMap class. Speeds: DTC bus GPS, Oct 2026. Demand: DMRC footfall, Sep 2024–Feb 2025. Population: WorldPop 2025. Method: <a href="../p4_technical_note.md">technical note</a>.</p>
+    <p class="note">Roads: Papli AI widths (measured), existing bus routes (GTFS), OpenStreetMap class. Speeds: DTC bus GPS, Oct 2026. Demand: DMRC footfall, Sep 2024–Feb 2025. Population: WorldPop 2025. Method: <a href="https://github.com/aoi01/transport-stack-hackathon-2026/blob/main/docs/p4_technical_note.md">technical note</a>.</p>
   </aside>
   <div id="map" role="region" aria-label="Map of feeder routes"></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
 (function () {
   "use strict";
