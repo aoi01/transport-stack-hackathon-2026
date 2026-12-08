@@ -1,0 +1,225 @@
+{
+ "train_days": "2026-10-18〜2026-10-24",
+ "test_days": "2026-10-25〜2026-10-31",
+ "bus": {
+  "before": {
+   "stability_median_uncapped_%": {
+    "高": 23.3,
+    "中": 31.2,
+    "低": 46.0,
+    "全体": 37.7
+   },
+   "stability_median_capped_%": {
+    "高": 18.7,
+    "中": 29.9,
+    "全体": 36.6
+   },
+   "noise_floor_%": {
+    "高": 9.7,
+    "中": 17.6,
+    "全体": 20.0
+   },
+   "cells_compared": 352047,
+   "poisson_deviance_per_cell": 5.181,
+   "poisson_deviance_cells": 352047,
+   "weekday_share_under_10_people_%": 52.5,
+   "weekday_capped_cells_%": 1.39,
+   "weekday_timetable_denominator_cells_%": 11.3
+  },
+  "after": {
+   "stability_median_uncapped_%": {
+    "高": 22.0,
+    "中": 31.0,
+    "低": 44.4,
+    "全体": 36.8
+   },
+   "stability_median_capped_%": {
+    "高": 16.7,
+    "中": 29.4,
+    "全体": 35.3
+   },
+   "noise_floor_%": {
+    "高": 9.8,
+    "中": 17.6,
+    "全体": 20.0
+   },
+   "cells_compared": 352029,
+   "poisson_deviance_per_cell": 4.8088,
+   "poisson_deviance_cells": 352029,
+   "weekday_share_under_10_people_%": 49.2,
+   "weekday_capped_cells_%": 1.72,
+   "weekday_timetable_denominator_cells_%": 0.9
+  },
+  "method_choice": {
+   "start": {
+    "median_全体_%": 36.8,
+    "deviance": 4.8088
+   },
+   "segment": {
+    "median_全体_%": 37.6,
+    "deviance": 5.042
+   },
+   "chosen_by_median": "start",
+   "chosen_by_deviance": "start"
+  },
+  "ablation": {
+   "販売経路の障害の補修を外す": {
+    "stability_median_uncapped_%": {
+     "高": 23.5,
+     "中": 31.1,
+     "低": 46.2,
+     "全体": 37.5
+    },
+    "stability_median_capped_%": {
+     "高": 18.4,
+     "中": 29.6,
+     "全体": 36.4
+    },
+    "noise_floor_%": {
+     "高": 9.8,
+     "中": 17.6,
+     "全体": 20.0
+    },
+    "cells_compared": 352029,
+    "poisson_deviance_per_cell": 5.0982,
+    "poisson_deviance_cells": 352029,
+    "weekday_share_under_10_people_%": 50.0,
+    "weekday_capped_cells_%": 1.52,
+    "weekday_timetable_denominator_cells_%": 0.9
+   },
+   "券の時台を購入の時刻に戻す": {
+    "stability_median_uncapped_%": {
+     "高": 21.9,
+     "中": 31.1,
+     "低": 44.4,
+     "全体": 36.9
+    },
+    "stability_median_capped_%": {
+     "高": 16.7,
+     "中": 29.4,
+     "全体": 35.3
+    },
+    "noise_floor_%": {
+     "高": 9.7,
+     "中": 17.6,
+     "全体": 20.0
+    },
+    "cells_compared": 352047,
+    "poisson_deviance_per_cell": 4.8228,
+    "poisson_deviance_cells": 352047,
+    "weekday_share_under_10_people_%": 49.2,
+    "weekday_capped_cells_%": 1.74,
+    "weekday_timetable_denominator_cells_%": 0.9
+   },
+   "分母を以前の混ぜ方（時刻表）に戻す": {
+    "stability_median_uncapped_%": {
+     "高": 21.9,
+     "中": 31.2,
+     "低": 44.4,
+     "全体": 37.0
+    },
+    "stability_median_capped_%": {
+     "高": 16.9,
+     "中": 29.6,
+     "全体": 35.5
+    },
+    "noise_floor_%": {
+     "高": 9.8,
+     "中": 17.6,
+     "全体": 20.0
+    },
+    "cells_compared": 352029,
+    "poisson_deviance_per_cell": 4.876,
+    "poisson_deviance_cells": 352029,
+    "weekday_share_under_10_people_%": 51.7,
+    "weekday_capped_cells_%": 1.57,
+    "weekday_timetable_denominator_cells_%": 11.2
+   }
+  },
+  "top20": {
+   "before_capped": 20,
+   "after_capped": 8,
+   "overlap_routes": 7,
+   "rows": [
+    20,
+    20
+   ],
+   "after_rows_robust": 10
+  }
+ },
+ "metro": {
+  "prior_exit_error": {
+   "before: 9〜2 月・時間帯なし": {
+    "station_hour_err_%": 32.75,
+    "station_median_err_%": 30.06,
+    "stations": 235
+   },
+   "9〜11 月・時間帯なし（期間だけ変えた値）": {
+    "station_hour_err_%": 32.84,
+    "station_median_err_%": 30.64,
+    "stations": 235
+   },
+   "after: 9〜11 月・折り返し 14.25 時": {
+    "station_hour_err_%": 25.45,
+    "station_median_err_%": 21.06,
+    "stations": 235
+   }
+  },
+  "before": {
+   "over_capacity_cells_central": 25,
+   "over_capacity_cells_by_line": {
+    "YELLOW": 20,
+    "RED": 3,
+    "PINK": 2
+   },
+   "max_fullness": 1.333,
+   "max_fullness_by_line": {
+    "GREEN": 0.783,
+    "VIOLET": 0.756,
+    "BLUE": 0.882,
+    "YELLOW": 1.333,
+    "RED": 1.117
+   },
+   "crowded_share_%": 0.26,
+   "has_ranges": false
+  },
+  "after": {
+   "over_capacity_cells_central": 44,
+   "over_capacity_cells_by_line": {
+    "YELLOW": 28,
+    "GREEN": 8,
+    "RED": 5,
+    "PINK": 2,
+    "BLUE": 1
+   },
+   "max_fullness": 1.333,
+   "max_fullness_by_line": {
+    "GREEN": 1.333,
+    "VIOLET": 0.964,
+    "BLUE": 1.014,
+    "YELLOW": 1.333,
+    "RED": 1.2
+   },
+   "crowded_share_%": 0.46,
+   "has_ranges": true
+  },
+  "segment_length_coord_fix": {
+   "PINK Dilli Haat - INA–Sarojini Nagar": {
+    "before_m": 2183,
+    "after_m": 1068
+   },
+   "PINK Bhikaji Cama Place–Sarojini Nagar": {
+    "before_m": 0,
+    "after_m": 1216
+   },
+   "YELLOW Jahangirpuri–Adarsh Nagar": {
+    "before_m": 5829,
+    "after_m": 1571
+   },
+   "YELLOW Adarsh Nagar–Azadpur": {
+    "before_m": 3075,
+    "after_m": 1375
+   }
+  }
+ }
+}
