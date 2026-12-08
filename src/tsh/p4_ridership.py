@@ -38,8 +38,8 @@ from . import p4_fleet as F
 
 RESULTS = C.RESULTS / "p4"
 OUT = RESULTS / "ridership"
-# 前の置き場（p4/）は読むだけ。カバー最大化の版が新しく書くキャッシュは p4_maxcov/ へ
-MAXCOV = C.PROCESSED / "p4_maxcov"
+# 前の置き場（p4/）は読むだけ。カバー最大化の版が新しく書くキャッシュは p4_maxcov_oneway/ へ
+MAXCOV = C.PROCESSED / "p4_maxcov_oneway"
 CACHE = C.PROCESSED / "p4" / "ridership"
 STATION_TABLE = MAXCOV / "station_table.parquet" if (MAXCOV / "station_table.parquet").exists() else     C.PROCESSED / "p4" / "station_table.parquet"
 POP = MAXCOV / "pop_delhi.parquet" if (MAXCOV / "pop_delhi.parquet").exists() else     C.PROCESSED / "p4" / "pop_delhi.parquet"

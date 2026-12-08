@@ -131,6 +131,11 @@ class Strategy:
     loop_targets: int = 24                      # d. 循環に使う行き先の数（前は LOOP_TARGETS = 12）
     loop_pairs: int = 180                       # d. 循環で試す行き先の組の数（前は LOOP_PAIRS = 60）
     ilp_time_limit: float = ILP_TIME_LIMIT_S
+    # 道の判定（この版 feat/p4-final-oneway の本番、メンターの「一方通行は車道 6 m でよい」の確認が前提）:
+    # True = 一方通行の道は片方向分（OSM の車線 2 以上、PWD の車線 2 以上 / ROW 12 m 以上。Papli の実測は 6 m のまま）
+    # で使ってよい（tsh.p4_data.load_roads）。False = 今までの判定（tsh.p4_compare の no_oneway_6m）。
+    # 道の網が変わるので、Context もこの値で作る（load_context(oneway_6m=...)）
+    oneway_6m: bool = True
 
 
 # 候補を増やす前（main fa1a34d まで）の候補の作り方。Strategy(**CANDIDATES_OFF) で前の候補に戻る
@@ -158,6 +163,7 @@ class Context:
     local_ratio: dict | None = None           # 駅 → 駅まわりの 85% / 中央値（24）
     hours_cache: dict | None = None           # (路線の節点, 方法) → route_hours の結果（同じ候補を 2 回数えるので）
     edge_u: dict | None = None                # 道ごとの未カバーの人（0〜1。Strategy.pop_alphas で使う）
+    oneway_6m: bool = True                    # 道の網を一方通行 6 m の判定で作ったか（Strategy.oneway_6m と合わせる）
 
 
 @lru_cache(maxsize=1)
@@ -176,10 +182,11 @@ def outside_as_served(pop: pd.DataFrame, boundary) -> pd.DataFrame:
     return pop.assign(served=pop.served.to_numpy() | ~inside, in_delhi=inside)
 
 
-def load_context() -> Context:
+def load_context(oneway_6m: bool = True) -> Context:
+    """oneway_6m: 道の網の判定（Strategy.oneway_6m。tsh.p4_data.load_roads）。"""
     boundary = DATA.to_utm_geom(ST.delhi_boundary())
     pop = outside_as_served(DATA.load_population(), boundary)
-    g, xy = DATA.road_digraph()
+    g, xy = DATA.road_digraph(oneway_6m)
     node_ids = np.array(list(xy))
     tree = cKDTree(np.array([xy[n] for n in node_ids]))
     links = V.load_links()
@@ -187,7 +194,8 @@ def load_context() -> Context:
     t = t[t.in_delhi & (t.demand >= ST.MIN_DEMAND)].copy()
     t["gap"] = t.demand / (1.0 + t.bus_departures)
     return Context(pop, g, xy, node_ids, tree, links, V.city_speed(links), t,
-                   DATA.hourly_demand(t.stop_id.tolist()), DATA.undirected(g), DATA.depot_xy())
+                   DATA.hourly_demand(t.stop_id.tolist()), DATA.undirected(g), DATA.depot_xy(),
+                   oneway_6m=oneway_6m)
 
 
 def _graph(ctx: Context, s: Strategy) -> nx.Graph:
@@ -707,6 +715,9 @@ def network_candidates(ctx: Context, plans: list[dict], rows: pd.DataFrame) -> t
 
 
 def build(ctx: Context, s: Strategy = Strategy()) -> dict:
+    if s.oneway_6m != ctx.oneway_6m:
+        raise ValueError(f"Strategy.oneway_6m={s.oneway_6m} だが道の網は oneway_6m={ctx.oneway_6m} で作られている"
+                         "（load_context(oneway_6m=...) で作り直す）")
     stations, plans, rows = candidate_pool(ctx, s)
     use_ilp = s.select == "ilp" and s.target_rule != "radial"
     n_cand = {"total": sum(len(p["routes"]) for p in plans)}

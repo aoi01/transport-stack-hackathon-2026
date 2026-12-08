@@ -1,0 +1,92 @@
+route,station,kind,length_km,cycle_km,new_oneway_km,uses_new_oneway,out_km,back_km,back_differs_from_out,back_longer_%,new_people,wrong_way_m
+Akshardham #1,Akshardham,out-and-back,3.89,5.84,0.0,False,1.95,3.89,True,99.8,2315,0.0
+Mayur Vihar-I #1,Mayur Vihar-I,out-and-back,6.1,10.81,0.0,False,4.71,6.1,True,29.5,8478,0.0
+Mayur Vihar-I #2,Mayur Vihar-I,out-and-back,6.59,12.12,0.0,False,5.53,6.59,True,19.0,5795,0.0
+Samaypur Badli #1,Samaypur Badli,out-and-back,6.97,12.68,0.0,False,6.97,5.72,True,-18.0,18288,0.0
+Samaypur Badli #2,Samaypur Badli,out-and-back,2.18,2.75,0.0,False,2.18,0.57,True,-73.8,7534,0.0
+Dashrath Puri #1,Dashrath Puri,out-and-back,2.08,4.02,0.0,False,1.94,2.08,True,7.4,2991,0.0
+Dwarka #1,Dwarka,out-and-back,5.45,10.33,0.0,False,5.45,4.88,True,-10.5,23871,0.0
+Dwarka #2,Dwarka,loop,5.07,5.07,0.0,False,,,False,,3339,0.0
+Rithala #1,Rithala,out-and-back,6.36,11.64,0.0,False,6.36,5.28,True,-17.0,13361,0.0
+Rithala #2,Rithala,loop,6.43,6.43,0.0,False,,,False,,2851,0.0
+Chhattarpur #1,Chhattarpur,out-and-back,4.95,8.7,0.0,False,3.75,4.95,True,32.1,7532,0.0
+Chhattarpur #2,Chhattarpur,out-and-back,5.61,10.03,0.0,False,4.41,5.61,True,27.3,3381,0.0
+Kalindi Kunj #1,Kalindi Kunj,out-and-back,3.9,7.7,0.0,False,3.8,3.9,True,2.8,17069,0.0
+Kalindi Kunj #2,Kalindi Kunj,out-and-back,6.54,10.22,0.0,False,6.54,3.68,True,-43.8,7655,0.0
+Subash Nagar #1,Subash Nagar,out-and-back,2.73,4.36,0.0,False,2.73,1.64,True,-39.9,6793,0.0
+Uttam Nagar West #1,Uttam Nagar West,out-and-back,6.98,13.67,0.0,False,6.98,6.69,True,-4.2,6606,0.0
+Hauz Khas #1,Hauz Khas,out-and-back,5.59,11.07,0.0,False,5.59,5.49,True,-1.8,5740,0.0
+Nawada #1,Nawada,out-and-back,6.34,12.42,0.0,False,6.34,6.08,True,-4.1,9001,0.0
+Saket #1,Saket,out-and-back,1.87,2.25,0.0,False,1.87,0.38,True,-79.9,4755,0.0
+Malviya Nagar #1,Malviya Nagar,out-and-back,2.55,4.83,0.0,False,2.55,2.28,True,-10.8,3144,0.0
+Dwarka Mor #1,Dwarka Mor,out-and-back,6.56,12.64,0.0,False,6.56,6.07,True,-7.4,25979,0.0
+Rohini West #1,Rohini West,out-and-back,4.94,9.67,0.0,False,4.73,4.94,True,4.5,11260,0.0
+Rohini West #2,Rohini West,out-and-back,6.66,11.91,0.0,False,6.66,5.25,True,-21.3,4160,0.0
+Rohini West #3,Rohini West,out-and-back,3.44,5.6,0.0,False,2.17,3.44,True,58.7,1546,0.0
+Rajiv Chowk #1,Rajiv Chowk,out-and-back,6.98,10.73,0.0,False,3.75,6.98,True,85.8,37926,0.0
+Rajiv Chowk #2,Rajiv Chowk,out-and-back,2.49,4.63,0.0,False,2.14,2.49,True,16.0,3171,0.0
+Dwarka Sector - 21 #1,Dwarka Sector - 21,out-and-back,6.58,12.55,0.0,False,5.97,6.58,True,10.2,15388,0.0
+Dwarka Sector - 21 #2,Dwarka Sector - 21,out-and-back,6.82,11.88,0.0,False,6.82,5.06,True,-25.7,7114,0.0
+Dwarka Sector - 21 #3,Dwarka Sector - 21,out-and-back,6.77,13.44,0.0,False,6.77,6.67,True,-1.5,3265,0.0
+Rohini Sector 18-19 #1,Rohini Sector 18-19,out-and-back,6.66,13.13,0.0,False,6.66,6.47,True,-3.0,12509,0.0
+Rohini Sector 18-19 #2,Rohini Sector 18-19,out-and-back,3.24,6.08,0.0,False,3.24,2.84,True,-12.5,9446,0.0
+Lal Quila #1,Lal Quila,out-and-back,5.8,10.51,0.0,False,5.8,4.7,True,-18.9,4083,0.0
+Lal Quila #2,Lal Quila,out-and-back,2.49,4.43,0.0,False,1.94,2.49,True,28.2,2092,0.0
+Uttam Nagar East #1,Uttam Nagar East,out-and-back,5.28,8.63,0.0,False,3.35,5.28,True,57.9,2515,0.0
+Govind Puri #1,Govind Puri,out-and-back,6.61,10.74,0.0,False,4.13,6.61,True,60.1,5704,0.0
+Govind Puri #2,Govind Puri,out-and-back,6.32,11.25,0.0,False,4.93,6.32,True,28.1,5076,0.0
+Govind Puri #3,Govind Puri,out-and-back,4.91,8.67,0.0,False,3.75,4.91,True,31.0,3033,0.0
+Guru Tegh Bahadur Nagar #1,Guru Tegh Bahadur Nagar,out-and-back,6.7,11.07,0.0,False,6.7,4.37,True,-34.9,22470,0.0
+Guru Tegh Bahadur Nagar #2,Guru Tegh Bahadur Nagar,out-and-back,6.94,13.14,0.0,False,6.2,6.94,True,12.0,3259,0.0
+Anand Vihar #1,Anand Vihar,out-and-back,6.96,10.33,0.0,False,3.37,6.96,True,106.4,9566,0.0
+Janak Puri West #1,Janak Puri West,out-and-back,6.75,11.62,0.009,True,4.87,6.75,True,38.6,12712,0.0
+Janak Puri West #2,Janak Puri West,out-and-back,6.82,12.95,0.0,False,6.14,6.82,True,11.0,8914,0.0
+Seelam Pur #1,Seelam Pur,out-and-back,6.98,13.5,0.0,False,6.52,6.98,True,7.1,8448,0.0
+Seelam Pur #2,Seelam Pur,out-and-back,5.63,10.28,0.0,False,4.64,5.63,True,21.3,4716,0.0
+Tughlakabad Station #1,Tughlakabad Station,out-and-back,6.95,9.82,0.0,False,6.95,2.88,True,-58.6,12561,0.0
+Tughlakabad Station #2,Tughlakabad Station,out-and-back,6.17,11.55,0.0,False,6.17,5.38,True,-12.7,4687,0.0
+Vishwavidyalaya #1,Vishwavidyalaya,out-and-back,4.2,7.64,0.0,False,4.2,3.44,True,-18.3,6009,0.0
+Vishwavidyalaya #2,Vishwavidyalaya,out-and-back,6.43,12.8,0.0,False,6.43,6.38,True,-0.8,3907,0.0
+Vishwavidyalaya #3,Vishwavidyalaya,out-and-back,5.27,9.76,0.0,False,5.27,4.49,True,-14.7,3707,0.0
+Rohini East #1,Rohini East,out-and-back,6.91,13.49,0.0,False,6.57,6.91,True,5.2,4479,0.0
+Rohini East #2,Rohini East,out-and-back,4.4,8.07,0.0,False,3.67,4.4,True,19.7,2181,0.0
+Maujpur - Babarpur #1,Maujpur - Babarpur,out-and-back,6.17,9.4,0.0,False,3.23,6.17,True,90.6,19222,0.0
+Maujpur - Babarpur #2,Maujpur - Babarpur,out-and-back,4.96,8.61,0.0,False,4.96,3.65,True,-26.3,4107,0.0
+Jhandewalan #1,Jhandewalan,out-and-back,1.58,2.37,0.0,False,1.58,0.79,True,-49.8,2173,0.0
+Durgabai Deshmukh South Campus #1,Durgabai Deshmukh South Campus,out-and-back,6.96,13.0,0.0,False,6.96,6.04,True,-13.1,6267,0.0
+Inderlok #1,Inderlok,out-and-back,5.8,8.48,0.0,False,2.68,5.8,True,116.9,7889,0.0
+Inderlok #2,Inderlok,out-and-back,5.43,8.1,0.0,False,2.67,5.43,True,103.1,3564,0.0
+Bhikaji Cama Place #1,Bhikaji Cama Place,out-and-back,3.59,5.0,0.0,False,3.59,1.41,True,-60.9,2327,0.0
+Shadipur #1,Shadipur,out-and-back,5.32,9.77,0.0,False,4.44,5.32,True,19.8,17007,0.0
+Moti Nagar #1,Moti Nagar,out-and-back,4.99,8.41,0.0,False,3.41,4.99,True,46.3,3212,0.0
+Tis Hazari #1,Tis Hazari,out-and-back,5.54,10.9,0.0,False,5.36,5.54,True,3.5,4109,0.0
+Nangloi #1,Nangloi,out-and-back,4.45,6.58,0.0,False,4.45,2.13,True,-52.0,6732,0.0
+Nangloi #2,Nangloi,out-and-back,6.36,12.15,0.0,False,5.78,6.36,True,10.1,6507,0.0
+Nangloi #3,Nangloi,out-and-back,3.33,5.3,0.0,False,3.33,1.97,True,-40.8,1473,0.0
+Patel Chowk #1,Patel Chowk,out-and-back,6.56,12.92,0.0,False,6.56,6.36,True,-3.0,6309,0.0
+Supreme Court #1,Supreme Court,out-and-back,6.63,12.6,0.0,False,5.97,6.63,True,11.0,6841,0.0
+Jama Masjid #1,Jama Masjid,out-and-back,1.65,2.14,0.0,False,1.65,0.49,True,-70.3,15653,0.0
+Patel Nagar #1,Patel Nagar,loop,6.21,6.21,0.0,False,,,False,,5126,0.0
+Netaji Subash Place #1,Netaji Subash Place,out-and-back,6.47,12.22,0.0,False,5.74,6.47,True,12.7,13744,0.0
+Netaji Subash Place #2,Netaji Subash Place,out-and-back,6.34,12.06,0.667,True,5.72,6.34,True,10.7,11346,0.0
+Udyog Bhawan #1,Udyog Bhawan,loop,5.49,5.49,0.0,False,,,False,,7415,0.0
+Udyog Bhawan #2,Udyog Bhawan,out-and-back,4.18,7.8,0.0,False,3.62,4.18,True,15.6,3509,0.0
+Jawahar Lal Nehru Stadium #1,Jawahar Lal Nehru Stadium,out-and-back,4.25,8.29,0.0,False,4.04,4.25,True,5.1,20741,0.0
+Jawahar Lal Nehru Stadium #2,Jawahar Lal Nehru Stadium,out-and-back,7.0,13.96,0.0,False,7.0,6.96,True,-0.5,14359,0.0
+Jawahar Lal Nehru Stadium #3,Jawahar Lal Nehru Stadium,out-and-back,3.58,5.38,0.0,False,3.58,1.8,True,-49.5,2412,0.0
+Azadpur #1,Azadpur,out-and-back,4.54,7.38,0.0,False,2.84,4.54,True,60.0,6668,0.0
+Pitampura #1,Pitampura,out-and-back,6.51,12.15,0.0,False,5.64,6.51,True,15.3,2869,0.0
+Mayapuri #1,Mayapuri,out-and-back,6.6,12.94,0.0,False,6.6,6.34,True,-3.9,7397,0.0
+Mayapuri #2,Mayapuri,out-and-back,3.6,7.06,0.0,False,3.6,3.45,True,-4.1,7046,0.0
+Jahangirpuri #1,Jahangirpuri,out-and-back,5.81,7.47,0.0,False,5.81,1.66,True,-71.5,11770,0.0
+Jahangirpuri #2,Jahangirpuri,out-and-back,6.4,12.35,0.0,False,5.95,6.4,True,7.5,10745,0.0
+Preet Vihar #1,Preet Vihar,out-and-back,5.76,11.33,0.0,False,5.76,5.57,True,-3.3,5566,0.0
+Adarsh Nagar #1,Adarsh Nagar,out-and-back,6.91,12.67,0.0,False,6.91,5.76,True,-16.7,4103,0.0
+Adarsh Nagar #2,Adarsh Nagar,out-and-back,5.08,9.72,0.0,False,5.08,4.64,True,-8.5,4033,0.0
+Delhi Gate #1,Delhi Gate,out-and-back,3.98,7.76,0.0,False,3.78,3.98,True,5.5,7640,0.0
+Peera Garhi #1,Peera Garhi,out-and-back,5.72,9.9,0.0,False,5.72,4.18,True,-26.9,23058,0.0
+Peera Garhi #2,Peera Garhi,out-and-back,6.24,12.05,0.0,False,6.24,5.81,True,-6.9,6362,0.0
+Peera Garhi #3,Peera Garhi,out-and-back,3.72,4.79,0.0,False,3.72,1.07,True,-71.2,2525,0.0
+Dhansa Bus Stand #1,Dhansa Bus Stand,out-and-back,6.92,13.65,0.0,False,6.92,6.73,True,-2.7,12978,0.0
+Dhansa Bus Stand #2,Dhansa Bus Stand,out-and-back,6.49,11.96,0.0,False,5.47,6.49,True,18.6,5305,0.0
+Dhansa Bus Stand #3,Dhansa Bus Stand,out-and-back,3.28,6.36,0.0,False,3.28,3.08,True,-6.2,3293,0.0

@@ -39,8 +39,8 @@ from . import p4_routes as R
 
 # 候補を増やした本番（a80 + b + c + d、路線ごとの所要時間）の候補。前の候補（p4/optimality/candidates.pkl）と、
 # data を共有するほかのブランチの候補（p4_optimality_final/, p4_final_merge/）は上書きしない。
-# カバー最大化の版は data/processed_v2/p4_maxcov にだけ書く
-DUMP_DIR = C.PROCESSED / "p4_maxcov"
+# カバー最大化の版は data/processed_v2/p4_maxcov_oneway にだけ書く
+DUMP_DIR = C.PROCESSED / "p4_maxcov_oneway"
 DUMP = DUMP_DIR / "optimality_candidates.pkl"
 OUT = C.RESULTS / "p4" / "optimality"
 TIME_LIMIT_S = 600.0

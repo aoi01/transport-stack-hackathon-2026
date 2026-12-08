@@ -150,6 +150,31 @@ def test_strategy_default_slack_and_old_rule_kept():
     assert old.coverage_slack == 0.0 and old.select == "ilp"
 
 
+def test_soft_cover_gives_same_choice_as_hard_constraint():
+    inst = _inst([100, 99, 50], [[0], [1], [2]], [[1.0], [10.0], [50.0]], [1, 1, 1], 1)
+    for min_cover, want in ((98, [1]), (40, [2]), (100, [0])):
+        hard = T.solve(inst, "riders", min_cover=min_cover, mip_rel_gap=0.0)
+        soft = T.solve(inst, "riders", min_cover=min_cover, mip_rel_gap=0.0, soft_cover=True)
+        assert hard["chosen"] == soft["chosen"] == want
+        assert soft["soft_cover"] and soft["cover_shortfall"] == pytest.approx(0.0)
+    # 満たせない下限でも解は返る（足りない分を報告する）
+    r = T.solve(inst, "riders", min_cover=150, mip_rel_gap=0.0, soft_cover=True)
+    assert r["chosen"] == [0] and r["cover_shortfall"] == pytest.approx(50.0)
+
+
+def test_two_stage_falls_back_to_soft_cover(monkeypatch):
+    inst = _inst([100, 99, 50], [[0], [1], [2]], [[1.0], [10.0], [50.0]], [1, 1, 1], 1)
+    real = T.solve
+
+    def flaky(*a, **k):
+        if k.get("min_cover") is not None and not k.get("soft_cover"):
+            raise RuntimeError("time limit")
+        return real(*a, **k)
+    monkeypatch.setattr(T, "solve", flaky)
+    r = T.two_stage(inst, 0.02, mip_rel_gap=0.0)
+    assert r["chosen"] == [1] and r["soft_cover"] and r["second_stage_fallback"] is False
+
+
 def test_prune_for_cover_drops_only_routes_that_cannot_reach_min_cover():
     # 予算 1 台: 路線 0 だけでカバー 100、路線 1 は 40、路線 2 は 10。カバー ≥ 50 の解に入りうるのは路線 0 だけ
     inst = _inst([100, 40, 10], [[0], [1], [2]], [[1.0], [5.0], [9.0]], [1, 1, 1], budget=1)
