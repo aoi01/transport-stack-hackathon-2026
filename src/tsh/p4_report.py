@@ -24,7 +24,8 @@ from . import p4_routes as R
 
 
 def _hhmm(minutes: float) -> str:
-    return f"{int(minutes // 60):02d}:{int(round(minutes % 60)):02d}"
+    m = round(minutes)          # 先に分に丸める（59.6 分を「:60」にしない）
+    return f"{m // 60:02d}:{m % 60:02d}"
 
 
 def _features(net: dict) -> list[dict]:
