@@ -97,22 +97,16 @@ def station_table() -> pd.DataFrame:
 
 
 def main(argv: list[str]) -> None:
+    """駅の表（需要・周りの既存の便）を作る。計画が使う駅は tsh.p4_plan.candidate_stations（デリー市内・
+    需要 >= MIN_DEMAND）で、駅ごとの結果は results/p4/feeder_stations.csv（tsh.p4_report）。
+    昔の駅の選び方（gap の上位 62 駅、results/p4/stations_selected.csv）は使っていないので書かない。"""
     sys.stdout.reconfigure(encoding="utf-8")
     t = station_table()
-    r = rank(t[t.in_delhi])
-    chosen = r[r.stop_name.isin(argv[1:])] if len(argv) > 1 else select(r)
     OUT.mkdir(parents=True, exist_ok=True)
-    RESULTS.mkdir(parents=True, exist_ok=True)
     t.to_parquet(OUT / "station_table.parquet", index=False)
-    chosen.to_csv(RESULTS / "stations_selected.csv", index=False)
-    summary = {"stations_with_demand": int((t.demand > 0).sum()), "in_delhi": int(t.in_delhi.sum()),
-               "eligible_min_demand": int(len(r)),
-               "selected": int(len(chosen)), "rule": f"gap = demand / (1 + bus departures within {RADIUS_M} m)",
-               "selected_demand_share_%": round(float(chosen.demand.sum() / t.demand.sum() * 100), 1)}
-    (RESULTS / "stations_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1),
-                                                   encoding="utf-8")
-    print(json.dumps(summary, ensure_ascii=False, indent=1))
-    print(chosen[["stop_name", "demand", "bus_stops", "bus_departures", "gap"]].round(1).head(25).to_string())
+    r = rank(t[t.in_delhi])
+    print(json.dumps({"stations_with_demand": int((t.demand > 0).sum()), "in_delhi": int(t.in_delhi.sum()),
+                      "candidates_min_demand": int(len(r))}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
