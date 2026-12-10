@@ -38,13 +38,21 @@
   .checks li::before { content: "✓"; color: var(--ok); font-weight: 800; margin-right: 16px; }
   .checks li.w::before { content: "!"; color: var(--warn); margin-right: 24px; }
   .checks b { font-family: "JetBrains Mono", monospace; }
+  .data { margin-top: 14px; font-size: 20px; line-height: 1.3; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 20px; }
+  /* 方法のスライドは下にデータの帯があるので、字幕（下から約 150px）にかからないよう詰める */
+  #method { padding-top: 40px; }
+  #method .lead { margin-bottom: 18px; }
+  #method .card { padding: 20px 30px; }
+  #method .card h2 { margin-bottom: 10px; }
+  #method .card p, #method .card li { margin-bottom: 5px; }
+  #method .formula { margin: 6px 0 10px; padding: 10px 18px; line-height: 1.5; }
   .cmd { font: 600 30px "JetBrains Mono", monospace; background: var(--ink); color: #f6f3ec; padding: 24px 30px; border-radius: 12px; margin: 10px 0 40px; }
 </style>
 </head>
 <body>
 
 <section class="s" id="title">
-  <div class="eyebrow">Transport Stack Hackathon 2026 · Problem 4 · Team Promon</div>
+  <div class="eyebrow">Transport Stack Hackathon 2026 · Problem 4 · Team Promon · Doshisha University, Japan</div>
   <div class="num">1,062,764 <small>people</small></div>
   <div class="sub">newly within 400 m of a feeder stop linked to a metro station: 18.1% of the 5.86 million people in Delhi with no bus stop within 400 m</div>
   <div class="chips">
@@ -72,7 +80,7 @@
   <h1><span class="no">02</span>Constraints first, then proven coverage</h1>
   <p class="lead">Only roads a 12 m bus fits; then one choice across the whole city.</p>
   <div class="cols">
-    <div class="card">
+    <div class="card" id="m-roads">
       <h2>Which roads count (strongest evidence first)</h2>
       <ol>
         <li>Papli AI measured widths</li>
@@ -84,7 +92,7 @@
       <div class="big">4,524 km usable</div>
       <p style="margin-top:12px">8,951 candidate routes ≤ 7 km around 183 stations, legal on one-way streets, aimed at people with no bus stop.</p>
     </div>
-    <div class="card">
+    <div class="card" id="m-ilp">
       <h2>Budgeted maximum coverage (integer programme)</h2>
       <div class="formula">max Σ<sub>i</sub> pop<sub>i</sub>·y<sub>i</sub><br>s.t. Σ<sub>r</sub> buses<sub>r</sub>·x<sub>r</sub> ≤ 500<br>&nbsp;&nbsp;&nbsp;&nbsp;y<sub>i</sub> ≤ Σ<sub>r covers i</sub> x<sub>r</sub></div>
       <p>buses<sub>r</sub> = buses to run route r every 30 min in its slowest hour (GPS speeds by hour and direction).</p>
@@ -92,6 +100,7 @@
       <p>Radial routes reach <b>41% fewer</b>.</p>
     </div>
   </div>
+  <div class="data" id="m-data"><b>Data:</b> metro entry + exit counts → candidate stations, rider estimate · October 2026 bus GPS → speed by hour and direction (no bus today: area average; buffer for 85% of weekdays) · WorldPop 2025 → people</div>
 </section>
 
 <section class="s" id="checks">
@@ -129,8 +138,11 @@
 </section>
 
 <script>
-  const id = new URLSearchParams(location.search).get("s") || "title";
+  const q = new URLSearchParams(location.search);
+  const id = q.get("s") || "title";
   document.getElementById(id).classList.add("on");
+  const no = document.querySelector(`#${id} .no`);
+  if (no && q.get("n")) no.textContent = q.get("n");
 </script>
 </body>
 </html>

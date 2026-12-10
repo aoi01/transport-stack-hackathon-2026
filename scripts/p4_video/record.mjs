@@ -38,7 +38,8 @@ async function highlight(sel, on = true) {
 async function aside(y) { await page.evaluate((y) => document.querySelector('aside').scrollTo({ top: y, behavior: 'smooth' }), y); }
 
 const ACTIONS = {
-  async slide(id) { await goto(`${base}/scripts/p4_video/slides.html?s=${id}`); },
+  async slide(id, hl) { await goto(`${base}/scripts/p4_video/slides.html?s=${id}`); if (hl) await highlight(`#${hl}`); },
+  async hl(id) { await highlight(`#${id}`); },   // スライドの中の 1 か所を囲む（ページは読み直さない）
   async overview() { await demo(); await aside(0); await highlight('#badge'); },
   async kpis() { await demo(); await highlight('#kpis'); },
   async zoom_rithala() {
@@ -67,9 +68,9 @@ const offsets = [];
 for (const b of plan.beats) {
   const start = (Date.now() - t0) / 1000;
   offsets.push(start);
-  const [name, arg] = b.action.split(':');
+  const [name, arg, arg2] = b.action.split(':');
   if (!ACTIONS[name]) throw new Error(`unknown action ${name}`);
-  await ACTIONS[name](arg);
+  await ACTIONS[name](arg, arg2);
   const left = start * 1000 + b.dur * 1000 - (Date.now() - t0);
   if (left > 0) await sleep(left);
 }
