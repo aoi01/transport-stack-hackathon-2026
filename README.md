@@ -21,8 +21,13 @@ wider than 6 m per side, for Delhi metro stations. Rerunnable for any set of sta
 | [![Demo video in English](docs/video/poster_en.jpg)](docs/video/demo_en.mp4) | [![日本語のデモ動画](docs/video/poster_ja.jpg)](docs/video/demo_ja.mp4) |
 
 Finale versions, following the scripts in [`docs/p4_pitch.md`](docs/p4_pitch.md) (offline demo, synthetic voice, burnt-in
-captions; rebuilt with `python scripts/p4_video/build.py r1 r2`): [Round 1, 2 min 25 s](docs/video/finale_r1_en.mp4) ·
+captions; built on 8 December with `python scripts/p4_video/build.py r1 r2`): [Round 1, 2 min 25 s](docs/video/finale_r1_en.mp4) ·
 [Round 2, 4 min 8 s](docs/video/finale_r2_en.mp4).
+
+On 10 December the script in `scripts/p4_video/build.py` was extended (team introduction, more scenes) and re-voiced with a
+natural voice (ElevenLabs): Round 1, 2 min 55 s; Round 2, 4 min 55 s. The full script with a Japanese translation and the
+purpose of each scene is in [`docs/p4_video_guide_ja.md`](docs/p4_video_guide_ja.md). The silent picture tracks and scene timings are in
+[`docs/video/silent/`](docs/video/silent/); the narrated files are kept in ElevenLabs, not in this repository.
 
 The longer videos above cover the problem, how each constraint in the brief is met, how the routes are chosen (integer programming), the result on
 the map, the 10 automatic checks, the comparison with simpler methods, and who is still not reached. Click a picture

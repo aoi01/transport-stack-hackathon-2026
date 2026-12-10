@@ -7,6 +7,11 @@ python scripts/p4_video/build.py r2   → docs/video/finale_r2_en.mp4
 - 声: RHVoice（apt の rhvoice + rhvoice-english、ネット不要）。TTS を変えるときは tts() だけ直す
 - 字幕: 各 beat の cap を焼き込む
 要るもの: ffmpeg, node + playwright, RHVoice-test。リポジトリの根で `python -m http.server 8790` を動かしておく。
+
+2026-12-10: 下の R1 / R2 は ElevenLabs 版の台本（挨拶と追加の場面つき。R1 2 分 55 秒、R2 4 分 55 秒）に替えた。
+ElevenLabs 版を作るのは build_silent.py（声なしの動画）+ mux_elevenlabs.py（声を重ねる）。台本の解説は docs/p4_video_guide_ja.md。
+注意: この build.py をそのまま動かすと、長くなった台本を RHVoice で読む（ElevenLabs より 2 割ほど遅い）ので持ち時間を超え、
+12/8 に作った docs/video/finale_r{1,2}_en.mp4 を上書きする。
 """
 from __future__ import annotations
 

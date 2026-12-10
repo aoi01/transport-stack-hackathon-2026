@@ -81,6 +81,7 @@
 
 - [ ] R1 のスライド 2 枚 + R2 のスライド 5 枚（地図はデモの画面）→ PDF にして 12/10 18:00 IST までに送る
 - [ ] Wi-Fi を切ったノートPCで、R1 を 2 分 45 秒以内で 2 回、R2 を 5 分以内で 2 回通す
-- [x] 台本どおりの動画: `docs/video/finale_r1_en.mp4`（2 分 25 秒）、`finale_r2_en.mp4`（4 分 8 秒）。作り直しは `python scripts/p4_video/build.py r1 r2`（声は RHVoice の合成音声。自分たちの声で録り直す場合は、この動画を画面の手本にする）
+- [x] 台本どおりの動画（12/8、声は RHVoice の合成音声）: `docs/video/finale_r1_en.mp4`（2 分 25 秒）、`finale_r2_en.mp4`（4 分 8 秒）。12/8 時点の台本から `python scripts/p4_video/build.py r1 r2` で作ったもの
+- [x] ElevenLabs の自然な声で作り直した動画（12/10）: Round 1 用 2 分 55 秒、Round 2 用 4 分 55 秒。冒頭にチームの挨拶を入れ、場面を足して持ち時間の 5 秒手前まで使った。`scripts/p4_video/build.py` の台本はこの版のもの。台本の全文・日本語訳・ねらいは [`p4_video_guide_ja.md`](p4_video_guide_ja.md)。声つきの完成版は ElevenLabs にあり、リポジトリには声なしの動画（`docs/video/silent/`）と作るためのスクリプトがある
 - [ ] 質問の担当を決める（方法 / 検証・道幅 / 運行・電気バス / デモ）
 - [ ] 予備スライド: 駅ごとの結果、充電の時刻表、比較の全行、前の計画の感度分析、道幅の点検の表
