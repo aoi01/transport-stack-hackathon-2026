@@ -18,6 +18,6 @@ driver_hours,2364.0,0.0,0.0,時間/年,バス運転士 1 人の年間の労働�
 driver_wage,453.0,0.0,0.0,万円/年,バス運転士の年間の所得,公表値,https://www.mlit.go.jp/report/press/content/001751801.pdf,令和 5 年。全産業は 507 万円
 roster,1.25,1.15,1.4,倍,運転の時間に対する勤務の時間（点呼・休憩・交代のゆとり）,仮定,,
 prep_h,0.5,0.5,0.5,時間/台日,出庫前と入庫後の点検・点呼,仮定,,
-feeder_yen,90.0,0.0,0.0,円/人,国の地域内フィーダー系統補助の上限（対象人口 × 90 円 + 200 万円）,公表値,https://wwwtb.mlit.go.jp/kanto/content/000365176.pdf,
+feeder_yen,90.0,0.0,0.0,円/人,国の地域内フィーダー系統補助の上限（対象人口 × 90 円 + 200 万円）,公表値,https://wwwtb.mlit.go.jp/kanto/content/000365176.pdf,令和 7 年度。政令市の対象人口は交通不便地域（関東運輸局長の指定など）の人口だけ。利便増進実施計画などの認定があれば上限は補助対象経費の 1/2
 city_cap,600.0,0.0,0.0,万円/年,おでかけシャトルの本格運行の補助の上限（運行経費の 50% まで、1 地区 1 年）,公表値,https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/chiikikokyo/huyasu/odekake/aratanaseido.files/0058_20260724.pdf,試行運行は収支率 25%・35%・50%（1〜3 年目、支援Ⅰ型とデマンド型）。2 年続けて届かないと補助は終わり。運行経費の上限は市内のタクシーの時間制運賃の範囲
 elasticity,0.4,0.4,0.7,,本数を変えたときの乗客の弾力性（短期 0.4、長期 0.7）,公表値,https://its.leeds.ac.uk/projects/konsult/private/level2/instruments/instrument042/l2_042b.htm,TRL（2004）

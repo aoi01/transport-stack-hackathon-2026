@@ -244,9 +244,12 @@
  ],
  "subsidies_step4": {
   "deficit_oku": 3.5258275188610106,
-  "national_feeder_cap_oku": 0.7713047,
-  "city_odekake_cap_oku": 0.48,
-  "left_oku": 2.2745228188610107
+  "national_none_oku": 0.0,
+  "national_formula_oku": 0.1046108,
+  "national_half_oku": 1.7629137594305053,
+  "city_odekake_oku": 0.48,
+  "left_best_oku": 1.2829137594305053,
+  "left_worst_oku": 3.0458275188610107
  },
  "city_compare": {
   "buses_vs_city_vehicles": 0.0625,

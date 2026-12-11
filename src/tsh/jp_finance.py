@@ -119,7 +119,9 @@ PARAMS = [
     Param("driver_wage", 453, 0, 0, "万円/年", "バス運転士の年間の所得", "公表値", U_DRIVER, "令和 5 年。全産業は 507 万円"),
     Param("roster", 1.25, 1.15, 1.40, "倍", "運転の時間に対する勤務の時間（点呼・休憩・交代のゆとり）", "仮定", ""),
     Param("prep_h", 0.5, 0.5, 0.5, "時間/台日", "出庫前と入庫後の点検・点呼", "仮定", ""),
-    Param("feeder_yen", 90, 0, 0, "円/人", "国の地域内フィーダー系統補助の上限（対象人口 × 90 円 + 200 万円）", "公表値", U_FEEDER),
+    Param("feeder_yen", 90, 0, 0, "円/人", "国の地域内フィーダー系統補助の上限（対象人口 × 90 円 + 200 万円）", "公表値", U_FEEDER,
+          "令和 7 年度。政令市の対象人口は交通不便地域（関東運輸局長の指定など）の人口だけ。利便増進実施計画などの認定があれば"
+          "上限は補助対象経費の 1/2"),
     Param("city_cap", 600, 0, 0, "万円/年", "おでかけシャトルの本格運行の補助の上限（運行経費の 50% まで、1 地区 1 年）", "公表値", U_CITY,
           "試行運行は収支率 25%・35%・50%（1〜3 年目、支援Ⅰ型とデマンド型）。2 年続けて届かないと補助は終わり。"
           "運行経費の上限は市内のタクシーの時間制運賃の範囲"),
@@ -332,17 +334,22 @@ def scenarios(r: pd.DataFrame, r_alt: pd.DataFrame | None = None, cost_km: float
     return pd.DataFrame(rows), pd.DataFrame(per_route)
 
 
-def subsidies(sc: pd.DataFrame, per_route: pd.DataFrame, blank_city: float) -> dict:
-    """step 4 の赤字のうち、国と市の補助で埋まる分の上限の目安。
-    国: 地域内フィーダー系統補助の上限 = 対象人口 × 90 円 + 200 万円。対象人口は市の定義の交通空白の人口（全市）で多めに見る。
-    市: おでかけシャトルの本格運行 = 予約型の地区ごとに min(600 万円, 運行経費の 50%)。"""
+def subsidies(sc: pd.DataFrame, per_route: pd.DataFrame, blank_served: float) -> dict:
+    """step 4 の赤字のうち、国と市の補助で埋まる分の幅。
+    国（地域内フィーダー系統補助）: 政令市の対象人口は「交通不便地域」（過疎地域などと、関東運輸局長が指定する地域）の人口だけ。
+      - 指定がなければ 0 円
+      - 指定を受け、地域公共交通計画があれば 上限 = 対象人口 × 90 円 + 200 万円（ここでは支える交通空白の人 blank_served を対象人口とみる）
+      - 利便増進実施計画などの認定があれば 上限 = 補助対象経費（赤字）の 1/2
+    市（おでかけシャトルの本格運行）: 予約型の地区ごとに min(600 万円, 運行経費の 50%)。"""
     s4 = sc[sc.step == 4].iloc[0]
-    feeder = blank_city * P["feeder_yen"] + 2_000_000
+    deficit = float(s4.deficit_oku) * 1e8
     pr = per_route[(per_route.step == 4) & (per_route["mode"] == "予約型の乗合") & (per_route.plan_tag == "")]
     city = float(np.minimum(P["city_cap"] * 1e4, pr.cost_oku * 1e8 / 2).sum())
-    deficit = float(s4.deficit_oku) * 1e8
-    return {"deficit_oku": deficit / 1e8, "national_feeder_cap_oku": feeder / 1e8, "city_odekake_cap_oku": city / 1e8,
-            "left_oku": max(0.0, deficit - feeder - city) / 1e8}
+    formula = min(deficit / 2, blank_served * P["feeder_yen"] + 2_000_000)
+    half = deficit / 2
+    return {"deficit_oku": deficit / 1e8, "national_none_oku": 0.0, "national_formula_oku": formula / 1e8,
+            "national_half_oku": half / 1e8, "city_odekake_oku": city / 1e8,
+            "left_best_oku": max(0.0, deficit - half - city) / 1e8, "left_worst_oku": max(0.0, deficit - city) / 1e8}
 
 
 def needed_table(cost_km: float = P["cost_km"], ev: float = P["ev_factor"]) -> pd.DataFrame:
@@ -410,7 +417,7 @@ def main() -> dict:
     needed_table().round({"ratio": 3, "riders_per_day": 0}).to_csv(OUT / "finance_needed.csv", index=False)
     sensitivity(r, r_alt).round(4).to_csv(OUT / "finance_sensitivity.csv", index=False)
     out = {"plan": PLAN, "scenarios": sc.round(4).to_dict("records"),
-           "subsidies_step4": subsidies(sc, per_route, float(blank["blank_city"]["flat"]["people"])),
+           "subsidies_step4": subsidies(sc, per_route, float(sc[sc.step == 4].iloc[0].blank_all)),
            "city_compare": city_compare(r, sc), "thresholds": THRESHOLDS, "blank_city": blank["blank_city"],
            "modes_step4": base4["mode"].value_counts().to_dict(),
            "kwh_per_km_winter": float(r.kwh_day.sum() / r.km_day.sum())}
