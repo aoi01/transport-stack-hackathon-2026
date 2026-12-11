@@ -7,6 +7,7 @@
 
 python -m tsh.p4_shape          → docs/p4/data.json の路線の線を道なりにする（data/ の道の表が要る）
 python -m tsh.p4_shape --check  → 書き換えずに、置き換えられる区間の割合だけ出す
+python -m tsh.p4_shape --min-share 0.9 → osmnx の網で流すとき（引けない区間は直線のまま）
 
 道の表: data/processed_v2/p4_final_oneway/roads.parquet（tsh.p4_data.ROADS_ONEWAY。計画が網を作った表）。
 無ければ data/raw/osm/delhi_drive.graphml（tsh.p4_roads.OSM_GRAPH、osmnx の網）を使う。
@@ -126,11 +127,13 @@ def load_edges() -> list[tuple[list, float]]:
 
 def main(argv: list[str]) -> None:
     check = "--check" in argv
+    # 計画の道の表なら 0.95。osmnx の網（data/raw/osm）は節点の一部が計画と違うので、--min-share 0.9 で流す
+    min_share = float(argv[argv.index("--min-share") + 1]) if "--min-share" in argv else 0.95
     data = json.loads(DEMO.read_text(encoding="utf-8"))
     idx = edge_index(load_edges())
     stats = shape_routes(data["routes"]["features"], idx)
     print(json.dumps(stats, ensure_ascii=False, indent=1))
-    if stats["share_on_road_shape"] is None or stats["share_on_road_shape"] < 0.95:
+    if stats["share_on_road_shape"] is None or stats["share_on_road_shape"] < min_share:
         sys.exit(f"道の形で置き換えられた区間が少ない（{stats['share_on_road_shape']}）。道の表が計画と違う版かもしれない")
     if check:
         return
