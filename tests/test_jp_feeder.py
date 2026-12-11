@@ -363,3 +363,22 @@ def test_screen_demo_file(tmp_path, monkeypatch):
     assert [s["station"] for s in data["stations"]] == ["町田", "戸塚"]   # 50 人未満は外す
     g = {x["name"]: x for x in data["groups"]}
     assert g["東京 23 区"]["per1000"] == 20.0 and g["東京 多摩（市町村）"]["mid"] == 60 and g["横浜市"]["far"] == 1000
+
+
+def test_city_blank_definition_and_marginal():
+    from tsh import jp_coverage as C
+    d_stop = np.array([100.0, 400.0, 400.0, 400.0, np.inf])
+    d_st = np.array([900.0, 700.0, 801.0, 800.0, np.inf])
+    # バス停 300 m 以内は圏域。駅 800 m 以内（800 ちょうどを含む）も圏域。両方の外だけが交通空白
+    assert C.blank_mask(d_stop, d_st).tolist() == [False, False, True, False, True]
+    w = np.array([1.0, 2.0, 4.0, 8.0])
+    m = C.marginal_people([np.array([0, 1]), np.array([1, 2, 2]), np.array([0, 3])], w, w * 10)
+    assert m == [(3.0, 30.0), (4.0, 40.0), (8.0, 80.0)]          # 先の路線で数えた人は数えない
+
+
+def test_node_age_share():
+    from tsh import jp_coverage as C
+    mesh = pd.DataFrame({"pop": [100.0, 0.0], "age65p": [30.0, 0.0], "age75p": [10.0, 0.0]})
+    a65, a75 = C.node_age_share(mesh, np.array([0, 1, -1]))
+    assert a65.tolist() == [0.3, 0.0, 0.3] and a75.tolist() == [0.1, 0.0, 0.1]
+    assert C.node_age_share(pd.DataFrame({"pop": [1.0]}), np.array([0])) is None
