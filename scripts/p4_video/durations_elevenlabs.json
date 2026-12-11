@@ -25,7 +25,7 @@
  ],
  "r2": [
   "g",
-  "r2_00",
+  "o",
   "r2_01",
   "r2_02",
   "r2_03",
@@ -35,7 +35,7 @@
   "r1_10",
   "r2_06",
   "r1_04",
-  "r1_05",
+  "cap2",
   "r1_06",
   "h",
   "r2_09",
@@ -201,6 +201,16 @@
    "dur": 11.023438,
    "generation_id": "Ft3rXFETi4REKfcvvFlI",
    "text": "To sum up: over 1 million more people connected to the metro, every operating rule kept, and one command to rerun it. Thank you. We look forward to your questions."
+  },
+  "o": {
+   "dur": 9.807063,
+   "generation_id": "2LAXZTfjSoJRhnHamJm0",
+   "text": "Our objective is people, not buses: with 500 electric buses, reach as many residents with no bus stop nearby as the operating rules allow."
+  },
+  "cap2": {
+   "dur": 8.671667,
+   "generation_id": "fAOJYgDEYtUlQfWgjbYM",
+   "text": "We also checked capacity against metro ridership, hour by hour: at the busiest hour, the fullest bus is 81% full."
   }
  }
 }
