@@ -192,6 +192,13 @@ def stops_xy(stops: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     return np.asarray(x), np.asarray(y)
 
 
+def access_flat(net: WalkNet, stops: pd.DataFrame) -> np.ndarray:
+    """既存のバス停からの平地の道のり（access の flat と同じ数え方。停留所を絞ったときに使う）。"""
+    x, y = stops_xy(stops)
+    j, off = net.snap(x, y)
+    return dist_from_sources(net.matrix(False), j[off <= 100], both=False)
+
+
 def access(net: WalkNet, stops: pd.DataFrame) -> dict:
     """既存のバス停からの距離（平地・坂あり）。バス停から節点までの寄せの距離も足す。"""
     x, y = stops_xy(stops)

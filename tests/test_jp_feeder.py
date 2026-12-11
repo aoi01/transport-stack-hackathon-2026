@@ -1,5 +1,6 @@
 """日本版（横浜市）駅フィーダー EV バスの部品のテスト（データ不要の純粋な関数だけ）。"""
 import numpy as np
+import pandas as pd
 import pytest
 
 from tsh import jp_access as A
@@ -253,3 +254,95 @@ def test_schedule_charger_kw_and_soc_trace():
     # 充電の前の値は、走ったあとの値と同じ（計算の食い違いが無い）
     ev = next(e for e in fast.charge_events if e.bus == 0)
     assert [ev.start_min, round(100 * (0.2 + ev.km_before / 150), 1)] in tr
+
+
+def test_odpt_token_env_then_file(tmp_path, monkeypatch):
+    from tsh import jp_data as D
+    f = tmp_path / "odpt.env"
+    f.write_text("# コメント\nODPT_TOKEN=\"abc\"\nODPT_CHALLENGE_TOKEN=\n", encoding="utf-8")
+    monkeypatch.setattr(D, "ODPT_ENV", f)
+    monkeypatch.delenv("ODPT_TOKEN", raising=False)
+    monkeypatch.delenv("ODPT_CHALLENGE_TOKEN", raising=False)
+    assert D.odpt_token() == "abc"
+    assert D.odpt_token("ODPT_CHALLENGE_TOKEN") is None      # 空の値は無いのと同じ
+    monkeypatch.setenv("ODPT_TOKEN", "env")
+    assert D.odpt_token() == "env"                             # 環境変数が先
+
+
+def _tiny_gtfs(path):
+    import zipfile
+    files = {
+        "calendar.txt": "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
+                        "wk,1,1,1,1,1,0,0,20260101,20271231\nsat,0,0,0,0,0,1,0,20260101,20271231\n",
+        "trips.txt": "route_id,service_id,trip_id\n" + "".join(f"r,wk,t{i}\n" for i in range(5)) + "r,sat,s0\n",
+        "stops.txt": "stop_id,stop_name,stop_lat,stop_lon\nA1,本町,35.45,139.60\nB1,終点,35.46,139.61\nC1,外,35.50,139.70\n",
+        # 平日 5 便: 7:10, 7:40, 8:10（A1 発）、6:50（時間外）、9:00（時間外）。土曜 1 便。B1 は終点なので数えない
+        "stop_times.txt": "trip_id,arrival_time,departure_time,stop_id,stop_sequence\n"
+                          + "".join(f"t{i},{h},{h},A1,1\nt{i},{h},{h},B1,2\n"
+                                    for i, h in enumerate(["07:10:00", "07:40:00", "08:10:00", "06:50:00", "09:00:00"]))
+                          + "s0,07:30:00,07:30:00,A1,1\ns0,07:40:00,07:40:00,B1,2\n",
+        "feed_info.txt": "feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version\n"
+                         "テスト,x,ja,20260101,20271231,v1\n",
+    }
+    with zipfile.ZipFile(path, "w") as z:
+        for k, v in files.items():
+            z.writestr(k, v)
+    return path
+
+
+def test_stop_frequency_counts_weekday_morning_departures(tmp_path, monkeypatch):
+    from tsh import jp_data as D
+    g = _tiny_gtfs(tmp_path / "g.zip")
+    monkeypatch.setattr(D, "odpt_gtfs", lambda op="横浜市": g)
+    stops = pd.DataFrame({"name": ["本町", "終点", "本町", "別"], "operator": ["横浜市", "横浜市", "神奈川中央交通（株）", "横浜市"],
+                          "lon": [139.60, 139.61, 139.60, 139.60], "lat": [35.45, 35.46, 35.45, 35.4505]})
+    f, info = D.stop_frequency(stops)
+    assert f[0] == 3                       # 7:00〜8:59 の平日の発車（6:50 と 9:00 と土曜は数えない）
+    assert f[1] == 0                       # 終点は発車ではない
+    assert np.isnan(f[2])                  # ほかの事業者は本数が分からない（「近い」に数え続ける）
+    assert np.isnan(f[3])                  # 名前が違えば照合しない
+    assert info["n_known"] == 2 and info["n_low_freq"] == 2 and info["share_known"] == 0.5
+    keep = ~(f < D.FREQ_MIN)
+    assert keep.tolist() == [False, False, True, True]
+
+
+def test_basemap_road_dedup_and_rounding():
+    import networkx as nx
+    from shapely import LineString
+    from tsh import jp_basemap as BM
+    G = nx.MultiDiGraph()
+    G.add_node(1, x=139.6, y=35.45)
+    G.add_node(2, x=139.601, y=35.45)
+    g = LineString([(139.6, 35.45), (139.6005, 35.450001), (139.601, 35.45)])
+    G.add_edge(1, 2, highway="primary", length=91.0, geometry=g)
+    G.add_edge(2, 1, highway="primary", length=91.0, geometry=LineString(g.coords[::-1]))   # 両向きの道の 2 本の辺
+    G.add_edge(1, 2, highway="residential", length=91.4)
+    r = BM.roads(G, include_minor=False)
+    assert list(r) == [1] and len(r[1]) == 1                          # 往復は 1 本、細い道は外す
+    assert r[1][0] == [[139.6, 35.45], [139.601, 35.45]]             # 0.1 m のずれは単純化で消え、小数 5 桁
+    assert 4 in BM.roads(G, include_minor=True)
+
+
+def test_screen_demo_file(tmp_path, monkeypatch):
+    import json
+    from tsh import jp_screen as S
+    from tsh import jp_data as D
+    out = tmp_path / "results"
+    out.mkdir()
+    (tmp_path / "docs" / "jp").mkdir(parents=True)
+    row = dict(far300=1000, riders_low=40, riders_mid=60, riders_high=80, riders_mid_per_1000_far=60.0, lon=139.6, lat=35.4)
+    pd.DataFrame([dict(station="町田", city="町田市", **row), dict(station="小", city="中央区", **{**row, "riders_mid": 10})]
+                 ).to_csv(out / "tokyo_screen.csv", index=False)
+    pd.DataFrame([dict(station="戸塚", city="戸塚区", **row)]).to_csv(out / "yokohama_screen.csv", index=False)
+    pd.DataFrame([dict(city="町田市", far300=1000, far300_share=0.2, riders_mid=60, riders_mid_per_1000_far=60.0),
+                  dict(city="中央区", far300=500, far300_share=0.1, riders_mid=10, riders_mid_per_1000_far=20.0)]
+                 ).to_csv(out / "tokyo_by_city.csv", index=False)
+    pd.DataFrame([dict(ward="戸塚区", far300=1000, riders_mid=60)]).to_csv(out / "yokohama_by_ward.csv", index=False)
+    monkeypatch.setattr(S, "OUT", out)
+    monkeypatch.setattr(D, "ROOT", tmp_path)
+    S.write_demo()
+    txt = (tmp_path / "docs" / "jp" / "screen.js").read_text(encoding="utf-8")
+    data = json.loads(txt[len("window.JP_SCREEN = "):-2])
+    assert [s["station"] for s in data["stations"]] == ["町田", "戸塚"]   # 50 人未満は外す
+    g = {x["name"]: x for x in data["groups"]}
+    assert g["東京 23 区"]["per1000"] == 20.0 and g["東京 多摩（市町村）"]["mid"] == 60 and g["横浜市"]["far"] == 1000

@@ -138,7 +138,8 @@ def build_drive(G, n13) -> DriveNet:
     lon = np.array([G.nodes[n]["x"] for n in nodes])
     lat = np.array([G.nodes[n]["y"] for n in nodes])
     U, V, L, H, C, CM, O = [], [], [], [], [], [], []
-    for (a, b, k, d), (_, _, _, dp) in zip(G.edges(keys=True, data=True), Gp.edges(keys=True, data=True), strict=True):
+    for a, b, k, d in G.edges(keys=True, data=True):
+        dp = Gp.edges[a, b, k]           # 投影した網の辺は順番が同じとは限らないので、(a, b, k) で引く
         U.append(pos[a])
         V.append(pos[b])
         L.append(float(d.get("length", 0.0)))
@@ -154,7 +155,8 @@ def build_drive(G, n13) -> DriveNet:
     n13m = n13m[n13m["road_type"].isin([1, 5])]          # 通常部（と不明）の道路だけ。徒歩道・庭園路・石段は除く
     tree = STRtree(n13m.geometry.values)
     wcls = n13m["width_class"].to_numpy()
-    lines = linestrings([c for c in CM])
+    from shapely import LineString
+    lines = np.array([LineString(c) for c in CM], dtype=object)
     samples = []
     for f in (0.25, 0.5, 0.75):
         samples.append(line_interpolate_point(lines, f, normalized=True))
@@ -548,8 +550,13 @@ def stops_and_cover(cands: list[Candidate], net: DriveNet, walk: A.WalkNet, rule
         c.cover = out
 
 
+def _ck(mode: str) -> str:
+    """覆う節点の距離の種類。「本数も考える」（freq）は、歩く距離は平地と同じで、遠い人の数え方だけが違う。"""
+    return "flat" if mode == "freq" else mode
+
+
 def covered_nodes(c: Candidate, mode: str, t: float) -> np.ndarray:
-    k, d = c.cover[mode][0], c.cover[mode][1]
+    k, d = c.cover[_ck(mode)][0], c.cover[_ck(mode)][1]
     return k[d <= t]
 
 
@@ -664,7 +671,7 @@ def depot_km_by_station(st: pd.DataFrame, stops: pd.DataFrame, rules: Rules) -> 
     return 2 * d / 1000 * rules.depot_detour, len(dep), [str(dep.loc[k, "name"]) for k in i]
 
 
-PREP_VERSION = "v2-1"
+PREP_VERSION = "osmfix1-v2-1"
 CACHE = D.ROOT / "data" / "jp" / "cache"
 
 
@@ -746,8 +753,8 @@ def add_riders(cands: list[Candidate], dem, far: dict, rules: Rules, variant: st
     o = O.OpsRules()
     for c in cands:
         hw = c.cycle_min / max(c.floor_buses, 1)
-        for mode in ("flat", "slope"):
-            k, d, ivt = c.cover[mode]
+        for mode in [m for m in ("flat", "slope", "freq") if m in far]:
+            k, d, ivt = c.cover[_ck(mode)]
             m = d <= rules.walk_m
             for case in DM.CASES:
                 c.riders[(mode, case.name)] = DM.route_riders(k[m], d[m], ivt[m], c.station, hw, dem,
@@ -795,7 +802,15 @@ def run(rules: Rules = Rules()) -> dict:
     mats = _mats(walk)
     dem = DM.build(walk, mats, st, P["mesh"], pop, P["mesh_of"])
     print("需要:", json.dumps(dem.fit, ensure_ascii=False), json.dumps(dem.check, ensure_ascii=False))
-    far_mask = {"flat": d_flat > rules.walk_m, "slope": d_slope > rules.walk_m}
+    # 本数も考える: 平日朝 7〜9 時に 1 時間 2 本未満の停留所は「近い」に数えない（本数が分かる停留所だけ）
+    freq, freq_info = D.stop_frequency(P["stops"])
+    keep = ~(freq < D.FREQ_MIN)
+    d_freq = A.access_flat(walk, P["stops"][keep])
+    far["freq"] = A.far_summary(pop, d_freq, (rules.walk_m, rules.walk_m_compare))
+    freq_info["far_300"] = far["freq"][f"far_{int(rules.walk_m)}"]
+    print("本数も考える:", json.dumps(freq_info, ensure_ascii=False))
+    far_mask = {"flat": d_flat > rules.walk_m, "slope": d_slope > rules.walk_m, "freq": d_freq > rules.walk_m}
+    DIST = {"flat": d_flat, "slope": d_slope, "freq": d_freq}
     pools = P["pools"]
     for variant, (cands, _) in pools.items():
         v = vehicle(variant)
@@ -809,10 +824,10 @@ def run(rules: Rules = Rules()) -> dict:
         cands, _ = pools[variant]
         feas = [c for c in cands if _feasible(c, rules)]
         runs = [(f, t, mode) for f in rules.fleets for t in (rules.walk_m, rules.walk_m_compare)
-                for mode in ("flat", "slope")] if variant == "base" else [(50, rules.walk_m, "flat")]
+                for mode in ("flat", "slope")] + [(f, rules.walk_m, "freq") for f in rules.fleets] \
+            if variant == "base" else [(50, rules.walk_m, "flat")]
         for f, t, mode in runs:
-            dist = d_flat if mode == "flat" else d_slope
-            w = pop * (dist > t)
+            w = pop * (DIST[mode] > t)
             main = variant == "base" and t == rules.walk_m
             r = solve(feas, w, mode, t, f, rules, (mode, "mid") if t == rules.walk_m else None, "cover",
                       stage2_ride=t == rules.walk_m)
@@ -829,7 +844,7 @@ def run(rules: Rules = Rules()) -> dict:
             row = {"variant": variant, "fleet": f, "walk_m": int(t), "mode": mode, "far_people": round(float(w.sum())),
                    "new_covered": round(r["covered"]), "upper_bound": round(r["upper_bound"]), "gap": r["gap"],
                    "routes": len(r["chosen"]), "buses_used": r["buses_used"], "stage": r["stage"],
-                   "solve_s": r["solve_s"], "main": main}
+                   "solve_s": r["solve_s"], "main": main, "oneway_share": _oneway_share(drive, [feas[i] for i in r["chosen"]])}
             for cs in DM.CASES:
                 rr = r.get("riders", {}).get(cs.name)
                 row[f"riders_{cs.name}"] = round(sum(x["shift"] + x["induced"] for x in rr.values())) if rr else None
@@ -861,13 +876,39 @@ def run(rules: Rules = Rules()) -> dict:
               "population": float(P["mesh"]["pop"].sum()), "wards": list(P["wards"]["ward"]),
               "demand_fit": dem.fit, "demand_check": dem.check, "osm_retry": OSM_RETRY,
               "vehicle_base": asdict(vehicle("base")), "vehicle_small": asdict(vehicle("small_ev")),
-              "ops_rules": asdict(_ops_rules(rules)), "odpt_token": bool(__import__("os").environ.get("ODPT_TOKEN"))}
+              "ops_rules": asdict(_ops_rules(rules)), "odpt_token": bool(D.odpt_token()), "freq": freq_info,
+              "odpt_notice": D.ODPT_NOTICE}
     from . import jp_demo
     ops = jp_demo.run_ops(scen, pools, rules, P, dem)
+    main = sens[(sens["variant"] == "base") & (sens["fleet"] == 50) & (sens["walk_m"] == rules.walk_m)
+                & (sens["mode"] == "flat")].iloc[0]
+    o50 = ops.get(50) or ops.get("50") or {}
+    result["compare_v2"] = {
+        "v2": V2_BASELINE,
+        "now": {"drive": P["drive_source"], "far_300": far["flat"][f"far_{int(rules.walk_m)}"]["people"],
+                "new_covered": int(main["new_covered"]), "routes": int(main["routes"]),
+                "riders_low": int(main["riders_low"]), "riders_mid": int(main["riders_mid"]),
+                "riders_high": int(main["riders_high"]), "min_soc_pct": o50.get("min_soc_pct"),
+                "max_load_high": o50.get("max_load_high"), "oneway_share": float(main["oneway_share"])},
+    }
     result["elapsed_min"] = round((time.perf_counter() - t_start) / 60, 1)
     jp_demo.write(result, rules, st, P["mesh"], pop, P["mesh_of"], d_flat, d_slope, walk, drive, P["stops"], pools,
-                  scen, sens, P["names"], P["area"], P["wards"], dem=dem, trade=trade, ops=ops)
+                  scen, sens, P["names"], P["area"], P["wards"], dem=dem, trade=trade, ops=ops, d_freq=d_freq)
     return result
+
+
+# v2（2026-12-11、コミット 3ad8526。車の道は N13、一方通行なし）の 50 台・300 m・平地の結果。比べるために残す
+V2_BASELINE = {"drive": "N13（一方通行の情報なし。どの道も両向き）", "far_300": 1235696, "new_covered": 201280,
+               "routes": 25, "riders_low": 0, "riders_mid": 3243, "riders_high": 6689, "min_soc_pct": 27.5,
+               "max_load_high": 1.7, "oneway_share": 0.0}
+
+
+def _oneway_share(drive, chosen) -> float:
+    """選んだ路線の長さのうち、一方通行の道を通る割合（OSM の網のときだけ意味がある。N13 では 0）。"""
+    e = np.array([i for c in chosen for i in c.edges], int)
+    if not len(e):
+        return 0.0
+    return round(float(drive.length[e][drive.oneway[e]].sum() / drive.length[e].sum()), 4)
 
 
 def _ops_rules(rules: Rules):
@@ -876,9 +917,10 @@ def _ops_rules(rules: Rules):
                       max_layover_min=rules.max_layover_min)
 
 
-OSM_RETRY = ("2026-12-11 13:40〜13:55（UTC）に Overpass の公開サーバー 4 か所（overpass-api.de: 混雑で 502、"
-             "overpass.kumi.systems: サーバーのデータベースのエラー、maps.mail.ru: 504、overpass.private.coffee: 500）を"
-             "試したが、どれも取れなかった。車の道は v1 と同じ N13（一方通行の情報なし）のまま。")
+OSM_RETRY = ("2026-12-11 13:40〜13:55（UTC）は Overpass の公開サーバー 4 か所がどれも応答しなかった。"
+             "14:37〜15:07（UTC）に maps.mail.ru から車の道を取り直せた（74,243 節点・204,935 辺、30 分）。"
+             "overpass-api.de はこの環境からの問い合わせを受け付けなくなっていたので使っていない。"
+             "歩く道は時間の都合で N13 のまま（OSM の歩く網は取っていない）。")
 
 
 def _feasible(c: Candidate, rules: Rules) -> bool:

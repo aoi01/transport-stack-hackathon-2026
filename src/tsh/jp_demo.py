@@ -30,14 +30,15 @@ def _route_coords(drive, edges: list) -> list:
 
 
 def write(result, rules, st, mesh, pop, mesh_of, d_flat, d_slope, walk, drive, stops, pools, scen, sens, names,
-          area, wards, dem=None, trade=None, ops=None) -> None:
+          area, wards, dem=None, trade=None, ops=None, d_freq=None) -> None:
     from .jp_plan import RESULTS, DOCS, checks, covered_nodes
     DOCS.mkdir(parents=True, exist_ok=True)
     # メッシュごとのバスが遠い人
     m = len(mesh)
     ok = mesh_of >= 0
     agg = {}
-    for mode, dist in (("flat", d_flat), ("slope", d_slope)):
+    DIST = {"flat": d_flat, "slope": d_slope, "freq": d_freq if d_freq is not None else d_flat}
+    for mode, dist in DIST.items():
         for t in (rules.walk_m, rules.walk_m_compare):
             v = np.zeros(m)
             sel = ok & (dist > t)
@@ -49,6 +50,7 @@ def write(result, rules, st, mesh, pop, mesh_of, d_flat, d_slope, walk, drive, s
     # 節点のないメッシュの人口は最寄りの節点に配ったので、上の集計から漏れる分は「メッシュの人口 − 節点の和」で見せない
     meshes = [[round(r.w, 6), round(r.s, 6), round(r.e, 6), round(r.n, 6), int(round(r.pop))] +
               [int(round(agg[k][i])) for k in ("300_flat", "300_slope", "400_flat", "400_slope")] + [int(round(rail[i]))]
+              + [int(round(agg["300_freq"][i]))]
               for i, r in enumerate(mesh.itertuples())]
     # 路線（どれかの案で選ばれたもの）
     routes = {}
@@ -58,8 +60,7 @@ def write(result, rules, st, mesh, pop, mesh_of, d_flat, d_slope, walk, drive, s
     for key, r in scen.items():
         variant, f, t, mode = key.split("|")
         cands, log = pools[variant]
-        dist = d_flat if mode == "flat" else d_slope
-        w = pop * (dist > float(t))
+        w = pop * (DIST[mode] > float(t))
         chosen = [cands[c] for c in r["chosen_cid"]]
         covered_any = np.zeros(len(w), bool)
         ids = []
@@ -121,8 +122,8 @@ def write(result, rules, st, mesh, pop, mesh_of, d_flat, d_slope, walk, drive, s
     data = {
         "summary": summary,
         "sources": [{"key": k, "name": n, "url": u, "time": t, "license": li} for k, n, u, t, li in D.SOURCES],
-        "odpt_note": ODPT_NOTE,
-        "odpt_used": False,
+        "odpt_note": D.ODPT_NOTICE if result.get("freq", {}).get("n_known") else ODPT_NOTE,
+        "odpt_used": bool(result.get("freq", {}).get("n_known")),
         "wards": [{"name": r.ward, "geom": _simplify(r.geometry)} for r in wards.itertuples()],
         "stations": [{"i": i, "name": r.name, "lines": r.lines, "lon": round(r.lon, 6), "lat": round(r.lat, 6),
                       "riders": int(r.riders), "year": None if pd.isna(r.riders_year) else int(r.riders_year)}

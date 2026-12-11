@@ -67,7 +67,10 @@ SOURCES = [
      "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png", "取得日のタイル",
      "国土地理院コンテンツ利用規約（出典の明示で利用可）"),
     ("OSM", "OpenStreetMap（osmnx で取得）", "https://www.openstreetmap.org/", "取得日",
-     "ODbL 1.0（© OpenStreetMap contributors）"),
+     "ODbL 1.0（© OpenStreetMap contributors）。basemap.json は OSM から作った派生データベース"),
+    ("ODPT_YOKOHAMA", "公共交通オープンデータセンター 横浜市交通局 バス GTFS-JP（停留所ごとの朝の本数に使用）",
+     "https://www.odpt.org/", "2026-11-01〜2027-10-31 のダイヤ",
+     "公共交通オープンデータ基本ライセンス（出典: 公共交通オープンデータセンター）"),
 ]
 RAW_FILES = {"S12": "S12-25_GML.zip", "N13_5339": "N13-24_5339_GEOJSON.zip", "N13_5239": "N13-24_5239_GEOJSON.zip",
              "P11": "P11-22_14_GML.zip", "N07": "N07-22_14_GML.zip", "N03": "N03-20260101_14_GML.zip",
@@ -426,3 +429,105 @@ if __name__ == "__main__":
         download()
     else:
         sys.exit(f"不明なコマンド: {cmd}")
+
+
+# ---------------------------------------------------------------- ODPT のトークン
+
+ODPT_ENV = Path.home() / ".config" / "tsh" / "odpt.env"
+
+
+def odpt_token(name: str = "ODPT_TOKEN") -> str | None:
+    """ODPT のトークン。環境変数を先に見て、なければ ~/.config/tsh/odpt.env（リポジトリの外）から読む。
+    値は表示も記録もしない（呼び出し側も、値を含む URL を表示しないこと）。"""
+    v = os.environ.get(name, "").strip()
+    if v:
+        return v
+    if ODPT_ENV.exists():
+        for line in ODPT_ENV.read_text(encoding="utf-8").splitlines():
+            k, sep, val = line.partition("=")
+            if sep and k.strip() == name and val.strip():
+                return val.strip().strip('"').strip("'")
+    return None
+
+
+# ---------------------------------------------------------------- 既存のバスの本数（ODPT 基本ライセンス）
+
+ODPT_GTFS = {"横浜市": "files/YokohamaMunicipal/data/YokohamaMunicipal-Bus-GTFS.zip"}
+FREQ_WINDOW = (7 * 60, 9 * 60)       # 平日の朝 7:00〜8:59
+FREQ_MIN = 4                         # 2 時間で 4 本以上（1 時間に 2 本以上 = 30 分に 1 本。練馬区の定義）
+ODPT_NOTICE = ("このデモの既存のバスの本数は、公共交通オープンデータセンター（ODPT）が提供する横浜市交通局のデータを"
+               "使っています。データの正確性・完全性は保証されていません。データの内容について、交通事業者へ直接"
+               "問い合わせないでください。")
+
+
+def odpt_gtfs(operator: str = "横浜市") -> Path | None:
+    """ODPT の基本ライセンスの GTFS（data/jp/raw に保存。トークンは URL ごと表示しない）。"""
+    import requests
+    p = RAW / f"odpt_{ODPT_GTFS[operator].split('/')[1]}_gtfs.zip"
+    if not p.exists():
+        tok = odpt_token()
+        if not tok:
+            return None
+        r = requests.get("https://api.odpt.org/api/v4/" + ODPT_GTFS[operator], params={"acl:consumerKey": tok},
+                         timeout=300)
+        if r.status_code != 200:
+            print(f"ODPT の GTFS（{operator}）が取れなかった: HTTP {r.status_code}")
+            return None
+        p.write_bytes(r.content)
+    return p
+
+
+def _hhmm(s: pd.Series) -> np.ndarray:
+    t = s.str.split(":", expand=True).astype(float)
+    return (t[0] * 60 + t[1]).to_numpy()
+
+
+def stop_frequency(stops: pd.DataFrame) -> tuple[np.ndarray, dict]:
+    """P11 の停留所ごとの、平日朝 7〜9 時の発車本数（分かるものだけ。分からなければ NaN）。
+    ODPT の GTFS がある事業者（横浜市交通局）だけの停留所は、名前が同じで 80 m 以内の GTFS の停留所（のりば）の
+    発車の合計にする。ほかの事業者が入る停留所・GTFS の無い事業者の停留所は NaN（「近い」と数え続ける）。"""
+    out = np.full(len(stops), np.nan)
+    info = {"operators_with_timetable": [], "n_known": 0, "share_known": 0.0, "gtfs_feed": None}
+    for op in ODPT_GTFS:
+        p = odpt_gtfs(op)
+        if p is None:
+            continue
+        z = zipfile.ZipFile(p)
+        rd = lambda n: pd.read_csv(z.open(n), dtype=str)          # noqa: E731
+        cal = rd("calendar.txt")
+        wk = set(cal.loc[cal["wednesday"] == "1", "service_id"])
+        trips = rd("trips.txt")
+        trips = trips[trips["service_id"].isin(wk)]
+        st = rd("stop_times.txt")
+        st = st[st["trip_id"].isin(set(trips["trip_id"]))]
+        t = _hhmm(st["departure_time"].fillna(st["arrival_time"]))
+        st = st[(t >= FREQ_WINDOW[0]) & (t < FREQ_WINDOW[1])]
+        # 終点（その便の最後の停留所）は発車ではないので外す
+        last = rd("stop_times.txt").assign(seq=lambda d: d["stop_sequence"].astype(int)).groupby("trip_id")["seq"].max()
+        st = st[st["stop_sequence"].astype(int).to_numpy() < last.reindex(st["trip_id"]).to_numpy()]
+        dep = st.groupby("stop_id").size()
+        gs = rd("stops.txt")
+        gs["dep"] = gs["stop_id"].map(dep).fillna(0)
+        fi = rd("feed_info.txt").iloc[0]
+        info["gtfs_feed"] = f"{fi['feed_publisher_name']} {fi.get('feed_version', '')}（{fi['feed_start_date']}〜{fi['feed_end_date']}）"
+        from pyproj import Transformer
+        tr = Transformer.from_crs(CRS_LL, CRS_M, always_xy=True)
+        gx, gy = tr.transform(gs["stop_lon"].astype(float).to_numpy(), gs["stop_lat"].astype(float).to_numpy())
+        from scipy.spatial import cKDTree
+        tree = cKDTree(np.c_[gx, gy])
+        mine = (stops["operator"].fillna("") == op).to_numpy()
+        sx, sy = tr.transform(stops["lon"].to_numpy(), stops["lat"].to_numpy())
+        norm = lambda s: str(s).replace(" ", "").replace("　", "")      # noqa: E731
+        gname = gs["stop_name"].map(norm).to_numpy()
+        gdep = gs["dep"].to_numpy()
+        for i in np.flatnonzero(mine):
+            near = tree.query_ball_point([sx[i], sy[i]], r=80.0)
+            same = [j for j in near if gname[j] == norm(stops["name"].iloc[i])]
+            if same:
+                out[i] = float(gdep[same].sum())
+        info["operators_with_timetable"].append(op)
+    info["n_known"] = int(np.isfinite(out).sum())
+    info["share_known"] = round(float(np.isfinite(out).mean()), 4) if len(out) else 0.0
+    info["n_low_freq"] = int((out < FREQ_MIN).sum())
+    info["rule"] = f"平日 7:00〜8:59 の発車が {FREQ_MIN} 本以上（1 時間に 2 本以上）の停留所だけを「近い」と数える"
+    return out, info
