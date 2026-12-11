@@ -205,16 +205,24 @@ def boundary():
     return wards, wards.union_all()
 
 
+# 国勢調査 250 m メッシュ（T001142）の年齢の列: 0〜14 歳、15〜64 歳、65 歳以上、75 歳以上
+AGE_COLS = {"T001142004": "age0_14", "T001142010": "age15_64", "T001142019": "age65p", "T001142022": "age75p"}
+
+
 def mesh_population(area) -> pd.DataFrame:
-    """250 m メッシュの人口（2020 年国勢調査の総数）。area（経緯度の形）に中心が入るものだけ。秘匿（*）は 0。"""
+    """250 m メッシュの人口（2020 年国勢調査の総数と年齢 3 区分・75 歳以上）。area（経緯度の形）に中心が入るものだけ。
+    秘匿（*）は 0。"""
     from shapely import points
     rows = []
     for key in ("POP_5339", "POP_5239"):
         f = next(_ex(key).glob("*.txt"))
         d = pd.read_csv(f, encoding="cp932", skiprows=[1], dtype=str)
-        rows.append(d[["KEY_CODE", "T001142001"]])
+        rows.append(d[["KEY_CODE", "T001142001", *AGE_COLS]])
     d = pd.concat(rows)
     d["pop"] = pd.to_numeric(d["T001142001"], errors="coerce").fillna(0.0)
+    for col, name in AGE_COLS.items():
+        d[name] = pd.to_numeric(d[col], errors="coerce").fillna(0.0)
+    d = d.drop(columns=list(AGE_COLS))
     b = np.array([mesh250_bounds(k) for k in d["KEY_CODE"]])
     d["lon"], d["lat"] = (b[:, 0] + b[:, 2]) / 2, (b[:, 1] + b[:, 3]) / 2
     d["w"], d["s"], d["e"], d["n"] = b[:, 0], b[:, 1], b[:, 2], b[:, 3]

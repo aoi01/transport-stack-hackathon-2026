@@ -137,9 +137,9 @@ def _fit(busy: list[tuple[float, float]] | None, cap: int | None, start: float, 
 def _simulate(cycle_km: float, bands: tuple[Band, ...], buses: int, station_charge_min: float,
               range_km: float, max_chargers: int | None = None, depot_km: float = 0.0,
               offset_min: float = 0.0, shared_busy: list[tuple[float, float]] | None = None,
-              shared_cap: int | None = None) -> RoutePlan:
+              shared_cap: int | None = None, charger_kw: float | None = None) -> RoutePlan:
     busy = None if shared_busy is None else list(shared_busy)
-    rate = CHARGER_KW / CONSUMPTION_KWH_PER_KM / 60.0
+    rate = (CHARGER_KW if charger_kw is None else charger_kw) / CONSUMPTION_KWH_PER_KM / 60.0
     soc = [range_km - depot_km / 2] * buses                       # 朝、車庫から駅の端まで回送した後
     km = [depot_km] * buses
     blow = list(soc)                                              # バスごとの残りの最小
@@ -230,12 +230,14 @@ def schedule_route(cycle_km: float, bands: list[Band], buses: int, station_charg
                    range_km: float = RANGE_KM, max_headway: float = MAX_HEADWAY,
                    band_demand: list[float] | None = None, max_chargers: int | None = None,
                    depot_km: float = 0.0, offset_min: float = 0.0,
-                   shared_busy: list[tuple[float, float]] | None = None, shared_cap: int | None = None) -> RoutePlan:
+                   shared_busy: list[tuple[float, float]] | None = None, shared_cap: int | None = None,
+                   charger_kw: float | None = None) -> RoutePlan:
     """路線の 1 日の時刻表と電池の計算。電池が足りなければ、需要の少ない時間帯から台数を減らす。
-    max_chargers: 駅の端でこの路線が使ってよい充電器の数（None なら上限なし）。depot_km: 1 台・1 日の車庫との回送。"""
+    max_chargers: 駅の端でこの路線が使ってよい充電器の数（None なら上限なし）。depot_km: 1 台・1 日の車庫との回送。
+    charger_kw: 充電器 1 基の出力（None なら実行時のデリー版 CHARGER_KW。感度分析が書きかえるので実行時に読む。日本版 tsh.jp_ops は 50 kW を渡し、電池を kWh で数える）。"""
     cur = tuple(bands)
     demand = band_demand if band_demand is not None else [b.buses / max(b.cycle_min, 1) for b in bands]
-    sh = (shared_busy, shared_cap)
+    sh = (shared_busy, shared_cap, charger_kw)
     plan = _simulate(cycle_km, cur, buses, station_charge_min, range_km, max_chargers, depot_km, offset_min, *sh)
     while not plan.ok:
         lo = [math.ceil(b.cycle_min / max_headway) for b in cur]
