@@ -1,0 +1,691 @@
+"""日本版（横浜市）駅フィーダー EV バス: 路線の候補 → 制約の確認 → 整数計画で台数ごとの路線網（v1）。
+
+デリーの問題 4（tsh.p4_*）の手法を、日本のオープンデータに置き換えたもの。ルールはすべて Rules の引数。
+
+  python -m tsh.jp_plan            → results/jp/ と docs/jp/data.js を作る（data/jp/ の材料が要る。tsh.jp_data download）
+
+■ 流れ
+1. 人: 250 m メッシュの人口を歩く道の節点に配り、既存のバス停からの道のり（平地 / 坂あり）を測る（tsh.jp_access）。
+   「バスが遠い人」= 道のり > walk_m（300 m。比較に 400 m）。
+2. 車の道: OSM の drive の網に、国土数値情報 N13 の幅員区分を空間結合（辺の 25/50/75% の点から 12 m 以内の
+   最寄りの N13 の線の区分の多数決）。バスが通れる道 = 5.5 m 以上（N13 の区分 3〜5）。区分が不明・照合できない辺は、
+   OSM の道路の種類が幹線（trunk/primary/secondary/tertiary）のときだけ通れるとする（「幅不明・幹線なので可」）。
+   3〜5.5 m（区分 2）は「小型 EV なら可・現地確認要」として、別の版（small_ev）でだけ使う。高速道路（motorway）は使わない。
+3. 候補: 駅ごとに、駅の最寄りの通れる節点から、片道 ≤ one_way_km の行き先（バスが遠い人の多い順に、間隔 ≥ 600 m で
+   n_targets か所）への往復と、行き先 2 か所を回る循環（1 周 ≤ loop_km）。一方通行を守る（行きと帰りは別の最短経路）。
+   新しいバス停を stop_spacing_m ごとに置き、そこから歩いて walk_m 以内の「バスが遠い人」をカバーする人とする。
+4. 制約（全部の候補に計算し、表に出す）:
+   - 既存の 1 系統との重なり ≤ max_overlap（両方向: 候補の道のりに占める割合と、系統の道のりに占める割合の大きい方）。
+     系統の道 = N07 のバスルートの上の道のうち、P11 でその系統の停留所から 200 m 以内のもの（N07-22 は系統名を持たないため）。
+   - 電池: 1 日の走行（車庫との往復を含む）で、使える電池（range_km × summer_factor）を割らないように、駅の折り返しで
+     充電する時間（layover）を 5 分から延ばして決める。30 分でも足りない路線は外す。
+   - 駅の充電器: 1 駅 max_chargers 基。路線ごとに同時に要る充電器 ⌈layover / headway⌉ 基の和 ≤ 4（整数計画の制約）。
+   - 台数: 路線の台数 = ⌈1 周の分 / headway⌉。合計 ≤ 30 / 50 / 100 台。
+5. 整数計画（tsh.p4_optimality と同じ定式化。scipy.optimize.milp = HiGHS）: 新しくカバーする人を最大化。
+   主な案（300 m・平地）は 2 段目で、カバー ≥ 99.5% のまま「駅の乗降客数の平方根 × 路線の新カバー」の和を最大にする
+   （乗降客数で重み付け。同じくらいカバーできるなら大きな駅に付ける）。最適性ギャップを必ず出す。
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+import sys
+import time
+from dataclasses import asdict, dataclass, field
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.sparse import csr_matrix, hstack
+from scipy.sparse.csgraph import dijkstra
+from scipy.spatial import cKDTree
+
+from . import jp_access as A
+from . import jp_data as D
+from .p4_optimality import Instance, aggregate_cells
+
+RESULTS = D.ROOT / "results" / "jp"
+DOCS = D.ROOT / "docs" / "jp"
+
+# 道路の種類ごとの仮定の速さ（km/h。停留所での乗り降りと信号を含む平均。仮定であり実測ではない）
+SPEED_KMH = {"trunk": 18.0, "primary": 17.0, "secondary": 16.0, "tertiary": 15.0,
+             "unclassified": 13.0, "residential": 12.0, "living_street": 10.0, "service": 10.0}
+SPEED_DEFAULT = 12.0
+MAJOR = {"trunk", "primary", "secondary", "tertiary"}
+DEPOT_WORDS = re.compile(r"営業所|車庫|操車場|出張所")
+
+
+@dataclass(frozen=True)
+class Rules:
+    walk_m: float = 300.0            # バスが遠い人のしきい値（道のり）
+    walk_m_compare: float = 400.0
+    one_way_km: float = 5.0          # 往復の片道の上限
+    loop_km: float = 10.0            # 循環の 1 周の上限
+    min_width_class: int = 3         # N13 の幅員区分 3 = 5.5 m 以上
+    small_ev_width_class: int = 2    # 3〜5.5 m（小型 EV なら可・現地確認要）
+    max_overlap: float = 0.70
+    fleets: tuple = (30, 50, 100)
+    headway_min: float = 20.0        # 最低限の運行の間隔（分）
+    layover_min: float = 5.0         # 駅の折り返しの最短（分。ここで充電）
+    far_turn_min: float = 3.0        # 往復の先の折り返し（分）
+    service_h: float = 16.0          # 運行時間（6〜22 時）
+    range_km: float = 100.0          # 電池の満充電の走行距離
+    summer_factor: float = 0.8       # 夏の冷房で減る分
+    kwh_per_km: float = 1.0
+    charger_kw: float = 50.0         # 駅の急速充電器 1 基（CHAdeMO 50 kW を仮定）
+    max_chargers: int = 4
+    max_layover_min: float = 30.0
+    depot_detour: float = 1.3
+    stop_spacing_m: float = 300.0
+    n_targets: int = 20
+    target_spacing_m: float = 600.0
+    min_target_m: float = 800.0
+    n_loop_targets: int = 8
+    station_snap_m: float = 400.0
+    ilp_time_limit_s: float = 60.0
+    second_stage_keep: float = 0.995
+
+
+# ---------------------------------------------------------------- 車の道の網
+
+@dataclass
+class DriveNet:
+    x: np.ndarray
+    y: np.ndarray
+    lon: np.ndarray
+    lat: np.ndarray
+    u: np.ndarray
+    v: np.ndarray
+    length: np.ndarray
+    highway: np.ndarray
+    width_class: np.ndarray     # 0 = 照合できない
+    coords: list                # 辺ごとの経緯度の座標（道の形）
+    oneway: np.ndarray
+    bus_road: np.ndarray = field(default=None)
+    systems: list = field(default=None)          # 辺ごとの既存系統の番号の集合
+
+    @property
+    def n(self) -> int:
+        return len(self.x)
+
+    def usable(self, rules: Rules, small_ev: bool) -> np.ndarray:
+        wc = self.width_class
+        ok = (wc >= rules.min_width_class) & (wc <= 5)
+        unknown_major = ((wc == 0) | (wc == 6)) & np.isin(self.highway, list(MAJOR))
+        ok = ok | unknown_major
+        if small_ev:
+            ok = ok | (wc == rules.small_ev_width_class)
+        return ok & (self.highway != "motorway") & (self.highway != "motorway_link")
+
+    def speed(self) -> np.ndarray:
+        return np.array([SPEED_KMH.get(h.removesuffix("_link"), SPEED_DEFAULT) for h in self.highway])
+
+
+def _first(v):
+    return v[0] if isinstance(v, list) else v
+
+
+def build_drive(G, n13) -> DriveNet:
+    """OSM の drive の網を配列に。N13 の幅員区分を空間結合する。"""
+    import osmnx as ox
+    from shapely import STRtree, line_interpolate_point, linestrings
+    Gp = ox.project_graph(G, to_crs=D.CRS_M)
+    nodes = list(G.nodes)
+    pos = {n: i for i, n in enumerate(nodes)}
+    x = np.array([Gp.nodes[n]["x"] for n in nodes])
+    y = np.array([Gp.nodes[n]["y"] for n in nodes])
+    lon = np.array([G.nodes[n]["x"] for n in nodes])
+    lat = np.array([G.nodes[n]["y"] for n in nodes])
+    U, V, L, H, C, CM, O = [], [], [], [], [], [], []
+    for (a, b, k, d), (_, _, _, dp) in zip(G.edges(keys=True, data=True), Gp.edges(keys=True, data=True), strict=True):
+        U.append(pos[a])
+        V.append(pos[b])
+        L.append(float(d.get("length", 0.0)))
+        H.append(str(_first(d.get("highway", "unclassified"))))
+        O.append(bool(d.get("oneway", False)))
+        g = d.get("geometry")
+        C.append([(round(p[0], 6), round(p[1], 6)) for p in g.coords] if g is not None
+                 else [(round(lon[pos[a]], 6), round(lat[pos[a]], 6)), (round(lon[pos[b]], 6), round(lat[pos[b]], 6))])
+        gp = dp.get("geometry")
+        CM.append(np.asarray(gp.coords) if gp is not None else np.array([[x[pos[a]], y[pos[a]]], [x[pos[b]], y[pos[b]]]]))
+    # N13 の幅員を結合: 辺の 25/50/75% の点から 12 m 以内の最寄りの N13 の線の区分の多数決
+    n13m = n13.to_crs(D.CRS_M)
+    n13m = n13m[n13m["road_type"].isin([1, 5])]          # 通常部（と不明）の道路だけ。徒歩道・庭園路・石段は除く
+    tree = STRtree(n13m.geometry.values)
+    wcls = n13m["width_class"].to_numpy()
+    lines = linestrings([c for c in CM])
+    samples = []
+    for f in (0.25, 0.5, 0.75):
+        samples.append(line_interpolate_point(lines, f, normalized=True))
+    votes = np.zeros((len(U), 3), int)
+    for j, pts in enumerate(samples):
+        idx, dist = tree.query_nearest(pts, max_distance=12.0, return_distance=True, all_matches=False)
+        got = np.zeros(len(U), int)
+        got[idx[0]] = wcls[idx[1]]
+        votes[:, j] = got
+    wc = np.zeros(len(U), int)
+    for i in range(len(U)):
+        v = votes[i][votes[i] > 0]
+        if len(v):
+            vals, cnt = np.unique(v, return_counts=True)
+            # 同数なら狭い方（安全側）
+            wc[i] = int(vals[cnt == cnt.max()].min())
+    return DriveNet(x, y, lon, lat, np.array(U), np.array(V), np.maximum(np.array(L), 0.1), np.array(H), wc, C,
+                    np.array(O))
+
+
+def build_drive_n13(n13) -> DriveNet:
+    """OSM が取れないときの車の道: N13 の通常部の道路（高速道路を除く）。幅員は N13 そのもの（結合なし）。
+    一方通行の情報が無いので、どの道も両向きに通れるとする（v1 の限界。docs/jp_method_ja.md に書く）。
+    道路の種類: 国道 → primary、都道府県道 → secondary、市区町村道で 13 m 以上 → tertiary、それ以外 → residential。"""
+    from pyproj import Transformer
+    g = n13[(n13["road_type"] == 1) & (n13["category"] != 4)].reset_index(drop=True)
+    gm = g.to_crs(D.CRS_M)
+    first = np.array([ls.coords[0][:2] for ls in gm.geometry])
+    last = np.array([ls.coords[-1][:2] for ls in gm.geometry])
+    uniq, inv = np.unique(np.round(np.r_[first, last], 1), axis=0, return_inverse=True)
+    inv = inv.ravel()
+    a, b = inv[: len(g)], inv[len(g):]
+    ok = a != b
+    lon, lat = Transformer.from_crs(D.CRS_M, D.CRS_LL, always_xy=True).transform(uniq[:, 0], uniq[:, 1])
+    cat, wc = g["category"].to_numpy(), g["width_class"].to_numpy()
+    hw = np.where(cat == 1, "primary", np.where(cat == 2, "secondary",
+                  np.where(wc >= 4, "tertiary", "residential")))
+    ln = gm.geometry.length.to_numpy()
+    coords = [[(round(p[0], 6), round(p[1], 6)) for p in ls.coords] for ls in g.geometry]
+    idx = np.flatnonzero(ok)
+    U = np.r_[a[idx], b[idx]]
+    V = np.r_[b[idx], a[idx]]
+    C = [coords[i] for i in idx] + [coords[i][::-1] for i in idx]
+    return DriveNet(uniq[:, 0], uniq[:, 1], np.asarray(lon), np.asarray(lat), U, V,
+                    np.maximum(np.r_[ln[idx], ln[idx]], 0.1), np.r_[hw[idx], hw[idx]], np.r_[wc[idx], wc[idx]], C,
+                    np.zeros(len(U), bool))
+
+
+def attach_existing_systems(net: DriveNet, n07, stops: pd.DataFrame, corridor_m: float = 200.0) -> dict:
+    """既存の系統の道を辺に付ける。返り値: 系統の名前の表（番号 → 名前）。"""
+    from shapely import STRtree, points
+    n07m = n07.to_crs(D.CRS_M)
+    mx = (net.x[net.u] + net.x[net.v]) / 2
+    my = (net.y[net.u] + net.y[net.v]) / 2
+    mid = points(mx, my)
+    tree = STRtree(n07m.geometry.values)
+    idx = tree.query(mid, predicate="dwithin", distance=25.0)
+    bus = np.zeros(len(net.u), bool)
+    bus[np.unique(idx[0])] = True
+    net.bus_road = bus
+    # 系統（事業者 | 系統名）→ 停留所の位置
+    sx, sy = A.stops_xy(stops)
+    keys, owner = {}, []
+    for (op, routes) in zip(stops["operator"].fillna(""), stops["routes"].fillna(""), strict=True):
+        ks = []
+        for r in routes.split("|"):
+            if r:
+                ks.append(keys.setdefault(f"{op}｜{r}", len(keys)))
+        owner.append(ks)
+    t = cKDTree(np.c_[sx, sy])
+    sysset = [set() for _ in range(len(net.u))]
+    be = np.flatnonzero(bus)
+    near = t.query_ball_point(np.c_[mx[be], my[be]], r=corridor_m)
+    for e, lst in zip(be, near, strict=True):
+        for s in lst:
+            sysset[e].update(owner[s])
+    net.systems = sysset
+    return {v: k for k, v in keys.items()}
+
+
+# ---------------------------------------------------------------- 候補
+
+@dataclass
+class Candidate:
+    cid: int
+    station: int
+    kind: str                 # "往復" / "循環"
+    edges: list               # 辺の番号の列（走る順）
+    out_km: float
+    back_km: float
+    cycle_km: float
+    run_min: float
+    stop_nodes: np.ndarray    # 歩く網の節点の番号
+    stop_ll: list
+    far_node: int | None
+    dead_end: bool
+    narrow_m: float
+    unknown_major_m: float
+    overlap: float
+    overlap_with: str
+    layover_min: float = 0.0
+    cycle_min: float = 0.0
+    buses: int = 0
+    chargers: int = 0
+    daily_km_per_bus: float = 0.0
+    battery_ok: bool = True
+    deficit_kwh: float = 0.0
+    depot_km: float = 0.0
+    cover: dict = field(default_factory=dict)       # 版 → 歩く網の節点の番号（新しくカバーする人）
+
+
+def _path_edges(pred: np.ndarray, src: int, dst: int, emat: dict) -> list | None:
+    if dst == src:
+        return []
+    out = []
+    cur = dst
+    while cur != src:
+        p = pred[cur]
+        if p < 0:
+            return None
+        out.append(emat[(p, cur)])
+        cur = p
+    return out[::-1]
+
+
+def _edge_lookup(net: DriveNet, ok: np.ndarray) -> tuple[csr_matrix, dict]:
+    """通れる辺だけの向きつきの行列と、(u, v) → 最短の辺の番号。"""
+    df = pd.DataFrame({"u": net.u, "v": net.v, "l": net.length, "e": np.arange(len(net.u))})[ok]
+    df = df.sort_values("l").drop_duplicates(["u", "v"])
+    m = csr_matrix((df["l"].to_numpy(), (df["u"].to_numpy(), df["v"].to_numpy())), shape=(net.n, net.n))
+    return m, dict(zip(zip(df["u"], df["v"], strict=True), df["e"], strict=True))
+
+
+def _place_stops(net: DriveNet, edges: list, spacing: float) -> list[tuple[float, float]]:
+    """道のりで spacing m ごとに停留所を置く（m の座標）。最初の点（駅）と折り返しも含む。"""
+    pts = [(net.x[net.u[edges[0]]], net.y[net.u[edges[0]]])]
+    acc = 0.0
+    for e in edges:
+        acc += net.length[e]
+        if acc >= spacing:
+            pts.append((net.x[net.v[e]], net.y[net.v[e]]))
+            acc = 0.0
+    return pts
+
+
+def generate(net: DriveNet, walk: A.WalkNet, st: pd.DataFrame, uncovered_w: np.ndarray, rules: Rules,
+             small_ev: bool, sys_len: dict) -> tuple[list[Candidate], pd.DataFrame]:
+    """駅ごとの候補。返り値: (候補, 駅ごとの候補づくりの記録)。"""
+    ok = net.usable(rules, small_ev)
+    m, emat = _edge_lookup(net, ok)
+    mt = m.T.tocsr()
+    has_edge = np.zeros(net.n, bool)
+    has_edge[net.u[ok]] = True
+    has_edge[net.v[ok]] = True
+    ids = np.flatnonzero(has_edge)
+    dtree = cKDTree(np.c_[net.x[ids], net.y[ids]])
+    # 車の道の節点ごとの「300 m 以内（直線）のバスが遠い人」（行き先の選び方にだけ使う）
+    wt = uncovered_w > 0
+    wtree = cKDTree(np.c_[walk.x[wt], walk.y[wt]])
+    wv = uncovered_w[wt]
+    near = wtree.query_ball_point(np.c_[net.x[ids], net.y[ids]], r=rules.walk_m)
+    score = np.zeros(net.n)
+    score[ids] = [wv[lst].sum() if lst else 0.0 for lst in near]
+    from pyproj import Transformer
+    tr = Transformer.from_crs(D.CRS_LL, D.CRS_M, always_xy=True)
+    sx, sy = tr.transform(st["lon"].to_numpy(), st["lat"].to_numpy())
+    snap_d, snap_i = dtree.query(np.c_[sx, sy])
+    deg = np.bincount(np.r_[net.u[ok], net.v[ok]], minlength=net.n)
+    speed = net.speed()
+    cands, log = [], []
+    for s in range(len(st)):
+        rec = {"station": s, "snap_m": float(snap_d[s]), "n_out_and_back": 0, "n_loop": 0, "reason_none": ""}
+        if snap_d[s] > rules.station_snap_m:
+            rec["reason_none"] = "no_road"
+            log.append(rec)
+            continue
+        src = int(ids[snap_i[s]])
+        lim = rules.one_way_km * 1000
+        d_out, p_out = dijkstra(m, indices=src, return_predecessors=True, limit=lim)
+        d_back, p_back = dijkstra(mt, indices=src, return_predecessors=True, limit=lim)
+        reach = np.flatnonzero(np.isfinite(d_out) & np.isfinite(d_back) & (d_out >= rules.min_target_m) & (score > 0))
+        rec["reachable_far_people"] = float(score[reach].max()) if len(reach) else 0.0
+        order = reach[np.argsort(-score[reach])]
+        picked = []
+        for t in order:
+            if len(picked) >= rules.n_targets:
+                break
+            if all(math.hypot(net.x[t] - net.x[q], net.y[t] - net.y[q]) >= rules.target_spacing_m for q in picked):
+                picked.append(int(t))
+        for t in picked:
+            out = _path_edges(p_out, src, t, emat)
+            back = _reverse_pred_path(p_back, src, t, emat)   # p_back は転置の網の先行: t → src の道
+            if out is None or back is None:
+                continue
+            cands.append(_make(net, len(cands), s, "往復", out, back, speed, deg, t, ok))
+            rec["n_out_and_back"] += 1
+        # 循環: 行き先 2 か所 A → B を回る（1 周 ≤ loop_km）
+        top = picked[: rules.n_loop_targets]
+        for i, a in enumerate(top):
+            d_a, p_a = dijkstra(m, indices=a, return_predecessors=True, limit=rules.loop_km * 1000)
+            for b in top[i + 1:]:
+                best = None
+                for x1, x2 in ((a, b), (b, a)):
+                    if x1 == a:
+                        dab, pab = d_a[b], p_a
+                    else:
+                        d_b, pab = dijkstra(m, indices=b, return_predecessors=True, limit=rules.loop_km * 1000)
+                        dab = d_b[a]
+                    tot = d_out[x1] + dab + d_back[x2]
+                    if np.isfinite(tot) and tot <= rules.loop_km * 1000 and (best is None or tot < best[0]):
+                        best = (tot, x1, x2, pab)
+                if best is None:
+                    continue
+                _, x1, x2, pab = best
+                e1 = _path_edges(p_out, src, x1, emat)
+                e2 = _path_edges(pab, x1, x2, emat)
+                e3 = _reverse_pred_path(p_back, src, x2, emat)
+                if e1 is None or e2 is None or e3 is None:
+                    continue
+                # 行きと帰りがほとんど同じ道なら循環ではない（往復と同じ）ので外す
+                und = lambda es: {(min(net.u[e], net.v[e]), max(net.u[e], net.v[e])) for e in es}  # noqa: E731
+                if len(und(e1) & und(e3)) > 0.5 * max(len(und(e1)), 1):
+                    continue
+                cands.append(_make(net, len(cands), s, "循環", e1 + e2, e3, speed, deg, None, ok))
+                rec["n_loop"] += 1
+        log.append(rec)
+    for c in cands:
+        c.overlap, c.overlap_with = _overlap(net, c.edges, sys_len)
+    return cands, pd.DataFrame(log)
+
+
+def _reverse_pred_path(p_back: np.ndarray, src: int, t: int, emat: dict) -> list | None:
+    """転置の網で src から求めた先行の表から、t → src の道（元の向きの辺）を作る。"""
+    out = []
+    cur = t
+    while cur != src:
+        p = p_back[cur]
+        if p < 0:
+            return None
+        e = emat.get((cur, p))
+        if e is None:
+            return None
+        out.append(e)
+        cur = p
+    return out
+
+
+def _make(net: DriveNet, cid, s, kind, out, back, speed, deg, far, ok) -> Candidate:
+    edges = out + back
+    out_m = float(net.length[out].sum()) if out else 0.0
+    back_m = float(net.length[back].sum()) if back else 0.0
+    run = float((net.length[edges] / 1000 / speed[edges] * 60).sum())
+    wc = net.width_class[edges]
+    narrow = float(net.length[edges][wc == 2].sum())
+    unk = float(net.length[edges][(wc == 0) | (wc == 6)].sum())
+    return Candidate(cid, s, kind, edges, out_m / 1000, back_m / 1000, (out_m + back_m) / 1000, run,
+                     np.array([], int), [], far, bool(far is not None and deg[far] <= 2), narrow, unk, 0.0, "")
+
+
+def _overlap(net: DriveNet, edges: list, sys_len: dict) -> tuple[float, str]:
+    """既存の 1 系統との重なりの最大（候補の道のりに占める割合、系統の道のりに占める割合の大きい方）。"""
+    seen, total = {}, 0.0
+    shared: dict[int, float] = {}
+    for e in edges:
+        k = (min(net.u[e], net.v[e]), max(net.u[e], net.v[e]))
+        if k in seen:
+            continue
+        seen[k] = True
+        total += net.length[e]
+        for s in net.systems[e]:
+            shared[s] = shared.get(s, 0.0) + net.length[e]
+    best, who = 0.0, ""
+    for s, sh in shared.items():
+        r = max(sh / max(total, 1.0), sh / max(sys_len.get(s, 1e9), 1.0))
+        if r > best:
+            best, who = r, s
+    return best, who
+
+
+def system_lengths(net: DriveNet) -> dict:
+    out: dict[int, float] = {}
+    seen = set()
+    for e in range(len(net.u)):
+        if not net.systems[e]:
+            continue
+        k = (min(net.u[e], net.v[e]), max(net.u[e], net.v[e]))
+        if k in seen:
+            continue
+        seen.add(k)
+        for s in net.systems[e]:
+            out[s] = out.get(s, 0.0) + net.length[e]
+    return out
+
+
+# ---------------------------------------------------------------- 運行・電池・充電器
+
+def operations(c: Candidate, rules: Rules, depot_km: float) -> None:
+    """折り返しの充電の時間（分）を、1 日の電池の不足が使える電池に収まる最短に決め、台数・充電器を出す。"""
+    usable = rules.range_km * rules.summer_factor * rules.kwh_per_km
+    e_cycle = c.cycle_km * rules.kwh_per_km
+    far = rules.far_turn_min if c.kind == "往復" else 0.0
+    c.depot_km = depot_km
+    L = rules.layover_min
+    while True:
+        cyc = c.run_min + L + far
+        n_cycles = rules.service_h * 60 / cyc
+        charge = rules.charger_kw * L / 60
+        deficit = n_cycles * max(e_cycle - charge, 0.0) + depot_km * rules.kwh_per_km
+        if deficit <= usable or L >= rules.max_layover_min:
+            break
+        L += 1.0
+    c.layover_min = L
+    c.cycle_min = c.run_min + L + far
+    c.buses = int(math.ceil(c.cycle_min / rules.headway_min))
+    c.chargers = int(math.ceil(L / rules.headway_min))
+    c.daily_km_per_bus = rules.service_h * 60 / c.cycle_min * c.cycle_km + depot_km
+    c.deficit_kwh = deficit
+    c.battery_ok = deficit <= usable
+
+
+# ---------------------------------------------------------------- カバー
+
+def stops_and_cover(cands: list[Candidate], net: DriveNet, walk: A.WalkNet, rules: Rules, mats: dict) -> None:
+    """新しい停留所を置き、平地・坂ありの版ごとに「歩いて walk_m_compare 以内の節点と距離」を持つ。"""
+    lim = rules.walk_m_compare
+    for c in cands:
+        pts = _place_stops(net, c.edges, rules.stop_spacing_m)
+        px = np.array([p[0] for p in pts])
+        py = np.array([p[1] for p in pts])
+        j, off = walk.snap(px, py)
+        j = np.unique(j[off <= 60])
+        c.stop_nodes = j
+        c.stop_ll = [[round(float(walk.lon[k]), 6), round(float(walk.lat[k]), 6)] for k in j]
+        if len(j) == 0:
+            c.cover = {"flat": (np.array([], int), np.array([])), "slope": (np.array([], int), np.array([]))}
+            continue
+        df = dijkstra(mats["flat"], indices=j, min_only=True, limit=lim)
+        a = dijkstra(mats["slope"], indices=j, min_only=True, limit=lim)
+        b = dijkstra(mats["slope_t"], indices=j, min_only=True, limit=lim)
+        ds = np.maximum(a, b)
+        kf = np.flatnonzero(np.isfinite(df))
+        ks = np.flatnonzero(np.isfinite(ds))
+        c.cover = {"flat": (kf, df[kf]), "slope": (ks, ds[ks])}
+
+
+def covered_nodes(c: Candidate, mode: str, t: float) -> np.ndarray:
+    k, d = c.cover[mode]
+    return k[d <= t]
+
+
+# ---------------------------------------------------------------- 整数計画
+
+def solve(cands: list[Candidate], weights: np.ndarray, mode: str, t: float, budget: int, rules: Rules,
+          station_w: np.ndarray | None = None) -> dict:
+    """予算つき最大被覆（tsh.p4_optimality と同じ定式化）+ 駅ごとの充電器の制約。station_w があれば 2 段目で
+    カバー ≥ second_stage_keep × C* のまま Σ 駅の重み × 路線の新カバー を最大化する。"""
+    cov = [covered_nodes(c, mode, t) for c in cands]
+    cov = [k[weights[k] > 0] for k in cov]
+    cost = np.array([c.buses for c in cands])
+    group = np.array([c.station for c in cands])
+    inst = Instance(weights, cov, cost, group, budget, None)
+    a, w, _ = aggregate_cells(inst)
+    n_r, n_k = a.shape[1], a.shape[0]
+    eye = csr_matrix((np.ones(n_k), (np.arange(n_k), np.arange(n_k))), shape=(n_k, n_k))
+    cons = [LinearConstraint(hstack([-a, eye], format="csr"), -np.inf, 0.0),
+            LinearConstraint(np.r_[cost.astype(float), np.zeros(n_k)][None, :], -np.inf, budget)]
+    groups = np.unique(group)
+    chg = np.array([c.chargers for c in cands], float)
+    gm = csr_matrix((chg, (np.searchsorted(groups, group), np.arange(n_r))), shape=(len(groups), n_r + n_k))
+    cons.append(LinearConstraint(gm, -np.inf, rules.max_chargers))
+    integrality = np.r_[np.ones(n_r), np.zeros(n_k)]
+    t0 = time.perf_counter()
+    res = milp(np.r_[np.zeros(n_r), -w], constraints=cons, integrality=integrality, bounds=Bounds(0, 1),
+               options={"time_limit": rules.ilp_time_limit_s, "mip_rel_gap": 1e-4, "disp": False})
+    if res.x is None:
+        raise RuntimeError(f"整数計画の解が得られない: {res.message}")
+    chosen = [int(r) for r in np.flatnonzero(res.x[:n_r] > 0.5)]
+    obj = _objective(cov, weights, chosen)
+    bound = max(-float(res.mip_dual_bound), obj) if res.mip_dual_bound is not None else float("nan")
+    out = {"chosen": chosen, "covered": obj, "upper_bound": bound, "gap": (bound - obj) / max(obj, 1e-9),
+           "status": str(res.message), "solve_s": round(time.perf_counter() - t0, 1), "n_candidates": n_r,
+           "n_cells": n_k, "buses_used": int(cost[chosen].sum()), "stage": 1}
+    if station_w is not None and chosen:
+        solo = np.array([weights[k].sum() for k in cov])
+        sc = station_w[group] * solo
+        keep = LinearConstraint(np.r_[np.zeros(n_r), w][None, :], rules.second_stage_keep * obj, np.inf)
+        res2 = milp(np.r_[-sc / max(sc.max(), 1.0), np.zeros(n_k)], constraints=cons + [keep],
+                    integrality=integrality, bounds=Bounds(0, 1),
+                    options={"time_limit": rules.ilp_time_limit_s, "mip_rel_gap": 1e-4, "disp": False})
+        if res2.x is not None:
+            ch2 = [int(r) for r in np.flatnonzero(res2.x[:n_r] > 0.5)]
+            out.update({"chosen": ch2, "covered": _objective(cov, weights, ch2), "stage": 2,
+                        "stage1_covered": obj, "buses_used": int(cost[ch2].sum()),
+                        "stage2_status": str(res2.message)})
+    return out
+
+
+def _objective(cov: list, weights: np.ndarray, chosen: list) -> float:
+    if not chosen:
+        return 0.0
+    return float(weights[np.unique(np.concatenate([cov[r] for r in chosen]))].sum())
+
+
+# ---------------------------------------------------------------- まとめ
+
+def depot_km_by_station(st: pd.DataFrame, stops: pd.DataFrame, rules: Rules) -> tuple[np.ndarray, int]:
+    """駅に最も近いバスの営業所・車庫（P11 の停留所名に「営業所・車庫・操車場・出張所」を含むもの）までの
+    直線 × depot_detour を、朝と夜に 1 回ずつ（km/日）。"""
+    dep = stops[stops["name"].fillna("").str.contains(DEPOT_WORDS)]
+    dx, dy = A.stops_xy(dep)
+    sx, sy = A.stops_xy(st)
+    d, _ = cKDTree(np.c_[dx, dy]).query(np.c_[sx, sy])
+    return 2 * d / 1000 * rules.depot_detour, len(dep)
+
+
+def run(rules: Rules = Rules()) -> dict:
+    t_start = time.perf_counter()
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    wards, area = D.boundary()
+    print("境界:", "、".join(wards["ward"]))
+    mesh = D.mesh_population(area)
+    st = D.stations(area)
+    p11 = D.bus_stops_p11(area)
+    gtfs = D.bus_stops_gtfs(area)
+    stops_all = pd.concat([p11, gtfs], ignore_index=True)
+    stops = stops_all[~stops_all["demand_only"]].reset_index(drop=True)
+    print(f"メッシュ {len(mesh):,}（人口 {mesh['pop'].sum():,.0f}）、駅 {len(st)}、バス停 {len(stops):,}")
+    # 歩く網
+    n13 = D.n13_roads(area)
+    walk = A.WalkNet.from_n13(n13)
+    walk.set_elevation()
+    print("歩く網:", walk.n, "節点、標高", walk.dem_stats)
+    pop, mesh_of = A.allocate_population(walk, mesh)
+    acc = A.access(walk, stops)
+    d_flat, d_slope = acc["flat"], acc["slope"]
+    # 市の外（境界の 300 m の帯）の節点には人口を配っていない（メッシュの中心が市内のものだけ）
+    far = {"flat": A.far_summary(pop, d_flat, (rules.walk_m, rules.walk_m_compare)),
+           "slope": A.far_summary(pop, d_slope, (rules.walk_m, rules.walk_m_compare)),
+           "straight": A.far_summary(pop, acc["straight"], (rules.walk_m, rules.walk_m_compare))}
+    print("バスが遠い人:", json.dumps(far, ensure_ascii=False))
+    mats = {"flat": walk.matrix(False), "slope": walk.matrix(True)}
+    mats["slope_t"] = mats["slope"].T.tocsr()
+    # 車の道
+    osm_path = D.RAW / ("osm_drive" + ("_" + "-".join(D.WARDS) if D.WARDS else "") + ".graphml")
+    if osm_path.exists():
+        drive = build_drive(D.osm_graph("drive", area), n13)
+        drive_source = "OSM（一方通行あり）+ N13 の幅員を空間結合"
+    else:
+        drive = build_drive_n13(n13)
+        drive_source = "N13（OSM が取れなかったため。一方通行の情報なし）"
+    print("車の道:", drive_source, len(drive.u), "辺")
+    names = attach_existing_systems(drive, D.bus_routes_n07(area), stops)
+    sys_len = system_lengths(drive)
+    width_stats = _width_stats(drive)
+    print("幅員の結合:", width_stats)
+    depot_km, n_depots = depot_km_by_station(st, p11, rules)
+    station_w = np.sqrt(np.maximum(st["riders"].to_numpy(float), 1.0))
+    station_w = station_w / np.median(station_w)
+    scen = {}
+    pools = {}
+    base_w = pop * (d_flat > rules.walk_m)
+    for variant, small in (("base", False), ("small_ev", True)):
+        cands, log = generate(drive, walk, st, base_w, rules, small, sys_len)
+        for c in cands:
+            operations(c, rules, float(depot_km[c.station]))
+        stops_and_cover(cands, drive, walk, rules, mats)
+        pools[variant] = (cands, log)
+        print(f"候補（{variant}）: {len(cands)}")
+    out_rows = []
+    for variant in ("base", "small_ev"):
+        cands, _ = pools[variant]
+        feas = [c for c in cands if _feasible(c, rules)]
+        runs = [(f, t, mode) for f in rules.fleets for t in (rules.walk_m, rules.walk_m_compare)
+                for mode in ("flat", "slope")] if variant == "base" else [(50, rules.walk_m, "flat")]
+        for f, t, mode in runs:
+            dist = d_flat if mode == "flat" else d_slope
+            w = pop * (dist > t)
+            sw = station_w if (variant == "base" and t == rules.walk_m and mode == "flat") else None
+            r = solve(feas, w, mode, t, f, rules, sw)
+            r["chosen_cid"] = [feas[i].cid for i in r["chosen"]]
+            key = f"{variant}|{f}|{int(t)}|{mode}"
+            scen[key] = r
+            print(f"{key}: 新しくカバー {r['covered']:,.0f} 人、ギャップ {r['gap']:.4%}、台数 {r['buses_used']}、"
+                  f"路線 {len(r['chosen'])}（{r['solve_s']} 秒）")
+            out_rows.append({"variant": variant, "fleet": f, "walk_m": int(t), "mode": mode,
+                             "far_people": round(float(w.sum())), "new_covered": round(r["covered"]),
+                             "upper_bound": round(r["upper_bound"]), "gap": r["gap"], "routes": len(r["chosen"]),
+                             "buses_used": r["buses_used"], "stage": r["stage"], "solve_s": r["solve_s"]})
+    sens = pd.DataFrame(out_rows)
+    sens.to_csv(RESULTS / "sensitivity.csv", index=False)
+    result = {"rules": asdict(rules), "far": far, "width": width_stats, "n_depots": n_depots,
+              "dem": walk.dem_stats, "n_stops": len(stops), "n_stops_demand_only": int(stops_all["demand_only"].sum()),
+              "n_stations": len(st), "drive_source": drive_source, "walk_source": walk.source, "population": float(mesh["pop"].sum()), "wards": list(wards["ward"]),
+              "elapsed_min": round((time.perf_counter() - t_start) / 60, 1)}
+    from . import jp_demo
+    jp_demo.write(result, rules, st, mesh, pop, mesh_of, d_flat, d_slope, walk, drive, stops, pools, scen, sens,
+                  names, area, wards)
+    return result
+
+
+def _feasible(c: Candidate, rules: Rules) -> bool:
+    return all(v["ok"] for v in checks(c, rules).values())
+
+
+def checks(c: Candidate, rules: Rules) -> dict:
+    """1 路線の制約の確認（値・上限・可否）。デモと CSV の「全路線 × 全制約」の表と同じもの。"""
+    one_way = max(c.out_km, c.back_km) if c.kind == "往復" else c.cycle_km
+    lim = rules.one_way_km if c.kind == "往復" else rules.loop_km
+    return {
+        "道のり": {"value": round(one_way, 2), "limit": lim, "unit": "km", "ok": one_way <= lim + 1e-9,
+                 "note": "往復は片道、循環は 1 周"},
+        "既存系統との重なり": {"value": round(c.overlap, 3), "limit": rules.max_overlap, "unit": "割合",
+                       "ok": c.overlap <= rules.max_overlap},
+        "電池（1日の不足）": {"value": round(c.deficit_kwh, 1),
+                       "limit": rules.range_km * rules.summer_factor * rules.kwh_per_km, "unit": "kWh",
+                       "ok": c.battery_ok, "note": f"折り返し充電 {c.layover_min:.0f} 分 × {rules.charger_kw:.0f} kW、車庫往復 {c.depot_km:.1f} km 込み"},
+        "駅の充電器": {"value": c.chargers, "limit": rules.max_chargers, "unit": "基（この路線）", "ok": c.chargers <= rules.max_chargers,
+                  "note": "駅ごとの合計 ≤ 4 は整数計画の制約"},
+        "道路幅（5.5m以上）": {"value": round(c.narrow_m), "limit": 0, "unit": "m（3〜5.5m の区間）", "ok": True,
+                         "note": "base 版は 0。small_ev 版だけ 3〜5.5m を通る（小型EVなら可・現地確認要）"},
+    }
+
+
+def _width_stats(net: DriveNet) -> dict:
+    tot = float(net.length.sum())
+    out = {}
+    for k in range(0, 7):
+        out[D.WIDTH_CLASS.get(k, "照合なし")] = round(float(net.length[net.width_class == k].sum()) / tot, 4)
+    return {"share_by_length": out, "edges": int(len(net.u)), "km": round(tot / 1000)}
+
+
+if __name__ == "__main__":
+    r = run()
+    print(json.dumps({k: v for k, v in r.items() if k != "rules"}, ensure_ascii=False, indent=1))

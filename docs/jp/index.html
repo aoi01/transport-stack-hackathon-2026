@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>横浜市 駅フィーダーEVバス計画（試作 v1）</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root {
+    --paper: #F3F4F3; --panel: #FFFFFF; --ink: #1A1A1A; --muted: #5A5A5A; --rule: #DDDEDD;
+    --accent: #1F6FB2; --ok: #2E8B6B; --warn: #C2410C; --chip: #E8F0F8;
+    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 14px/1.6 var(--sans); }
+  #app { display: grid; grid-template-columns: 420px 1fr; height: 100%; }
+  #map { height: 100%; background: #EEF0EE; }
+  aside { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--rule); padding: 18px 18px 40px; }
+  .eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .06em; color: var(--accent); }
+  h1 { font-size: 20px; line-height: 1.35; margin: 6px 0 8px; }
+  h2 { font-size: 13px; color: var(--muted); margin: 20px 0 8px; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+  h3 { font-size: 13px; margin: 14px 0 6px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .what { background: var(--chip); border-radius: 10px; padding: 10px 12px; margin: 8px 0 12px; }
+  .what b { color: var(--accent); }
+  .try { all: unset; cursor: pointer; display: inline-block; background: var(--accent); color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px; margin: 4px 0 10px; }
+  .try:focus-visible, button:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+  .controls { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; margin: 8px 0; }
+  .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .seg button { all: unset; cursor: pointer; padding: 4px 10px; font-size: 13px; border-right: 1px solid var(--rule); }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 700; }
+  .seg button:disabled { color: #aaa; cursor: not-allowed; }
+  .kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 10px 0; }
+  .kpi div { background: var(--panel); padding: 8px 10px; }
+  .kpi b { display: block; font: 700 19px/1.2 var(--mono); }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 14px; border-bottom: 2px solid var(--ink); }
+  .tabs button { all: unset; cursor: pointer; padding: 6px 10px; font-size: 13px; border-radius: 6px 6px 0 0; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+  .pane { display: none; padding-top: 6px; }
+  .pane.on { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--rule); padding: 4px 4px 4px 0; }
+  td { border-bottom: 1px solid var(--rule); padding: 4px 4px 4px 0; vertical-align: top; }
+  td.n { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .ok { color: var(--ok); font-weight: 700; } .ng { color: var(--warn); font-weight: 700; }
+  .flag { display: inline-block; background: #FEF3C7; color: #92400E; border-radius: 6px; padding: 1px 6px; font-size: 12px; margin: 2px 0; }
+  ul.list { list-style: none; padding: 0; margin: 0; }
+  ul.list li button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--rule); }
+  ul.list li button:hover, ul.list li button.sel { background: var(--chip); }
+  ul.list .sw { width: 12px; height: 12px; border-radius: 3px; margin-top: 5px; }
+  ul.list .meta { font: 12px var(--mono); color: var(--muted); text-align: right; }
+  ul.list .why { grid-column: 2 / 4; font-size: 12px; color: var(--muted); }
+  .legend { background: rgba(255,255,255,.95); padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.5; box-shadow: 0 1px 4px rgba(0,0,0,.2); max-width: 260px; }
+  .legend i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: middle; }
+  .legend .ln { height: 4px; }
+  .note { font-size: 12px; background: #FFF7ED; border-left: 3px solid var(--warn); padding: 6px 8px; margin: 8px 0; }
+  details { margin: 6px 0; } summary { cursor: pointer; font-weight: 600; }
+  .src td { font-size: 11px; }
+  code { font-family: var(--mono); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+  <div class="eyebrow">公共交通オープンデータチャレンジ 2026 試作 v1</div>
+  <h1>横浜市の駅から、バスが遠い人のところへ ― EV フィーダーバスの路線案</h1>
+  <div class="what">
+    <b>これは何か：</b> 駅から出る小さな電気バス（EV）の路線を、オープンデータだけで自動で作る試作です。
+    既存のバス停から <b>道のりで 300 m より遠い人</b>を数え、EV バスを 30・50・100 台使うとき、
+    その人たちを最も多く新たにカバーする路線の組み合わせを整数計画で求めました。
+    道路の幅・既存の系統との重なり・電池・駅の充電器の制約を全部の路線で確かめています。
+    <br><span class="muted">デリーの問題 4（駅フィーダー EV バス）で作った手法を横浜に移したものです。数字はすべて計算の結果で、運行計画として確定したものではありません。</span>
+  </div>
+  <button class="try" id="try">▶ 試してみる（いちばん多くカバーする路線を見る）</button>
+
+  <div class="controls">
+    <span class="muted">台数</span><div class="seg" id="seg-fleet"></div>
+    <span class="muted">遠い人</span><div class="seg" id="seg-walk"></div>
+    <span class="muted">坂</span><div class="seg" id="seg-mode"></div>
+    <span class="muted">道路幅</span><div class="seg" id="seg-variant"></div>
+  </div>
+  <div class="kpi" id="kpi"></div>
+  <div class="muted" id="kpi-note"></div>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="pane" id="pane-route"></section>
+  <section class="pane" id="pane-routes"></section>
+  <section class="pane" id="pane-stations"></section>
+  <section class="pane" id="pane-checks"></section>
+  <section class="pane" id="pane-evidence"></section>
+  <section class="pane" id="pane-data"></section>
+</aside>
+<div id="map" aria-label="地図"></div>
+</div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+"use strict";
+const J = window.JP_DATA;
+const fmt = (v) => (v == null ? "—" : Math.round(v).toLocaleString("ja-JP"));
+const pct = (v, d = 1) => (v == null ? "—" : (v * 100).toFixed(d) + "%");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const S = { fleet: 50, walk: 300, mode: "flat", variant: "base", route: null, tab: "routes" };
+const key = () => `${S.variant}|${S.fleet}|${S.walk}|${S.mode}`;
+const scen = () => J.scenarios[key()];
+
+// ---------------- 地図
+const map = L.map("map", { preferCanvas: true, zoomControl: true }).setView([35.45, 139.59], 11);
+const canvas = L.canvas({ padding: 0.3 });
+const tile = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",
+  { attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル（淡色）</a>', maxZoom: 18, opacity: 0.55 });
+const meshLayer = L.layerGroup().addTo(map);
+const wardLayer = L.layerGroup().addTo(map);
+const stopLayer = L.layerGroup();
+const routeLayer = L.layerGroup().addTo(map);
+const hlLayer = L.layerGroup().addTo(map);
+const stationLayer = L.layerGroup().addTo(map);
+
+J.wards.forEach((w) => w.geom.forEach((ring) => L.polygon(ring.map(([x, y]) => [y, x]),
+  { renderer: canvas, color: "#555", weight: 1, fill: false, dashArray: "3 3", interactive: false }).addTo(wardLayer)));
+J.bus_stops.forEach(([x, y]) => L.circleMarker([y, x], { renderer: canvas, radius: 1.5, color: "#666", weight: 0, fillOpacity: .6, interactive: false }).addTo(stopLayer));
+
+const MESH_COL = { "300_flat": 5, "300_slope": 6, "400_flat": 7, "400_slope": 8 };
+const ramp = (v) => v <= 0 ? null : v < 50 ? "#FDE7D2" : v < 150 ? "#FBC08E" : v < 300 ? "#F58B4C" : v < 600 ? "#D9541E" : "#9A2B0B";
+function drawMesh() {
+  meshLayer.clearLayers();
+  const c = MESH_COL[`${S.walk}_${S.mode}`];
+  J.meshes.forEach((m) => {
+    const col = ramp(m[c]);
+    if (!col) {
+      if (m[4] > 0) L.rectangle([[m[1], m[0]], [m[3], m[2]]], { renderer: canvas, stroke: false, fillColor: "#D8E3DC", fillOpacity: .55, interactive: false }).addTo(meshLayer);
+      return;
+    }
+    L.rectangle([[m[1], m[0]], [m[3], m[2]]], { renderer: canvas, stroke: false, fillColor: col, fillOpacity: .62, interactive: false }).addTo(meshLayer);
+  });
+}
+
+const PALETTE = ["#1F6FB2", "#7C3AED", "#0E9F6E", "#DB2777", "#0891B2", "#65A30D", "#B45309", "#4F46E5", "#BE123C", "#0D9488"];
+const colorOf = (r) => PALETTE[r.station % PALETTE.length];
+const lines = {};
+function drawRoutes() {
+  routeLayer.clearLayers(); hlLayer.clearLayers();
+  for (const k in lines) delete lines[k];
+  const sc = scen(); if (!sc) return;
+  sc.routes.forEach((id) => {
+    const r = J.routes[id];
+    const ll = r.coords.map(([x, y]) => [y, x]);
+    const vis = L.polyline(ll, { renderer: canvas, color: colorOf(r), weight: 3.5, opacity: .9, interactive: false }).addTo(routeLayer);
+    // 太い当たり判定の線（見えない）
+    const hit = L.polyline(ll, { renderer: canvas, color: "#000", weight: 18, opacity: 0.001 }).addTo(routeLayer);
+    hit.on("click", () => selectRoute(id));
+    hit.bindTooltip(() => `${esc(r.station_name)}駅 ${r.kind} ${r.cycle_km} km・${r.buses} 台`, { sticky: true });
+    lines[id] = vis;
+  });
+  if (S.route && !sc.routes.includes(S.route)) S.route = null;
+  if (S.route) highlight(S.route);
+}
+function drawStations() {
+  stationLayer.clearLayers();
+  const sc = scen(); const rs = sc ? sc.reasons : {};
+  J.stations.forEach((s) => {
+    const rr = rs[s.i] || {}; const on = rr.status === "付いた";
+    const rad = 4 + Math.sqrt(s.riders) / 60;
+    L.circleMarker([s.lat, s.lon], { renderer: canvas, radius: Math.min(rad, 16), color: "#111", weight: 1.2,
+      fillColor: on ? "#1F6FB2" : "#FFFFFF", fillOpacity: .95 })
+      .bindTooltip(`${esc(s.name)}（${fmt(s.riders)} 人/日）`).on("click", () => selectStation(s.i)).addTo(stationLayer);
+  });
+}
+function highlight(id) {
+  hlLayer.clearLayers();
+  const r = J.routes[id]; if (!r) return;
+  const ll = r.coords.map(([x, y]) => [y, x]);
+  L.polyline(ll, { renderer: canvas, color: "#111", weight: 10, opacity: .85, interactive: false }).addTo(hlLayer);
+  L.polyline(ll, { renderer: canvas, color: "#FACC15", weight: 5, opacity: 1, interactive: false }).addTo(hlLayer);
+  r.stops.forEach(([x, y]) => L.circleMarker([y, x], { renderer: canvas, radius: 4, color: "#111", weight: 1.5, fillColor: "#fff", fillOpacity: 1, interactive: false }).addTo(hlLayer));
+  if (r.far_end) {
+    L.circleMarker([r.far_end[1], r.far_end[0]], { renderer: canvas, radius: 9, color: "#C2410C", weight: 3, fillColor: "#FDBA74", fillOpacity: .9 })
+      .bindTooltip("折返し：転回スペース要確認" + (r.dead_end ? "（行き止まりに近い）" : ""), { permanent: false }).addTo(hlLayer);
+  }
+}
+
+// ---------------- 凡例
+const legend = L.control({ position: "bottomright" });
+legend.onAdd = () => {
+  const d = L.DomUtil.create("div", "legend");
+  d.innerHTML = `<b>凡例</b><br>
+  <i style="background:#9A2B0B"></i>バスが遠い人 600 人以上 / 250m マス<br>
+  <i style="background:#F58B4C"></i>150〜300 人　<i style="background:#FDE7D2"></i>1〜50 人<br>
+  <i style="background:#D8E3DC"></i>人は住むがバス停が近い<br>
+  <i class="ln" style="background:#1F6FB2"></i>新しい EV バス路線（駅ごとに色）<br>
+  <i class="ln" style="background:#FACC15;outline:2px solid #111"></i>選んだ路線・○ 新しい停留所<br>
+  <span style="color:#C2410C">◉</span> 往復の折返し（転回スペース要確認）<br>
+  <span>●</span> 駅（大きさ＝乗降客数、青＝路線あり）<br>
+  <label><input type="checkbox" id="chk-stops"> 既存のバス停</label>
+  <label><input type="checkbox" id="chk-tile"> 地図タイル（オンライン時）</label>`;
+  L.DomEvent.disableClickPropagation(d);
+  return d;
+};
+legend.addTo(map);
+document.addEventListener("change", (e) => {
+  if (e.target.id === "chk-stops") e.target.checked ? stopLayer.addTo(map) : map.removeLayer(stopLayer);
+  if (e.target.id === "chk-tile") e.target.checked ? tile.addTo(map) : map.removeLayer(tile);
+});
+
+// ---------------- 操作
+function seg(id, opts, getter, setter) {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  opts.forEach(([v, label, disabled]) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.setAttribute("aria-pressed", String(getter() === v)); b.disabled = !!disabled;
+    b.onclick = () => { setter(v); refresh(); };
+    el.appendChild(b);
+  });
+}
+function controls() {
+  const small = S.variant === "small_ev";
+  seg("seg-fleet", [[30, "30 台", small], [50, "50 台"], [100, "100 台", small]], () => S.fleet, (v) => (S.fleet = v));
+  seg("seg-walk", [[300, "300 m 超"], [400, "400 m 超", small]], () => S.walk, (v) => (S.walk = v));
+  seg("seg-mode", [["flat", "平地"], ["slope", "坂を考える", small]], () => S.mode, (v) => (S.mode = v));
+  seg("seg-variant", [["base", "5.5 m 以上"], ["small_ev", "3 m 以上（小型EV）"]], () => S.variant, (v) => {
+    S.variant = v; if (v === "small_ev") { S.fleet = 50; S.walk = 300; S.mode = "flat"; }
+  });
+}
+function kpi() {
+  const sc = scen(); const far = J.summary.far[S.mode][`far_${S.walk}`];
+  document.getElementById("kpi").innerHTML = `
+    <div><b>${fmt(far.people)}</b><span>バスが遠い人（${S.walk} m 超・${S.mode === "flat" ? "平地" : "坂あり"}）${pct(far.share)}</span></div>
+    <div><b>${fmt(sc.covered)}</b><span>新たにカバー（${pct(sc.covered / far.people)}）</span></div>
+    <div><b>${sc.routes.length} 本 / ${sc.buses_used} 台</b><span>路線 / 使う台数（枠 ${S.fleet} 台）</span></div>
+    <div><b>${pct(sc.gap, 3)}</b><span>最適性ギャップ${sc.stage === 2 ? "（1 段目）" : ""}（上界 ${fmt(sc.upper_bound)} 人）</span></div>`;
+  document.getElementById("kpi-note").textContent = sc.stage === 2
+    ? `2 段目で乗降客数の多い駅を優先：1 段目の最大 ${fmt(sc.stage1_covered)} 人の 99.5% 以上を保つ条件で選び直したので、表示の人数は上界より ${pct(1 - sc.covered / sc.upper_bound, 2)} 少ない。`
+    : "";
+}
+
+const TABS = [["route", "選んだ路線"], ["routes", "路線一覧"], ["stations", "駅と理由"], ["checks", "制約チェック"], ["evidence", "根拠"], ["data", "データ・注意"]];
+function tabs() {
+  const el = document.getElementById("tabs"); el.innerHTML = "";
+  TABS.forEach(([k, label]) => {
+    const b = document.createElement("button"); b.textContent = label; b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(S.tab === k)); b.onclick = () => { S.tab = k; renderPanes(); };
+    el.appendChild(b);
+  });
+  TABS.forEach(([k]) => document.getElementById("pane-" + k).classList.toggle("on", S.tab === k));
+}
+
+function routeDetail() {
+  const el = document.getElementById("pane-route");
+  const r = J.routes[S.route];
+  if (!r) { el.innerHTML = `<p class="muted">地図の線か「路線一覧」から路線を選ぶと、ここに詳しい中身と制約の確認が出ます。</p>`; return; }
+  const p = (r.people || {})[key()] || {};
+  const ck = Object.entries(r.checks).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v.value)}</td><td class="n">≤ ${esc(v.limit)}</td><td>${esc(v.unit)}</td><td class="${v.ok ? "ok" : "ng"}">${v.ok ? "OK" : "NG"}</td></tr>
+     ${v.note ? `<tr><td colspan="5" class="muted">${esc(v.note)}</td></tr>` : ""}`).join("");
+  el.innerHTML = `<h3>${esc(r.station_name)}駅 発の ${esc(r.kind)}（${esc(r.id)}）</h3>
+   ${r.far_end ? `<div class="flag">折返し地点：転回スペース要確認${r.dead_end ? "（行き止まりに近い）" : ""}</div>` : ""}
+   ${r.narrow_m > 0 ? `<div class="flag">幅 3〜5.5 m の区間 ${fmt(r.narrow_m)} m：小型 EV なら可・現地確認要</div>` : ""}
+   <table>
+   <tr><td>新たにカバーする人（この路線だけで）</td><td class="n">${fmt(p.solo)} 人</td></tr>
+   <tr><td>うち他の路線と重ならない分</td><td class="n">${fmt(p.marginal)} 人</td></tr>
+   <tr><td>1 周の道のり（行き / 帰り）</td><td class="n">${r.cycle_km} km（${r.out_km} / ${r.back_km}）</td></tr>
+   <tr><td>走る時間（仮定の速さ）＋ 駅での充電 ＋ 折返し</td><td class="n">${r.run_min} ＋ ${r.layover_min} ＋ ${r.kind === "往復" ? 3 : 0} 分</td></tr>
+   <tr><td>台数（${J.summary.rules.headway_min} 分間隔）</td><td class="n">${r.buses} 台</td></tr>
+   <tr><td>1 台の 1 日の走行（車庫往復を含む）</td><td class="n">${r.daily_km_per_bus} km</td></tr>
+   <tr><td>新しい停留所（約 ${J.summary.rules.stop_spacing_m} m ごと）</td><td class="n">${r.stops.length} か所</td></tr>
+   <tr><td>いちばん重なる既存系統</td><td class="n">${pct(r.overlap, 0)}</td></tr>
+   <tr><td colspan="2" class="muted">${esc(r.overlap_with || "（重なりなし）")}</td></tr>
+   </table>
+   <h3>この路線の制約チェック</h3>
+   <table><tr><th>制約</th><th>値</th><th>上限</th><th>単位</th><th></th></tr>${ck}</table>`;
+}
+
+function routeList() {
+  const sc = scen();
+  const rows = sc.routes.map((id) => J.routes[id]).sort((a, b) => ((b.people[key()] || {}).solo || 0) - ((a.people[key()] || {}).solo || 0));
+  document.getElementById("pane-routes").innerHTML = `<p class="muted">${rows.length} 本。クリックで地図に強調表示します。人数は「この路線だけで新たにカバーする人」。</p>
+   <ul class="list">${rows.map((r) => `<li><button data-r="${esc(r.id)}" class="${S.route === r.id ? "sel" : ""}"><span class="sw" style="background:${colorOf(r)}"></span>
+   <span>${esc(r.station_name)}駅・${esc(r.kind)} ${r.cycle_km} km</span><span class="meta">${fmt((r.people[key()] || {}).solo)} 人・${r.buses} 台</span>
+   ${r.narrow_m > 0 ? `<span class="why">幅 3〜5.5 m の区間あり（小型EV・現地確認要）</span>` : ""}</button></li>`).join("")}</ul>`;
+  document.querySelectorAll("#pane-routes button[data-r]").forEach((b) => (b.onclick = () => selectRoute(b.dataset.r)));
+}
+
+function stationList() {
+  const sc = scen();
+  const rows = J.stations.map((s) => ({ s, r: sc.reasons[s.i] || {} })).sort((a, b) => b.s.riders - a.s.riders);
+  const n = rows.filter((x) => x.r.status === "付いた").length;
+  const codes = {};
+  rows.forEach((x) => { if (x.r.status !== "付いた") codes[x.r.code] = (codes[x.r.code] || 0) + 1; });
+  const CODE = { no_road: "使える道が無い", no_target: "近くに遠い人がいない", constraints: "制約に当たる", no_people: "カバー済み", budget: "台数の枠" };
+  document.getElementById("pane-stations").innerHTML = `<p>${rows.length} 駅のうち <b>${n} 駅</b>に路線が付きました。付かなかった理由：
+   ${Object.entries(codes).map(([k, v]) => `${CODE[k] || k} ${v}`).join("、")}。</p>
+   <ul class="list">${rows.map(({ s, r }) => `<li><button data-s="${s.i}"><span class="sw" style="background:${r.status === "付いた" ? "#1F6FB2" : "#ddd"}"></span>
+   <span>${esc(s.name)}</span><span class="meta">${fmt(s.riders)} 人/日</span><span class="why">${esc(r.text || "")}</span></button></li>`).join("")}</ul>
+   <p class="muted">乗降客数：国土数値情報 S12（${J.stations[0].year ?? ""} 年度。複数路線の駅は事業者ごとの数の和）。</p>`;
+  document.querySelectorAll("#pane-stations button[data-s]").forEach((b) => (b.onclick = () => selectStation(+b.dataset.s)));
+}
+
+function checksPane() {
+  const rows = J.checks.filter((c) => c.scenario === key());
+  const ng = rows.filter((c) => !c.ok).length;
+  const byC = {};
+  rows.forEach((c) => { (byC[c.constraint] = byC[c.constraint] || { n: 0, ok: 0 }); byC[c.constraint].n++; if (c.ok) byC[c.constraint].ok++; });
+  document.getElementById("pane-checks").innerHTML = `<p>この案（${esc(key())}）の <b>全路線 × 全制約</b> ${rows.length} 行のうち、満たさないもの <b class="${ng ? "ng" : "ok"}">${ng} 行</b>。
+   同じ表を <code>results/jp/route_checks.csv</code> に出しています。</p>
+   <table><tr><th>制約</th><th>行</th><th>OK</th></tr>${Object.entries(byC).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n ${v.ok === v.n ? "ok" : "ng"}">${v.ok}</td></tr>`).join("")}</table>
+   <details><summary>全行を見る</summary><table><tr><th>路線</th><th>駅</th><th>制約</th><th>値</th><th>上限</th><th></th></tr>
+   ${rows.map((c) => `<tr><td>${esc(c.route)}</td><td>${esc(c.station)}</td><td>${esc(c.constraint)}</td><td class="n">${esc(c.value)}</td><td class="n">${esc(c.limit)}</td><td class="${c.ok ? "ok" : "ng"}">${c.ok ? "OK" : "NG"}</td></tr>`).join("")}
+   </table></details>`;
+}
+
+function evidencePane() {
+  const sm = J.summary; const R = sm.rules; const far = sm.far;
+  const ft = (m, t) => `${fmt(far[m]["far_" + t].people)}（${pct(far[m]["far_" + t].share)}）`;
+  const sens = J.sensitivity.filter((r) => r.variant === "base");
+  const nw = J.narrow;
+  const ws = sm.width.share_by_length;
+  el("pane-evidence").innerHTML = `
+  <h3>1. バスが遠い人（横浜市${sm.wards.length < 18 ? "：" + esc(sm.wards.join("・")) : "全域"}、人口 ${fmt(sm.population)} 人）</h3>
+  <table><tr><th></th><th>300 m 超</th><th>400 m 超</th></tr>
+   <tr><td>道のり・平地</td><td class="n">${ft("flat", 300)}</td><td class="n">${ft("flat", 400)}</td></tr>
+   <tr><td>道のり・坂を考える</td><td class="n">${ft("slope", 300)}</td><td class="n">${ft("slope", 400)}</td></tr>
+   <tr><td class="muted">参考：直線距離</td><td class="n muted">${ft("straight", 300)}</td><td class="n muted">${ft("straight", 400)}</td></tr></table>
+  <p class="muted">坂を考えると 300 m 超の人は ${fmt(far.slope.far_300.people - far.flat.far_300.people)} 人（${pct(far.slope.far_300.people / far.flat.far_300.people - 1)}）増えます。
+   坂は Tobler の歩行関数で「同じ時間で平地なら何 m 歩けるか」に換算し、行きと帰りの遠い方を使いました（標高：地理院 dem5a、${pct(sm.dem.share_dem5a)} の節点で 5 m メッシュ）。
+   既存のバス停 ${fmt(sm.n_stops)} か所（P11 + GTFS）。</p>
+
+  <h3>2. 台数ごとの案と最適性ギャップ</h3>
+  <table><tr><th>台数</th><th>遠い人</th><th>坂</th><th>新たにカバー</th><th>上界</th><th>ギャップ</th><th>路線</th><th>使う台数</th></tr>
+   ${sens.map((r) => `<tr><td class="n">${r.fleet}</td><td class="n">${r.walk_m} m</td><td>${r.mode === "flat" ? "平地" : "坂"}</td><td class="n">${fmt(r.new_covered)}</td><td class="n">${fmt(r.upper_bound)}</td><td class="n">${pct(r.gap, 3)}</td><td class="n">${r.routes}</td><td class="n">${r.buses_used}</td></tr>`).join("")}</table>
+  <p class="muted">整数計画は scipy.optimize.milp（HiGHS）、時間の上限 ${R.ilp_time_limit_s} 秒。上界は HiGHS の双対の限界で、ギャップ＝（上界 − 解）÷ 解。
+   300 m・平地の案は 2 段目で「駅の乗降客数の平方根 × 路線の新カバー」の和を最大化（1 段目の 99.5% 以上を保つ）。</p>
+
+  <h3>3. 道路の幅（いちばん大きな不確実性）</h3>
+  <p>車の道 ${fmt(sm.width.km)} km の幅員区分（道のりの割合）：${Object.entries(ws).filter(([, v]) => v > 0).map(([k, v]) => `${esc(k)} ${pct(v)}`).join("、")}。</p>
+  ${nw.base_covered != null ? `<p>50 台・300 m で、3〜5.5 m の道も通れる（小型 EV）とすると、新たにカバーする人は <b>${fmt(nw.base_covered)} → ${fmt(nw.small_ev_covered)} 人（+${fmt(nw.diff)}）</b>。
+   そのとき細い区間を通る路線は ${nw.n_routes_narrow} 本、細い区間の合計 ${fmt(nw.narrow_m_total)} m、その路線がカバーする人は路線ごとの和で ${fmt(nw.people_on_narrow_routes)} 人（路線どうしの重なりを含む）。
+   これらは「小型EVなら可・現地確認要」で、幅員区分は電子国土基本図の区分であり、すれ違い・電柱・路上駐車は見ていません。</p>` : ""}
+  <p class="muted">車の道の出どころ：${esc(sm.drive_source)}。</p>
+
+  <h3>4. 運行と電池の仮定（実測ではない）</h3>
+  <ul class="muted">
+   <li>速さ：国道 17、県道 16、市道（13 m 以上）15、それ以外 12 km/h（停留所・信号込みの仮定）。</li>
+   <li>間隔 ${R.headway_min} 分、運行 ${R.service_h} 時間（6〜22 時）、駅の折返し ${R.layover_min} 分〜（充電）、往復の先の折返し ${R.far_turn_min} 分。</li>
+   <li>電池：満充電 ${R.range_km} km × 夏季 ${R.summer_factor} ＝ ${R.range_km * R.summer_factor} km 分（${R.kwh_per_km} kWh/km）。駅の充電器 ${R.charger_kw} kW、1 駅 ${R.max_chargers} 基まで。</li>
+   <li>車庫：P11 の停留所名に「営業所・車庫・操車場・出張所」を含む ${sm.n_depots} か所のうち、駅に最も近いところへ直線 × ${R.depot_detour} を朝夕 1 回ずつ。</li>
+   <li>既存系統との重なり：N07（2022）のバスルートの上の道のうち、P11 で同じ系統の停留所から 200 m 以内を「その系統の道」とし、候補の道のりに占める割合と系統の道のりに占める割合の大きい方 ≤ ${R.max_overlap}。</li>
+  </ul>
+  <h3>5. 分かっていないこと</h3>
+  <ul class="muted">
+   <li>実際の需要（乗る人の数）。ここでは「バスが遠い人」をカバーする人数だけを最大化しています。</li>
+   <li>道路幅・転回スペース・停留所を置ける場所は現地確認が必要です。</li>
+   <li>${sm.drive_source.includes("一方通行の情報なし") ? "一方通行を見ていません（OSM が取得できず、N13 の道路を使ったため）。" : "一方通行は OSM の情報を使っています。"}</li>
+   <li>既存バスの本数（便の多さ）は見ていません。バス停があれば「近い」としています。</li>
+   <li>人口は 2020 年の 250 m メッシュを、その中の道の節点に均等に配っています（建物の位置は見ていません）。</li>
+  </ul>`;
+}
+function el(id) { return document.getElementById(id); }
+
+function dataPane() {
+  el("pane-data").innerHTML = `<h3>使ったデータ</h3><table class="src"><tr><th>データ</th><th>時点</th><th>ライセンス</th></tr>
+   ${J.sources.map((s) => `<tr><td><a href="${esc(s.url.replace("{z}/{x}/{y}.png", ""))}">${esc(s.name)}</a></td><td>${esc(s.time)}</td><td>${esc(s.license)}</td></tr>`).join("")}</table>
+   <p class="muted">出典：国土交通省「国土数値情報」（S12・N13・P11・N07・N03）を加工して作成。総務省統計局「令和2年国勢調査 地域メッシュ統計」を加工して作成。国土地理院「標高タイル」を加工して作成。© OpenStreetMap contributors（ODbL）。GTFS「レイディアントシティ横濱」（CC0）。</p>
+   <div class="note"><b>公共交通オープンデータセンター（ODPT）のデータについて：</b> ${esc(J.odpt_note)}
+   <br>この版での使用：<b>${J.odpt_used ? "使用" : "未使用"}</b>。チャレンジ限定データも使っていません。</div>
+   <p class="muted">この画面はオフラインでも動きます（Leaflet を同梱。背景は人口メッシュ。地図タイルはオンライン時だけ任意で重ねられます）。</p>`;
+}
+
+function renderPanes() { tabs(); routeDetail(); routeList(); stationList(); checksPane(); evidencePane(); dataPane(); }
+function refresh() { controls(); kpi(); drawMesh(); drawRoutes(); drawStations(); renderPanes(); }
+
+function selectRoute(id) {
+  S.route = id; S.tab = "route"; highlight(id); renderPanes();
+  const r = J.routes[id]; map.fitBounds(L.latLngBounds(r.coords.map(([x, y]) => [y, x])).pad(0.4));
+}
+function selectStation(i) {
+  const s = J.stations[i]; const r = (scen().reasons || {})[i] || {};
+  S.tab = "stations"; renderPanes();
+  map.setView([s.lat, s.lon], 14);
+  L.popup().setLatLng([s.lat, s.lon]).setContent(`<b>${esc(s.name)}</b>（${fmt(s.riders)} 人/日）<br>${esc(r.text || "")}`).openOn(map);
+}
+document.getElementById("try").onclick = () => {
+  const sc = scen();
+  const best = sc.routes.slice().sort((a, b) => ((J.routes[b].people[key()] || {}).solo || 0) - ((J.routes[a].people[key()] || {}).solo || 0))[0];
+  if (best) selectRoute(best);
+};
+refresh();
+const b = J.wards.flatMap((w) => w.geom.flat()).map(([x, y]) => [y, x]);
+map.fitBounds(L.latLngBounds(b));
+window.__ready = true;
+})();
+</script>
+</body>
+</html>
