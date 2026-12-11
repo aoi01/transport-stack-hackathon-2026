@@ -32,14 +32,15 @@ async function highlight(sel, on = true) {
   await page.evaluate(([s, on]) => {
     document.querySelectorAll('.rec-hl').forEach((e) => { e.classList.remove('rec-hl'); e.style.outline = ''; e.style.outlineOffset = ''; });
     const e = s ? document.querySelector(s) : null;
-    if (e && on) { e.classList.add('rec-hl'); e.style.outline = '4px solid #c2410c'; e.style.outlineOffset = '4px'; if (e.closest('aside')) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (e && on) { e.classList.add('rec-hl'); e.style.outline = '4px solid #D9822B'; e.style.outlineOffset = '4px'; if (e.closest('aside')) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }, [sel, on]);
 }
 async function aside(y) { await page.evaluate((y) => document.querySelector('aside').scrollTo({ top: y, behavior: 'smooth' }), y); }
 
 const ACTIONS = {
-  async slide(id) { await goto(`${base}/scripts/p4_video/slides.html?s=${id}`); },
-  async overview() { await demo(); await aside(0); await highlight('#badge'); },
+  async slide(id, hl) { await goto(`${base}/scripts/p4_video/slides.html?s=${id}`); if (hl) await highlight(`#${hl}`); },
+  async hl(id) { await highlight(`#${id}`); },   // スライドの中の 1 か所を囲む（ページは読み直さない）
+  async overview() { await demo(); await aside(0); await highlight('.what'); },   // 「何を作ったか」の説明と、制約を全部満たす印
   async kpis() { await demo(); await highlight('#kpis'); },
   async zoom_rithala() {
     await demo(); await highlight('', false); await aside(0);
@@ -67,9 +68,9 @@ const offsets = [];
 for (const b of plan.beats) {
   const start = (Date.now() - t0) / 1000;
   offsets.push(start);
-  const [name, arg] = b.action.split(':');
+  const [name, arg, arg2] = b.action.split(':');
   if (!ACTIONS[name]) throw new Error(`unknown action ${name}`);
-  await ACTIONS[name](arg);
+  await ACTIONS[name](arg, arg2);
   const left = start * 1000 + b.dur * 1000 - (Date.now() - t0);
   if (left > 0) await sleep(left);
 }

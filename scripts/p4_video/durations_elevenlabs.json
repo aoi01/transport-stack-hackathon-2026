@@ -1,0 +1,216 @@
+{
+ "voice": "ElevenLabs Bella (voice_id hpp4J3VqNfWAUOO0d1Us), model eleven_v4, one clip per beat, silence trimmed at -45 dB",
+ "flow_id": "KZwf5TcoOIT9Rk7ZZUDd",
+ "target_s": {
+  "r1": 175.0,
+  "r2": 295.0
+ },
+ "r1": [
+  "g",
+  "r1_00",
+  "r1_01",
+  "r1_02",
+  "r1_03",
+  "k",
+  "r1_04",
+  "r1_05",
+  "r1_06",
+  "r1_07",
+  "h",
+  "p2",
+  "r1_09",
+  "r1_10",
+  "l1",
+  "c1"
+ ],
+ "r2": [
+  "g",
+  "o",
+  "r2_01",
+  "r2_02",
+  "r2_03",
+  "d",
+  "r2_04",
+  "s",
+  "r1_10",
+  "r2_06",
+  "r1_04",
+  "cap2",
+  "r1_06",
+  "h",
+  "r2_09",
+  "r2_10",
+  "r2_11",
+  "r2_12",
+  "r2_13",
+  "n",
+  "c2"
+ ],
+ "clips": {
+  "r1_00": {
+   "dur": 9.323542,
+   "generation_id": "dSc1QeLYveShkwIdLAY8",
+   "text": "Delhi's metro is fast, once you reach it. Five point eight six million people in Delhi live more than four hundred metres from any bus stop."
+  },
+  "r1_01": {
+   "dur": 6.497333,
+   "generation_id": "Z0OTYqNYiCwnIoY2lpjj",
+   "text": "With five hundred electric buses, we connect one million, sixty-two thousand of them to a metro station."
+  },
+  "r1_02": {
+   "dur": 13.866104,
+   "generation_id": "GtuHdqx3XRzSrWx7YXkv",
+   "text": "And every route keeps every rule in the brief: seven kilometres, roads wide enough for a twelve-metre bus, real traffic, and batteries that last the day. That is within a quarter of one percent of the proven maximum."
+  },
+  "r1_03": {
+   "dur": 12.723771,
+   "generation_id": "64vxbGYio1xyXwQc8YGv",
+   "text": "This runs on this laptop, offline. Two hundred and five routes at one hundred and six stations. Every route passes all ten constraint checks. The badge is computed from the plan, not typed."
+  },
+  "r1_04": {
+   "dur": 9.779583,
+   "generation_id": "ZYz0nP0tS1Fn5ATVfQtM",
+   "text": "Let us zoom into Rithala. Each route has a stop every four hundred metres, and a bus every twenty to thirty minutes, from six in the morning to ten at night."
+  },
+  "r1_05": {
+   "dur": 9.582563,
+   "generation_id": "vYNtfjZ3eXIblqtueBoZ",
+   "text": "Trip times come from real October twenty twenty-six bus GPS on these exact roads, by hour. So the evening peak is planned at evening speed."
+  },
+  "r1_06": {
+   "dur": 8.69025,
+   "generation_id": "WDWgJuzQVHFButQulwCT",
+   "text": "This chart is one bus's whole day: fifteen five-minute top-ups at the station end, never below sixty-five kilometres of its hundred."
+  },
+  "r1_07": {
+   "dur": 7.368438,
+   "generation_id": "t7ztWffe898UrLAXe0wh",
+   "text": "And here our own satellite check flags a narrow spot. We show it, because road width is our biggest uncertainty."
+  },
+  "r1_09": {
+   "dur": 9.001146,
+   "generation_id": "QyrXTRCXz7ZKBSsaV6n3",
+   "text": "How we choose: an integer programme over eight thousand nine hundred and fifty-one candidate routes, which proves the best coverage the rules allow."
+  },
+  "r1_10": {
+   "dur": 11.776854,
+   "generation_id": "tmXqkxmeRoTSc254OCc7",
+   "text": "With the same five hundred buses, radial routes reach forty-one percent fewer people. Picking busy stations first reaches up to twenty-eight percent fewer, and their buses run out of battery."
+  },
+  "r2_00": {
+   "dur": 6.197896,
+   "generation_id": "csdxxH01SpaucwHDo3l1",
+   "text": "We designed feeder routes for five hundred electric buses that break none of the operating rules in the brief."
+  },
+  "r2_01": {
+   "dur": 15.540396,
+   "generation_id": "Pno3HKMfvyUmlDnlCkk4",
+   "text": "They bring one million, sixty-two thousand people who today have no bus stop within four hundred metres to within four hundred metres of a feeder stop linked to a metro station: eighteen percent of everyone in Delhi without a bus stop nearby."
+  },
+  "r2_02": {
+   "dur": 19.051063,
+   "generation_id": "oZtDHD9YSpl2UljVLSWZ",
+   "text": "We started from the rules. A road counts only if a twelve-metre bus fits: more than six metres for each direction. We use measured widths first, then roads where buses run today, the PWD register, and OpenStreetMap. That leaves four thousand five hundred and twenty-four kilometres."
+  },
+  "r2_03": {
+   "dur": 13.175729,
+   "generation_id": "ScV7mPPaImwii8P5UTMR",
+   "text": "Around all one hundred and eighty-three stations with metro demand we built eight thousand nine hundred and fifty-one candidate routes up to seven kilometres, legal on one-way streets, aimed at people with no bus stop."
+  },
+  "r2_04": {
+   "dur": 12.890813,
+   "generation_id": "bUbqSgCOf76umlmevAH7",
+   "text": "Then one integer programme chooses across the whole city: the most people covered, each counted once, where each route costs the buses it needs to run every thirty minutes even in its slowest hour."
+  },
+  "r2_06": {
+   "dur": 9.3235,
+   "generation_id": "6Jgw1PRsX5M16ojBM6cw",
+   "text": "Here is the plan, running offline. Two hundred and five routes at one hundred and six stations, and every route passes all ten constraint checks."
+  },
+  "r2_09": {
+   "dur": 21.807021,
+   "generation_id": "RndMzXXLI0uYJLOMMpH4",
+   "text": "The brief asks us to balance reach against frequency. Same five hundred buses: a twenty-minute floor reaches seven hundred and eighty-nine thousand people with a six-minute wait. A thirty-minute floor reaches one million, sixty-three thousand, with twelve. The judging criterion is coverage, so we chose thirty. It is one parameter."
+  },
+  "r2_10": {
+   "dur": 15.859167,
+   "generation_id": "lweffuGGmP55FUxUONpT",
+   "text": "How we checked it. Ten constraint checks on every route, all pass. We did not trust the plan: we counted gaps and chargers from the timetable itself. No gap over thirty minutes, and never more than four buses charging at a station end."
+  },
+  "r2_11": {
+   "dur": 18.381458,
+   "generation_id": "CysayZJ7hf6DBngqwj4k",
+   "text": "We simulated all five hundred buses through the day, depot runs included: the lowest any bus reaches is twenty-four kilometres of a hundred. Coverage is proven optimal. And on satellite images, thirty-eight judged points lie on our final routes, and eight look narrower than ten metres."
+  },
+  "r2_12": {
+   "dur": 14.739604,
+   "generation_id": "v4DhnGgKWtl5DlrvaD0S",
+   "text": "What it cannot do yet. Road width is inferred, not measured: nineteen of our two hundred and five routes pass a spot that looked narrow. They carry fourteen percent of the people we reach, and need a site check before service."
+  },
+  "r2_13": {
+   "dur": 15.376333,
+   "generation_id": "0cgPGmOz6qv6wLZnFdUu",
+   "text": "A thirty-minute bus is not attractive: we estimate seventeen thousand three hundred riders a day, thirty-five per bus. Our sensitivity runs were made on the previous plan. Battery and charger figures are assumptions the mentors called fair."
+  },
+  "g": {
+   "dur": 11.908146,
+   "generation_id": "hIuHnvoSieoh24yxEgDq",
+   "text": "Hello, we are Team Promon, from Doshisha University in Japan. We took on Problem 4: a feeder bus network for Delhi's metro stations, with 500 electric buses."
+  },
+  "k": {
+   "dur": 10.568938,
+   "generation_id": "TxFkGizMlpSsH6bu4xc4",
+   "text": "The key numbers are computed from the plan itself: an average wait under 12 minutes, and 206 chargers at the station ends, never more than 4 at one station."
+  },
+  "h": {
+   "dur": 8.856979,
+   "generation_id": "BvMzfuZkXwnxrCwYYI5C",
+   "text": "The map also shows who is still left out, and why. Grey is people whose only roads are too narrow for any 12-metre bus."
+  },
+  "p2": {
+   "dur": 12.275667,
+   "generation_id": "K0PClVRR5heFBgFwY9bn",
+   "text": "There is a trade-off. A 20-minute floor reaches 789,000 people; 30 minutes reaches over 1 million. Coverage is the judging criterion, so we chose 30."
+  },
+  "l1": {
+   "dur": 11.191396,
+   "generation_id": "Q4MPhw6hwf6QczpPwYCN",
+   "text": "What it cannot do yet: nineteen routes pass a spot that looked narrow on satellite images, and need a site check. One command reruns everything for any list of stations."
+  },
+  "c1": {
+   "dur": 9.090813,
+   "generation_id": "AM78QBhoNF29z4rOuGZB",
+   "text": "500 electric buses, over 1 million more people within reach of the metro, and every rule in the brief kept. Thank you."
+  },
+  "d": {
+   "dur": 18.28475,
+   "generation_id": "oOd874w3fCzZ0F9RLK3w",
+   "text": "On the data: metro entry and exit counts pick the candidate stations and drive the rider estimate. Bus GPS gives each road's speed by hour and direction. Roads without a bus today use the area average, and a buffer lets the timetable hold on 85% of weekdays."
+  },
+  "s": {
+   "dur": 9.727521,
+   "generation_id": "SInTImmxAlCvXpIroof2",
+   "text": "The solver proves the maximum, one million, sixty-five thousand. We keep ninety-nine point seven five percent of it and pick the routes more people will ride."
+  },
+  "n": {
+   "dur": 14.999,
+   "generation_id": "JEbHQnBMyHzYJTimB9bN",
+   "text": "Station list in: routes, timetable, charging plan and constraint check out, with one command. Next: a fresh width sample on the final routes, and minibuses or e-rickshaws for the people who live on narrow lanes."
+  },
+  "c2": {
+   "dur": 11.023438,
+   "generation_id": "Ft3rXFETi4REKfcvvFlI",
+   "text": "To sum up: over 1 million more people connected to the metro, every operating rule kept, and one command to rerun it. Thank you. We look forward to your questions."
+  },
+  "o": {
+   "dur": 9.807063,
+   "generation_id": "2LAXZTfjSoJRhnHamJm0",
+   "text": "Our objective is people, not buses: with 500 electric buses, reach as many residents with no bus stop nearby as the operating rules allow."
+  },
+  "cap2": {
+   "dur": 8.671667,
+   "generation_id": "fAOJYgDEYtUlQfWgjbYM",
+   "text": "We also checked capacity against metro ridership, hour by hour: at the busiest hour, the fullest bus is 81% full."
+  }
+ }
+}

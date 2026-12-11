@@ -11,21 +11,21 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root {
-    --paper: #f6f3ec; --panel: #fffdf8; --ink: #1d1b18; --muted: #6b665d; --rule: #e3ddd0;
-    --accent: #c2410c; --ok: #15803d; --warn: #b45309; --chip: #efe9dd;
+    --paper: #F3F4F3; --panel: #FFFFFF; --ink: #1A1A1A; --muted: #555555; --rule: #DDDEDD;
+    --accent: #2E8B6B; --ok: #2E8B6B; --warn: #D9822B; --chip: #E6F2ED;
     --shadow: 0 1px 2px rgba(29,27,24,.06), 0 8px 24px rgba(29,27,24,.08);
     --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --paper: #14130f; --panel: #1c1a16; --ink: #f1ede4; --muted: #a49d90; --rule: #2e2b25;
-      --accent: #fb923c; --ok: #4ade80; --warn: #fbbf24; --chip: #26231e;
+      --accent: #5FBF9B; --ok: #5FBF9B; --warn: #fbbf24; --chip: #26231e;
       --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4);
     }
   }
   :root[data-theme="dark"] {
     --paper: #14130f; --panel: #1c1a16; --ink: #f1ede4; --muted: #a49d90; --rule: #2e2b25;
-    --accent: #fb923c; --ok: #4ade80; --warn: #fbbf24; --chip: #26231e;
+    --accent: #5FBF9B; --ok: #5FBF9B; --warn: #fbbf24; --chip: #26231e;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--sans); }
@@ -83,7 +83,7 @@
     #map { order: -1; height: 55vh; }
     aside { border-right: 0; border-top: 1px solid var(--rule); padding: 16px; }
   }
-  .warn-note { color: #b45309; font-size: .85em; }
+  .warn-note { color: var(--warn); font-size: .85em; }
   .legend { font-size: 12px; margin: 6px 0 4px; }
   .legend div { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
   .legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; flex: none; }
@@ -94,6 +94,32 @@
   .offline { font-size: 12px; color: var(--muted); margin-top: 8px; }
   .st-label { background: transparent; border: 0; box-shadow: none; font: 600 11px var(--sans); color: var(--ink); padding: 0; }
   .st-label::before { display: none; }
+  /* これは何か、まず何を押せばよいか */
+  .what { margin: 0 0 12px; }
+  .what p { margin: 0 0 6px; }
+  .what .rules { color: var(--muted); font-size: 12px; }
+  .what .badge { margin-top: 4px; }
+  .try { background: var(--chip); border-radius: 12px; padding: 12px; margin: 0 0 16px; display: grid; gap: 8px; }
+  .try-h { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .try button { font: inherit; color: var(--ink); cursor: pointer; width: 100%; min-height: 42px; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: center;
+    text-align: left; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); font-weight: 600; }
+  .try button:hover { border-color: var(--accent); }
+  .try button:active { transform: translateY(1px); }
+  .try .k { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--panel); font: 600 13px/26px var(--mono); text-align: center; }
+  .try button.reset { min-height: 32px; display: block; width: auto; justify-self: start; padding: 4px 12px; font-weight: 500; font-size: 12px; color: var(--muted); background: transparent; }
+  .flash { animation: flash 1.8s ease-out 1; }
+  @keyframes flash { 0%, 55% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 4px transparent; } }
+  /* 地図の凡例（右上。下は録画の字幕と重なるので置かない） */
+  .map-legend { background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; font: 12px/1.35 var(--sans); box-shadow: var(--shadow); max-width: 250px; }
+  .map-legend b { display: block; margin-bottom: 4px; }
+  .map-legend div { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: center; margin: 3px 0; }
+  .map-legend i { justify-self: center; display: block; }
+  .map-legend .lg-st { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); }
+  .map-legend .lg-none { width: 13px; height: 13px; border-radius: 50%; border: 2px dashed var(--warn); }
+  .map-legend .lg-line { width: 24px; height: 4px; border-radius: 2px; background: var(--accent); }
+  .map-legend .lg-stop { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--accent); background: var(--panel); }
+  .map-legend .hint { display: block; color: var(--muted); margin-top: 6px; }
+  @media (max-width: 760px) { .map-legend { display: none; } }
 </style>
 </head>
 <body>
@@ -101,10 +127,20 @@
   <aside>
     <div class="eyebrow">Transport Stack Hackathon 2026 · Problem 4 · Team Promon</div>
     <h1>Feeder buses for Delhi metro stations</h1>
-    <p class="lede">500 electric buses on roads with more than 6&nbsp;m for each direction of traffic (one-way roads: 6&nbsp;m), routes of 7&nbsp;km or less, timed with real bus speeds by hour, charged at the station end.</p>
+    <div class="what">
+      <p><b>What this is.</b> A plan for <span id="w-fleet">500</span> electric feeder buses: <span id="w-routes">205</span> short routes that link <span id="w-stations">106</span> metro stations to neighbourhoods with no bus stop within 400&nbsp;m. Each line on the map is one route. Click a line to see its timetable, buses and battery.</p>
+      <p class="rules">Kept on every route: roads with more than 6&nbsp;m for each direction (one-way roads: 6&nbsp;m), 7&nbsp;km or less, a bus at least every 30&nbsp;min, timed with real bus speeds by hour, charged at the station end.</p>
+      <span class="badge" id="badge">Checking constraints…</span>
+    </div>
+    <div class="try" role="group" aria-label="Try it: three things to look at">
+      <div class="try-h">Try it</div>
+      <button type="button" id="try-route"><span class="k" aria-hidden="true">1</span><span>See one route: timetable and battery</span></button>
+      <button type="button" id="try-why"><span class="k" aria-hidden="true">2</span><span>Who is still left out, and why</span></button>
+      <button type="button" id="try-plans"><span class="k" aria-hidden="true">3</span><span>Reach against frequency: two plans</span></button>
+      <button type="button" id="try-reset" class="reset" aria-label="Reset the map and the side panel">Reset view</button>
+    </div>
     <div class="hero"><div class="num" id="hero-num">–</div><div class="lab">people who today live more than 400&nbsp;m from any bus stop and would be within 400&nbsp;m of a feeder stop</div></div>
     <div class="grid" id="kpis"></div>
-    <span class="badge" id="badge">Checking constraints…</span>
     <div id="width"></div>
     <div id="plans"></div>
     <div id="compare"></div>
@@ -115,7 +151,7 @@
       <label><input type="checkbox" id="t-base"> Delhi outline and station names (works offline)</label>
     </div>
     <div class="offline" id="offline-note" hidden>Background map tiles could not be loaded (offline?). Showing Delhi drawn from our own population grid instead.</div>
-    <h2>Heat map</h2>
+    <h2 id="heat-h">Heat map</h2>
     <div class="controls" id="heat-controls">
       <label><input type="radio" name="heat" value="off" checked> Off</label>
       <label><input type="radio" name="heat" value="density"> People with no bus stop within 400&nbsp;m today</label>
@@ -180,7 +216,7 @@
   function setupBase(heat) {
     const box = document.getElementById("t-base");
     if (heat) {
-      const h = heat.size_m / 2, fill = dark() ? "#2e2b25" : "#e3ddd0";
+      const h = heat.size_m / 2, fill = dark() ? "#2e2b25" : "#DDDEDD";
       for (const [lat, lon] of heat.cells) {
         const dLat = h / 111320, dLon = h / (111320 * Math.cos(lat * Math.PI / 180));
         baseLayer.addLayer(L.rectangle([[lat - dLat, lon - dLon], [lat + dLat, lon + dLon]],
@@ -200,6 +236,15 @@
   }
   const byStation = {};
   const byRoute = {};
+  const routeLines = [];      // 見える線（太さの元の値は line.baseWeight）
+  let selected = null;        // 吹き出しが開いている路線
+  let allBounds = null;
+  function restyleRoutes() {
+    for (const l of routeLines) {
+      if (l === selected) l.setStyle({ opacity: 1, weight: 7 });
+      else l.setStyle({ opacity: selected ? 0.25 : 0.9, weight: l.baseWeight });
+    }
+  }
   // 録画や発表のとき、路線を名前で開く（例: p4demo.openRoute("Rithala #1")）
   window.p4demo = {
     map,
@@ -347,10 +392,22 @@
       const p = f.properties;
       const latlngs = f.geometry.coordinates.map(([x, y]) => [y, x]);
       bounds.push(...latlngs);
-      const line = L.polyline(latlngs, { color: color(p.station), weight: 1.5 + Math.min(p.buses_peak, 14) / 3.5, opacity: .9 });
+      const w = 1.5 + Math.min(p.buses_peak, 14) / 3.5;
+      const line = L.polyline(latlngs, { color: color(p.station), weight: w, opacity: .9 });
+      line.baseWeight = w;
       line.bindPopup(() => routePopup(p), { maxWidth: 320 });
-      line.on("mouseover", () => line.setStyle({ weight: 9 })).on("mouseout", () => line.setStyle({ weight: 1.5 + Math.min(p.buses_peak, 14) / 3.5 }));
+      // 線が細くて押しにくいので、同じ形の見えない太い線でも押せるようにする
+      const hit = L.polyline(latlngs, { color: "#000", weight: 16, opacity: 0 });
+      hit.on("click", (e) => line.openPopup(e.latlng));
+      hit.bindTooltip(`${p.route} · click for timetable`, { sticky: true });
+      const over = () => { if (selected !== line) line.setStyle({ weight: 9 }); };
+      const out = () => { if (selected !== line) line.setStyle({ weight: w }); };
+      for (const l of [line, hit]) l.on("mouseover", over).on("mouseout", out);
+      line.on("popupopen", () => { selected = line; restyleRoutes(); line.bringToFront(); });
+      line.on("popupclose", () => { if (selected === line) { selected = null; restyleRoutes(); } });
+      routeLines.push(line);
       routeLayer.addLayer(line);
+      routeLayer.addLayer(hit);
       for (const [x, y] of p.stops) stopLayer.addLayer(L.circleMarker([y, x], { radius: 2.5, color: color(p.station), weight: 1.5, fillColor: dark() ? "#1c1a16" : "#fff", fillOpacity: 1, interactive: false }));
       (byStation[p.station] ||= []).push(line);
       byRoute[p.route] = line;
@@ -358,7 +415,7 @@
     for (const st of data.stations) {
       const has = st.routes > 0;
       const m = L.circleMarker([st.lat, st.lon], {
-        radius: has ? 7 : 6, color: has ? (dark() ? "#f1ede4" : "#1d1b18") : "#b45309", weight: 2,
+        radius: has ? 7 : 6, color: has ? (dark() ? "#f1ede4" : "#1A1A1A") : "#D9822B", weight: 2,
         fillColor: has ? color(st.name) : "transparent", fillOpacity: has ? 1 : 0, dashArray: has ? null : "3 3",
       });
       m.bindTooltip(`${st.name}${has ? ` · ${st.routes} route${st.routes > 1 ? "s" : ""}` : " · no feeder"}`);
@@ -374,7 +431,11 @@
         .bindTooltip(st.name, { permanent: true, direction: "right", offset: [8, 0], className: "st-label" }));
     }
     setupBase(data.heat);
-    if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
+    if (bounds.length) { allBounds = L.latLngBounds(bounds); map.fitBounds(allBounds, { padding: [20, 20] }); }
+    for (const [id, v] of [["w-fleet", s.fleet], ["w-routes", s.routes], ["w-stations", s.stations_with_routes]]) {
+      if (v != null) document.getElementById(id).textContent = fmt.format(v);
+    }
+    setupTry();
     renderList(data.stations, "");
     document.getElementById("q").addEventListener("input", (e) => renderList(data.stations, e.target.value.trim().toLowerCase()));
     // バス停はズーム 13 以上で（遠くからだと路線が点線に見えるので）
@@ -419,6 +480,52 @@
     }
   }
 
+  // 「Try it」の 3 つのボタンと Reset。地図が上・欄が下に並ぶ狭い画面では、押したら地図まで戻す
+  function setupTry() {
+    const side = document.querySelector("aside");
+    const narrow = () => matchMedia("(max-width: 760px)").matches;
+    const toMap = () => { if (narrow()) document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    const fitAll = () => { if (allBounds) map.fitBounds(allBounds, { padding: [20, 20] }); };
+    const setHeat = (mode) => {
+      const r = document.querySelector(`input[name="heat"][value="${mode}"]`);
+      if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+    };
+    const flash = (n) => { n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); };
+    document.getElementById("try-route").addEventListener("click", () => {
+      const name = byRoute["Rithala #1"] ? "Rithala #1" : Object.keys(byRoute)[0];
+      if (name) { toMap(); window.p4demo.openRoute(name, 13); }
+    });
+    document.getElementById("try-why").addEventListener("click", () => {
+      map.closePopup(); fitAll(); setHeat("reason");
+      if (narrow()) toMap(); else document.getElementById("heat-h").scrollIntoView({ behavior: "smooth", block: "start" });
+      flash(document.getElementById("heat-legend"));
+    });
+    document.getElementById("try-plans").addEventListener("click", () => {
+      const box = document.getElementById("plans");
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      flash(box);
+    });
+    document.getElementById("try-reset").addEventListener("click", () => {
+      setHeat("off"); map.closePopup(); fitAll();
+      if (narrow()) window.scrollTo({ top: 0, behavior: "smooth" }); else side.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  // 地図の読み方（右上）
+  const mapLegend = L.control({ position: "topright" });
+  mapLegend.onAdd = () => {
+    const row = (cls, txt) => el("div", {}, el("i", { class: cls }), el("span", {}, txt));
+    const box = el("div", { class: "map-legend" }, el("b", {}, "How to read the map"),
+      row("lg-st", "Metro station with feeder routes"),
+      row("lg-none", "Station without a feeder"),
+      row("lg-line", "Feeder route (thicker = more buses; colour = station)"),
+      row("lg-stop", "Stops, about every 400 m (zoom in)"),
+      el("span", { class: "hint" }, "Click a line or a station for details."));
+    L.DomEvent.disableClickPropagation(box);
+    return box;
+  };
+  mapLegend.addTo(map);
+
   function renderList(stations, q) {
     const list = document.getElementById("list");
     list.replaceChildren();
@@ -426,7 +533,7 @@
       .sort((a, b) => (b.routes - a.routes) || (b.demand - a.demand));
     for (const st of rows) {
       const btn = el("button", { type: "button" },
-        el("span", { class: "dot", style: `background:${st.routes ? color(st.name) : "transparent"};border:2px ${st.routes ? "solid" : "dashed"} ${st.routes ? color(st.name) : "#b45309"}` }),
+        el("span", { class: "dot", style: `background:${st.routes ? color(st.name) : "transparent"};border:2px ${st.routes ? "solid" : "dashed"} ${st.routes ? color(st.name) : "#D9822B"}` }),
         el("span", {}, st.name),
         el("span", { class: "meta" }, st.routes ? `${st.routes} route${st.routes > 1 ? "s" : ""}` : "none"));
       if (!st.routes && st.reason) btn.append(el("span", { class: "why" }, st.reason));
