@@ -468,8 +468,13 @@ def odpt_gtfs(operator: str = "横浜市") -> Path | None:
         tok = odpt_token()
         if not tok:
             return None
-        r = requests.get("https://api.odpt.org/api/v4/" + ODPT_GTFS[operator], params={"acl:consumerKey": tok},
-                         timeout=300)
+        try:
+            r = requests.get("https://api.odpt.org/api/v4/" + ODPT_GTFS[operator], params={"acl:consumerKey": tok},
+                             timeout=300)
+        except requests.RequestException as e:
+            # 例外の文にはトークン入りの URL が含まれることがあるので、種類の名前だけを出す
+            print(f"ODPT の GTFS（{operator}）が取れなかった: {type(e).__name__}")
+            return None
         if r.status_code != 200:
             print(f"ODPT の GTFS（{operator}）が取れなかった: HTTP {r.status_code}")
             return None

@@ -269,6 +269,23 @@ def test_odpt_token_env_then_file(tmp_path, monkeypatch):
     assert D.odpt_token() == "env"                             # 環境変数が先
 
 
+def test_odpt_gtfs_network_error_never_prints_token(tmp_path, monkeypatch, capsys):
+    import requests
+    from tsh import jp_data as D
+    secret = "SECRET-TOKEN-0123456789"
+    monkeypatch.setenv("ODPT_TOKEN", secret)
+    monkeypatch.setattr(D, "RAW", tmp_path)
+
+    def boom(url, params=None, **kw):
+        raise requests.ConnectionError(f"Max retries exceeded with url: {url}?acl:consumerKey={params['acl:consumerKey']}")
+
+    monkeypatch.setattr(requests, "get", boom)
+    assert D.odpt_gtfs() is None
+    out = capsys.readouterr()
+    assert secret not in out.out and secret not in out.err
+    assert "ConnectionError" in out.out
+
+
 def _tiny_gtfs(path):
     import zipfile
     files = {
