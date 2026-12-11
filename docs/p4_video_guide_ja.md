@@ -1,6 +1,6 @@
 # 決勝動画の台本と意図のやさしい解説
 
-2026-12-10 作成。決勝（12月11日）で使う英語ナレーションつきの動画2本について、台本に何を入れたか、どういう意図で作ったか、何ができたかをまとめたものです。
+2026-12-10 作成、12月11日に Round 2 の動画の更新を追記。決勝（12月11日）で使う英語ナレーションつきの動画2本について、台本に何を入れたか、どういう意図で作ったか、何ができたかをまとめたものです。
 
 ## まず結論: 何を作って、何ができたか
 
@@ -12,7 +12,7 @@
 | 場面の数 | 16（前の版は12） | 21（前の版は15） |
 | 読み上げる語数 | 421語 | 714語 |
 | 今回足した内容 | 挨拶、主な数字、20分と30分のトレードオフ、締めのまとめ | 挨拶、データの使い方、比較のスライド、Rithala 駅への拡大、取り残された人の地図、締めのまとめ |
-| 声つきの完成版（ElevenLabs のフロー「P4 finale narration (R1 + R2)」の中） | `finale_r1_en_elevenlabs_3min.mp4` | `finale_r2_en_elevenlabs_5min.mp4` |
+| 声つきの完成版（ElevenLabs のフロー「P4 finale narration (R1 + R2)」の中） | `finale_r1_en_elevenlabs_3min.mp4` | `finale_r2_en_elevenlabs_5min_v4.mp4`（12月11日の版。下の「12月11日の更新」） |
 
 できたことは次の3つです。
 
@@ -25,6 +25,22 @@
 - 音は人の耳で通して聞いていません。提出の前に一度聞いてください。
 - 挨拶にメンバーの名前と担当は入っていません。
 - 声つきの完成版は ElevenLabs の中にあります。GitHub に入っているのは、台本、作るためのスクリプト、声なしの動画です。
+
+## 12月11日の更新（Round 2 の動画）
+
+Round 1 のあとに、Round 2 の動画を3回直しました。いま使う版は `finale_r2_en_elevenlabs_5min_v4.mp4`（4分55秒、21場面）です。
+
+| 版 | 変えたこと |
+|---|---|
+| 第1版（`_v2`） | Round 1 で審査員に聞かれた2点（取り残された人に届くか、地下鉄の利用者に対して足りるか）に、答える口調ではなく軽く触れる2文を入れた。0:13 の文と 2:29 の文。画面は前のまま |
+| 第2版（`_v3`） | スライドを作り直した（白地、左上の黒い帯と太い見出し、緑と注意のオレンジ、書体は1つ）。デモに「What this is」の説明、「Try it」の3つのボタン、地図の凡例を足した |
+| 第3版（`_v4`） | デモの場面（2:09〜3:20）を、実際の地図（道路と地名）が見える公開デモの画面に差し替えた。路線の線も道なりに描き直した |
+
+**地図の差し替えについて。** 動画を録る環境からは地図の画像のサーバー（tile.openstreetmap.org）に届かず、第2版までのデモの場面は、灰色の地図の上に路線と人の分布だけが映っていました。第3版では、公開デモ（GitHub Pages）を実際の地図つきで撮った静止画5枚を、録画のデモの区間に重ねています（`scripts/p4_video/swap_demo_stills.py`）。場面の時刻は変えていないので、声はそのまま合います。
+
+**線を道なりにしたことについて。** 前のデモは、路線を「交差点と交差点を結ぶ直線」で描いていました。道が交差点の間で曲がっていると、線が建物を横切って見えます。`python -m tsh.p4_shape` で、その直線を実際の道の形に置き換えました。変わったのは地図に描く線の座標だけで、計画の数字（届く人数、路線の長さ、時刻表など）は変わりません。いまの線は、区間の92.5%が道の形に沿っています。残りの7.5%は、道の形が見つからなかった区間で、直線のままです。
+
+**終点での折り返しについて。** 205路線のうち198路線は「駅を出て終点で折り返し、同じ駅に戻る」往復の路線です。中央分離帯のある道は片側ずつ一方通行なので、次の切れ目まで走ってから反対の車線で戻ります。これは描き方の問題ではなく、実際の走り方です。ただし、終点で12mのバスが転回できるかは確かめていません。聞かれたら「現地での確認が必要」と答えてください。
 
 ## なぜ作ったか
 
@@ -78,31 +94,31 @@ Round 1 用の動画は2分55秒、16場面です。要項は「スライドは3
 
 ## Round 2（5分）の台本
 
-Round 2 用の動画は4分55秒、21場面です。配点がいちばん大きい「技術・データ・検証」（35点）に時間を多く使い、方法のスライドに約1分15秒、検証と「まだできないこと」のスライドに約1分10秒をあてています。デモのうち4場面は、Round 1 と同じ声を使っています。【差し替え】は、前の版の文を Round 1 の詳しい文に替えた場面です。
+Round 2 用の動画は4分55秒、21場面です。下の表は12月11日の版（`_v4`）の時刻と画面です。配点がいちばん大きい「技術・データ・検証」（35点）に時間を多く使い、方法のスライドに約1分15秒、検証と「まだできないこと」のスライドに約1分10秒をあてています。デモのうち4場面は、Round 1 と同じ声を使っています。【差し替え】は、前の版の文を Round 1 の詳しい文に替えた場面です。
 
 | 開始・画面 | 英語（読み上げる文） | 日本語訳 | ねらい |
 |---|---|---|---|
-| 0:00 タイトルのスライド | Hello, we are Team Promon, from Doshisha University in Japan. We took on Problem 4: a feeder bus network for Delhi's metro stations, with 500 electric buses. | こんにちは。日本の同志社大学から来た、チーム Promon です。私たちは Problem 4 に取り組みました。デリーの地下鉄の駅につなぐ支線バスの路線網を、電気バス500台で作る課題です。 | 【追加】最初の10秒で「誰が、どの課題に取り組んだか」を伝える。審査員は何チームも続けて見るので、名乗りが要る。 |
-| 0:12 同じ画面 | We designed feeder routes for five hundred electric buses that break none of the operating rules in the brief. | 私たちは、要項の運行ルールを1つも破らない、電気バス500台分の支線バスの路線を設計しました。 | 何を作ったかを1文で言う（Relevance and fit、20点）。 |
-| 0:19 同じ画面 | They bring one million, sixty-two thousand people who today have no bus stop within four hundred metres to within four hundred metres of a feeder stop linked to a metro station: eighteen percent of everyone in Delhi without a bus stop nearby. | この路線で、いま400m以内にバス停が無い106万2千人が、地下鉄の駅につながる支線バスの停留所から400m以内に入ります。デリーで近くにバス停が無い人全体の18%です。 | 成果を「人数」と「割合」の両方で言う。 |
-| 0:36 方法のスライド。「使える道」の枠を囲む | We started from the rules. A road counts only if a twelve-metre bus fits: more than six metres for each direction. We use measured widths first, then roads where buses run today, the PWD register, and OpenStreetMap. That leaves four thousand five hundred and twenty-four kilometres. | 私たちはルールから始めました。12mのバスが通れる道だけを数えます。条件は、片方向につき6mより広いことです。まず実測の道幅を使い、次に、いまバスが走っている道、PWD（公共事業局）の道路台帳、OpenStreetMap の順に使います。残ったのは4,524kmです。 | 方法の出発点。どの道を「使える」としたかを、根拠の強い順に説明する（技術・データ・検証、35点）。 |
-| 0:56 同じ画面 | Around all one hundred and eighty-three stations with metro demand we built eight thousand nine hundred and fifty-one candidate routes up to seven kilometres, legal on one-way streets, aimed at people with no bus stop. | 地下鉄の利用がある183駅すべての周りに、7km以内の候補の路線を8,951本作りました。一方通行を守り、バス停が無い人のいる方へ向かう路線です。 | 「候補をたくさん作ってから選ぶ」という2段階の考え方を伝える。 |
-| 1:10 同じスライド。データの帯を囲む | On the data: metro entry and exit counts pick the candidate stations and drive the rider estimate. Bus GPS gives each road's speed by hour and direction. Roads without a bus today use the area average, and a buffer lets the timetable hold on 85% of weekdays. | データについて。地下鉄の入場と出場の人数で候補の駅を選び、利用者の見積もりにも使います。バスのGPSからは、道ごとの速さを時間帯別・方向別に出します。いまバスが走っていない道には周りの平均を使い、平日の85%で時刻表を守れるように余裕の時間を入れています。 | 【追加】どのデータを何に使ったかをまとめて言う。「data use」は35点の項目に入っている。 |
-| 1:29 同じスライド。整数計画法の枠を囲む | Then one integer programme chooses across the whole city: the most people covered, each counted once, where each route costs the buses it needs to run every thirty minutes even in its slowest hour. | 次に、1つの整数計画法で市全体からまとめて選びます。届く人数を最大にし、同じ人は1回だけ数えます。各路線には、いちばん遅い時間帯でも30分に1本走らせるのに必要なバスの台数が、費用としてかかります。 | 選び方の中身。駅ごとに別々に決めず、市全体で一度に決めるのが工夫。 |
-| 1:42 同じ画面 | The solver proves the maximum, one million, sixty-five thousand. We keep ninety-nine point seven five percent of it and pick the routes more people will ride. | 計算ソフト（solver）が最大を証明します。106万5千人です。私たちはその99.75%を保ったうえで、より多くの人が乗る路線を選びます。 | 【言い直し】「最大は証明済み。そこから少しだけ譲って、乗る人を増やした」という2段階を言う。前の版にあった放射状の路線との比較は、次の比較のスライドに移した。 |
-| 1:53 比較のスライド | With the same five hundred buses, radial routes reach forty-one percent fewer people. Picking busy stations first reaches up to twenty-eight percent fewer, and their buses run out of battery. | 同じ500台でも、駅から放射状にのばす路線では届く人が41%少なくなります。利用者の多い駅を先に選ぶ方法では最大28%少なく、しかもバスが電池切れになります。 | 【追加】比較のスライドを1場面入れた。前の版では、方法の説明の最後に一言あるだけだった。 |
-| 2:06 デモ: 市全体の地図。合格の印を囲む | Here is the plan, running offline. Two hundred and five routes at one hundred and six stations, and every route passes all ten constraint checks. | これが計画です。ネットなしで動いています。106駅に205路線、どの路線も10項目の制約の点検に全部合格しています。 | ここからデモ（発表・デモ・質疑、25点）。オフラインで動く実物を見せる。 |
-| 2:16 デモ: Rithala 駅に拡大 | Let us zoom into Rithala. Each route has a stop every four hundred metres, and a bus every twenty to thirty minutes, from six in the morning to ten at night. | Rithala（リタラ）駅を拡大します。どの路線も400mごとに停留所があり、朝6時から夜10時まで、20〜30分に1本バスが来ます。 | 【追加】Round 1 と同じ声。1つの駅に寄って、計画の細かさを見せる。 |
-| 2:26 デモ: 路線を1本開く | Trip times come from real October twenty twenty-six bus GPS on these exact roads, by hour. So the evening peak is planned at evening speed. | 所要時間は、まさにこの道を走ったバスの2026年10月の実際のGPSから、時間帯ごとに出しています。だから夕方のラッシュは、夕方の速さで計画しています。 | 【差し替え】前の版の短い1文を、Round 1 と同じ詳しい文に替えた。GPS のデータを時間帯ごとに使っていることを言う。 |
-| 2:37 デモ: 電池のグラフを囲む | This chart is one bus's whole day: fifteen five-minute top-ups at the station end, never below sixty-five kilometres of its hundred. | このグラフはバス1台の1日です。駅側で5分の継ぎ足し充電を15回。走れる100kmのうち、残りが65kmを下回ることはありません。 | 【差し替え】同じく詳しい文に替えた。充電の回数（15回）まで言う。 |
-| 2:46 デモ: 取り残された人の地図 | The map also shows who is still left out, and why. Grey is people whose only roads are too narrow for any 12-metre bus. | 地図は、まだ取り残されている人と、その理由も示します。灰色は、12mのバスが通れない細い道しか近くに無い人たちです。 | 【追加】届かなかった人を理由つきで見せ、残りは手抜きではなく道幅の限界だと伝える。 |
-| 2:56 デモ: 20分と30分の比較の表を囲む | The brief asks us to balance reach against frequency. Same five hundred buses: a twenty-minute floor reaches seven hundred and eighty-nine thousand people with a six-minute wait. A thirty-minute floor reaches one million, sixty-three thousand, with twelve. The judging criterion is coverage, so we chose thirty. It is one parameter. | 要項は、届く範囲と本数のバランスを取るよう求めています。同じ500台で、最低20分に1本なら届くのは78万9千人、待ち時間は6分。最低30分に1本なら106万3千人で、12分です。審査の基準は届く人数なので、30分を選びました。これは設定の数字1つで切り替えられます。 | トレードオフを数字で見せ、選んだ理由を言う。「設定1つ」と言って、方針が変わっても対応できると伝える。 |
-| 3:19 検証のスライド | How we checked it. Ten constraint checks on every route, all pass. We did not trust the plan: we counted gaps and chargers from the timetable itself. No gap over thirty minutes, and never more than four buses charging at a station end. | どう確かめたか。全路線に10項目の制約の点検をかけ、全部合格です。計画の言い分は信じず、間隔と充電器の数を時刻表そのものから数え直しました。30分を超える間隔は無く、駅側で同時に充電するバスは4台以下です。 | 検証。計画を作ったプログラムの言い分ではなく、出力を数え直して確かめたことが信頼につながる。 |
-| 3:35 同じ画面 | We simulated all five hundred buses through the day, depot runs included: the lowest any bus reaches is twenty-four kilometres of a hundred. Coverage is proven optimal. And on satellite images, thirty-eight judged points lie on our final routes, and eight look narrower than ten metres. | 500台すべてを、車庫との行き帰りも含めて1日分シミュレーションしました。いちばん減るバスでも、100kmのうち24kmが残ります。届く人数は最適だと証明済みです。衛星写真では、判定した地点のうち38地点が最終の路線の上にあり、8地点は10mより狭く見えました。 | 検証の続き。良い結果だけでなく、狭く見えた8地点も同じ場面で言う。 |
-| 3:55 「まだできないこと」のスライド | What it cannot do yet. Road width is inferred, not measured: nineteen of our two hundred and five routes pass a spot that looked narrow. They carry fourteen percent of the people we reach, and need a site check before service. | まだできないこと。道幅は実測ではなく推定です。205路線のうち19路線が、狭く見えた場所を通ります。この19路線は届く人の14%を担っていて、運行の前に現地での確認が必要です。 | 要項の「できないことを正直に」に答える。影響の大きさ（14%）まで言う。 |
-| 4:10 同じ画面 | A thirty-minute bus is not attractive: we estimate seventeen thousand three hundred riders a day, thirty-five per bus. Our sensitivity runs were made on the previous plan. Battery and charger figures are assumptions the mentors called fair. | 30分に1本のバスは魅力的ではありません。利用者は1日1万7,300人、バス1台あたり35人と見積もっています。感度分析は1つ前の計画で行ったものです。電池と充電器の数字は仮定で、メンターからは妥当だと言われています。 | 限界の続き。質問で突かれる前に、自分から言っておく。 |
-| 4:26 「作り直しと次の一歩」のスライド | Station list in: routes, timetable, charging plan and constraint check out, with one command. Next: a fresh width sample on the final routes, and minibuses or e-rickshaws for the people who live on narrow lanes. | 駅のリストを入れると、路線、時刻表、充電の計画、制約の点検が、コマンド1つで出てきます。次にやることは、最終の路線で道幅をもう一度サンプル調査すること。そして、細い路地に住む人たちのためのミニバスや電動リキシャです。 | 【言い直し】使い回せること（実装のしやすさ）と、次の一歩を言う。最後の「Thank you」は、まとめの場面に移した。 |
-| 4:42 同じ画面 | To sum up: over 1 million more people connected to the metro, every operating rule kept, and one command to rerun it. Thank you. We look forward to your questions. | まとめます。新しく100万人以上が地下鉄につながり、運行ルールは全部守り、コマンド1つで計算し直せます。ありがとうございました。ご質問をお待ちしています。 | 【追加】3点にまとめて終わり、そのまま5分の質疑に入れるようにする。 |
+| 0:00 タイトルのスライド（黒の表紙） | Hello, we are Team Promon, from Doshisha University in Japan. We took on Problem 4: a feeder bus network for Delhi's metro stations, with 500 electric buses. | こんにちは。日本の同志社大学から来た、チーム Promon です。私たちは Problem 4 に取り組みました。デリーの地下鉄の駅につなぐ支線バスの路線網を、電気バス500台で作る課題です。 | 【追加】最初の10秒で「誰が、どの課題に取り組んだか」を伝える。審査員は何チームも続けて見るので、名乗りが要る。 |
+| 0:13 「目的: バスではなく人」のスライド | Our objective is people, not buses: with 500 electric buses, reach as many residents with no bus stop nearby as the operating rules allow. | 目的はバスではなく人です。電気バス500台で、近くにバス停が無い人に、運行ルールの範囲でできるだけ多く届くようにします。 | 【11日に差し替え】Round 1 の質問（取り残された人に届くか）に軽く触れる。答える口調にせず、目的として言う。 |
+| 0:23 成果のスライド（1,062,764人） | They bring one million, sixty-two thousand people who today have no bus stop within four hundred metres to within four hundred metres of a feeder stop linked to a metro station: eighteen percent of everyone in Delhi without a bus stop nearby. | この路線で、いま400m以内にバス停が無い106万2千人が、地下鉄の駅につながる支線バスの停留所から400m以内に入ります。デリーで近くにバス停が無い人全体の18%です。 | 成果を「人数」と「割合」の両方で言う。 |
+| 0:39 「使える道」のスライド。根拠の順の枠を囲む | We started from the rules. A road counts only if a twelve-metre bus fits: more than six metres for each direction. We use measured widths first, then roads where buses run today, the PWD register, and OpenStreetMap. That leaves four thousand five hundred and twenty-four kilometres. | 私たちはルールから始めました。12mのバスが通れる道だけを数えます。条件は、片方向につき6mより広いことです。まず実測の道幅を使い、次に、いまバスが走っている道、PWD（公共事業局）の道路台帳、OpenStreetMap の順に使います。残ったのは4,524kmです。 | 方法の出発点。どの道を「使える」としたかを、根拠の強い順に説明する（技術・データ・検証、35点）。 |
+| 0:59 同じスライド。候補の数を囲む | Around all one hundred and eighty-three stations with metro demand we built eight thousand nine hundred and fifty-one candidate routes up to seven kilometres, legal on one-way streets, aimed at people with no bus stop. | 地下鉄の利用がある183駅すべての周りに、7km以内の候補の路線を8,951本作りました。一方通行を守り、バス停が無い人のいる方へ向かう路線です。 | 「候補をたくさん作ってから選ぶ」という2段階の考え方を伝える。 |
+| 1:13 データのスライド（データと使い道の表） | On the data: metro entry and exit counts pick the candidate stations and drive the rider estimate. Bus GPS gives each road's speed by hour and direction. Roads without a bus today use the area average, and a buffer lets the timetable hold on 85% of weekdays. | データについて。地下鉄の入場と出場の人数で候補の駅を選び、利用者の見積もりにも使います。バスのGPSからは、道ごとの速さを時間帯別・方向別に出します。いまバスが走っていない道には周りの平均を使い、平日の85%で時刻表を守れるように余裕の時間を入れています。 | 【追加】どのデータを何に使ったかをまとめて言う。「data use」は35点の項目に入っている。 |
+| 1:32 整数計画法のスライド。式の枠を囲む | Then one integer programme chooses across the whole city: the most people covered, each counted once, where each route costs the buses it needs to run every thirty minutes even in its slowest hour. | 次に、1つの整数計画法で市全体からまとめて選びます。届く人数を最大にし、同じ人は1回だけ数えます。各路線には、いちばん遅い時間帯でも30分に1本走らせるのに必要なバスの台数が、費用としてかかります。 | 選び方の中身。駅ごとに別々に決めず、市全体で一度に決めるのが工夫。 |
+| 1:46 同じスライド。証明した最大の数を囲む | The solver proves the maximum, one million, sixty-five thousand. We keep ninety-nine point seven five percent of it and pick the routes more people will ride. | 計算ソフト（solver）が最大を証明します。106万5千人です。私たちはその99.75%を保ったうえで、より多くの人が乗る路線を選びます。 | 【言い直し】「最大は証明済み。そこから少しだけ譲って、乗る人を増やした」という2段階を言う。前の版にあった放射状の路線との比較は、次の比較のスライドに移した。 |
+| 1:56 比較のスライド | With the same five hundred buses, radial routes reach forty-one percent fewer people. Picking busy stations first reaches up to twenty-eight percent fewer, and their buses run out of battery. | 同じ500台でも、駅から放射状にのばす路線では届く人が41%少なくなります。利用者の多い駅を先に選ぶ方法では最大28%少なく、しかもバスが電池切れになります。 | 【追加】比較のスライドを1場面入れた。前の版では、方法の説明の最後に一言あるだけだった。 |
+| 2:09 デモ: 市全体の地図（実際の地図） | Here is the plan, running offline. Two hundred and five routes at one hundred and six stations, and every route passes all ten constraint checks. | これが計画です。ネットなしで動いています。106駅に205路線、どの路線も10項目の制約の点検に全部合格しています。 | ここからデモ（発表・デモ・質疑、25点）。オフラインで動く実物を見せる。 |
+| 2:19 デモ: Rithala 駅に拡大 | Let us zoom into Rithala. Each route has a stop every four hundred metres, and a bus every twenty to thirty minutes, from six in the morning to ten at night. | Rithala（リタラ）駅を拡大します。どの路線も400mごとに停留所があり、朝6時から夜10時まで、20〜30分に1本バスが来ます。 | 【追加】Round 1 と同じ声。1つの駅に寄って、計画の細かさを見せる。 |
+| 2:29 デモ: 路線を1本開く | We also checked capacity against metro ridership, hour by hour: at the busiest hour, the fullest bus is 81% full. | 地下鉄の利用者に対して足りるかも、時間帯ごとに確かめました。いちばん混む時間帯でも、いちばん混むバスは定員の81%です。 | 【11日に差し替え】Round 1 の質問（地下鉄の利用者に対して足りるか）に軽く触れる。前の GPS の文は、データのスライド（1:13）で言っている。 |
+| 2:39 デモ: 同じ路線の電池のグラフ | This chart is one bus's whole day: fifteen five-minute top-ups at the station end, never below sixty-five kilometres of its hundred. | このグラフはバス1台の1日です。駅側で5分の継ぎ足し充電を15回。走れる100kmのうち、残りが65kmを下回ることはありません。 | 【差し替え】同じく詳しい文に替えた。充電の回数（15回）まで言う。 |
+| 2:48 デモ: 取り残された人の地図 | The map also shows who is still left out, and why. Grey is people whose only roads are too narrow for any 12-metre bus. | 地図は、まだ取り残されている人と、その理由も示します。灰色は、12mのバスが通れない細い道しか近くに無い人たちです。 | 【追加】届かなかった人を理由つきで見せ、残りは手抜きではなく道幅の限界だと伝える。 |
+| 2:57 デモ: 20分と30分の比較の表 | The brief asks us to balance reach against frequency. Same five hundred buses: a twenty-minute floor reaches seven hundred and eighty-nine thousand people with a six-minute wait. A thirty-minute floor reaches one million, sixty-three thousand, with twelve. The judging criterion is coverage, so we chose thirty. It is one parameter. | 要項は、届く範囲と本数のバランスを取るよう求めています。同じ500台で、最低20分に1本なら届くのは78万9千人、待ち時間は6分。最低30分に1本なら106万3千人で、12分です。審査の基準は届く人数なので、30分を選びました。これは設定の数字1つで切り替えられます。 | トレードオフを数字で見せ、選んだ理由を言う。「設定1つ」と言って、方針が変わっても対応できると伝える。 |
+| 3:20 検証のスライド | How we checked it. Ten constraint checks on every route, all pass. We did not trust the plan: we counted gaps and chargers from the timetable itself. No gap over thirty minutes, and never more than four buses charging at a station end. | どう確かめたか。全路線に10項目の制約の点検をかけ、全部合格です。計画の言い分は信じず、間隔と充電器の数を時刻表そのものから数え直しました。30分を超える間隔は無く、駅側で同時に充電するバスは4台以下です。 | 検証。計画を作ったプログラムの言い分ではなく、出力を数え直して確かめたことが信頼につながる。 |
+| 3:37 同じスライド。後半の数字を囲む | We simulated all five hundred buses through the day, depot runs included: the lowest any bus reaches is twenty-four kilometres of a hundred. Coverage is proven optimal. And on satellite images, thirty-eight judged points lie on our final routes, and eight look narrower than ten metres. | 500台すべてを、車庫との行き帰りも含めて1日分シミュレーションしました。いちばん減るバスでも、100kmのうち24kmが残ります。届く人数は最適だと証明済みです。衛星写真では、判定した地点のうち38地点が最終の路線の上にあり、8地点は10mより狭く見えました。 | 検証の続き。良い結果だけでなく、狭く見えた8地点も同じ場面で言う。 |
+| 3:56 「まだできないこと」のスライド | What it cannot do yet. Road width is inferred, not measured: nineteen of our two hundred and five routes pass a spot that looked narrow. They carry fourteen percent of the people we reach, and need a site check before service. | まだできないこと。道幅は実測ではなく推定です。205路線のうち19路線が、狭く見えた場所を通ります。この19路線は届く人の14%を担っていて、運行の前に現地での確認が必要です。 | 要項の「できないことを正直に」に答える。影響の大きさ（14%）まで言う。 |
+| 4:11 同じスライド。後半を囲む | A thirty-minute bus is not attractive: we estimate seventeen thousand three hundred riders a day, thirty-five per bus. Our sensitivity runs were made on the previous plan. Battery and charger figures are assumptions the mentors called fair. | 30分に1本のバスは魅力的ではありません。利用者は1日1万7,300人、バス1台あたり35人と見積もっています。感度分析は1つ前の計画で行ったものです。電池と充電器の数字は仮定で、メンターからは妥当だと言われています。 | 限界の続き。質問で突かれる前に、自分から言っておく。 |
+| 4:27 「作り直しと次の一歩」のスライド | Station list in: routes, timetable, charging plan and constraint check out, with one command. Next: a fresh width sample on the final routes, and minibuses or e-rickshaws for the people who live on narrow lanes. | 駅のリストを入れると、路線、時刻表、充電の計画、制約の点検が、コマンド1つで出てきます。次にやることは、最終の路線で道幅をもう一度サンプル調査すること。そして、細い路地に住む人たちのためのミニバスや電動リキシャです。 | 【言い直し】使い回せること（実装のしやすさ）と、次の一歩を言う。最後の「Thank you」は、まとめの場面に移した。 |
+| 4:43 まとめのスライド（QRコードつき） | To sum up: over 1 million more people connected to the metro, every operating rule kept, and one command to rerun it. Thank you. We look forward to your questions. | まとめます。新しく100万人以上が地下鉄につながり、運行ルールは全部守り、コマンド1つで計算し直せます。ありがとうございました。ご質問をお待ちしています。 | 【追加】3点にまとめて終わり、そのまま5分の質疑に入れるようにする。 |
 
 時間の配分は、挨拶と概要が約35秒、方法が約1分15秒、比較が約15秒、デモが約1分15秒、検証が約35秒、「まだできないこと」が約30秒、次の一歩とまとめが約30秒です。
 
@@ -163,6 +179,8 @@ Round 2 用の動画は4分55秒、21場面です。配点がいちばん大き�
 | `scripts/p4_video/build_silent.py` | 声の長さに合わせて「声なしの動画」を作る |
 | `scripts/p4_video/mux_elevenlabs.py` | 声を重ねる（ElevenLabs のサンドボックスで実行する） |
 | `docs/video/silent/` | 声なしの動画と、各場面の開始時刻 |
+| `scripts/p4_video/swap_demo_stills.py` | デモの場面を、公開デモの静止画（実際の地図つき）に差し替える（12月11日） |
+| `src/tsh/p4_shape.py` | デモの路線の線を道の形に沿わせる（描き方だけ。道路のデータ `data/` が要る） |
 
 ## 作り直し方と、まだできていないこと
 
@@ -190,7 +208,17 @@ python scripts/p4_video/build_silent.py r1 r2
 - どの場面にも声が入っていて、場面の間は無音になっていることを、音の波形で確かめました。
 - 今回新しく作った10個の声を文字起こしにかけ、台本どおりに読まれていることを確かめました。
 
+12月11日の第3版（`_v4`）では、次を確かめました。
+
+- 長さは295.2秒で、前の版と同じです。場面の時刻も同じです。
+- デモの区間（2:05〜3:25）を8枚の絵に切り出し、実際の地図と字幕が出ていることを目で確かめました。
+- 声の大きさは、0:13 の文、2:29 の文、最後の場面で前の版とほぼ同じでした（平均 −19〜−21 dB）。
+
 ### まだできていないこと
+
+- **2:09 の声は今も「running offline」と言っています。** 第3版の画面はオンラインの地図なので、気になる場合はこの1文だけ声を作り直します。
+- **デモの場面は静止画です。** 地図が動く様子は映っていません。
+- **線の7.5%は直線のままです。** 計画で使った道の表（`data/processed_v2/p4_final_oneway/roads.parquet`）があれば、もう一度 `python -m tsh.p4_shape` を流すと、残りも道なりになる見込みです。
 
 - **人の耳では聞いていません。** 作業した AI は音を聞けません。発音の自然さや、固有名詞（Promon、Doshisha、Rithala）の読み方は、提出の前に一度通して聞いて確かめてください。
 - **メンバーの名前と担当は入っていません。** 挨拶はチーム名、大学、課題までです。名前と担当が分かれば、挨拶の1場面だけ作り直せます。
