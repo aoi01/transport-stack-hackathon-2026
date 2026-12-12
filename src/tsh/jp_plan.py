@@ -690,7 +690,9 @@ def prepare(rules: Rules) -> dict:
     f = CACHE / f"prep_{hashlib.sha1(sig.encode()).hexdigest()[:10]}.pkl"
     if f.exists() and not os.environ.get("TSH_JP_NOCACHE"):
         print("下ごしらえを読み直す:", f.name)
-        return pickle.loads(f.read_bytes())
+        prep = pickle.loads(f.read_bytes())
+        _refresh_station_riders(prep)
+        return prep
     wards, area = D.boundary()
     print("境界:", "、".join(wards["ward"]))
     mesh = D.mesh_population(area)
@@ -737,6 +739,19 @@ def prepare(rules: Rules) -> dict:
     CACHE.mkdir(parents=True, exist_ok=True)
     f.write_bytes(pickle.dumps(prep, protocol=pickle.HIGHEST_PROTOCOL))
     return prep
+
+
+def _refresh_station_riders(prep: dict) -> None:
+    """キャッシュの駅の乗降客数を、今の D.stations の数え方で読み直す（駅の並び・場所は同じであることを確かめる）。
+    乗降客数は需要（tsh.jp_demand）と表示にだけ使い、候補の路線や車庫の距離には使わないので、キャッシュは作り直さない。"""
+    new = D.stations(prep["area"])
+    old = prep["st"]
+    if len(new) != len(old) or not (new["station_id"].to_numpy() == old["station_id"].to_numpy()).all():
+        raise ValueError("駅の並びがキャッシュと違う。TSH_JP_NOCACHE=1 で作り直す")
+    for c in ("riders", "riders_year", "boardings_doubled"):
+        old[c] = new[c].to_numpy()
+    print(f"駅の乗降客数を読み直した（横浜市営地下鉄の乗車人員を 2 倍: {int(new['boardings_doubled'].sum())} 駅、"
+          f"合計 {old['riders'].sum():,.0f} 人/日）")
 
 
 def _mats(walk: A.WalkNet) -> dict:

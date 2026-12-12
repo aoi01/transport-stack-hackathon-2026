@@ -233,10 +233,31 @@ def mesh_population(area) -> pd.DataFrame:
     return d[inside].drop(columns="T001142001").rename(columns={"KEY_CODE": "mesh"}).reset_index(drop=True)
 
 
+# S12 の「乗降客数」は、横浜市営地下鉄（運営会社が「横浜市」）の駅だけ、乗車人員（乗る人だけ）の数が入っている。
+# 例：中川 8,466 人/日 = 横浜市統計書の令和 6 年度の乗車人員 3,090,040 人 ÷ 365 日、岸根公園 5,963 = 2,176,332 ÷ 365。
+# ほかの事業者は乗る人と降りる人の和（JR 東日本は乗車人員の 2 倍。例：小机 18,506 = 2 × 9,253）。
+# そのため横浜市営地下鉄の行は 2 倍して乗降にそろえる（2026-12-12 まではそのままで、地下鉄の駅の利用を半分に数えていた）。
+BOARDINGS_ONLY = ("横浜市",)
+
+
+def group_riders(grp: pd.DataFrame, years: list) -> tuple | None:
+    """1 つの駅（同じグループコードの行）の乗降客数: 最新の年度の、重複コード = 1 かつデータ有無 = 1 の行の和。
+    運営会社（S12_002）が BOARDINGS_ONLY で始まる行は乗車人員なので 2 倍する。返り値 (年度, 乗降, 2 倍にした行があるか)。"""
+    for y, dup, has, num in sorted(years, reverse=True):
+        rows = grp[(grp[dup].astype(str) == "1") & (grp[has].astype(str) == "1")]
+        v = pd.to_numeric(rows[num], errors="coerce")
+        ok = v.notna()
+        if ok.any():
+            board = rows["S12_002"].astype(str).str.startswith(BOARDINGS_ONLY)
+            k = pd.Series(np.where(board, 2.0, 1.0), index=rows.index)
+            return y, float((v * k)[ok].sum()), bool((board & ok).any())
+    return None
+
+
 def stations(area) -> pd.DataFrame:
     """駅（S12）。同じグループコードの駅（300 m 以内・同名）を 1 つにまとめ、乗降客数は最新の年度（2024 → 2023 …）の
     データのある行の和（S12 は複数路線の駅で中心に近い 1 行にだけ数字を入れる「重複コード」があるので、
-    重複コード = 1（記載あり）の行だけ足す）。"""
+    重複コード = 1（記載あり）の行だけ足す）。横浜市営地下鉄の行は乗車人員なので 2 倍する（BOARDINGS_ONLY）。"""
     import geopandas as gpd
     g = gpd.read_file(next(_ex("S12").rglob("UTF-8/*.geojson")))
     g = g.to_crs(CRS_LL)
@@ -252,17 +273,12 @@ def stations(area) -> pd.DataFrame:
     g = g[area.buffer(0.003).contains(points(g["lon"].to_numpy(), g["lat"].to_numpy()))].copy()
     out = []
     for gid, grp in g.groupby("S12_001g"):
-        best = None
-        for y, dup, has, num in sorted(years, reverse=True):
-            v = grp[(grp[dup].astype(str) == "1") & (grp[has].astype(str) == "1")][num]
-            v = pd.to_numeric(v, errors="coerce").dropna()
-            if len(v):
-                best = (y, float(v.sum()))
-                break
+        best = group_riders(grp, years)
         out.append({"station_id": gid, "name": grp["S12_001"].iloc[0],
                     "operators": "・".join(sorted(set(grp["S12_002"]))), "lines": "・".join(sorted(set(grp["S12_003"]))),
                     "lon": float(grp["lon"].mean()), "lat": float(grp["lat"].mean()),
-                    "riders": best[1] if best else 0.0, "riders_year": best[0] if best else None})
+                    "riders": best[1] if best else 0.0, "riders_year": best[0] if best else None,
+                    "boardings_doubled": best[2] if best else False})
     d = pd.DataFrame(out)
     inside = area.contains(points(d["lon"].to_numpy(), d["lat"].to_numpy()))
     return d[inside].reset_index(drop=True)

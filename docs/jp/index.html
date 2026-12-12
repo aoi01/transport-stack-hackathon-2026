@@ -469,7 +469,7 @@ function stationList() {
    ${Object.entries(codes).map(([k, v]) => `${CODE[k] || k} ${v}`).join("、")}。</p>
    <ul class="list">${rows.map(({ s, r }) => `<li><button data-s="${s.i}"><span class="sw" style="background:${r.status === "付いた" ? "#1F6FB2" : "#ddd"}"></span>
    <span>${esc(s.name)}</span><span class="meta">${fmt(s.riders)} 人/日</span><span class="why">${esc(r.text || "")}</span></button></li>`).join("")}</ul>
-   <p class="muted">乗降客数：国土数値情報 S12（${J.stations[0].year ?? ""} 年度。複数路線の駅は事業者ごとの数の和）。</p>`;
+   <p class="muted">乗降客数：国土数値情報 S12（${J.stations[0].year ?? ""} 年度。複数路線の駅は事業者ごとの数の和。横浜市営地下鉄は S12 に乗車人員だけが入っているので 2 倍して乗降にそろえた）。</p>`;
   document.querySelectorAll("#pane-stations button[data-s]").forEach((b) => (b.onclick = () => selectStation(+b.dataset.s)));
 }
 

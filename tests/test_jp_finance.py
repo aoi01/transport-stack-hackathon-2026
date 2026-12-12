@@ -55,15 +55,19 @@ def test_choose_mode_takes_the_smallest_deficit():
 
 
 def test_route_table_matches_the_plan():
+    """路線の表（route_people.csv から）は、計画の結果（summary.json・tradeoff.csv）と同じ路線・台数・利用者・カバー。"""
     r = F.route_table()
-    assert len(r) == 27 and int(r.buses.sum()) == 50
-    assert r.riders_mid.sum() == pytest.approx(2819.8, abs=0.5)
-    assert int(r.covered.sum()) == pytest.approx(207_721, abs=3)
+    summ = json.loads((F.OUT / "summary.json").read_text(encoding="utf-8"))
+    sc = summ["scenarios"]["base|50|300|flat"]
+    assert sorted(r.route) == sorted(sc["routes"]) and int(r.buses.sum()) == sc["buses_used"] == 50
+    assert r.riders_mid.sum() == pytest.approx(sc["riders"]["mid"]["shift"] + sc["riders"]["mid"]["induced"], abs=2)
+    assert int(r.covered.sum()) == pytest.approx(sc["covered"], abs=3)
     assert r.timetable.all()
     assert (r.covered_blank <= r.covered).all()
+    tr = pd.read_csv(F.OUT / "tradeoff.csv").set_index("eps")
     alt = F.route_table(plan="tradeoff|eps=0.9")
     assert int(alt.buses.sum()) == 50
-    assert alt.riders_mid.sum() == pytest.approx(5800, abs=1)
+    assert alt.riders_mid.sum() == pytest.approx(tr.loc[0.9, "riders_mid"], abs=1)
 
 
 def test_stack_improves_step_by_step_and_keeps_everyone_supported():

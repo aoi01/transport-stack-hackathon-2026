@@ -390,3 +390,18 @@ def test_node_age_share():
     a65, a75 = C.node_age_share(mesh, np.array([0, 1, -1]))
     assert a65.tolist() == [0.3, 0.0, 0.3] and a75.tolist() == [0.1, 0.0, 0.1]
     assert C.node_age_share(pd.DataFrame({"pop": [1.0]}), np.array([0])) is None
+
+
+def test_group_riders_doubles_boardings_only_operator():
+    """横浜市営地下鉄（運営会社「横浜市」）の S12 は乗車人員なので 2 倍、ほかの事業者（乗降）はそのまま足す。"""
+    from tsh import jp_data as D
+    years = [(2023, "d23", "h23", "n23"), (2024, "d24", "h24", "n24")]
+    grp = pd.DataFrame({"S12_002": ["横浜市", "東急電鉄", "東急電鉄"],
+                        "d24": ["1", "1", "2"], "h24": ["1", "1", "1"], "n24": [8466, 100000, 5],
+                        "d23": ["1", "1", "2"], "h23": ["1", "1", "1"], "n23": [1, 1, 1]})
+    y, v, doubled = D.group_riders(grp, years)
+    assert y == 2024 and v == 2 * 8466 + 100000 and doubled
+    grp2 = grp.assign(S12_002=["横浜高速鉄道", "東急電鉄", "東急電鉄"])
+    assert D.group_riders(grp2, years)[1] == 8466 + 100000 and not D.group_riders(grp2, years)[2]
+    none = grp.assign(h24=["2", "2", "2"], h23=["2", "2", "2"])
+    assert D.group_riders(none, years) is None

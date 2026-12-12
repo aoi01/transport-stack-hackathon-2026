@@ -313,11 +313,20 @@ def stack(r: pd.DataFrame, cost_km: float = P["cost_km"], ev: float = P["ev_fact
 
 def scenarios(r: pd.DataFrame, r_alt: pd.DataFrame | None = None, cost_km: float = P["cost_km"], ev: float = P["ev_factor"],
               riders_col: str = "riders_mid", days: float = P["days"],
-              drt_cost_h_local: float = P["drt_cost_h_local"]) -> tuple[pd.DataFrame, pd.DataFrame]:
+              drt_cost_h_local: float = P["drt_cost_h_local"],
+              r_blank: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """50 台案で step 0〜4 を重ねる。別の枝（step 90〜）は「今のまま」に 1 つだけ足した場合と、
-    乗客重視の案（r_alt、ε = 0.9）で同じ手を全部重ねた場合。"""
+    乗客重視の案（r_alt、ε = 0.9）・交通空白重視の案（r_blank、市の定義の交通空白を最大にカバー）で同じ手を全部重ねた場合。"""
     kw = dict(cost_km=cost_km, ev=ev, riders_col=riders_col, days=days, drt_cost_h_local=drt_cost_h_local)
     rows, per_route = stack(r, **kw)
+    if r_blank is not None:
+        b_rows, b_pr = stack(r_blank, tag="（交通空白重視）", **kw)
+        b0, b4 = b_rows[0], b_rows[-1]
+        b0["step"], b4["step"] = 95, 99
+        blank_rows = [b0, b4]
+        per_route_blank = b_pr
+    else:
+        blank_rows, per_route_blank = [], []
     s0 = rows[0]
     c0, rid0 = s0["cost_oku"] * 1e8, s0["riders_day"]
     d0, nb = s0["drivers"], s0["ev_buses"]
@@ -334,6 +343,8 @@ def scenarios(r: pd.DataFrame, r_alt: pd.DataFrame | None = None, cost_km: float
                      "EV の倍率 1.0", days))
     rows.append(_row("（別案）EV で国の補助なし", 93, c0 / ev * _EV_NOSUB, fare_revenue(rid0, y0, days, nf), rid0, _cov(r), d0, nb, 0,
                      f"EV の倍率 {_EV_NOSUB:.2f}", days))
+    rows += blank_rows
+    per_route += per_route_blank
     return pd.DataFrame(rows), pd.DataFrame(per_route)
 
 
@@ -434,10 +445,17 @@ def city_compare(r: pd.DataFrame, sc: pd.DataFrame) -> dict:
             "deficit_vs_city_ordinary": float(s0.deficit_oku) * 100 / -CITY["ordinary"]}
 
 
+BLANK_PLAN = "blank|50|300|flat"     # tsh.jp_coverage.BLANK_PLAN（市の定義の交通空白を最大にカバーする 50 台の案）
+
+
 def main() -> dict:
     r = route_table()
     r_alt = route_table(plan="tradeoff|eps=0.9")
-    sc, per_route = scenarios(r, r_alt)
+    try:
+        r_blank = route_table(plan=BLANK_PLAN)
+    except ValueError:
+        r_blank = None
+    sc, per_route = scenarios(r, r_alt, r_blank=r_blank)
     blank = json.loads((OUT / "blank_city.json").read_text(encoding="utf-8"))
     routes_out = r.copy()
     routes_out["cost_oku"] = [fixed_cost(k * 365) / 1e8 for k in r.km_day]

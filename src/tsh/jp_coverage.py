@@ -20,6 +20,7 @@ from . import jp_data as D
 STATION_M = 800.0
 STOP_M = 300.0
 TRADEOFF_EPS_OUT = (1.0, 0.98, 0.95, 0.9, 0.85, 0.8)
+BLANK_PLAN = "blank|50|300|flat"       # 市の定義の交通空白の人を最大にカバーする 50 台の案
 
 
 def station_dist(walk: A.WalkNet, st: pd.DataFrame) -> dict:
@@ -126,6 +127,12 @@ def run() -> dict:
         r = P.solve(feas, w, "flat", rules.walk_m, 50, rules, ("flat", "mid"), "ride",
                     min_cover=eps * c_star * (rules.second_stage_keep if eps == 1.0 else 1.0))
         plans.append((f"tradeoff|eps={eps}", eps, [feas[i].cid for i in r["chosen"]]))
+    # 市の定義の交通空白（バス停から 300 m 超かつ駅から 800 m 超）の人を最大にカバーする案（2 段目で利用者を最大に）。
+    # 主な案（base|50|300|flat）はバス停から 300 m 超の人を数えるので、駅の近くに住んで駅まで歩ける人も多く含む。
+    rb = P.solve(feas, wb, "flat", rules.walk_m, 50, rules, ("flat", "mid"), "cover", stage2_ride=True)
+    plans.append((BLANK_PLAN, None, [feas[i].cid for i in rb["chosen"]]))
+    blank_plan_info = {"covered_city_blank_solver": round(float(rb["covered"])), "routes": len(rb["chosen"]),
+                       "buses": int(rb["buses_used"]), "gap": rb["gap"], "stage": rb["stage"]}
     by_cid = {c.cid: c for c in cands}
     # 1 日の走行距離（全車、回送を含む）は、時刻表を作った 50 台の案だけ bus_day.csv にある
     bd = pd.read_csv(P.RESULTS / "bus_day.csv")
@@ -156,11 +163,17 @@ def run() -> dict:
     sums = df.groupby("plan")[["covered", "covered_city_blank", "covered_65p", "covered_75p", "riders_mid"]].sum()
     check = {}
     for key, eps, _ in plans:
+        if key == BLANK_PLAN:
+            check[key] = {"covered_city_blank": int(sums.loc[key, "covered_city_blank"]),
+                          "ref_covered_city_blank": blank_plan_info["covered_city_blank_solver"],
+                          "riders_mid": round(float(sums.loc[key, "riders_mid"])), **blank_plan_info}
+            continue
         ref_cov = tr.loc[eps, "covered"] if eps is not None else summ["scenarios"][key]["covered"]
         ref_mid = tr.loc[eps, "riders_mid"] if eps is not None else None
         check[key] = {"covered": int(sums.loc[key, "covered"]), "ref_covered": round(float(ref_cov)),
                       "riders_mid": round(float(sums.loc[key, "riders_mid"])),
                       "ref_riders_mid": None if ref_mid is None else int(ref_mid)}
+    (P.RESULTS / "route_people_check.json").write_text(json.dumps(check, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(check, ensure_ascii=False, indent=1))
     print(sums.round())
     return {"blank": blank, "check": check}
