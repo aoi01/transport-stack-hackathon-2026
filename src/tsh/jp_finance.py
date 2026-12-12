@@ -73,6 +73,9 @@ U_MLIT_R6 = "https://www.mlit.go.jp/jidosha/content/001970740.pdf"
 U_TRL = "https://its.leeds.ac.uk/projects/konsult/private/level2/instruments/instrument042/l2_042b.htm"
 U_DRT = ("https://www.city.yokohama.lg.jp/kurashi/machizukuri-kankyo/kotsu/toshikotsu/seisaku/kotsukaigi/"
          "kaigi.files/0234_20260730.pdf")
+# 市営バスの路線別収支（R7 決算、140 系統。results/jp/city_bus_routes_r7.csv はこの表を写したもの。
+# 収入・支出の合計 18,049,368・21,633,069 千円が総括表と一致することを確かめた）
+CITY_ROUTES = D.ROOT / "results" / "jp" / "city_bus_routes_r7.csv"
 
 # 市営バス R7 決算・R8 運営方針の数字（百万円・人・km）
 CITY = {"fare_revenue": 18_163, "op_revenue": 18_726, "op_cost": 21_936, "ordinary": -2_201,
@@ -397,6 +400,30 @@ def sensitivity(r: pd.DataFrame, r_alt: pd.DataFrame | None = None) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
+def city_routes_benchmark(r: pd.DataFrame, path=CITY_ROUTES, small: float = 1000) -> dict:
+    """市営バスの路線別収支（R7 決算）と、案の路線（今のまま = step 0 の費用と乗客）を比べる。
+    small 人/日 未満の系統を「乗客の少ない系統」とし、1 日の乗客・1 年の費用・営業係数・1 回あたりの費用の中央値を出す。"""
+    c = pd.read_csv(path)
+    c["cost_per_ride"] = c.cost_kyen * 1000 / (c.riders_day * 365)
+    c["yield"] = c.revenue_kyen * 1000 / (c.riders_day * 365)
+    lo = c[c.riders_day < small]
+    plan_cost = np.array([fixed_cost(k * 365) for k in r.km_day])
+    plan_rid = r.riders_mid.to_numpy(float)
+    rides = plan_rid * P["days"]
+    return {"source": U_ROSEN, "n_routes": int(len(c)), "n_small": int(len(lo)), "small_below": small,
+            "revenue_kyen": int(c.revenue_kyen.sum()), "cost_kyen": int(c.cost_kyen.sum()),
+            "small_median": {"riders_day": float(lo.riders_day.median()), "cost_oku": float(lo.cost_kyen.median()) / 1e5,
+                             "operating_coeff": float(lo.operating_coeff.median()),
+                             "cost_per_ride": float(lo.cost_per_ride.median())},
+            "small_ratio_range": [float(100 / lo.operating_coeff.max()), float(100 / lo.operating_coeff.min())],
+            "yield_median": float(c["yield"].median()),
+            "plan_median": {"riders_day": float(np.median(plan_rid)), "cost_oku": float(np.median(plan_cost)) / 1e8,
+                            "cost_per_ride": float(plan_cost.sum() / rides.sum()) if rides.sum() else float("nan")},
+            "routes": [{"no": str(x.route_no) if pd.notna(x.route_no) else "", "section": x.section,
+                        "riders_day": int(x.riders_day), "cost_oku": round(x.cost_kyen / 1e5, 4),
+                        "operating_coeff": float(x.operating_coeff)} for x in c.itertuples()]}
+
+
 def city_compare(r: pd.DataFrame, sc: pd.DataFrame) -> dict:
     """市営バス全体と比べる（車両・km・乗客・赤字）。"""
     s0 = sc[sc.step == 0].iloc[0]
@@ -428,7 +455,8 @@ def main() -> dict:
     sensitivity(r, r_alt).round(4).to_csv(OUT / "finance_sensitivity.csv", index=False)
     out = {"plan": PLAN, "scenarios": sc.round(4).to_dict("records"),
            "subsidies_step4": subsidies(sc, per_route, float(sc[sc.step == 4].iloc[0].blank_all)),
-           "city_compare": city_compare(r, sc), "thresholds": THRESHOLDS, "blank_city": blank["blank_city"],
+           "city_compare": city_compare(r, sc), "city_routes": city_routes_benchmark(r),
+           "thresholds": THRESHOLDS, "blank_city": blank["blank_city"],
            "modes_step4": base4["mode"].value_counts().to_dict(),
            "kwh_per_km_winter": float(r.kwh_day.sum() / r.km_day.sum())}
     (OUT / "finance_summary.json").write_text(json.dumps(out, ensure_ascii=False, indent=1, default=float), encoding="utf-8")

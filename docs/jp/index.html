@@ -662,6 +662,29 @@ function finChart(sel) {
   g += `<line class="ax" x1="${L0}" y1="${T0 - 2}" x2="${L0}" y2="${h - B0}"/>`;
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="手を重ねたときの収支率（点線は市の補助の条件と市営バス全体）">${g}</svg>`;
 }
+// 市営バスの路線別収支（R7 決算、140 系統）と比べる。灰色の点 = 市営バスの系統、青い点 = この案の路線（今のまま）
+function cityRoutesBlock(F) {
+  const C = F.city_routes; if (!C) return "";
+  const w = 380, h = 230, L0 = 44, R0 = 10, T0 = 12, B0 = 34;
+  const lx = (v) => Math.log10(Math.max(v, 1)), xmin = 0, xmax = 4.3, ymin = -2.2, ymax = 1.2;
+  const X = (v) => L0 + (lx(v) - xmin) / (xmax - xmin) * (w - L0 - R0);
+  const Y = (v) => T0 + (1 - (Math.log10(Math.max(v, 0.006)) - ymin) / (ymax - ymin)) * (h - T0 - B0);
+  let g = "";
+  [1, 10, 100, 1000, 10000].forEach((v) => { g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T0}" y2="${h - B0}" stroke="#E5E7EB"/><text x="${X(v)}" y="${h - B0 + 13}" text-anchor="middle" style="font-size:10px;fill:#555">${fmt(v)}</text>`; });
+  [0.01, 0.1, 1, 10].forEach((v) => { g += `<line x1="${L0}" x2="${w - R0}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E5E7EB"/><text x="${L0 - 4}" y="${Y(v) + 3}" text-anchor="end" style="font-size:10px;fill:#555">${v}</text>`; });
+  C.routes.forEach((r) => { g += `<circle cx="${X(r.riders_day)}" cy="${Y(r.cost_oku)}" r="2.6" fill="#9CA3AF" fill-opacity=".8"><title>市営バス ${esc(r.no ? r.no + " 系統 " : "")}${esc(r.section)}：${fmt(r.riders_day)} 人/日・${r.cost_oku.toFixed(2)} 億円/年・営業係数 ${r.operating_coeff}</title></circle>`; });
+  F.routes.forEach((r) => { g += `<circle cx="${X(r.riders)}" cy="${Y(r.cost)}" r="3.4" fill="#1F6FB2"><title>この案 ${esc(r.station)}駅（${esc(r.route)}）：${fmt(r.riders)} 人/日・${r.cost.toFixed(2)} 億円/年</title></circle>`; });
+  g += `<text x="${(L0 + w - R0) / 2}" y="${h - 4}" text-anchor="middle" style="font-size:10px;fill:#555">1 日の乗客（人、目盛りは 10 倍ずつ）</text>
+    <text x="10" y="${(T0 + h - B0) / 2}" transform="rotate(-90 10 ${(T0 + h - B0) / 2})" text-anchor="middle" style="font-size:10px;fill:#555">1 年の費用（億円）</text>`;
+  const sm = C.small_median, pm = C.plan_median;
+  return `<h3>市営バスの路線と比べる</h3>
+  <svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="市営バスの系統とこの案の路線の、1 日の乗客と 1 年の費用">${g}</svg>
+  <p class="muted"><span style="color:#6B7280">●</span> 市営バスの ${C.n_routes} 系統（R7 決算の路線別収支）　<span style="color:#1F6FB2">●</span> この案の路線（今のまま：EV バス・6〜22 時）。点にマウスを載せると名前が出ます。</p>
+  <table><tr><th></th><th>1 日の乗客</th><th>1 年の費用</th><th>1 回あたりの費用</th></tr>
+  <tr><td>市営バスの乗客の少ない ${C.n_small} 系統（1 日 ${fmt(C.small_below)} 人未満）の中央値</td><td class="n">${fmt(sm.riders_day)} 人</td><td class="n">${sm.cost_oku.toFixed(2)} 億円</td><td class="n">${fmt(sm.cost_per_ride)} 円</td></tr>
+  <tr><td>この案の ${F.routes.length} 路線の中央値（1 回あたりは全体）</td><td class="n">${fmt(pm.riders_day)} 人</td><td class="n">${pm.cost_oku.toFixed(2)} 億円</td><td class="n">${fmt(pm.cost_per_ride)} 円</td></tr></table>
+  <p class="muted">市営バスの乗客の少ない系統は、1 日に走る本数を乗客に合わせて少なくしているので、1 年の費用が小さく、収支率は ${pct(C.small_ratio_range[0], 0)}〜${pct(C.small_ratio_range[1], 0)}（中央値の営業係数 ${fmt(sm.operating_coeff)}）です。この案は 1 路線に 1〜3 台を一日中走らせるので、費用は市営バスの中くらいの系統並み、乗客は少ない系統並みになります。1 回あたりの費用 = 1 年の費用 ÷ 1 年の乗車回数（市営バスは 1 日の平均 × 365 日、この案は平日の 1 日 × 316 日）。<a href="${esc(C.source)}">出典：横浜市交通局 路線別収支</a></p>`;
+}
 function financePane() {
   const e = el("pane-finance"); const F = FIN;
   if (!F) { e.innerHTML = "<p>finance.js がありません。</p>"; return; }
@@ -718,6 +741,7 @@ function financePane() {
   <h3>補助の条件に届くのに要る乗客（1 台・1 日、人）</h3><table>${nd}</table>
   <p class="muted">1〜3 年目は、おでかけシャトルの試行運行を続ける条件の収支率（運賃だけで数えた場合）です。今の候補で固定の EV バスにする系統は、7〜20 時に 1 台 1 日 ${fixed.map((r) => `${esc(r.station)} ${fmt(r.riders4 / r.buses)} 人`).join("・")} です。予約型 1 台が 1 日に運べるのは 60 人ほど（仮定）なので、運賃だけで 50% に届くには、乗る人の多い時間に絞るか運賃を上げる必要があります。</p>
   <p class="muted">今の案の EV バスは 1 台 1 日 平均 ${fmt(s0.riders / s0.ev)} 人です。市営バス全体と比べると、走行 1 km あたりの乗客は ${F.city.riders_per_km_plan.toFixed(2)} 人で、市営バスの ${F.city.riders_per_km_city.toFixed(1)} 人の ${pct(F.city.riders_per_km_plan / F.city.riders_per_km_city)} です。</p>
+  ${cityRoutesBlock(F)}
   <h3>前提を動かしたとき</h3><table><tr><th>前提</th><th>今のまま</th><th>手を全部</th><th>赤字（全部）</th></tr>${se}</table>
   <h3>単価と出典</h3><table><tr><th>項目</th><th>値</th><th>種類</th><th>出典</th></tr>${pa}</table>
   <p class="muted">計算は src/tsh/jp_finance.py、判断の説明は docs/jp_finance_ja.md にあります。</p>`;

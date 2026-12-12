@@ -121,3 +121,12 @@ def test_subsidies_count_only_bus_and_drt_for_the_national_half():
     r0 = s["city_ratio_run"]
     assert s["city_ratio_run_with_national"] == pytest.approx((1 + r0) / 2)
     assert s["city_ratio_run_with_national"] > 0.5 > r0
+
+
+def test_city_routes_table_matches_the_published_totals():
+    """市営バスの路線別収支（R7 決算）の写しは、総括表の合計（140 系統・収入 18,049,368・支出 21,633,069 千円）と一致する。"""
+    c = pd.read_csv(F.CITY_ROUTES)
+    assert len(c) == 140
+    assert int(c.revenue_kyen.sum()) == 18_049_368 and int(c.cost_kyen.sum()) == 21_633_069
+    assert ((c.revenue_kyen - c.cost_kyen - c.profit_kyen).abs() <= 1).all()
+    assert ((c.cost_kyen / c.revenue_kyen * 100 - c.operating_coeff).abs() < 0.06).all()

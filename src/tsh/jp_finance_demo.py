@@ -53,7 +53,7 @@ def build(res=RES) -> dict:
     s = json.loads((res / "finance_summary.json").read_text(encoding="utf-8"))
     return {"steps": steps, "needed": needed, "sensitivity": sens, "routes": routes, "params": params,
             "subsidies": s["subsidies_step4"], "city": s["city_compare"], "thresholds": s["thresholds"],
-            "modes": s["modes_step4"]}
+            "modes": s["modes_step4"], "city_routes": s.get("city_routes")}
 
 
 def write(out=OUT, res=RES) -> None:
