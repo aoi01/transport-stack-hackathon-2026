@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>横浜市 駅フィーダーEVバス計画（試作 v3）</title>
+<title>横浜市 駅フィーダーEVバス計画（試作 v4）</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root {
@@ -69,21 +69,25 @@
   svg.chart .ax { stroke: #bbb; stroke-width: 1; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; background: var(--chip); margin-right: 4px; }
+  tr.sel td { background: var(--chip); }
+  .pill { white-space: nowrap; }
 </style>
 </head>
 <body>
 <div id="app">
 <aside>
-  <div class="eyebrow">公共交通オープンデータチャレンジ 2026 試作 v3</div>
+  <div class="eyebrow">公共交通オープンデータチャレンジ 2026 試作 v4</div>
   <h1>横浜市の駅から、バスが遠い人のところへ ― EV フィーダーバスの路線と運行の案</h1>
   <div class="what">
     <b>これは何か：</b> 駅から出る電気バス（EV）の路線と運行を、オープンデータだけで自動で作る試作です。
     ① 既存のバス停から <b>道のりで 300 m より遠い人</b>を数え、② 人口（年齢別）と駅の乗降客数から <b>駅へ向かう人の数（需要）</b>を推定し、
     ③ EV バス 30・50・100 台で、遠い人をなるべく多くカバーしつつ利用者も多い路線の組み合わせを整数計画で選び、
     ④ <b>1 台ずつの時刻表と電池の残り</b>（坂・冷暖房・駅の充電器の取り合い込み）を計算して、走れるかを確かめました。
+    ⑤ 1 年の費用と収入（<b>採算</b>）を出典のある単価で出し、地区ごとに固定の EV バス・予約型の乗合・タクシーの運賃補助のどれが安いかを選びました（「採算」タブ）。
     <br><span class="muted">デリーの問題 4（駅フィーダー EV バス）で作った手法を横浜に移したものです。数字はすべて計算の結果で、運行計画として確定したものではありません。需要は公表統計と仮定からの推定です（「根拠」タブ）。</span>
   </div>
   <button class="try" id="try">▶ 試してみる（利用者がいちばん多い路線の時刻表と電池を見る）</button>
+  <button class="try" id="try-fin" style="background:#0E9F6E">▶ 採算を見る（今のままと、地区ごとに乗り物を選んだ形）</button>
 
   <div class="controls">
     <span class="muted">台数</span><div class="seg" id="seg-fleet"></div>
@@ -121,7 +125,7 @@ const J = window.JP_DATA;
 const fmt = (v) => (v == null ? "—" : Math.round(v).toLocaleString("ja-JP"));
 const pct = (v, d = 1) => (v == null ? "—" : (v * 100).toFixed(d) + "%");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const S = { fleet: 50, walk: 300, mode: "flat", variant: "base", route: null, tab: "routes", layer: "far", meshOpacity: .5 };
+const S = { fleet: 50, walk: 300, mode: "flat", variant: "base", route: null, tab: "routes", layer: "far", meshOpacity: .5, fin: "mix" };
 const OPS = () => (J.ops || {})[String(S.fleet)];
 const opsOn = () => S.variant === "base" && S.walk === 300 && S.mode === "flat" && OPS();
 const riders = (r, k = key()) => ((r.riders || {})[k] || {});
@@ -204,7 +208,7 @@ function drawRoutes() {
     // 太い当たり判定の線（見えない）
     const hit = L.polyline(ll, { renderer: canvas, color: "#000", weight: 18, opacity: 0.001 }).addTo(routeLayer);
     hit.on("click", () => selectRoute(id));
-    hit.bindTooltip(() => `${esc(r.station_name)}駅 ${r.kind} ${r.cycle_km} km・${r.buses} 台`, { sticky: true });
+    hit.bindTooltip(() => { const f = finOn() && finRoute(id); return f ? finTip(r, f) : `${esc(r.station_name)}駅 ${r.kind} ${r.cycle_km} km・${r.buses} 台`; }, { sticky: true });
     lines[id] = vis;
   });
   if (S.route && !sc.routes.includes(S.route)) S.route = null;
@@ -239,12 +243,13 @@ const legend = L.control({ position: "bottomright" });
 legend.onAdd = () => {
   const d = L.DomUtil.create("div", "legend");
   d.innerHTML = `<b>凡例</b><br>
+  <span id="lg-fin" style="display:none"></span>
   <span id="lg-far"><i style="background:#9A2B0B"></i>バスが遠い人 600 人以上 / 250m マス<br>
   <i style="background:#F58B4C"></i>150〜300 人　<i style="background:#FDE7D2"></i>1〜50 人<br>
   <i style="background:#D8E3DC"></i>人は住むがバス停が近い<br></span>
   <span id="lg-rail" style="display:none"><i style="background:#123E6B"></i>駅の利用（家の側・推定）1500 回/日 以上 / マス<br>
   <i style="background:#5E9BD1"></i>300〜700　<i style="background:#DCEAF7"></i>1〜100<br></span>
-  <i class="ln" style="background:#1F6FB2"></i>新しい EV バス路線（駅ごとに色）<br>
+  <span id="lg-route"><i class="ln" style="background:#1F6FB2"></i>新しい EV バス路線（駅ごとに色）<br></span>
   <i class="ln" style="background:#FACC15;outline:2px solid #111"></i>選んだ路線・○ 新しい停留所<br>
   <span style="color:#C2410C">◉</span> 往復の折返し（転回スペース要確認）<br>
   <span>●</span> 駅（大きさ＝乗降客数、青＝路線あり）<br>
@@ -595,52 +600,130 @@ function drawScreen() {
     .bindTooltip(`${esc(s.station)}（${esc(s.region)}・${esc(s.city || "")}）<br>見込み利用者（中央）${fmt(s.mid)} 人/日<br>バスが遠い人 ${fmt(s.far)}、1,000 人あたり ${fmt(s.per1000)} 人`)
     .addTo(screenLayer));
 }
-// ---------------- 採算（finance.js。results/jp/finance_* の表）
+// ---------------- 採算（finance.js。tsh.jp_finance → tsh.jp_finance_demo。results/jp/finance_* の表と同じ数字）
+const FIN = window.JP_FINANCE;
+const FIN_PLAN = "base|50|300|flat";
+const FIN_MODES = {
+  "固定の EV バス": { short: "固定 EV", bg: "#DBEAFE", style: { color: "#1F6FB2", weight: 5.5, dashArray: null } },
+  "予約型の乗合": { short: "予約型", bg: "#D1FAE5", style: { color: "#0E9F6E", weight: 4.5, dashArray: "9 6" } },
+  "タクシーの運賃補助": { short: "タクシー補助", bg: "#F3E8FF", style: { color: "#7E22CE", weight: 3.5, dashArray: "2 6" } },
+};
+const FIN_STEP = { 0: "今のまま", 1: "+ 運賃 240 円", 2: "+ 7〜20 時に絞る", 3: "+ 地区ごとに選ぶ", 4: "+ 予約型を地域で" };
+const finRoute = (id) => (FIN && id ? FIN.routes.find((r) => r.route === id) : null);
+const finOn = () => S.tab === "finance" && !!FIN && key() === FIN_PLAN;
+const rampFin = (v) => (v < 0.05 ? "#9A2B0B" : v < 0.10 ? "#D9541E" : v < 0.25 ? "#F59E0B" : v < 0.50 ? "#65A30D" : "#166534");
+map.createPane("finZone"); map.getPane("finZone").style.zIndex = 390;   // 予約型の範囲は路線の線の下に
+const zoneR = L.canvas({ pane: "finZone", padding: 0.3 });
+const zoneLayer = L.layerGroup().addTo(map);
+function finTip(r, f) {
+  return `${esc(r.station_name)}駅 ${esc(r.kind)}<br>今のまま：乗客 ${fmt(f.riders)} 人/日・収支率 ${pct(f.ratio)}<br>組み合わせた形：${esc(f.mode)}${f.drt ? " " + f.drt + " 台" : ""}・${pct(f.ratio4)}`;
+}
+function finLegend() {
+  if (S.fin === "now") return `<b>採算・今のまま</b>（線の色＝系統の収支率、太さ＝乗客）<br>
+   <i style="background:#9A2B0B"></i>5% 未満　<i style="background:#D9541E"></i>5〜10%<br>
+   <i style="background:#F59E0B"></i>10〜25%　<i style="background:#65A30D"></i>25〜50%<br>`;
+  return `<b>採算・組み合わせた形</b>（線の形＝乗り物）<br>
+   <i class="ln" style="background:#1F6FB2"></i>固定の EV バス<br>
+   <i class="ln" style="background:repeating-linear-gradient(90deg,#0E9F6E 0 6px,transparent 6px 10px)"></i>予約型の乗合（緑＝停留所から 300 m）<br>
+   <i class="ln" style="background:repeating-linear-gradient(90deg,#7E22CE 0 2px,transparent 2px 6px)"></i>タクシーの運賃補助<br>`;
+}
+// 「採算」タブを開いている間だけ、路線の線を採算で色分けする（ほかのタブでは駅ごとの色に戻す）
+function financeStyle() {
+  zoneLayer.clearLayers();
+  const on = finOn();
+  meshLayer.eachLayer((m) => m.setStyle({ fillOpacity: on && m.options.fillColor !== "#D8E3DC" ? .2 : (m.options.fillColor === "#D8E3DC" ? .35 : S.meshOpacity) }));
+  Object.entries(lines).forEach(([id, ln]) => {
+    const r = J.routes[id]; const f = on ? finRoute(id) : null;
+    if (!f) { ln.setStyle({ color: colorOf(r), weight: 3.5, opacity: .9, dashArray: null }); return; }
+    if (S.fin === "now") { ln.setStyle({ color: rampFin(f.ratio), weight: 3 + Math.min(5, Math.sqrt(f.riders) / 7), opacity: .95, dashArray: null }); return; }
+    ln.setStyle(Object.assign({ opacity: .95 }, FIN_MODES[f.mode].style));
+    if (f.mode === "予約型の乗合") r.stops.forEach(([x, y]) => L.circle([y, x], { renderer: zoneR, radius: 300, stroke: false, fillColor: "#0E9F6E", fillOpacity: .13, interactive: false }).addTo(zoneLayer));
+  });
+  const lf = document.getElementById("lg-fin"), lr = document.getElementById("lg-route");
+  if (lf) { lf.style.display = on ? "" : "none"; lf.innerHTML = on ? finLegend() : ""; }
+  if (lr) lr.style.display = on ? "none" : "";
+}
+function finChart(sel) {
+  const rows = FIN.steps.filter((x) => x.step <= 4);
+  const w = 380, rh = 24, L0 = 112, R0 = 44, T0 = 30, B0 = 6, xmax = 0.9;
+  const h = T0 + rows.length * rh + B0; const X = (v) => L0 + Math.min(v, xmax) / xmax * (w - L0 - R0);
+  let g = "";
+  Object.entries(FIN.thresholds).forEach(([k, v], i) => {
+    const lab = `${pct(v, 0)} ${k.replace("おでかけシャトル ", "").replace("市営バス全体", "市営バス")}`;
+    g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T0 - 4}" y2="${h - B0}" stroke="#C2410C" stroke-dasharray="3 3"/>
+      <text x="${X(v)}" y="${i % 2 ? T0 - 7 : T0 - 18}" text-anchor="middle" style="fill:#C2410C">${esc(lab)}</text>`;
+  });
+  rows.forEach((x, i) => {
+    const y = T0 + i * rh; const on = x.step === sel; const b = on ? ";font-weight:700" : "";
+    g += `<text x="${L0 - 6}" y="${y + rh / 2 + 4}" text-anchor="end" style="font-size:11px;fill:#1A1A1A${b}">${esc(FIN_STEP[x.step])}</text>
+      <rect x="${L0}" y="${y + 5}" width="${Math.max(1, X(x.ratio) - L0)}" height="${rh - 10}" fill="${on ? "#1F6FB2" : "#9DBFE0"}"/>
+      <text x="${X(x.ratio) + 4}" y="${y + rh / 2 + 4}" style="font-size:11px;fill:#1A1A1A${b}">${pct(x.ratio)}</text>`;
+  });
+  g += `<line class="ax" x1="${L0}" y1="${T0 - 2}" x2="${L0}" y2="${h - B0}"/>`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="手を重ねたときの収支率（点線は市の補助の条件と市営バス全体）">${g}</svg>`;
+}
 function financePane() {
-  const e = el("pane-finance"); const F = window.JP_FINANCE;
+  const e = el("pane-finance"); const F = FIN;
   if (!F) { e.innerHTML = "<p>finance.js がありません。</p>"; return; }
   const oku = (v) => (v == null ? "—" : v.toFixed(2) + " 億円");
-  const short = (n) => { const m = n.match(/^（([^）]*)）(.*)$/); const body = (m ? m[2] : n).split("（")[0].replace("＋ ", "+ ").trim(); return m ? `[${m[1].replace("乗客重視 ", "")}] ${body}` : body; };
-  const main = F.steps.filter((x) => x.step <= 4);
-  const th = F.thresholds; const W = 560, H = 22 * main.length + 40, X0 = 210, XW = W - X0 - 20;
-  const xs = (r) => X0 + XW * Math.min(r, 1);
-  const bars = main.map((x, i) => `<rect x="${X0}" y="${20 + i * 22}" width="${XW * Math.min(x.ratio, 1)}" height="14" fill="${x.ratio >= 0.5 ? "#0E9F6E" : x.ratio >= 0.25 ? "#F59E0B" : "#DC2626"}"/>
-    <text x="${X0 - 6}" y="${31 + i * 22}" font-size="11" text-anchor="end">${esc(short(x.name))}</text>
-    <text x="${X0 + XW * Math.min(x.ratio, 1) + 4}" y="${31 + i * 22}" font-size="11">${pct(x.ratio)}</text>`).join("");
-  const lines = Object.entries(th).map(([k, v], j) => `<line x1="${xs(v)}" x2="${xs(v)}" y1="14" y2="${H - 14}" stroke="#555" stroke-dasharray="3 3"/>
-    <text x="${xs(v)}" y="${H - 2 - (j % 2) * 11}" font-size="10" text-anchor="middle">${esc(k.replace("おでかけシャトル ", ""))} ${pct(v, 0)}</text>`).join("");
-  const svg = `<svg viewBox="0 0 ${W} ${H + 6}" style="max-width:${W}px" width="100%" role="img" aria-label="手立てを重ねたときの収支率">${lines}${bars}</svg>`;
   const n2 = (v) => (v == null ? "—" : v.toFixed(2));
+  const st = (n) => F.steps.find((x) => x.step === n);
+  const s0 = st(0), s4 = st(4), cur = S.fin === "now" ? s0 : s4, sb = F.subsidies;
+  const short = (n) => { const m = n.match(/^（([^）]*)）(.*)$/); const body = (m ? m[2] : n).split("（")[0].replace("＋ ", "+ ").trim(); return m ? `[${m[1].replace("乗客重視 ", "")}] ${body}` : body; };
+  const plan = key() === FIN_PLAN ? "" : `<div class="note">採算は「5.5 m 以上・50 台・300 m 超・平地」の案（時刻表と電池まで計算した案）で出しています。地図の色分けはその案のときだけ出ます。 <button class="lk" id="fin-plan">その案に切り替える</button></div>`;
+  const f = finRoute(S.route);
+  const box = f ? `<div class="what"><b>${esc(f.station)}駅・${esc(f.kind)}（${esc(f.route)}）</b><table>
+   <tr><td>乗客（中央）今のまま / 7〜20 時</td><td class="n">${fmt(f.riders)} / ${fmt(f.riders4)} 人/日</td></tr>
+   <tr><td>今のまま：EV バス ${f.buses} 台の収支率</td><td class="n">${pct(f.ratio)}</td></tr>
+   <tr><td>組み合わせた形で選ぶ乗り物</td><td class="n">${esc(f.mode)}${f.drt ? ` ${f.drt} 台` : ""}</td></tr>
+   <tr><td>その収支率${f.mode === "タクシーの運賃補助" ? "（乗る人が払う割合）" : ""}</td><td class="n">${pct(f.ratio4)}</td></tr>
+   ${f.ratio4_nat != null ? `<tr><td>国の補助が赤字の 1/2 まで出たとき（市の数え方）</td><td class="n">${pct(f.ratio4_nat)}</td></tr>` : ""}
+   <tr><td>支える交通空白の人（市の定義）</td><td class="n">${fmt(f.blank)} 人</td></tr></table></div>`
+    : `<p class="muted">地図の線か下の「地区ごと」の駅名を押すと、その地区の数字がここに出ます。</p>`;
   const rows = F.steps.map((x) => `<tr><td title="${esc(x.name)}：${esc(x.note)}">${esc(short(x.name))}</td><td class="n">${n2(x.cost)}</td><td class="n">${n2(x.revenue)}</td><td class="n"><b>${pct(x.ratio)}</b></td><td class="n">${n2(x.deficit)}</td><td class="n">${fmt(x.deficit_per_ride)}</td><td class="n">${fmt(x.ev)}/${fmt(x.drt)}</td></tr>`).join("");
-  const sb = F.subsidies;
   const tg = [...new Set(F.needed.map((x) => x.target))], vh = [...new Set(F.needed.map((x) => x.vehicle))];
   const nd = `<tr><th>乗り物</th>${tg.map((t) => `<th>${esc(t.replace("おでかけシャトル ", ""))}<br>${pct(F.needed.find((x) => x.target === t).ratio, 0)}</th>`).join("")}</tr>` +
     vh.map((v) => `<tr><td>${esc(v)}</td>${tg.map((t) => `<td class="n">${fmt((F.needed.find((x) => x.vehicle === v && x.target === t) || {}).riders)}</td>`).join("")}</tr>`).join("");
-  const rt = F.routes.map((r) => `<tr><td><button class="lk" data-fr="${esc(r.route)}">${esc(r.station)}</button> ${esc(r.kind)}</td><td class="n">${fmt(r.riders)}</td><td class="n">${pct(r.ratio)}</td><td>${esc(r.mode)}</td><td class="n">${fmt(r.blank)}</td></tr>`).join("");
+  const rt = F.routes.map((r) => { const m = FIN_MODES[r.mode] || {}; return `<tr class="${S.route === r.route ? "sel" : ""}"><td><button class="lk" data-fr="${esc(r.route)}">${esc(r.station)}</button> <span class="muted">${esc(r.kind)}</span></td><td class="n">${fmt(r.riders)}</td><td class="n" style="color:${rampFin(r.ratio)}">${pct(r.ratio)}</td>
+    <td><span class="pill" style="background:${m.bg}">${esc(m.short || r.mode)}${r.drt ? " " + r.drt + " 台" : ""}</span></td><td class="n">${pct(r.ratio4)}</td><td class="n">${r.ratio4_nat == null ? "—" : pct(r.ratio4_nat)}</td></tr>`; }).join("");
   const cases = [...new Set(F.sensitivity.map((x) => x.case))];
   const se = cases.map((c) => { const a = F.sensitivity.find((x) => x.case === c && x.step === 0), b = F.sensitivity.find((x) => x.case === c && x.step === 4);
-    return `<tr><td>${esc(c)}</td><td class="n">${pct(a.ratio)}</td><td class="n">${pct(b.ratio)}</td><td class="n">${oku(b.deficit)}</td></tr>`; }).join("");
+    return `<tr><td>${esc(c.replace("乗客 low", "乗客が少ない見積もり").replace("乗客 high", "乗客が多い見積もり"))}</td><td class="n">${pct(a.ratio)}</td><td class="n">${pct(b.ratio)}</td><td class="n">${oku(b.deficit)}</td></tr>`; }).join("");
   const pa = F.params.map((p) => `<tr><td>${esc(p.label)}</td><td class="n">${esc(p.value)} ${esc(p.unit)}</td><td>${esc(p.kind)}</td><td>${p.source ? `<a href="${esc(p.source)}">出典</a>` : "仮定"}</td></tr>`).join("");
-  const s0 = F.steps.find((x) => x.step === 0), s4 = F.steps.find((x) => x.step === 4);
-  e.innerHTML = `<p>50 台・300 m・平地の案（v3）を、出典のある単価で 1 年の収支にしました。<b>今のままだと収支率は ${pct(s0.ratio)}、赤字は年 ${oku(s0.deficit)}</b>（乗客 1 人あたり ${fmt(s0.deficit_per_ride)} 円）です。手立てを重ねると収支率は ${pct(s4.ratio)}、赤字は年 ${oku(s4.deficit)} まで下がりますが、横浜市の補助を続ける条件（3 年目に 50%）には届きません。</p>
-  <h3>手立てを重ねたときの収支率</h3>${svg}
+  const fixed = F.routes.filter((r) => r.mode === "固定の EV バス");
+  e.innerHTML = `${plan}<p>50 台・300 m・平地の案（v3）を、出典のある単価で 1 年の収支にしました。<b>今のままだと収支率（収入 ÷ 費用）は ${pct(s0.ratio)}、赤字は年 ${oku(s0.deficit)}</b>（乗客 1 回あたり ${fmt(s0.deficit_per_ride)} 円）です。原因は EV ではなく、乗る人の少ない所に一日中バスを走らせることです（ディーゼルでも ${pct(st(92).ratio)}）。
+  地区ごとに乗り物を選ぶと ${pct(s4.ratio)}・年 ${oku(s4.deficit)} まで下がります。運賃だけでは横浜市の補助を続ける条件（3 年目に 50%）に届きませんが、市は国の補助や協賛金も収入に数えるので、国の補助が取れれば固定の EV バスと予約型の地区は合わせて ${pct(sb.city_ratio_run_with_national)} になります。</p>
+  <div class="controls"><span class="muted">地図の線</span><div class="seg" id="seg-fin"><button data-v="now" aria-pressed="${S.fin === "now"}">今のまま（収支率）</button><button data-v="mix" aria-pressed="${S.fin === "mix"}">組み合わせた形（乗り物）</button></div></div>
+  <div class="kpi">
+   <div><b>${pct(cur.ratio)}</b><span>収支率（収入 ${n2(cur.revenue)} ÷ 費用 ${n2(cur.cost)} 億円）</span></div>
+   <div><b>${n2(cur.deficit)} 億円</b><span>1 年の赤字</span></div>
+   <div><b>${fmt(cur.deficit_per_ride)} 円</b><span>乗客 1 回あたりの赤字（公費）</span></div>
+   <div><b>${fmt(cur.drivers)} 人</b><span>要るプロの運転士（EV バス ${cur.ev} 台・予約型 ${cur.drt} 台）</span></div>
+  </div>
+  ${box}
+  <h3>手を重ねたときの収支率</h3>${finChart(S.fin === "now" ? 0 : 4)}
   <table><tr><th>案</th><th>費用<br>億円/年</th><th>収入<br>億円/年</th><th>収支率</th><th>赤字<br>億円/年</th><th>赤字<br>円/人</th><th>EV/予約型<br>台</th></tr>${rows}</table>
-  <p class="muted">「（乗客重視 ε=0.9）」は乗客の多い路線を選んだ案、「（別案）」は 1 つの前提だけを変えた比較です。行にマウスを載せると説明が出ます。</p>
-  <p class="muted">「系統ごとに乗り物を選ぶ」では、系統ごとに赤字のいちばん小さい乗り物を選びます（固定の EV バス ${F.modes["固定の EV バス"] || 0} 系統、予約型 ${F.modes["予約型の乗合"] || 0} 系統、タクシーの運賃補助 ${F.modes["タクシーの運賃補助"] || 0} 系統）。そのため EV バスは 50 台から 5 台に減ります。</p>
-  <h3>補助を入れたあと（手立てを全部重ねた案）</h3>
-  <table><tr><td>赤字</td><td class="n">${oku(sb.deficit_oku)}</td></tr>
-  <tr><td>国の補助</td><td class="n">0〜${oku(sb.national_half_oku)}</td></tr>
-  <tr><td>横浜市の補助</td><td class="n">${oku(sb.city_odekake_oku)}</td></tr>
-  <tr><td><b>残る赤字</b></td><td class="n"><b>${oku(sb.left_best_oku)}〜${oku(sb.left_worst_oku)}</b></td></tr></table>
-  <p class="muted">国の補助は地域内フィーダー系統補助です。交通不便地域の指定や計画の認定がなければ 0 円、利便増進実施計画の認定があれば赤字の 1/2 までです。横浜市の補助は、おでかけシャトルの本格運行の上限（運行経費の 50% まで、1 地区 年 600 万円）を、予約型にした ${F.modes["予約型の乗合"] || 0} 系統（地区）ぶん数えた値です。</p>
+  <p class="muted">「[ε=0.9]」は乗客の多い路線を選んだ案、「[別案]」は 1 つの前提だけを変えた比較です。行にマウスを載せると説明が出ます。</p>
+  <p class="muted">「地区ごとに選ぶ」では、系統ごとに赤字のいちばん小さい乗り物を選びます（固定の EV バス ${F.modes["固定の EV バス"] || 0} 系統、予約型 ${F.modes["予約型の乗合"] || 0} 系統、タクシーの運賃補助 ${F.modes["タクシーの運賃補助"] || 0} 系統）。そのため EV バスは 50 台から ${s4.ev} 台に減ります。</p>
+  <h3>地区ごと（${F.routes.length} 系統）</h3>
+  <table><tr><th>系統</th><th>乗客<br>人/日</th><th>今の<br>収支率</th><th>選ぶ乗り物</th><th>後の<br>収支率</th><th>国の補助<br>あり</th></tr>${rt}</table>
+  <p class="muted">今の収支率は EV バスのまま、後は 7〜20 時・運賃 240 円で選んだ乗り物の値です。タクシーの運賃補助の 25% は乗る人が払う割合（300 円 ÷ 1,200 円）。「国の補助あり」は、国の補助が赤字の 1/2 まで出たときの市の数え方の収支率です（下の「補助を入れたあと」）。</p>
+  <h3>補助を入れたあと（手を全部重ねた形）</h3>
+  <table><tr><td>赤字（うちタクシーの運賃補助 ${n2(sb.taxi_deficit_oku)} 億円）</td><td class="n">${oku(sb.deficit_oku)}</td></tr>
+  <tr><td>国の補助（固定の EV バスと予約型の赤字の 1/2 まで）</td><td class="n">0〜${oku(sb.national_half_oku)}</td></tr>
+  <tr><td>横浜市の補助（おでかけシャトルの本格運行）</td><td class="n">${oku(sb.city_odekake_oku)}</td></tr>
+  <tr><td><b>市の持ち出し</b></td><td class="n"><b>${oku(sb.left_best_oku)}〜${oku(sb.left_worst_oku)}</b></td></tr></table>
+  <p class="muted">国の補助は地域内フィーダー系統補助です。横浜市のような政令市では「交通不便地域」（関東運輸局長の指定など）でないと対象にならず、指定がなければ 0 円、指定を受けて利便増進実施計画の認定があれば赤字の 1/2 までです（標準経常費用で頭打ちになる分は見ていないので、上の値は最大）。タクシーの運賃補助は運行ではないので数えていません。横浜市の補助は、本格運行の上限（運行経費の 50% まで、1 地区 年 600 万円）を、予約型にした ${F.modes["予約型の乗合"] || 0} 地区ぶん数えた値です。</p>
+  <p><b>市の条件の数え方</b>：おでかけシャトルの収支率は「運賃収入、寄付金、協賛金、運賃の割引に係る補助金、その他横浜市地域公共交通導入支援補助金以外の補助金から得られた収入等」÷ 運行経費です（導入の手引き 2026 年 7 月、p.19）。固定の EV バスと予約型の地区を合わせた収支率は、運賃だけで ${pct(sb.city_ratio_run)}、国の補助が赤字の 1/2 まで出れば ${pct(sb.city_ratio_run_with_national)} です。</p>
   <h3>補助の条件に届くのに要る乗客（1 台・1 日、人）</h3><table>${nd}</table>
-  <p class="muted">1〜3 年目は、おでかけシャトルの試行運行を続ける条件の収支率です。</p>
-  <p class="muted">今の案の固定の EV バスは 1 台 1 日 平均 ${fmt(s0.riders / s0.ev)} 人です。市営バス全体と比べると、走行 1 km あたりの乗客は ${F.city.riders_per_km_plan.toFixed(2)} 人で、市営バスの ${F.city.riders_per_km_city.toFixed(1)} 人の ${pct(F.city.riders_per_km_plan / F.city.riders_per_km_city)} です。</p>
-  <h3>系統ごと（今の案）</h3><table><tr><th>系統</th><th>乗客/日</th><th>収支率（EV バス）</th><th>選んだ乗り物</th><th>うち交通空白の人</th></tr>${rt}</table>
-  <h3>前提を動かしたとき</h3><table><tr><th>前提</th><th>今のまま</th><th>手立てを全部</th><th>赤字（全部）</th></tr>${se}</table>
+  <p class="muted">1〜3 年目は、おでかけシャトルの試行運行を続ける条件の収支率（運賃だけで数えた場合）です。今の候補で固定の EV バスにする系統は、7〜20 時に 1 台 1 日 ${fixed.map((r) => `${esc(r.station)} ${fmt(r.riders4 / r.buses)} 人`).join("・")} です。予約型 1 台が 1 日に運べるのは 60 人ほど（仮定）なので、運賃だけで 50% に届くには、乗る人の多い時間に絞るか運賃を上げる必要があります。</p>
+  <p class="muted">今の案の EV バスは 1 台 1 日 平均 ${fmt(s0.riders / s0.ev)} 人です。市営バス全体と比べると、走行 1 km あたりの乗客は ${F.city.riders_per_km_plan.toFixed(2)} 人で、市営バスの ${F.city.riders_per_km_city.toFixed(1)} 人の ${pct(F.city.riders_per_km_plan / F.city.riders_per_km_city)} です。</p>
+  <h3>前提を動かしたとき</h3><table><tr><th>前提</th><th>今のまま</th><th>手を全部</th><th>赤字（全部）</th></tr>${se}</table>
   <h3>単価と出典</h3><table><tr><th>項目</th><th>値</th><th>種類</th><th>出典</th></tr>${pa}</table>
   <p class="muted">計算は src/tsh/jp_finance.py、判断の説明は docs/jp_finance_ja.md にあります。</p>`;
-  e.querySelectorAll("button[data-fr]").forEach((b) => (b.onclick = () => { if (J.routes[b.dataset.fr]) selectRoute(b.dataset.fr); }));
+  e.querySelectorAll("button[data-fr]").forEach((b) => (b.onclick = () => { if (!J.routes[b.dataset.fr]) return; selectRoute(b.dataset.fr); const w = el("pane-finance").querySelector(".what"); if (w) w.scrollIntoView({ block: "start", behavior: "smooth" }); }));
+  e.querySelectorAll("#seg-fin button").forEach((b) => (b.onclick = () => { S.fin = b.dataset.v; financePane(); financeStyle(); }));
+  const fp = e.querySelector("#fin-plan"); if (fp) fp.onclick = () => { S.variant = "base"; S.fleet = 50; S.walk = 300; S.mode = "flat"; refresh(); };
 }
 function screenPane() {
   const e = el("pane-screen"); const X = window.JP_SCREEN;
@@ -665,11 +748,11 @@ function screenPane() {
     map.setView([s.lat, s.lon], 13);
   }));
 }
-function renderPanes() { tabs(); routeDetail(); demandPane(); opsPane(); routeList(); stationList(); checksPane(); financePane(); screenPane(); evidencePane(); dataPane(); }
+function renderPanes() { tabs(); routeDetail(); demandPane(); opsPane(); routeList(); stationList(); checksPane(); financePane(); financeStyle(); screenPane(); evidencePane(); dataPane(); }
 function refresh() { controls(); kpi(); drawMesh(); drawRoutes(); drawStations(); renderPanes(); }
 
 function selectRoute(id) {
-  S.route = id; S.tab = "route"; highlight(id); renderPanes();
+  S.route = id; S.tab = S.tab === "finance" ? "finance" : "route"; highlight(id); renderPanes();
   const r = J.routes[id]; map.fitBounds(L.latLngBounds(r.coords.map(([x, y]) => [y, x])).pad(0.4));
 }
 function selectStation(i) {
@@ -678,6 +761,9 @@ function selectStation(i) {
   map.setView([s.lat, s.lon], 14);
   L.popup().setLatLng([s.lat, s.lon]).setContent(`<b>${esc(s.name)}</b>（${fmt(s.riders)} 人/日）<br>${esc(r.text || "")}`).openOn(map);
 }
+document.getElementById("try-fin").onclick = () => {
+  S.variant = "base"; S.walk = 300; S.mode = "flat"; S.fleet = 50; S.tab = "finance"; S.fin = "mix"; refresh();
+};
 document.getElementById("try").onclick = () => {
   S.variant = "base"; S.walk = 300; S.mode = "flat"; S.fleet = 50; refresh();
   const sc = scen();

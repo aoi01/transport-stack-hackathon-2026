@@ -335,21 +335,31 @@ def scenarios(r: pd.DataFrame, r_alt: pd.DataFrame | None = None, cost_km: float
 
 
 def subsidies(sc: pd.DataFrame, per_route: pd.DataFrame, blank_served: float) -> dict:
-    """step 4 の赤字のうち、国と市の補助で埋まる分の幅。
-    国（地域内フィーダー系統補助）: 政令市の対象人口は「交通不便地域」（過疎地域などと、関東運輸局長が指定する地域）の人口だけ。
+    """step 4 の赤字のうち、国と市の補助で埋まる分の幅と、市の物差しでの収支率。
+    国（地域内フィーダー系統補助）: 対象は運行（固定の EV バスと予約型の乗合）。タクシーの運賃補助は運行ではないので数えない。
+      政令市の対象人口は「交通不便地域」（過疎地域などと、関東運輸局長が指定する地域）の人口だけ。
       - 指定がなければ 0 円
       - 指定を受け、地域公共交通計画があれば 上限 = 対象人口 × 90 円 + 200 万円（ここでは支える交通空白の人 blank_served を対象人口とみる）
-      - 利便増進実施計画などの認定があれば 上限 = 補助対象経費（赤字）の 1/2
-    市（おでかけシャトルの本格運行）: 予約型の地区ごとに min(600 万円, 運行経費の 50%)。"""
+      - 利便増進実施計画などの認定があれば 上限 = 補助対象経費（運行の赤字）の 1/2。標準経常費用で頭打ちになる分は見ていないので最大の値
+    市（おでかけシャトルの本格運行）: 予約型の地区ごとに min(600 万円, 運行経費の 50%)。
+    市の物差しの収支率: 導入の手引き（2026 年 7 月）p.19 は「運賃収入、寄付金、協賛金、運賃の割引に係る補助金、
+      その他横浜市地域公共交通導入支援補助金以外の補助金から得られた収入等」を収入に数える。国の補助が運行の赤字の 1/2 まで出ると、
+      運行の収支率 r は (1 + r) / 2 になる。"""
     s4 = sc[sc.step == 4].iloc[0]
     deficit = float(s4.deficit_oku) * 1e8
-    pr = per_route[(per_route.step == 4) & (per_route["mode"] == "予約型の乗合") & (per_route.plan_tag == "")]
-    city = float(np.minimum(P["city_cap"] * 1e4, pr.cost_oku * 1e8 / 2).sum())
-    formula = min(deficit / 2, blank_served * P["feeder_yen"] + 2_000_000)
-    half = deficit / 2
-    return {"deficit_oku": deficit / 1e8, "national_none_oku": 0.0, "national_formula_oku": formula / 1e8,
-            "national_half_oku": half / 1e8, "city_odekake_oku": city / 1e8,
-            "left_best_oku": max(0.0, deficit - half - city) / 1e8, "left_worst_oku": max(0.0, deficit - city) / 1e8}
+    base = per_route[(per_route.step == 4) & (per_route.plan_tag == "")]
+    run = base[base["mode"] != "タクシーの運賃補助"]
+    run_cost, run_rev = float(run.cost_oku.sum()) * 1e8, float(run.revenue_oku.sum()) * 1e8
+    run_deficit = run_cost - run_rev
+    drt = base[base["mode"] == "予約型の乗合"]
+    city = float(np.minimum(P["city_cap"] * 1e4, drt.cost_oku * 1e8 / 2).sum())
+    formula = min(run_deficit / 2, blank_served * P["feeder_yen"] + 2_000_000)
+    half = run_deficit / 2
+    return {"deficit_oku": deficit / 1e8, "run_deficit_oku": run_deficit / 1e8, "taxi_deficit_oku": (deficit - run_deficit) / 1e8,
+            "national_none_oku": 0.0, "national_formula_oku": formula / 1e8, "national_half_oku": half / 1e8,
+            "city_odekake_oku": city / 1e8,
+            "left_best_oku": max(0.0, deficit - half - city) / 1e8, "left_worst_oku": max(0.0, deficit - city) / 1e8,
+            "city_ratio_run": run_rev / run_cost, "city_ratio_run_with_national": (run_rev + half) / run_cost}
 
 
 def needed_table(cost_km: float = P["cost_km"], ev: float = P["ev_factor"]) -> pd.DataFrame:

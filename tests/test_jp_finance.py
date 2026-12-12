@@ -1,4 +1,5 @@
 """日本版（横浜市）: 採算の試算（jp_finance）のテスト。results/jp と docs/jp/data.js（リポジトリにある結果）だけを使う。"""
+import json
 import math
 
 import pandas as pd
@@ -89,3 +90,34 @@ def test_finance_demo_build_matches_tables():
     assert abs(d["steps"][0]["ratio"] - sc.ratio.iloc[0]) < 1e-4
     assert len(d["routes"]) == len({r["route"] for r in d["routes"]})
     assert set(d["thresholds"]) >= {"おでかけシャトル 3 年目"}
+    # 地図の色分けに使う系統は、デモの 50 台案の路線と同じ
+    txt = F.DEMO.read_text(encoding="utf-8")
+    demo = json.loads(txt[txt.index("{"): txt.rindex("}") + 1])
+    assert {r["route"] for r in d["routes"]} == set(demo["scenarios"][F.PLAN]["routes"])
+    assert len(d["routes"]) == 27
+    s4 = sc[sc.step == 4].iloc[0]
+    assert sum(r["riders4"] for r in d["routes"]) == pytest.approx(s4.riders_day, abs=0.1)
+    assert sum(r["cost4"] for r in d["routes"]) == pytest.approx(s4.cost_oku, abs=1e-3)
+    assert sum(r["drt"] for r in d["routes"]) == int(s4.drt_vehicles)
+    for r in d["routes"]:
+        if r["mode"] == "タクシーの運賃補助":
+            assert r["ratio4_nat"] is None
+        else:
+            assert r["ratio4_nat"] == pytest.approx((1 + r["ratio4"]) / 2, abs=1e-3)
+
+
+def test_subsidies_count_only_bus_and_drt_for_the_national_half():
+    r = F.route_table()
+    sc, per_route = F.scenarios(r, F.route_table(plan="tradeoff|eps=0.9"))
+    s = F.subsidies(sc, per_route, float(sc[sc.step == 4].iloc[0].blank_all))
+    base = per_route[(per_route.step == 4) & (per_route.plan_tag == "")]
+    run = base[base["mode"] != "タクシーの運賃補助"]
+    run_deficit = float((run.cost_oku - run.revenue_oku).sum())
+    # 国の補助は運行（固定の EV バスと予約型）の赤字の 1/2 まで。タクシーの運賃補助は数えない
+    assert s["national_half_oku"] == pytest.approx(run_deficit / 2)
+    assert s["run_deficit_oku"] + s["taxi_deficit_oku"] == pytest.approx(s["deficit_oku"])
+    assert s["left_best_oku"] == pytest.approx(s["deficit_oku"] - s["national_half_oku"] - s["city_odekake_oku"])
+    # 市の数え方（市の導入支援補助金以外の補助金も収入）では、国の補助が 1/2 まで出ると (1 + r) / 2
+    r0 = s["city_ratio_run"]
+    assert s["city_ratio_run_with_national"] == pytest.approx((1 + r0) / 2)
+    assert s["city_ratio_run_with_national"] > 0.5 > r0

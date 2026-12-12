@@ -33,9 +33,20 @@ def build(res=RES) -> dict:
     sens = [{"case": r.case, "step": int(r.step), "ratio": _r(r.ratio, 4), "deficit": _r(r.deficit_oku)}
             for r in se.itertuples()]
     rt = pd.read_csv(res / "finance_routes.csv").drop_duplicates("route")
-    routes = [{"route": r.route, "station": r.station, "kind": r.kind, "buses": int(r.buses),
-               "riders": _r(r.riders_mid, 0), "cost": _r(r.cost_oku), "revenue": _r(r.revenue_oku),
-               "ratio": _r(r.ratio, 4), "mode": r.mode, "blank": int(r.covered_blank)} for r in rt.itertuples()]
+    # 手を全部重ねた形（step 4、50 台案）の系統ごとの値。地図の色分けと「この地区」の表に使う
+    md = pd.read_csv(res / "finance_modes.csv")
+    m4 = md[(md.step == 4) & md.plan_tag.isna()].set_index("route")
+    routes = []
+    for r in rt.itertuples():
+        a = m4.loc[r.route]
+        run = a["mode"] != "タクシーの運賃補助"
+        routes.append({"route": r.route, "station": r.station, "kind": r.kind, "buses": int(r.buses),
+                       "riders": _r(r.riders_mid, 0), "cost": _r(r.cost_oku), "revenue": _r(r.revenue_oku),
+                       "ratio": _r(r.ratio, 4), "mode": r.mode, "blank": int(r.covered_blank),
+                       "riders4": _r(a.riders_day, 3), "cost4": _r(a.cost_oku, 4), "revenue4": _r(a.revenue_oku, 4),
+                       "ratio4": _r(a.ratio, 4), "drt": int(a.drt_vehicles),
+                       # 市の物差し（寄付・協賛金・市の導入支援補助金以外の補助金も収入）で、国の補助が赤字の 1/2 まで出たとき
+                       "ratio4_nat": _r((1 + a.ratio) / 2, 4) if run else None})
     pa = pd.read_csv(res / "finance_params.csv")
     params = [{"label": r.label, "value": r.value, "low": r.low, "high": r.high, "unit": r.unit, "kind": r.kind,
                "source": "" if pd.isna(r.source) else r.source} for r in pa.itertuples()]

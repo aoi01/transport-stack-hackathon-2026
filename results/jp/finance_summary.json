@@ -244,12 +244,16 @@
  ],
  "subsidies_step4": {
   "deficit_oku": 3.5258275188610106,
+  "run_deficit_oku": 2.802996308221013,
+  "taxi_deficit_oku": 0.7228312106399977,
   "national_none_oku": 0.0,
   "national_formula_oku": 0.1046108,
-  "national_half_oku": 1.7629137594305053,
+  "national_half_oku": 1.4014981541105065,
   "city_odekake_oku": 0.48,
-  "left_best_oku": 1.2829137594305053,
-  "left_worst_oku": 3.0458275188610107
+  "left_best_oku": 1.6443293647505042,
+  "left_worst_oku": 3.0458275188610107,
+  "city_ratio_run": 0.35500716542538585,
+  "city_ratio_run_with_national": 0.6775035827126928
  },
  "city_compare": {
   "buses_vs_city_vehicles": 0.0625,
