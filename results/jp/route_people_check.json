@@ -1,0 +1,54 @@
+{
+ "base|50|300|flat": {
+  "covered": 207721,
+  "ref_covered": 207719,
+  "riders_mid": 3588,
+  "ref_riders_mid": null
+ },
+ "tradeoff|eps=1.0": {
+  "covered": 207721,
+  "ref_covered": 207719,
+  "riders_mid": 3588,
+  "ref_riders_mid": 3588
+ },
+ "tradeoff|eps=0.98": {
+  "covered": 204558,
+  "ref_covered": 204557,
+  "riders_mid": 5620,
+  "ref_riders_mid": 5620
+ },
+ "tradeoff|eps=0.95": {
+  "covered": 198297,
+  "ref_covered": 198297,
+  "riders_mid": 7519,
+  "ref_riders_mid": 7519
+ },
+ "tradeoff|eps=0.9": {
+  "covered": 187873,
+  "ref_covered": 187872,
+  "riders_mid": 9319,
+  "ref_riders_mid": 9318
+ },
+ "tradeoff|eps=0.85": {
+  "covered": 177431,
+  "ref_covered": 177431,
+  "riders_mid": 10591,
+  "ref_riders_mid": 10634
+ },
+ "tradeoff|eps=0.8": {
+  "covered": 167045,
+  "ref_covered": 167044,
+  "riders_mid": 11603,
+  "ref_riders_mid": 11603
+ },
+ "blank|50|300|flat": {
+  "covered_city_blank": 113887,
+  "ref_covered_city_blank": 113887,
+  "riders_mid": 6624,
+  "covered_city_blank_solver": 113887,
+  "routes": 22,
+  "buses": 50,
+  "gap": 0.0,
+  "stage": 2
+ }
+}

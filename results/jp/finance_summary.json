@@ -1,0 +1,1346 @@
+{
+ "plan": "base|50|300|flat",
+ "scenarios": [
+  {
+   "step": 0,
+   "scenario": "今のまま（EV バス 50 台・27 系統・6〜22 時）",
+   "cost_oku": 28.9298,
+   "revenue_oku": 1.8339,
+   "ratio": 0.0634,
+   "operating_coeff": 1577.5099,
+   "deficit_oku": 27.0959,
+   "riders_day": 3587.6,
+   "cost_per_ride": 2551.8416,
+   "deficit_per_ride": 2390.0777,
+   "covered": 207721.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 94012.0,
+   "covered_65": 47060.0,
+   "covered_75": 23748.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 28821.7151,
+   "drivers": 164.782,
+   "ev_buses": 50,
+   "drt_vehicles": 0,
+   "note": "国の EV 補助あり"
+  },
+  {
+   "step": 1,
+   "scenario": "＋ 運賃 240 円（2027 年 1 月〜）",
+   "cost_oku": 28.9298,
+   "revenue_oku": 1.945,
+   "ratio": 0.0672,
+   "operating_coeff": 1487.375,
+   "deficit_oku": 26.9847,
+   "riders_day": 3587.6,
+   "cost_per_ride": 2551.8416,
+   "deficit_per_ride": 2380.2748,
+   "covered": 207721.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 94012.0,
+   "covered_65": 47060.0,
+   "covered_75": 23748.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 28703.503,
+   "drivers": 164.782,
+   "ev_buses": 50,
+   "drt_vehicles": 0,
+   "note": "市の見込みの増収率をそのまま当てる"
+  },
+  {
+   "step": 2,
+   "scenario": "＋ 早朝・夜をやめる（7〜20 時）",
+   "cost_oku": 23.254,
+   "revenue_oku": 1.7394,
+   "ratio": 0.0748,
+   "operating_coeff": 1336.8752,
+   "deficit_oku": 21.5146,
+   "riders_day": 3208.3907,
+   "cost_per_ride": 2293.6338,
+   "deficit_per_ride": 2122.0671,
+   "covered": 207721.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 94012.0,
+   "covered_65": 47060.0,
+   "covered_75": 23748.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 22884.9591,
+   "drivers": 135.8322,
+   "ev_buses": 50,
+   "drt_vehicles": 0,
+   "note": "6 時台・20〜21 時台の便をやめる。乗客は 10.6% 減る"
+  },
+  {
+   "step": 3,
+   "scenario": "＋ 系統ごとに乗り物を選ぶ（固定の EV バス／予約型／タクシー補助）",
+   "cost_oku": 6.9534,
+   "revenue_oku": 2.136,
+   "ratio": 0.3072,
+   "operating_coeff": 325.5327,
+   "deficit_oku": 4.8174,
+   "riders_day": 3208.3907,
+   "cost_per_ride": 685.8356,
+   "deficit_per_ride": 475.1546,
+   "covered": 31102.0,
+   "covered_taxi": 176619.0,
+   "covered_blank": 23914.0,
+   "covered_65": 6667.0,
+   "covered_75": 3371.0,
+   "covered_blank_taxi": 70098.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 5124.1984,
+   "drivers": 21.6352,
+   "ev_buses": 8,
+   "drt_vehicles": 0,
+   "note": "系統ごとに赤字のいちばん小さい乗り物を選ぶ。1 日 20 人未満の系統はタクシーの運賃補助だけ"
+  },
+  {
+   "step": 4,
+   "scenario": "＋ 予約型を地域の運営に（公共ライドシェアなど）",
+   "cost_oku": 6.0951,
+   "revenue_oku": 2.2517,
+   "ratio": 0.3694,
+   "operating_coeff": 270.6823,
+   "deficit_oku": 3.8433,
+   "riders_day": 3208.3907,
+   "cost_per_ride": 601.1783,
+   "deficit_per_ride": 379.0809,
+   "covered": 110330.0,
+   "covered_taxi": 97391.0,
+   "covered_blank": 60600.0,
+   "covered_65": 23791.0,
+   "covered_75": 11953.0,
+   "covered_blank_taxi": 33412.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 4088.1134,
+   "drivers": 16.0807,
+   "ev_buses": 6,
+   "drt_vehicles": 20,
+   "note": "予約型の 1 時間の費用を 6,000 円 → 3,000 円（仮定）。運転士はプロの運転士だけ数える"
+  },
+  {
+   "step": 90,
+   "scenario": "（乗客重視 ε=0.9）今のまま（EV バス 50 台・29 系統・6〜22 時）",
+   "cost_oku": 28.5621,
+   "revenue_oku": 4.7634,
+   "ratio": 0.1668,
+   "operating_coeff": 599.6133,
+   "deficit_oku": 23.7987,
+   "riders_day": 9318.6,
+   "cost_per_ride": 969.9579,
+   "deficit_per_ride": 808.194,
+   "covered": 187873.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 89455.0,
+   "covered_65": 42683.0,
+   "covered_75": 21511.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 89455.0,
+   "deficit_per_blank": 26604.1122,
+   "drivers": 164.5814,
+   "ev_buses": 50,
+   "drt_vehicles": 0,
+   "note": "国の EV 補助あり"
+  },
+  {
+   "step": 94,
+   "scenario": "（乗客重視 ε=0.9）＋ 予約型を地域の運営に（公共ライドシェアなど）",
+   "cost_oku": 12.8158,
+   "revenue_oku": 5.1458,
+   "ratio": 0.4015,
+   "operating_coeff": 249.0523,
+   "deficit_oku": 7.6699,
+   "riders_day": 8333.624,
+   "cost_per_ride": 486.6571,
+   "deficit_per_ride": 291.2535,
+   "covered": 122180.0,
+   "covered_taxi": 65693.0,
+   "covered_blank": 69512.0,
+   "covered_65": 27462.0,
+   "covered_75": 13907.0,
+   "covered_blank_taxi": 19943.0,
+   "blank_all": 89455.0,
+   "deficit_per_blank": 8574.0806,
+   "drivers": 51.2298,
+   "ev_buses": 19,
+   "drt_vehicles": 25,
+   "note": "予約型の 1 時間の費用を 6,000 円 → 3,000 円（仮定）。運転士はプロの運転士だけ数える"
+  },
+  {
+   "step": 91,
+   "scenario": "（別案）本数を半分に（1 時間 1〜1.5 本）",
+   "cost_oku": 14.4649,
+   "revenue_oku": 1.3898,
+   "ratio": 0.0961,
+   "operating_coeff": 1040.7684,
+   "deficit_oku": 13.0751,
+   "riders_day": 2718.8924,
+   "cost_per_ride": 1683.5876,
+   "deficit_per_ride": 1521.8237,
+   "covered": 207721.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 94012.0,
+   "covered_65": 47060.0,
+   "covered_75": 23748.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 13907.8546,
+   "drivers": 82.391,
+   "ev_buses": 25,
+   "drt_vehicles": 0,
+   "note": "乗客は 0.5^0.4 = 0.76 倍（弾力性 0.4）"
+  },
+  {
+   "step": 92,
+   "scenario": "（別案）ディーゼルバスなら",
+   "cost_oku": 27.2665,
+   "revenue_oku": 1.8339,
+   "ratio": 0.0673,
+   "operating_coeff": 1486.8143,
+   "deficit_oku": 25.4326,
+   "riders_day": 3587.6,
+   "cost_per_ride": 2405.1287,
+   "deficit_per_ride": 2243.3648,
+   "covered": 207721.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 94012.0,
+   "covered_65": 47060.0,
+   "covered_75": 23748.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 27052.519,
+   "drivers": 164.782,
+   "ev_buses": 50,
+   "drt_vehicles": 0,
+   "note": "EV の倍率 1.0"
+  },
+  {
+   "step": 93,
+   "scenario": "（別案）EV で国の補助なし",
+   "cost_oku": 31.3756,
+   "revenue_oku": 1.8339,
+   "ratio": 0.0584,
+   "operating_coeff": 1710.8767,
+   "deficit_oku": 29.5417,
+   "riders_day": 3587.6,
+   "cost_per_ride": 2767.5808,
+   "deficit_per_ride": 2605.8169,
+   "covered": 207721.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 94012.0,
+   "covered_65": 47060.0,
+   "covered_75": 23748.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 94012.0,
+   "deficit_per_blank": 31423.2941,
+   "drivers": 164.782,
+   "ev_buses": 50,
+   "drt_vehicles": 0,
+   "note": "EV の倍率 1.15"
+  },
+  {
+   "step": 95,
+   "scenario": "（交通空白重視）今のまま（EV バス 50 台・22 系統・6〜22 時）",
+   "cost_oku": 28.7527,
+   "revenue_oku": 3.3859,
+   "ratio": 0.1178,
+   "operating_coeff": 849.1983,
+   "deficit_oku": 25.3668,
+   "riders_day": 6623.7,
+   "cost_per_ride": 1373.6963,
+   "deficit_per_ride": 1211.9324,
+   "covered": 167675.0,
+   "covered_taxi": 0.0,
+   "covered_blank": 113887.0,
+   "covered_65": 38097.0,
+   "covered_75": 19458.0,
+   "covered_blank_taxi": 0.0,
+   "blank_all": 113887.0,
+   "deficit_per_blank": 22273.6795,
+   "drivers": 164.8437,
+   "ev_buses": 50,
+   "drt_vehicles": 0,
+   "note": "国の EV 補助あり"
+  },
+  {
+   "step": 99,
+   "scenario": "（交通空白重視）＋ 予約型を地域の運営に（公共ライドシェアなど）",
+   "cost_oku": 11.5574,
+   "revenue_oku": 4.5804,
+   "ratio": 0.3963,
+   "operating_coeff": 252.3232,
+   "deficit_oku": 6.977,
+   "riders_day": 5923.5749,
+   "cost_per_ride": 617.4295,
+   "deficit_per_ride": 372.7316,
+   "covered": 126637.0,
+   "covered_taxi": 41038.0,
+   "covered_blank": 85043.0,
+   "covered_65": 29932.0,
+   "covered_75": 15511.0,
+   "covered_blank_taxi": 28844.0,
+   "blank_all": 113887.0,
+   "deficit_per_blank": 6126.226,
+   "drivers": 18.6377,
+   "ev_buses": 7,
+   "drt_vehicles": 59,
+   "note": "予約型の 1 時間の費用を 6,000 円 → 3,000 円（仮定）。運転士はプロの運転士だけ数える"
+  }
+ ],
+ "subsidies_step4": {
+  "deficit_oku": 3.8433171882170614,
+  "run_deficit_oku": 3.1744058286170613,
+  "taxi_deficit_oku": 0.6689113595999998,
+  "national_none_oku": 0.0,
+  "national_formula_oku": 0.1046108,
+  "national_half_oku": 1.5872029143085307,
+  "city_odekake_oku": 0.6,
+  "left_best_oku": 1.6561142739085304,
+  "left_worst_oku": 3.2433171882170613,
+  "city_ratio_run": 0.3899095795592138,
+  "city_ratio_run_with_national": 0.6949547897796068
+ },
+ "city_compare": {
+  "buses_vs_city_vehicles": 0.0625,
+  "km_vs_city": 0.13783333333333334,
+  "riders_vs_city": 0.011311462487979443,
+  "riders_per_km_plan": 0.39437177091348796,
+  "riders_per_km_city": 4.805530303030303,
+  "deficit_vs_city_ordinary": 1.2310709140289229
+ },
+ "city_routes": {
+  "source": "https://www.city.yokohama.lg.jp/kotsu/kigyo/zaimu/rosensyuushi.files/0030_20260828.pdf",
+  "n_routes": 140,
+  "n_small": 62,
+  "small_below": 1000,
+  "revenue_kyen": 18049368,
+  "cost_kyen": 21633069,
+  "small_median": {
+   "riders_day": 395.0,
+   "cost_oku": 0.347045,
+   "operating_coeff": 162.75,
+   "cost_per_ride": 261.07736230341004
+  },
+  "small_ratio_range": [
+   0.25497195308516063,
+   1.3888888888888888
+  ],
+  "yield_median": 158.4057423073201,
+  "plan_median": {
+   "riders_day": 41.4,
+   "cost_oku": 1.2033660078967998,
+   "cost_per_ride": 2551.841574170296
+  },
+  "routes": [
+   {
+    "no": "1",
+    "section": "緑車庫前-中山駅前",
+    "riders_day": 143,
+    "cost_oku": 0.0774,
+    "operating_coeff": 92.9
+   },
+   {
+    "no": "2",
+    "section": "上大岡駅前-港南車庫前",
+    "riders_day": 568,
+    "cost_oku": 0.5875,
+    "operating_coeff": 176.6
+   },
+   {
+    "no": "6",
+    "section": "新横浜駅前-梶山",
+    "riders_day": 1328,
+    "cost_oku": 0.8697,
+    "operating_coeff": 112.3
+   },
+   {
+    "no": "7",
+    "section": "横浜駅前-川崎駅西口",
+    "riders_day": 2489,
+    "cost_oku": 1.6592,
+    "operating_coeff": 115.2
+   },
+   {
+    "no": "8",
+    "section": "横浜駅前-本牧車庫前",
+    "riders_day": 6940,
+    "cost_oku": 4.815,
+    "operating_coeff": 120.2
+   },
+   {
+    "no": "9",
+    "section": "保土ケ谷駅東口-滝頭",
+    "riders_day": 3698,
+    "cost_oku": 2.9732,
+    "operating_coeff": 144.5
+   },
+   {
+    "no": "10",
+    "section": "磯子駅前-峰の郷",
+    "riders_day": 532,
+    "cost_oku": 0.682,
+    "operating_coeff": 226.1
+   },
+   {
+    "no": "12",
+    "section": "鴨居駅前-白山高校",
+    "riders_day": 5009,
+    "cost_oku": 2.8491,
+    "operating_coeff": 99.2
+   },
+   {
+    "no": "13",
+    "section": "鶴見駅前-一の瀬",
+    "riders_day": 8801,
+    "cost_oku": 5.5878,
+    "operating_coeff": 108.3
+   },
+   {
+    "no": "14",
+    "section": "鶴見駅入口-梶山",
+    "riders_day": 105,
+    "cost_oku": 0.0813,
+    "operating_coeff": 132.8
+   },
+   {
+    "no": "15",
+    "section": "鶴見駅前-鶴見駅前",
+    "riders_day": 3381,
+    "cost_oku": 1.6252,
+    "operating_coeff": 81.6
+   },
+   {
+    "no": "16",
+    "section": "鶴見駅前-鶴見駅前",
+    "riders_day": 1128,
+    "cost_oku": 0.636,
+    "operating_coeff": 95.7
+   },
+   {
+    "no": "17",
+    "section": "鶴見駅前-鶴見駅前",
+    "riders_day": 1379,
+    "cost_oku": 1.5431,
+    "operating_coeff": 180.2
+   },
+   {
+    "no": "18",
+    "section": "鶴見駅前-矢向駅前",
+    "riders_day": 579,
+    "cost_oku": 0.7076,
+    "operating_coeff": 215.1
+   },
+   {
+    "no": "19",
+    "section": "新子安駅前-新子安駅前",
+    "riders_day": 676,
+    "cost_oku": 0.5461,
+    "operating_coeff": 129.5
+   },
+   {
+    "no": "20",
+    "section": "桜木町駅前-山手駅前",
+    "riders_day": 1070,
+    "cost_oku": 1.1296,
+    "operating_coeff": 181.9
+   },
+   {
+    "no": "21",
+    "section": "市電保存館前-桜木町駅前",
+    "riders_day": 5523,
+    "cost_oku": 3.4292,
+    "operating_coeff": 108.6
+   },
+   {
+    "no": "22",
+    "section": "保土ケ谷駅西口-星川駅",
+    "riders_day": 1188,
+    "cost_oku": 0.9548,
+    "operating_coeff": 138.3
+   },
+   {
+    "no": "23",
+    "section": "青葉台駅-若葉台中央",
+    "riders_day": 7964,
+    "cost_oku": 4.8151,
+    "operating_coeff": 104.9
+   },
+   {
+    "no": "25",
+    "section": "横浜駅西口-保土ケ谷駅西口",
+    "riders_day": 6611,
+    "cost_oku": 3.5369,
+    "operating_coeff": 94.1
+   },
+   {
+    "no": "26",
+    "section": "横浜駅前-港湾カレッジ前",
+    "riders_day": 4010,
+    "cost_oku": 3.7071,
+    "operating_coeff": 156.2
+   },
+   {
+    "no": "27",
+    "section": "鶴見駅前-安善町",
+    "riders_day": 768,
+    "cost_oku": 0.77,
+    "operating_coeff": 167.3
+   },
+   {
+    "no": "28",
+    "section": "新羽駅-中山駅北口",
+    "riders_day": 1016,
+    "cost_oku": 1.0194,
+    "operating_coeff": 170.0
+   },
+   {
+    "no": "29",
+    "section": "鶴見駅前-横浜駅前",
+    "riders_day": 3660,
+    "cost_oku": 2.5532,
+    "operating_coeff": 123.5
+   },
+   {
+    "no": "31",
+    "section": "大口駅前-横浜駅西口",
+    "riders_day": 651,
+    "cost_oku": 0.7818,
+    "operating_coeff": 212.7
+   },
+   {
+    "no": "32",
+    "section": "保土ケ谷車庫前-日本大通り駅県庁前",
+    "riders_day": 2428,
+    "cost_oku": 1.7125,
+    "operating_coeff": 122.8
+   },
+   {
+    "no": "33",
+    "section": "保土ケ谷駅西口-星川駅",
+    "riders_day": 184,
+    "cost_oku": 0.2119,
+    "operating_coeff": 192.7
+   },
+   {
+    "no": "34",
+    "section": "横浜駅西口-横浜駅西口",
+    "riders_day": 2188,
+    "cost_oku": 1.1802,
+    "operating_coeff": 91.0
+   },
+   {
+    "no": "35",
+    "section": "神大寺入口-横浜駅西口",
+    "riders_day": 2734,
+    "cost_oku": 1.7329,
+    "operating_coeff": 109.3
+   },
+   {
+    "no": "36",
+    "section": "横浜駅西口-緑車庫前",
+    "riders_day": 12219,
+    "cost_oku": 7.2897,
+    "operating_coeff": 104.5
+   },
+   {
+    "no": "38",
+    "section": "鶴見駅西口-鶴見駅西口",
+    "riders_day": 3976,
+    "cost_oku": 2.9408,
+    "operating_coeff": 128.0
+   },
+   {
+    "no": "39",
+    "section": "緑車庫前-横浜駅西口",
+    "riders_day": 4905,
+    "cost_oku": 3.3081,
+    "operating_coeff": 117.7
+   },
+   {
+    "no": "41",
+    "section": "新横浜駅前-鶴見駅西口",
+    "riders_day": 16419,
+    "cost_oku": 10.1557,
+    "operating_coeff": 106.7
+   },
+   {
+    "no": "45",
+    "section": "上永谷駅前-港南台駅前",
+    "riders_day": 7205,
+    "cost_oku": 3.5875,
+    "operating_coeff": 90.3
+   },
+   {
+    "no": "48",
+    "section": "横浜駅前-横浜駅前",
+    "riders_day": 1488,
+    "cost_oku": 1.0673,
+    "operating_coeff": 121.1
+   },
+   {
+    "no": "50",
+    "section": "横浜駅西口-神大寺入口",
+    "riders_day": 3144,
+    "cost_oku": 1.9861,
+    "operating_coeff": 108.8
+   },
+   {
+    "no": "51",
+    "section": "野庭中央公園-上大岡駅前",
+    "riders_day": 6310,
+    "cost_oku": 4.0874,
+    "operating_coeff": 115.2
+   },
+   {
+    "no": "52",
+    "section": "上大岡駅前-野庭中央公園",
+    "riders_day": 172,
+    "cost_oku": 0.221,
+    "operating_coeff": 220.5
+   },
+   {
+    "no": "53",
+    "section": "平和台折返場-保土ケ谷駅東口",
+    "riders_day": 1690,
+    "cost_oku": 1.6531,
+    "operating_coeff": 166.6
+   },
+   {
+    "no": "54",
+    "section": "本牧車庫前-根岸駅前",
+    "riders_day": 1214,
+    "cost_oku": 0.8269,
+    "operating_coeff": 115.4
+   },
+   {
+    "no": "55",
+    "section": "青葉台駅-若葉台中央",
+    "riders_day": 2682,
+    "cost_oku": 2.0693,
+    "operating_coeff": 134.7
+   },
+   {
+    "no": "56",
+    "section": "竹山団地折返場-鴨居駅前",
+    "riders_day": 1130,
+    "cost_oku": 0.5613,
+    "operating_coeff": 86.6
+   },
+   {
+    "no": "58",
+    "section": "磯子車庫前-桜木町駅前",
+    "riders_day": 10615,
+    "cost_oku": 5.8758,
+    "operating_coeff": 97.5
+   },
+   {
+    "no": "59",
+    "section": "横浜駅西口-新綱島駅",
+    "riders_day": 1868,
+    "cost_oku": 1.6025,
+    "operating_coeff": 151.5
+   },
+   {
+    "no": "63",
+    "section": "汐見台ストアー前-造船所前",
+    "riders_day": 4,
+    "cost_oku": 0.01,
+    "operating_coeff": 392.2
+   },
+   {
+    "no": "64",
+    "section": "港南台駅前-磯子駅前",
+    "riders_day": 3023,
+    "cost_oku": 1.9415,
+    "operating_coeff": 111.8
+   },
+   {
+    "no": "65",
+    "section": "若葉台中央-青葉台駅",
+    "riders_day": 6497,
+    "cost_oku": 4.5457,
+    "operating_coeff": 122.2
+   },
+   {
+    "no": "66",
+    "section": "桜木町駅前-桜木町駅前",
+    "riders_day": 154,
+    "cost_oku": 0.13,
+    "operating_coeff": 139.7
+   },
+   {
+    "no": "67",
+    "section": "梶山-鶴見駅西口",
+    "riders_day": 307,
+    "cost_oku": 0.159,
+    "operating_coeff": 88.6
+   },
+   {
+    "no": "68",
+    "section": "横浜駅西口-滝頭",
+    "riders_day": 1262,
+    "cost_oku": 1.0534,
+    "operating_coeff": 146.7
+   },
+   {
+    "no": "73",
+    "section": "センター南駅-センター南駅",
+    "riders_day": 250,
+    "cost_oku": 0.4344,
+    "operating_coeff": 297.8
+   },
+   {
+    "no": "74",
+    "section": "中山駅北口-中山駅北口",
+    "riders_day": 943,
+    "cost_oku": 0.6065,
+    "operating_coeff": 114.4
+   },
+   {
+    "no": "76",
+    "section": "港南車庫前-洋光台駅前",
+    "riders_day": 110,
+    "cost_oku": 0.2221,
+    "operating_coeff": 354.7
+   },
+   {
+    "no": "78",
+    "section": "磯子駅前-根岸駅前",
+    "riders_day": 4032,
+    "cost_oku": 2.6838,
+    "operating_coeff": 117.2
+   },
+   {
+    "no": "79",
+    "section": "平和台折返場-港町",
+    "riders_day": 5456,
+    "cost_oku": 3.8803,
+    "operating_coeff": 124.7
+   },
+   {
+    "no": "80",
+    "section": "中山駅北口-センター南駅",
+    "riders_day": 293,
+    "cost_oku": 0.5592,
+    "operating_coeff": 315.0
+   },
+   {
+    "no": "82",
+    "section": "八反橋-横浜駅西口",
+    "riders_day": 1947,
+    "cost_oku": 1.6689,
+    "operating_coeff": 149.0
+   },
+   {
+    "no": "84",
+    "section": "鶴見駅西口-東神奈川駅西口",
+    "riders_day": 307,
+    "cost_oku": 0.346,
+    "operating_coeff": 204.1
+   },
+   {
+    "no": "85",
+    "section": "磯子車庫前-南部水再生センター前",
+    "riders_day": 831,
+    "cost_oku": 0.7908,
+    "operating_coeff": 155.5
+   },
+   {
+    "no": "86",
+    "section": "生麦-横浜駅前",
+    "riders_day": 62,
+    "cost_oku": 0.0988,
+    "operating_coeff": 295.3
+   },
+   {
+    "no": "87",
+    "section": "横浜駅西口-横浜駅西口",
+    "riders_day": 2340,
+    "cost_oku": 1.4711,
+    "operating_coeff": 104.8
+   },
+   {
+    "no": "88",
+    "section": "市民病院-神大寺入口",
+    "riders_day": 945,
+    "cost_oku": 0.7716,
+    "operating_coeff": 144.1
+   },
+   {
+    "no": "",
+    "section": "一本松小学校前-横浜駅前",
+    "riders_day": 1803,
+    "cost_oku": 1.2216,
+    "operating_coeff": 113.4
+   },
+   {
+    "no": "90",
+    "section": "青葉台駅-中山駅北口",
+    "riders_day": 1319,
+    "cost_oku": 0.9612,
+    "operating_coeff": 124.4
+   },
+   {
+    "no": "91",
+    "section": "根岸駅前-三菱本牧工場前",
+    "riders_day": 644,
+    "cost_oku": 0.2754,
+    "operating_coeff": 74.1
+   },
+   {
+    "no": "92",
+    "section": "横浜駅西口-笹山団地中央",
+    "riders_day": 1394,
+    "cost_oku": 1.6271,
+    "operating_coeff": 205.2
+   },
+   {
+    "no": "96",
+    "section": "新横浜駅前-新羽駅",
+    "riders_day": 382,
+    "cost_oku": 0.3098,
+    "operating_coeff": 139.7
+   },
+   {
+    "no": "97",
+    "section": "根岸駅前-根岸駅前",
+    "riders_day": 1740,
+    "cost_oku": 1.5101,
+    "operating_coeff": 142.4
+   },
+   {
+    "no": "98",
+    "section": "中山駅前-長津田駅前",
+    "riders_day": 2801,
+    "cost_oku": 1.8055,
+    "operating_coeff": 116.2
+   },
+   {
+    "no": "101",
+    "section": "保土ケ谷車庫前-根岸駅前",
+    "riders_day": 8382,
+    "cost_oku": 4.6326,
+    "operating_coeff": 96.1
+   },
+   {
+    "no": "102",
+    "section": "滝頭-横浜駅前",
+    "riders_day": 5730,
+    "cost_oku": 3.5655,
+    "operating_coeff": 109.2
+   },
+   {
+    "no": "103",
+    "section": "根岸台-横浜駅前",
+    "riders_day": 6646,
+    "cost_oku": 4.1955,
+    "operating_coeff": 110.7
+   },
+   {
+    "no": "104",
+    "section": "鶴見駅入口-新横浜駅前",
+    "riders_day": 7707,
+    "cost_oku": 4.0673,
+    "operating_coeff": 90.1
+   },
+   {
+    "no": "105",
+    "section": "本牧車庫前-横浜駅前",
+    "riders_day": 9585,
+    "cost_oku": 6.069,
+    "operating_coeff": 112.1
+   },
+   {
+    "no": "106",
+    "section": "本牧車庫前-境木中学校前",
+    "riders_day": 6691,
+    "cost_oku": 5.2354,
+    "operating_coeff": 135.7
+   },
+   {
+    "no": "107",
+    "section": "洋光台駅前-洋光台駅前",
+    "riders_day": 2692,
+    "cost_oku": 1.7194,
+    "operating_coeff": 112.4
+   },
+   {
+    "no": "108",
+    "section": "港南車庫前-港南台駅前",
+    "riders_day": 349,
+    "cost_oku": 0.2305,
+    "operating_coeff": 116.7
+   },
+   {
+    "no": "109",
+    "section": "横浜駅前-スカイウォーク前",
+    "riders_day": 1138,
+    "cost_oku": 2.0511,
+    "operating_coeff": 289.6
+   },
+   {
+    "no": "111",
+    "section": "上大岡駅前-港南台駅前",
+    "riders_day": 7629,
+    "cost_oku": 4.1987,
+    "operating_coeff": 99.0
+   },
+   {
+    "no": "112",
+    "section": "上永谷駅前-洋光台駅前",
+    "riders_day": 1100,
+    "cost_oku": 0.8605,
+    "operating_coeff": 140.7
+   },
+   {
+    "no": "113",
+    "section": "桜木町駅前-磯子車庫前",
+    "riders_day": 4346,
+    "cost_oku": 2.8837,
+    "operating_coeff": 117.7
+   },
+   {
+    "no": "119",
+    "section": "鴨居駅前-鴨居駅前",
+    "riders_day": 769,
+    "cost_oku": 0.5783,
+    "operating_coeff": 128.5
+   },
+   {
+    "no": "123",
+    "section": "横浜駅前-日産本牧専用埠頭",
+    "riders_day": 246,
+    "cost_oku": 0.2428,
+    "operating_coeff": 170.7
+   },
+   {
+    "no": "124",
+    "section": "緑車庫前-センター南駅",
+    "riders_day": 2793,
+    "cost_oku": 2.5127,
+    "operating_coeff": 153.6
+   },
+   {
+    "no": "125",
+    "section": "星川駅-保土ケ谷駅西口",
+    "riders_day": 836,
+    "cost_oku": 0.3459,
+    "operating_coeff": 72.0
+   },
+   {
+    "no": "127",
+    "section": "保土ケ谷駅西口-星川駅",
+    "riders_day": 1159,
+    "cost_oku": 0.5472,
+    "operating_coeff": 81.1
+   },
+   {
+    "no": "128",
+    "section": "ヨコハマアイランドガーデン-鶴見駅前",
+    "riders_day": 2197,
+    "cost_oku": 0.8198,
+    "operating_coeff": 62.2
+   },
+   {
+    "no": "129",
+    "section": "新横浜駅前-鶴ケ峰駅",
+    "riders_day": 1303,
+    "cost_oku": 1.1907,
+    "operating_coeff": 156.0
+   },
+   {
+    "no": "130",
+    "section": "港南車庫前-上永谷駅前",
+    "riders_day": 493,
+    "cost_oku": 0.3334,
+    "operating_coeff": 125.2
+   },
+   {
+    "no": "133",
+    "section": "上大岡駅前-根岸駅前",
+    "riders_day": 3045,
+    "cost_oku": 1.6473,
+    "operating_coeff": 95.5
+   },
+   {
+    "no": "135",
+    "section": "根岸駅前-根岸駅前",
+    "riders_day": 700,
+    "cost_oku": 0.6576,
+    "operating_coeff": 161.9
+   },
+   {
+    "no": "155",
+    "section": "鶴見駅前-鶴見駅前",
+    "riders_day": 781,
+    "cost_oku": 0.5128,
+    "operating_coeff": 110.8
+   },
+   {
+    "no": "156",
+    "section": "滝頭-桜木町駅前",
+    "riders_day": 1501,
+    "cost_oku": 1.2442,
+    "operating_coeff": 144.1
+   },
+   {
+    "no": "158",
+    "section": "滝頭-桜木町駅前",
+    "riders_day": 1964,
+    "cost_oku": 1.4536,
+    "operating_coeff": 128.9
+   },
+   {
+    "no": "168",
+    "section": "本牧-横浜駅前",
+    "riders_day": 1088,
+    "cost_oku": 0.7997,
+    "operating_coeff": 128.0
+   },
+   {
+    "no": "172",
+    "section": "鴨居駅前-鴨居駅前",
+    "riders_day": 408,
+    "cost_oku": 0.3893,
+    "operating_coeff": 163.6
+   },
+   {
+    "no": "177",
+    "section": "奈良北団地折返場-十日市場駅前",
+    "riders_day": 569,
+    "cost_oku": 0.8909,
+    "operating_coeff": 260.0
+   },
+   {
+    "no": "181",
+    "section": "横浜さとうのふるさと-鶴見駅前",
+    "riders_day": 2887,
+    "cost_oku": 2.1998,
+    "operating_coeff": 125.9
+   },
+   {
+    "no": "188",
+    "section": "上永谷駅前-上永谷駅前",
+    "riders_day": 549,
+    "cost_oku": 0.3026,
+    "operating_coeff": 83.6
+   },
+   {
+    "no": "",
+    "section": "山下ふ頭-横浜駅改札口前",
+    "riders_day": 674,
+    "cost_oku": 0.8612,
+    "operating_coeff": 183.6
+   },
+   {
+    "no": "201",
+    "section": "横浜駅西口-横浜駅西口",
+    "riders_day": 718,
+    "cost_oku": 0.4829,
+    "operating_coeff": 113.1
+   },
+   {
+    "no": "202",
+    "section": "横浜駅西口-横浜駅西口",
+    "riders_day": 3098,
+    "cost_oku": 2.0095,
+    "operating_coeff": 109.2
+   },
+   {
+    "no": "204",
+    "section": "浅間町車庫前-横浜駅西口",
+    "riders_day": 578,
+    "cost_oku": 0.4309,
+    "operating_coeff": 127.0
+   },
+   {
+    "no": "205",
+    "section": "若葉台中央-中山駅前",
+    "riders_day": 819,
+    "cost_oku": 0.6988,
+    "operating_coeff": 154.1
+   },
+   {
+    "no": "207",
+    "section": "保土ケ谷車庫前-横浜駅西口",
+    "riders_day": 260,
+    "cost_oku": 0.2224,
+    "operating_coeff": 151.3
+   },
+   {
+    "no": "208",
+    "section": "横浜駅西口-横浜駅西口",
+    "riders_day": 342,
+    "cost_oku": 0.2082,
+    "operating_coeff": 103.4
+   },
+   {
+    "no": "209",
+    "section": "横浜駅西口-横浜駅西口",
+    "riders_day": 100,
+    "cost_oku": 0.1119,
+    "operating_coeff": 191.9
+   },
+   {
+    "no": "210",
+    "section": "境木中学校前-東戸塚駅前",
+    "riders_day": 3915,
+    "cost_oku": 1.9758,
+    "operating_coeff": 86.6
+   },
+   {
+    "no": "211",
+    "section": "鶴ケ峰駅-福寿荘前",
+    "riders_day": 624,
+    "cost_oku": 0.4681,
+    "operating_coeff": 135.4
+   },
+   {
+    "no": "212",
+    "section": "保土ケ谷駅東口-保土ケ谷駅東口",
+    "riders_day": 2070,
+    "cost_oku": 1.9127,
+    "operating_coeff": 159.3
+   },
+   {
+    "no": "213",
+    "section": "新子安駅西口-新子安駅西口",
+    "riders_day": 1581,
+    "cost_oku": 0.945,
+    "operating_coeff": 104.3
+   },
+   {
+    "no": "214",
+    "section": "東戸塚駅前-東戸塚駅前",
+    "riders_day": 754,
+    "cost_oku": 0.3481,
+    "operating_coeff": 80.2
+   },
+   {
+    "no": "215",
+    "section": "新杉田駅前-新杉田駅前",
+    "riders_day": 1333,
+    "cost_oku": 1.2827,
+    "operating_coeff": 168.9
+   },
+   {
+    "no": "217",
+    "section": "港南台駅前-港南台駅前",
+    "riders_day": 294,
+    "cost_oku": 0.1978,
+    "operating_coeff": 125.9
+   },
+   {
+    "no": "218",
+    "section": "新井中学校前-福寿荘前",
+    "riders_day": 508,
+    "cost_oku": 0.6774,
+    "operating_coeff": 227.9
+   },
+   {
+    "no": "219",
+    "section": "弘明寺-みつが丘中央",
+    "riders_day": 656,
+    "cost_oku": 0.5439,
+    "operating_coeff": 146.5
+   },
+   {
+    "no": "220",
+    "section": "星川駅-保土ケ谷駅西口",
+    "riders_day": 118,
+    "cost_oku": 0.125,
+    "operating_coeff": 187.6
+   },
+   {
+    "no": "",
+    "section": "東本郷ケアプラザ-鴨居駅前",
+    "riders_day": 1241,
+    "cost_oku": 1.1278,
+    "operating_coeff": 161.1
+   },
+   {
+    "no": "222",
+    "section": "山手駅前-山手駅前",
+    "riders_day": 1437,
+    "cost_oku": 1.4014,
+    "operating_coeff": 172.0
+   },
+   {
+    "no": "240",
+    "section": "中山駅前-中山駅前",
+    "riders_day": 487,
+    "cost_oku": 0.368,
+    "operating_coeff": 129.3
+   },
+   {
+    "no": "248",
+    "section": "笹山団地-千丸台集会所",
+    "riders_day": 756,
+    "cost_oku": 0.9262,
+    "operating_coeff": 206.9
+   },
+   {
+    "no": "256",
+    "section": "鴨居駅前-鴨居駅前",
+    "riders_day": 464,
+    "cost_oku": 0.379,
+    "operating_coeff": 140.1
+   },
+   {
+    "no": "260",
+    "section": "東戸塚駅前-平和台折返場",
+    "riders_day": 221,
+    "cost_oku": 0.1763,
+    "operating_coeff": 139.2
+   },
+   {
+    "no": "",
+    "section": "桜木町駅前-桜木町駅前",
+    "riders_day": 1297,
+    "cost_oku": 1.9827,
+    "operating_coeff": 186.4
+   },
+   {
+    "no": "",
+    "section": "十日市場駅前-十日市場駅前",
+    "riders_day": 73,
+    "cost_oku": 0.1041,
+    "operating_coeff": 270.8
+   },
+   {
+    "no": "",
+    "section": "中山駅前-中山駅前",
+    "riders_day": 130,
+    "cost_oku": 0.0837,
+    "operating_coeff": 118.5
+   },
+   {
+    "no": "",
+    "section": "三溪園-横浜駅前",
+    "riders_day": 99,
+    "cost_oku": 0.1246,
+    "operating_coeff": 178.5
+   },
+   {
+    "no": "",
+    "section": "聖隷横浜病院-聖隷横浜病院",
+    "riders_day": 69,
+    "cost_oku": 0.0852,
+    "operating_coeff": 217.9
+   },
+   {
+    "no": "291",
+    "section": "横浜駅西口-大口駅前",
+    "riders_day": 323,
+    "cost_oku": 0.28,
+    "operating_coeff": 153.7
+   },
+   {
+    "no": "292",
+    "section": "浅間町車庫前-パシフィコ横浜",
+    "riders_day": 94,
+    "cost_oku": 0.1313,
+    "operating_coeff": 248.9
+   },
+   {
+    "no": "293",
+    "section": "磯子駅前-磯子駅前",
+    "riders_day": 583,
+    "cost_oku": 0.7322,
+    "operating_coeff": 221.6
+   },
+   {
+    "no": "295",
+    "section": "西菅田団地-新横浜駅前",
+    "riders_day": 199,
+    "cost_oku": 0.2177,
+    "operating_coeff": 187.9
+   },
+   {
+    "no": "300",
+    "section": "新横浜駅前-仲町台駅",
+    "riders_day": 226,
+    "cost_oku": 0.3099,
+    "operating_coeff": 229.9
+   },
+   {
+    "no": "301",
+    "section": "江田駅-仲町台駅",
+    "riders_day": 2451,
+    "cost_oku": 1.724,
+    "operating_coeff": 118.8
+   },
+   {
+    "no": "302",
+    "section": "仲町台駅-東山田駅",
+    "riders_day": 790,
+    "cost_oku": 0.8614,
+    "operating_coeff": 188.5
+   },
+   {
+    "no": "304",
+    "section": "江田駅-センター南駅",
+    "riders_day": 1009,
+    "cost_oku": 0.7388,
+    "operating_coeff": 123.8
+   },
+   {
+    "no": "305",
+    "section": "中山駅北口-市が尾駅",
+    "riders_day": 3710,
+    "cost_oku": 2.9132,
+    "operating_coeff": 131.3
+   },
+   {
+    "no": "306",
+    "section": "センター南駅-市が尾駅",
+    "riders_day": 2029,
+    "cost_oku": 1.5984,
+    "operating_coeff": 136.3
+   },
+   {
+    "no": "318",
+    "section": "仲町台駅-都筑ふれあいの丘駅",
+    "riders_day": 348,
+    "cost_oku": 0.7046,
+    "operating_coeff": 348.1
+   },
+   {
+    "no": "321",
+    "section": "三井アウトレットパーク横浜-三井アウトレットパーク横浜",
+    "riders_day": 248,
+    "cost_oku": 0.3893,
+    "operating_coeff": 280.9
+   }
+  ]
+ },
+ "thresholds": {
+  "おでかけシャトル 1 年目": 0.25,
+  "おでかけシャトル 2 年目": 0.35,
+  "おでかけシャトル 3 年目": 0.5,
+  "市営バス全体": 0.8340283569641367
+ },
+ "blank_city": {
+  "flat": {
+   "people": 834783,
+   "share": 0.2212
+  },
+  "slope": {
+   "people": 1077886,
+   "share": 0.2856
+  },
+  "freq": {
+   "people": 867604,
+   "share": 0.2298
+  }
+ },
+ "modes_step4": {
+  "タクシーの運賃補助": 14,
+  "予約型の乗合": 10,
+  "固定の EV バス": 3
+ },
+ "kwh_per_km_winter": 1.5926239419588877
+}
