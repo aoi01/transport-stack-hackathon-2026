@@ -79,3 +79,13 @@ def test_stack_improves_step_by_step_and_keeps_everyone_supported():
     # 系統ごとの選び方は、どの系統も 3 つのうち 1 つ
     assert set(per_route["mode"]) <= {"固定の EV バス", "予約型の乗合", "タクシーの運賃補助"}
     assert not math.isnan(float(s0.deficit_per_blank))
+
+
+def test_finance_demo_build_matches_tables():
+    from tsh import jp_finance_demo as FD
+    d = FD.build()
+    sc = pd.read_csv(FD.RES / "finance_scenarios.csv")
+    assert [x["step"] for x in d["steps"]] == sc.step.tolist()
+    assert abs(d["steps"][0]["ratio"] - sc.ratio.iloc[0]) < 1e-4
+    assert len(d["routes"]) == len({r["route"] for r in d["routes"]})
+    assert set(d["thresholds"]) >= {"おでかけシャトル 3 年目"}
