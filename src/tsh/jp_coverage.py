@@ -138,11 +138,15 @@ def run() -> dict:
         sets = [P.covered_nodes(c, "flat", rules.walk_m) for c in chosen]
         ws = [w, wb] + ([w * age[0], w * age[1]] if age else [])
         marg = marginal_people(sets, *ws)
-        for c, m in zip(chosen, marg, strict=True):
+        for c, m, kk in zip(chosen, marg, sets, strict=True):
+            kk = kk[w[kk] > 0]
+            same = float(w[kk][dem.station[kk] == c.station].sum()) / max(float(w[kk].sum()), 1e-9)
             rows.append({"plan": key, "eps": eps, "route": f"base-{c.cid}", "station": st["name"].iloc[c.station],
+                         "covered_same_station_share": round(same, 3),    # カバーした人のうち、いちばん近い駅がこの路線の駅の人の割合
                          "kind": c.kind, "buses": c.buses, "cycle_km": round(c.cycle_km, 2),
                          "daily_km": daily_km.get((key, f"base-{c.cid}")),
                          **{f"riders_{k}": round(v[c.cid]["shift"] + v[c.cid]["induced"], 1) for k, v in rid.items()},
+                         "riders_mid_other": round(rid["mid"][c.cid].get("other", 0.0), 1),
                          "covered": round(m[0]), "covered_city_blank": round(m[1]),
                          "covered_65p": round(m[2]) if age else None, "covered_75p": round(m[3]) if age else None})
     df = pd.DataFrame(rows)

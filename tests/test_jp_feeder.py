@@ -209,13 +209,21 @@ def test_route_riders_filters():
                     U={"mid": np.ones(4) * 5}, fit={}, check={})
     far = np.array([True, False, True, True])
     dem.lam["low"], dem.rho["low"], dem.U["low"] = 2000.0, np.array([1.0, 1.0]), np.ones(4) * 5
+    # バスの時間 = 200/75 + 15/2 + 6 = 16.2 分。歩く時間 = 2500/75 = 33.3 分（節点 0〜2）、300/75 = 4 分（節点 3）
     low = DM.route_riders(np.arange(4), np.full(4, 200.0), np.full(4, 6.0), 0, 15.0, dem, far, DM.CASES[0])
-    # 節点 1 は既存のバスが近い、節点 2 は別の駅、節点 3 は駅に近く歩く方が早い → 低いケースは節点 0 だけ
-    assert low["nodes"].tolist() == [0]
+    # 節点 1 は既存のバスが近い、節点 2 は別の駅だがバスの方が早い、節点 3 は駅に近く歩く方が早い → 低いケースは 0 と 2
+    assert low["nodes"].tolist() == [0, 2] and low["other"].tolist() == [False, True]
     assert low["shift"][0] == pytest.approx(5 * 0.75 * DM.bus_share(np.array([2500.0]))[0])
     mid = DM.route_riders(np.arange(4), np.full(4, 200.0), np.full(4, 6.0), 0, 15.0, dem, far, DM.CASES[1])
-    # 中央は「歩く方が早い」で絞らない（駅に近い人は b(d) が小さいので少しだけ乗る）
-    assert mid["nodes"].tolist() == [0, 3] and mid["shift"][1] < mid["shift"][0]
+    # 中央は、いちばん近い駅がこの路線の駅の人を「歩く方が早い」で絞らない（駅に近い人は b(d) が小さいので少しだけ乗る）
+    assert mid["nodes"].tolist() == [0, 2, 3] and mid["shift"][2] < mid["shift"][0]
+    # 別の駅の人は、バスの方が遅ければ数えない（乗車 40 分）
+    slow = DM.route_riders(np.arange(4), np.full(4, 200.0), np.full(4, 40.0), 0, 15.0, dem, far, DM.CASES[1])
+    assert slow["nodes"].tolist() == [0, 3]
+
+
+def test_bus_minutes():
+    assert DM.bus_minutes(np.array([150.0]), 20.0, np.array([8.0]))[0] == pytest.approx(2 + 10 + 8)
 
 
 def test_edge_energy_slope_and_regen():

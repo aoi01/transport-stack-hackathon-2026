@@ -75,7 +75,8 @@ def write(result, rules, st, mesh, pop, mesh_of, d_flat, d_slope, walk, drive, s
             routes[rid].setdefault("people", {})[key] = {"solo": round(solo), "marginal": round(marg)}
             if "riders" in r:
                 routes[rid].setdefault("riders", {})[key] = {
-                    cs: {"shift": round(v[c.cid]["shift"], 1), "induced": round(v[c.cid]["induced"], 1)}
+                    cs: {"shift": round(v[c.cid]["shift"], 1), "induced": round(v[c.cid]["induced"], 1),
+                         "other": round(v[c.cid].get("other", 0.0), 1)}
                     for cs, v in r["riders"].items()}
             ids.append(rid)
             for name, v in checks(c, rules).items():
@@ -125,7 +126,8 @@ def write(result, rules, st, mesh, pop, mesh_of, d_flat, d_slope, walk, drive, s
         "odpt_note": D.ODPT_NOTICE if result.get("freq", {}).get("n_known") else ODPT_NOTE,
         "odpt_used": bool(result.get("freq", {}).get("n_known")),
         "wards": [{"name": r.ward, "geom": _simplify(r.geometry)} for r in wards.itertuples()],
-        "stations": [{"i": i, "name": r.name, "lines": r.lines, "lon": round(r.lon, 6), "lat": round(r.lat, 6),
+        # iterrows の r.name は行の番号（Series の名前）なので、駅名は r["name"] で読む（2026-12-12 まで駅名が番号になっていた）
+        "stations": [{"i": i, "name": r["name"], "lines": r.lines, "lon": round(r.lon, 6), "lat": round(r.lat, 6),
                       "riders": int(r.riders), "year": None if pd.isna(r.riders_year) else int(r.riders_year)}
                      for i, r in st.iterrows()],
         "bus_stops": [[round(x, 5), round(y, 5)] for x, y in zip(stops["lon"], stops["lat"], strict=True)],
@@ -438,6 +440,7 @@ def _demand_routes_csv(scen, pools, st, RESULTS) -> None:
                 row[f"shift_{cs.name}"] = round(x["shift"], 1)
                 row[f"induced_{cs.name}"] = round(x["induced"], 1)
                 row[f"total_{cs.name}"] = round(x["shift"] + x["induced"], 1)
+                row[f"other_{cs.name}"] = round(x.get("other", 0.0), 1)     # うち、いちばん近い駅が別の駅の人
             a, b = DM.directional(row["total_mid"])
             row["peak_to_station_per_h_mid"] = round(float(a.max()), 1)
             row["peak_from_station_per_h_mid"] = round(float(b.max()), 1)

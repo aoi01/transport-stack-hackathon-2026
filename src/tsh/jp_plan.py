@@ -781,7 +781,9 @@ def plan_riders(chosen: list[Candidate], key: tuple) -> dict:
         r = c.riders[key]
         w = np.array([1.0 / cnt[int(i)] for i in r["nodes"]]) if len(r["nodes"]) else np.zeros(0)
         iv = np.array([ind[int(i)] for i in r["nodes"]]) if len(r["nodes"]) else np.zeros(0)
-        out[c.cid] = {"shift": float((r["shift"] * w).sum()), "induced": float((iv * w).sum())}
+        oth = np.asarray(r.get("other", np.zeros(len(r["nodes"]), bool)), bool)
+        out[c.cid] = {"shift": float((r["shift"] * w).sum()), "induced": float((iv * w).sum()),
+                      "other": float((r["shift"] * w * oth).sum())}     # 乗りかえのうち、いちばん近い駅が別の駅の人
     return out
 
 

@@ -11,10 +11,11 @@
    u_s = 家の側の乗降 / G_s。市の平均の 3 倍で頭打ち）。λ の幅は駅を選び直すブートストラップの 10・50・90 パーセンタイル。
 4. 家の側の鉄道の利用 U_i = ρ_s × G_i × g(d_i)、ρ_s = H_s / Σ_{i∈s} G_i g(d_i)
    H_s = HOME_SHARE × 乗降客数_s（頭打ち後）。駅ごとに合計を乗降客数に合わせる（二重制約に近い補正）。
-5. フィーダーに乗る人（乗りかえ）: 新しい停留所まで歩いて walk_m 以内、既存のバス停まで walk_m より遠い、
-   いちばん近い駅がその路線の駅、の節点で
+5. フィーダーに乗る人（乗りかえ）: 新しい停留所まで歩いて walk_m 以内、既存のバス停まで walk_m より遠い節点のうち、
+   いちばん近い駅がその路線の駅の人と、別の駅の人でも「このバスで路線の駅へ行く方が、いちばん近い駅まで歩くより早い」人
+   （時間 = 停留所まで歩く + 運行間隔の半分の待ち + 乗車。重みをつけないふつうの分）で
      R_i = U_i × min(1, k × b(d_i))
-   低いケースだけ、さらに「フィーダーの一般化した時間 < 駅まで歩く一般化した時間」の節点に絞る（下限）。
+   低いケースだけ、いちばん近い駅がその路線の駅の人にも「バスの方が早い」を求める（下限）。
    b(d) = 首都圏の「自宅から駅までの距離帯別の端末手段」のバスの割合（国交省、2010 年大都市交通センサスの分析、
    図Ⅳ-7-2 をグラフから読んだ値。BUS_SHARE）。k はケースの倍率（low 0.75・mid 1.0・high 1.25）。
 6. 新しく増える利用（誘発）: ΔR_i = ρ_s × G_i × max(g(d_eff) − g(d_i), 0)。d_eff = フィーダーの一般化した時間を、
@@ -75,11 +76,13 @@ class Case:
     lam_q: int            # λ のパーセンタイル（大きい λ = 減衰がゆるい = 遠くの人も駅を使う）
     k_bus: float          # バスの割合 b(d) にかける倍率
     tag: IN.Scenario      # 一般化した時間の重み（TAG M3.2）
-    gate: bool            # True: フィーダーの一般化した時間が歩くより短い人だけ乗る（いちばん厳しい数え方）
+    gate: bool            # True: バスで駅へ行く時間（ふつうの分）が歩くより短い人だけ乗る（いちばん厳しい数え方）
 
 
 # 中央・高いケースは、同じ距離の人がバスを使う割合 b(d)（バスがある所での実際の行動）をそのまま当てる。
-# 低いケースは、それに加えて「フィーダーが歩くより早い（一般化した時間で）」人だけに絞る（下限）。
+# 低いケースは、それに加えて「フィーダーが歩くより早い（ふつうの分で）」人だけに絞る（下限）。
+# 2026-12-12 まで低いケースは TAG の重み（待ち 2.5 倍・乗車の抵抗 10 分）で比べていて、ほぼ全員が「歩く方が早い」になり
+# 27 路線中 26 路線が 0 人だった。b(d) はすでに「歩くかバスか」の実際の選び方を表すので、重みを二重にかけないようにした。
 CASES = (Case("low", 90, 0.75, IN.SCENARIOS[0], True),
          Case("mid", 50, 1.00, IN.SCENARIOS[1], False),
          Case("high", 10, 1.25, IN.SCENARIOS[2], False))
@@ -233,19 +236,35 @@ def _checks(G, U, d, s, st, D_home, rho) -> dict:
 
 # ---------------------------------------------------------------- 路線ごとの利用者
 
+def bus_minutes(d_stop_m: np.ndarray, headway_min: float, ivt_min: np.ndarray) -> np.ndarray:
+    """フィーダーで駅へ行く時間（重みをつけない、ふつうの分）= 停留所まで歩く + 待ち（運行間隔の半分）+ 乗車。"""
+    return np.asarray(d_stop_m, float) / WALK_M_PER_MIN + headway_min / 2 + np.asarray(ivt_min, float)
+
+
 def route_riders(cov_nodes: np.ndarray, cov_d: np.ndarray, cov_ivt_min: np.ndarray, station: int, headway_min: float,
                  dem: Demand, far: np.ndarray, case: Case) -> dict:
     """1 路線の利用者（家の側の鉄道の利用のうちフィーダーに乗る分）。cov_* は停留所から walk_m 以内の節点・
     停留所までの道のり・その停留所から駅までの乗車の分。far = 既存のバス停から walk_m より遠いか（節点ごと）。
-    返り値: 節点・乗りかえ・誘発（節点ごと）。"""
+
+    数える人（どれも far で、駅から 5 km 以内）:
+      (a) いちばん近い駅がこの路線の駅の人
+      (b) いちばん近い駅は別の駅だが、このバスで路線の駅へ行く時間（bus_minutes）が、いちばん近い駅まで歩く時間
+          （道のり ÷ 75 m/分）より短い人。駅どうしが近い所（綱島と新綱島など）や、路線が隣の駅の圏域を通る所の人。
+          2026-12-12 まで (b) を数えていなかった（新しくカバーする人の半分以上を 0 人と数えていた）。
+      低いケース（gate）は (a) の人にも「バスの方が早い」を求める（重みをつけない時間で比べる）。
+    乗る割合は b(d) × ケースの倍率。d = いちばん近い駅までの道のり（バスに乗れば歩かずに済む道のり）。
+    返り値: 節点・乗りかえ・誘発・(b) の人か（節点ごと）。"""
     k = np.asarray(cov_nodes, int)
-    same = (dem.station[k] == station) & far[k]
-    d_now = dem.d_station[k]
-    t_walk = walk_gen_min(d_now, case.tag)
-    t_feed = feeder_gen_min(cov_d, headway_min, cov_ivt_min, case.tag)
-    good = same & (t_feed < t_walk) if case.gate else same
+    s_near = dem.station[k]
+    ok = (s_near >= 0) & np.asarray(far, bool)[k]
+    d_now = np.nan_to_num(dem.d_station[k], nan=0.0, posinf=0.0)
+    faster = bus_minutes(cov_d, headway_min, cov_ivt_min) < d_now / WALK_M_PER_MIN
+    same = ok & (s_near == station)
+    other = ok & (s_near != station) & faster
+    good = (same | other) & faster if case.gate else (same | other)
     U = dem.U[case.name][k]
     shift = np.where(good, U * bus_share(d_now, case.k_bus), 0.0)
-    rho = dem.rho[case.name][np.maximum(dem.station[k], 0)]
+    rho = dem.rho[case.name][np.maximum(s_near, 0)]
+    t_feed = feeder_gen_min(cov_d, headway_min, cov_ivt_min, case.tag)
     ind = np.where(good, induced(rho, dem.G[k], d_now, t_feed, case.tag, dem.lam[case.name]), 0.0)
-    return {"nodes": k[good], "shift": shift[good], "induced": ind[good]}
+    return {"nodes": k[good], "shift": shift[good], "induced": ind[good], "other": other[good]}
