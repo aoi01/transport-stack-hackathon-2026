@@ -414,7 +414,7 @@ def sensitivity(r: pd.DataFrame, r_alt: pd.DataFrame | None = None) -> pd.DataFr
 def city_routes_benchmark(r: pd.DataFrame, path=CITY_ROUTES, small: float = 1000) -> dict:
     """市営バスの路線別収支（R7 決算）と、案の路線（今のまま = step 0 の費用と乗客）を比べる。
     small 人/日 未満の系統を「乗客の少ない系統」とし、1 日の乗客・1 年の費用・営業係数・1 回あたりの費用の中央値を出す。"""
-    c = pd.read_csv(path)
+    c = pd.read_csv(path, dtype={"route_no": str})
     c["cost_per_ride"] = c.cost_kyen * 1000 / (c.riders_day * 365)
     c["yield"] = c.revenue_kyen * 1000 / (c.riders_day * 365)
     lo = c[c.riders_day < small]

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>横浜市 駅フィーダーEVバス計画（試作 v4）</title>
+<title>横浜市 駅フィーダーEVバス計画（試作 v5）</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
   :root {
@@ -76,7 +76,7 @@
 <body>
 <div id="app">
 <aside>
-  <div class="eyebrow">公共交通オープンデータチャレンジ 2026 試作 v4</div>
+  <div class="eyebrow">公共交通オープンデータチャレンジ 2026 試作 v5</div>
   <h1>横浜市の駅から、バスが遠い人のところへ ― EV フィーダーバスの路線と運行の案</h1>
   <div class="what">
     <b>これは何か：</b> 駅から出る電気バス（EV）の路線と運行を、オープンデータだけで自動で作る試作です。
@@ -714,8 +714,9 @@ function financePane() {
     return `<tr><td>${esc(c.replace("乗客 low", "乗客が少ない見積もり").replace("乗客 high", "乗客が多い見積もり"))}</td><td class="n">${pct(a.ratio)}</td><td class="n">${pct(b.ratio)}</td><td class="n">${oku(b.deficit)}</td></tr>`; }).join("");
   const pa = F.params.map((p) => `<tr><td>${esc(p.label)}</td><td class="n">${esc(p.value)} ${esc(p.unit)}</td><td>${esc(p.kind)}</td><td>${p.source ? `<a href="${esc(p.source)}">出典</a>` : "仮定"}</td></tr>`).join("");
   const fixed = F.routes.filter((r) => r.mode === "固定の EV バス");
-  e.innerHTML = `${plan}<p>50 台・300 m・平地の案（v3）を、出典のある単価で 1 年の収支にしました。<b>今のままだと収支率（収入 ÷ 費用）は ${pct(s0.ratio)}、赤字は年 ${oku(s0.deficit)}</b>（乗客 1 回あたり ${fmt(s0.deficit_per_ride)} 円）です。原因は EV ではなく、乗る人の少ない所に一日中バスを走らせることです（ディーゼルでも ${pct(st(92).ratio)}）。
+  e.innerHTML = `${plan}<p>50 台・300 m・平地の案を、出典のある単価で 1 年の収支にしました。<b>今のままだと収支率（収入 ÷ 費用）は ${pct(s0.ratio)}、赤字は年 ${oku(s0.deficit)}</b>（乗客 1 回あたり ${fmt(s0.deficit_per_ride)} 円）です。原因は EV ではなく、乗る人の少ない所に一日中バスを走らせることです（ディーゼルでも ${pct(st(92).ratio)}）。
   地区ごとに乗り物を選ぶと ${pct(s4.ratio)}・年 ${oku(s4.deficit)} まで下がります。運賃だけでは横浜市の補助を続ける条件（3 年目に 50%）に届きませんが、市は国の補助や協賛金も収入に数えるので、国の補助が取れれば固定の EV バスと予約型の地区は合わせて ${pct(sb.city_ratio_run_with_national)} になります。</p>
+  ${st(95) && st(99) ? `<p>この案は「バス停から遠い人」をなるべく多くカバーするように路線を選んでいるので、駅まで歩ける人（駅から 800 m 以内）も多く含みます。市の定義の交通空白（バス停から 300 m 超かつ駅から 800 m 超）をなるべく多くカバーするように選び直した案では、交通空白の人を ${fmt(st(95).blank)} 人（この案は ${fmt(s0.blank)} 人）カバーし、乗客は 1 日 ${fmt(st(95).riders)} 人、収支率は ${pct(st(95).ratio)}、予約型を地域の運営にすると ${pct(st(99).ratio)} です（下の表の [交通空白重視]）。</p>` : ""}
   <div class="controls"><span class="muted">地図の線</span><div class="seg" id="seg-fin"><button data-v="now" aria-pressed="${S.fin === "now"}">今のまま（収支率）</button><button data-v="mix" aria-pressed="${S.fin === "mix"}">組み合わせた形（乗り物）</button></div></div>
   <div class="kpi">
    <div><b>${pct(cur.ratio)}</b><span>収支率（収入 ${n2(cur.revenue)} ÷ 費用 ${n2(cur.cost)} 億円）</span></div>
