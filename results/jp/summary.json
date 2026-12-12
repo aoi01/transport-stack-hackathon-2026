@@ -269,28 +269,28 @@
    "far_300": 1235696,
    "new_covered": 207719,
    "routes": 27,
-   "riders_low": 55,
-   "riders_mid": 2820,
-   "riders_high": 5144,
+   "riders_low": 757,
+   "riders_mid": 3168,
+   "riders_high": 6030,
    "min_soc_pct": 22.7,
-   "max_load_high": 0.864,
+   "max_load_high": 0.991,
    "oneway_share": 0.2582
   }
  },
- "elapsed_min": 8.1,
+ "elapsed_min": 9.4,
  "scenarios": {
   "base|30|300|flat": {
    "routes": [
-    "base-30",
-    "base-37",
+    "base-100",
+    "base-128",
     "base-244",
     "base-307",
     "base-332",
     "base-458",
-    "base-600",
     "base-653",
     "base-820",
     "base-883",
+    "base-1195",
     "base-1366",
     "base-1816",
     "base-1825",
@@ -304,27 +304,27 @@
    ],
    "riders": {
     "low": {
-     "shift": 54,
-     "induced": 1
+     "shift": 623,
+     "induced": 2
     },
     "mid": {
-     "shift": 2245,
-     "induced": 29
+     "shift": 2452,
+     "induced": 42
     },
     "high": {
-     "shift": 2678,
-     "induced": 1253
+     "shift": 2856,
+     "induced": 1927
     }
    },
-   "covered": 142787,
+   "covered": 142803,
    "upper_bound": 143461,
-   "gap": 0.0,
+   "gap": 1.014346318294742e-15,
    "buses_used": 30,
    "stage": 2,
    "stage1_covered": 143461,
    "far_people": 1235696,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.1,
+   "solve_s": 1.2,
    "n_candidates": 3304
   },
   "base|30|300|slope": {
@@ -351,27 +351,27 @@
    ],
    "riders": {
     "low": {
-     "shift": 51,
+     "shift": 443,
      "induced": 1
     },
     "mid": {
-     "shift": 2363,
-     "induced": 28
+     "shift": 2501,
+     "induced": 36
     },
     "high": {
-     "shift": 2824,
-     "induced": 1304
+     "shift": 2962,
+     "induced": 1519
     }
    },
    "covered": 141546,
    "upper_bound": 142211,
-   "gap": 2.0465216943087e-16,
+   "gap": 0.0,
    "buses_used": 30,
    "stage": 2,
    "stage1_covered": 142211,
    "far_people": 1465573,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.1,
+   "solve_s": 1.0,
    "n_candidates": 3304
   },
   "base|30|400|flat": {
@@ -406,7 +406,7 @@
    "stage1_covered": 121716,
    "far_people": 640062,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.2,
+   "solve_s": 1.5,
    "n_candidates": 3304
   },
   "base|30|400|slope": {
@@ -433,13 +433,13 @@
    "riders": {},
    "covered": 125416,
    "upper_bound": 125416,
-   "gap": 3.480881273206718e-16,
+   "gap": 1.1602937577355727e-16,
    "buses_used": 30,
    "stage": 1,
    "stage1_covered": 125416,
    "far_people": 855421,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.5,
+   "solve_s": 2.3,
    "n_candidates": 3304
   },
   "base|50|300|flat": {
@@ -474,16 +474,16 @@
    ],
    "riders": {
     "low": {
-     "shift": 54,
-     "induced": 1
+     "shift": 755,
+     "induced": 2
     },
     "mid": {
-     "shift": 2786,
-     "induced": 33
+     "shift": 3121,
+     "induced": 47
     },
     "high": {
-     "shift": 3320,
-     "induced": 1825
+     "shift": 3658,
+     "induced": 2373
     }
    },
    "covered": 207719,
@@ -494,7 +494,7 @@
    "stage1_covered": 208729,
    "far_people": 1235696,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 2.7,
+   "solve_s": 3.2,
    "n_candidates": 3304
   },
   "base|50|300|slope": {
@@ -530,27 +530,27 @@
    ],
    "riders": {
     "low": {
-     "shift": 51,
+     "shift": 1041,
      "induced": 1
     },
     "mid": {
-     "shift": 3372,
-     "induced": 50
+     "shift": 3844,
+     "induced": 73
     },
     "high": {
-     "shift": 3944,
-     "induced": 2342
+     "shift": 4378,
+     "induced": 2996
     }
    },
    "covered": 202737,
    "upper_bound": 203745,
-   "gap": 2.142669129742351e-15,
+   "gap": 0.0,
    "buses_used": 50,
    "stage": 2,
    "stage1_covered": 203745,
    "far_people": 1465573,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 6.6,
+   "solve_s": 6.9,
    "n_candidates": 3304
   },
   "base|50|400|flat": {
@@ -593,7 +593,7 @@
    "stage1_covered": 170555,
    "far_people": 640062,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 0.5,
+   "solve_s": 0.4,
    "n_candidates": 3304
   },
   "base|50|400|slope": {
@@ -636,29 +636,32 @@
    "stage1_covered": 177248,
    "far_people": 855421,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.6,
+   "solve_s": 1.5,
    "n_candidates": 3304
   },
   "base|100|300|flat": {
    "routes": [
-    "base-8",
+    "base-56",
+    "base-98",
+    "base-115",
     "base-128",
-    "base-162",
-    "base-184",
+    "base-151",
     "base-244",
     "base-251",
     "base-350",
     "base-434",
     "base-458",
+    "base-501",
     "base-525",
     "base-539",
     "base-616",
-    "base-641",
+    "base-653",
     "base-684",
     "base-742",
     "base-797",
     "base-820",
     "base-884",
+    "base-1013",
     "base-1195",
     "base-1226",
     "base-1375",
@@ -674,89 +677,11 @@
     "base-2366",
     "base-2496",
     "base-2526",
-    "base-2528",
     "base-2612",
     "base-2687",
     "base-2750",
     "base-2791",
     "base-2852",
-    "base-2903",
-    "base-2912",
-    "base-3111",
-    "base-3159",
-    "base-3207",
-    "base-3230",
-    "base-3587",
-    "base-3648"
-   ],
-   "riders": {
-    "low": {
-     "shift": 126,
-     "induced": 3
-    },
-    "mid": {
-     "shift": 5276,
-     "induced": 107
-    },
-    "high": {
-     "shift": 5971,
-     "induced": 4035
-    }
-   },
-   "covered": 313088,
-   "upper_bound": 314422,
-   "gap": 7.843228348801533e-05,
-   "buses_used": 100,
-   "stage": 2,
-   "stage1_covered": 314397,
-   "far_people": 1235696,
-   "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 9.5,
-   "n_candidates": 3304
-  },
-  "base|100|300|slope": {
-   "routes": [
-    "base-8",
-    "base-37",
-    "base-115",
-    "base-128",
-    "base-184",
-    "base-244",
-    "base-251",
-    "base-326",
-    "base-350",
-    "base-398",
-    "base-458",
-    "base-525",
-    "base-539",
-    "base-616",
-    "base-641",
-    "base-684",
-    "base-742",
-    "base-797",
-    "base-820",
-    "base-884",
-    "base-1195",
-    "base-1226",
-    "base-1240",
-    "base-1366",
-    "base-1560",
-    "base-1595",
-    "base-1631",
-    "base-1640",
-    "base-1701",
-    "base-1715",
-    "base-1817",
-    "base-1825",
-    "base-2159",
-    "base-2366",
-    "base-2496",
-    "base-2518",
-    "base-2520",
-    "base-2586",
-    "base-2610",
-    "base-2686",
-    "base-2791",
     "base-2903",
     "base-2912",
     "base-3111",
@@ -768,27 +693,102 @@
    ],
    "riders": {
     "low": {
-     "shift": 373,
-     "induced": 14
+     "shift": 3590,
+     "induced": 8
     },
     "mid": {
-     "shift": 5451,
-     "induced": 165
+     "shift": 8277,
+     "induced": 275
     },
     "high": {
-     "shift": 6082,
-     "induced": 4866
+     "shift": 8612,
+     "induced": 7555
     }
    },
-   "covered": 308219,
-   "upper_bound": 309703,
-   "gap": 8.801746998145841e-05,
+   "covered": 312947,
+   "upper_bound": 314422,
+   "gap": 7.98736384501321e-05,
+   "buses_used": 100,
+   "stage": 2,
+   "stage1_covered": 314397,
+   "far_people": 1235696,
+   "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+   "solve_s": 7.0,
+   "n_candidates": 3304
+  },
+  "base|100|300|slope": {
+   "routes": [
+    "base-28",
+    "base-100",
+    "base-115",
+    "base-128",
+    "base-151",
+    "base-184",
+    "base-244",
+    "base-251",
+    "base-350",
+    "base-434",
+    "base-458",
+    "base-525",
+    "base-539",
+    "base-616",
+    "base-641",
+    "base-684",
+    "base-742",
+    "base-797",
+    "base-820",
+    "base-884",
+    "base-955",
+    "base-1195",
+    "base-1226",
+    "base-1240",
+    "base-1375",
+    "base-1560",
+    "base-1631",
+    "base-1640",
+    "base-1682",
+    "base-1715",
+    "base-1817",
+    "base-1825",
+    "base-2159",
+    "base-2366",
+    "base-2409",
+    "base-2507",
+    "base-2518",
+    "base-2586",
+    "base-2612",
+    "base-2686",
+    "base-2903",
+    "base-2912",
+    "base-3111",
+    "base-3159",
+    "base-3207",
+    "base-3230",
+    "base-3644"
+   ],
+   "riders": {
+    "low": {
+     "shift": 4084,
+     "induced": 19
+    },
+    "mid": {
+     "shift": 8129,
+     "induced": 347
+    },
+    "high": {
+     "shift": 8513,
+     "induced": 8736
+    }
+   },
+   "covered": 308140,
+   "upper_bound": 309702,
+   "gap": 8.245665976615647e-05,
    "buses_used": 100,
    "stage": 2,
    "stage1_covered": 309676,
    "far_people": 1465573,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 9.1,
+   "solve_s": 9.5,
    "n_candidates": 3304
   },
   "base|100|400|flat": {
@@ -834,21 +834,21 @@
     "base-2852",
     "base-2903",
     "base-2912",
-    "base-3111",
+    "base-3134",
     "base-3207",
-    "base-3208",
+    "base-3214",
     "base-3230",
     "base-3301",
     "base-3488",
     "base-3634"
    ],
    "riders": {},
-   "covered": 244517,
-   "upper_bound": 244517,
+   "covered": 244429,
+   "upper_bound": 244429,
    "gap": 0.0,
    "buses_used": 100,
    "stage": 1,
-   "stage1_covered": 244517,
+   "stage1_covered": 244429,
    "far_people": 640062,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
    "solve_s": 1.2,
@@ -892,41 +892,40 @@
     "base-2586",
     "base-2612",
     "base-2791",
-    "base-2814",
+    "base-2816",
     "base-2852",
     "base-2903",
     "base-2912",
     "base-3111",
     "base-3207",
-    "base-3208",
+    "base-3214",
     "base-3230",
     "base-3301",
     "base-3488",
     "base-3648"
    ],
    "riders": {},
-   "covered": 259473,
-   "upper_bound": 259497,
-   "gap": 9.146493765241728e-05,
+   "covered": 259262,
+   "upper_bound": 259262,
+   "gap": 0.0,
    "buses_used": 100,
    "stage": 1,
-   "stage1_covered": 259473,
+   "stage1_covered": 259262,
    "far_people": 855421,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 3.2,
+   "solve_s": 2.4,
    "n_candidates": 3304
   },
   "base|30|300|freq": {
    "routes": [
     "base-30",
-    "base-37",
-    "base-325",
+    "base-302",
     "base-354",
     "base-458",
     "base-529",
     "base-653",
     "base-820",
-    "base-883",
+    "base-884",
     "base-1366",
     "base-1816",
     "base-1825",
@@ -940,19 +939,19 @@
    ],
    "riders": {
     "low": {
-     "shift": 54,
-     "induced": 1
+     "shift": 509,
+     "induced": 2
     },
     "mid": {
-     "shift": 1203,
-     "induced": 27
+     "shift": 1431,
+     "induced": 42
     },
     "high": {
-     "shift": 1523,
-     "induced": 958
+     "shift": 1735,
+     "induced": 1346
     }
    },
-   "covered": 151548,
+   "covered": 151570,
    "upper_bound": 152242,
    "gap": 0.0,
    "buses_used": 30,
@@ -960,7 +959,7 @@
    "stage1_covered": 152242,
    "far_people": 1301768,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.5,
+   "solve_s": 1.1,
    "n_candidates": 3304
   },
   "base|50|300|freq": {
@@ -996,16 +995,16 @@
    ],
    "riders": {
     "low": {
-     "shift": 54,
-     "induced": 1
+     "shift": 861,
+     "induced": 2
     },
     "mid": {
-     "shift": 2968,
-     "induced": 34
+     "shift": 3410,
+     "induced": 50
     },
     "high": {
-     "shift": 3551,
-     "induced": 1961
+     "shift": 4005,
+     "induced": 2705
     }
    },
    "covered": 221513,
@@ -1016,13 +1015,12 @@
    "stage1_covered": 222599,
    "far_people": 1301768,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.9,
+   "solve_s": 1.6,
    "n_candidates": 3304
   },
   "base|100|300|freq": {
    "routes": [
     "base-56",
-    "base-115",
     "base-128",
     "base-244",
     "base-251",
@@ -1039,6 +1037,7 @@
     "base-797",
     "base-820",
     "base-884",
+    "base-1013",
     "base-1191",
     "base-1195",
     "base-1264",
@@ -1054,15 +1053,14 @@
     "base-2159",
     "base-2366",
     "base-2496",
-    "base-2520",
-    "base-2610",
-    "base-2687",
-    "base-2750",
+    "base-2526",
+    "base-2586",
+    "base-2612",
+    "base-2686",
     "base-2791",
-    "base-2852",
     "base-2903",
     "base-2912",
-    "base-3133",
+    "base-3111",
     "base-3165",
     "base-3207",
     "base-3230",
@@ -1071,27 +1069,27 @@
    ],
    "riders": {
     "low": {
-     "shift": 71,
-     "induced": 2
+     "shift": 3488,
+     "induced": 8
     },
     "mid": {
-     "shift": 5059,
-     "induced": 74
+     "shift": 8225,
+     "induced": 269
     },
     "high": {
-     "shift": 5823,
-     "induced": 3585
+     "shift": 8551,
+     "induced": 7137
     }
    },
-   "covered": 336367,
-   "upper_bound": 336400,
-   "gap": 9.694754394917519e-05,
+   "covered": 334723,
+   "upper_bound": 336399,
+   "gap": 9.566047611150011e-05,
    "buses_used": 100,
-   "stage": 1,
+   "stage": 2,
    "stage1_covered": 336367,
    "far_people": 1301768,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 6.2,
+   "solve_s": 6.4,
    "n_candidates": 3304
   },
   "small_ev|50|300|flat": {
@@ -1114,7 +1112,7 @@
     "small_ev-2771",
     "small_ev-2957",
     "small_ev-3067",
-    "small_ev-3176",
+    "small_ev-3097",
     "small_ev-3258",
     "small_ev-3372",
     "small_ev-3674",
@@ -1123,82 +1121,82 @@
    ],
    "riders": {
     "low": {
-     "shift": 70,
-     "induced": 2
+     "shift": 2337,
+     "induced": 8
     },
     "mid": {
-     "shift": 1422,
-     "induced": 56
+     "shift": 3849,
+     "induced": 213
     },
     "high": {
-     "shift": 1811,
-     "induced": 1411
+     "shift": 4067,
+     "induced": 4688
     }
    },
-   "covered": 291257,
-   "upper_bound": 291257,
-   "gap": 1.7986498911711454e-15,
+   "covered": 290987,
+   "upper_bound": 291001,
+   "gap": 4.8562773484995956e-05,
    "buses_used": 50,
    "stage": 1,
-   "stage1_covered": 291257,
+   "stage1_covered": 290987,
    "far_people": 1235696,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 18.3,
+   "solve_s": 37.0,
    "n_candidates": 4058
   }
  },
  "narrow": {
   "base_covered": 207719,
-  "small_ev_covered": 291257,
-  "diff": 83538,
+  "small_ev_covered": 290987,
+  "diff": 83268,
   "n_routes_narrow": 24,
-  "narrow_m_total": 86530,
-  "people_on_narrow_routes": 299881
+  "narrow_m_total": 84825,
+  "people_on_narrow_routes": 300176
  },
  "checks_all_ok": true,
- "n_check_rows": 3498,
+ "n_check_rows": 3499,
  "n_check_ng": 0,
  "ops": {
   "30": {
    "key": "base|30|300|flat",
    "total_buses": 30,
-   "riders_mid": 2274,
-   "riders_low": 55,
-   "riders_high": 3931,
-   "induced_mid": 29,
+   "riders_mid": 2494,
+   "riders_low": 625,
+   "riders_high": 4783,
+   "induced_mid": 42,
    "station_peak_kw_max": 100.0,
-   "depot_night_kwh": 2004.1,
+   "depot_night_kwh": 2164.7,
    "min_soc_pct": 22.7,
-   "max_load_mid": 0.606,
-   "max_load_high": 0.864,
+   "max_load_mid": 0.608,
+   "max_load_high": 0.991,
    "fixes": 0
   },
   "50": {
    "key": "base|50|300|flat",
    "total_buses": 50,
-   "riders_mid": 2820,
-   "riders_low": 55,
-   "riders_high": 5144,
-   "induced_mid": 33,
+   "riders_mid": 3168,
+   "riders_low": 757,
+   "riders_high": 6030,
+   "induced_mid": 47,
    "station_peak_kw_max": 150.0,
    "depot_night_kwh": 4189.1,
    "min_soc_pct": 22.7,
-   "max_load_mid": 0.589,
-   "max_load_high": 0.864,
+   "max_load_mid": 0.59,
+   "max_load_high": 0.991,
    "fixes": 0
   },
   "100": {
    "key": "base|100|300|flat",
    "total_buses": 100,
-   "riders_mid": 5383,
-   "riders_low": 129,
-   "riders_high": 10006,
-   "induced_mid": 107,
+   "riders_mid": 8552,
+   "riders_low": 3598,
+   "riders_high": 16167,
+   "induced_mid": 275,
    "station_peak_kw_max": 150.0,
-   "depot_night_kwh": 7267.0,
+   "depot_night_kwh": 7351.9,
    "min_soc_pct": 22.7,
-   "max_load_mid": 0.589,
-   "max_load_high": 0.796,
+   "max_load_mid": 0.59,
+   "max_load_high": 1.044,
    "fixes": 0
   }
  },
@@ -1207,109 +1205,109 @@
    "eps": 1.0,
    "covered": 207719,
    "cover_share": 0.9952,
-   "riders_low": 55,
-   "riders_mid": 2820,
-   "riders_high": 5144,
+   "riders_low": 757,
+   "riders_mid": 3168,
+   "riders_high": 6030,
    "routes": 27,
    "buses": 50,
-   "gap": 0.0,
+   "gap": 1.3523713030579533e-16,
    "stations": 24
   },
   {
    "eps": 0.98,
-   "covered": 204813,
-   "cover_share": 0.9812,
-   "riders_low": 55,
-   "riders_mid": 4180,
-   "riders_high": 7697,
+   "covered": 204557,
+   "cover_share": 0.98,
+   "riders_low": 1744,
+   "riders_mid": 4972,
+   "riders_high": 9785,
    "routes": 28,
    "buses": 50,
-   "gap": 2.0636584743727357e-16,
-   "stations": 26
+   "gap": 2.214992591809122e-06,
+   "stations": 25
   },
   {
    "eps": 0.95,
-   "covered": 198308,
-   "cover_share": 0.9501,
-   "riders_low": 55,
-   "riders_mid": 4867,
-   "riders_high": 8914,
-   "routes": 28,
+   "covered": 198365,
+   "cover_share": 0.9503,
+   "riders_low": 2502,
+   "riders_mid": 6468,
+   "riders_high": 12596,
+   "routes": 29,
    "buses": 50,
-   "gap": 0.0,
-   "stations": 26
+   "gap": 1.3514810533831128e-05,
+   "stations": 27
   },
   {
    "eps": 0.9,
-   "covered": 187867,
-   "cover_share": 0.9,
-   "riders_low": 55,
-   "riders_mid": 5800,
-   "riders_high": 11349,
+   "covered": 187909,
+   "cover_share": 0.9002,
+   "riders_low": 3638,
+   "riders_mid": 8053,
+   "riders_high": 15861,
    "routes": 28,
    "buses": 50,
-   "gap": 5.791712897289664e-05,
-   "stations": 26
+   "gap": 2.3771799938327702e-06,
+   "stations": 25
   },
   {
    "eps": 0.85,
-   "covered": 177473,
+   "covered": 177474,
    "cover_share": 0.8503,
-   "riders_low": 55,
-   "riders_mid": 6275,
-   "riders_high": 12807,
+   "riders_low": 4494,
+   "riders_mid": 9266,
+   "riders_high": 18077,
    "routes": 26,
    "buses": 50,
-   "gap": 0.0,
+   "gap": 1.886403071868316e-16,
    "stations": 24
   },
   {
    "eps": 0.8,
-   "covered": 167048,
-   "cover_share": 0.8003,
-   "riders_low": 319,
-   "riders_mid": 6647,
-   "riders_high": 13613,
+   "covered": 167014,
+   "cover_share": 0.8001,
+   "riders_low": 5275,
+   "riders_mid": 10331,
+   "riders_high": 20388,
    "routes": 26,
    "buses": 50,
-   "gap": 6.952417172615563e-05,
-   "stations": 22
+   "gap": 8.269088103373549e-05,
+   "stations": 24
   },
   {
    "eps": 0.7,
-   "covered": 146136,
-   "cover_share": 0.7001,
-   "riders_low": 504,
-   "riders_mid": 7228,
-   "riders_high": 15657,
-   "routes": 25,
+   "covered": 146361,
+   "cover_share": 0.7012,
+   "riders_low": 6240,
+   "riders_mid": 11536,
+   "riders_high": 23462,
+   "routes": 23,
    "buses": 50,
-   "gap": 1.5012144407458157e-06,
+   "gap": 8.15822979338135e-05,
    "stations": 21
   },
   {
    "eps": 0.6,
-   "covered": 125304,
-   "cover_share": 0.6003,
-   "riders_low": 729,
-   "riders_mid": 7620,
-   "riders_high": 16414,
-   "routes": 23,
+   "covered": 125757,
+   "cover_share": 0.6025,
+   "riders_low": 6689,
+   "riders_mid": 12245,
+   "riders_high": 25311,
+   "routes": 22,
    "buses": 50,
-   "gap": 1.1565569751466746e-16,
-   "stations": 18
+   "gap": 5.2961783137057376e-05,
+   "stations": 19
   },
   {
    "eps": 0.0,
-   "covered": 100109,
-   "cover_share": 0.4796,
-   "riders_low": 886,
-   "riders_mid": 7835,
-   "riders_high": 17387,
-   "routes": 22,
+   "covered": 89575,
+   "cover_share": 0.4291,
+   "riders_low": 7929,
+   "riders_mid": 12864,
+   "riders_high": 28961,
+   "routes": 20,
    "buses": 50,
-   "gap": 0.0,
-   "stations": 15
+   "gap": 2.7619461325318444e-16,
+   "stations": 18
   }
  ]
 }
