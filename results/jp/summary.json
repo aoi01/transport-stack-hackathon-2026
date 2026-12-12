@@ -125,21 +125,21 @@
   "鶴見区"
  ],
  "demand_fit": {
-  "lam_best": 18170.351513033725,
+  "lam_best": 3556.558820077846,
   "beta": [
-   -1.3485762587696708,
-   -0.028875465354290867
+   -0.9884150504095065,
+   -0.01959942765592974
   ],
   "n_stations_fit": 132,
   "lam_p10_p50_p90": [
-   2401,
-   20000,
+   1500,
+   3557,
    20000
   ],
   "lam_by_case": {
    "low": 20000,
-   "mid": 20000,
-   "high": 2401
+   "mid": 3557,
+   "high": 1500
   },
   "n_boot": 200,
   "cbd": "横浜"
@@ -147,19 +147,19 @@
  "demand_check": {
   "gen_total": 7840119,
   "gen_per_person": null,
-  "home_rail_uses_model": 2249953,
-  "home_rail_uses_s12": 3541021,
-  "share_kept_after_cap": 0.635,
-  "stations_capped": 17,
+  "home_rail_uses_model": 2547622,
+  "home_rail_uses_s12": 3853840,
+  "share_kept_after_cap": 0.661,
+  "stations_capped": 16,
   "distance_share_model": [
-   0.17,
-   0.321,
-   0.243,
-   0.126,
-   0.075,
-   0.042,
-   0.015,
-   0.006,
+   0.198,
+   0.349,
+   0.24,
+   0.111,
+   0.059,
+   0.03,
+   0.01,
+   0.003,
    0.001,
    0.0,
    0.0
@@ -269,15 +269,15 @@
    "far_300": 1235696,
    "new_covered": 207719,
    "routes": 27,
-   "riders_low": 757,
-   "riders_mid": 3168,
-   "riders_high": 6030,
+   "riders_low": 833,
+   "riders_mid": 3588,
+   "riders_high": 7930,
    "min_soc_pct": 22.7,
-   "max_load_high": 0.991,
+   "max_load_high": 1.377,
    "oneway_share": 0.2582
   }
  },
- "elapsed_min": 9.4,
+ "elapsed_min": 8.7,
  "scenarios": {
   "base|30|300|flat": {
    "routes": [
@@ -304,27 +304,27 @@
    ],
    "riders": {
     "low": {
-     "shift": 623,
-     "induced": 2
+     "shift": 686,
+     "induced": 3
     },
     "mid": {
-     "shift": 2452,
-     "induced": 42
+     "shift": 2581,
+     "induced": 239
     },
     "high": {
-     "shift": 2856,
-     "induced": 1927
+     "shift": 2958,
+     "induced": 3325
     }
    },
    "covered": 142803,
    "upper_bound": 143461,
-   "gap": 1.014346318294742e-15,
+   "gap": 2.0286926365894838e-16,
    "buses_used": 30,
    "stage": 2,
    "stage1_covered": 143461,
    "far_people": 1235696,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.2,
+   "solve_s": 1.7,
    "n_candidates": 3304
   },
   "base|30|300|slope": {
@@ -351,16 +351,16 @@
    ],
    "riders": {
     "low": {
-     "shift": 443,
-     "induced": 1
+     "shift": 468,
+     "induced": 2
     },
     "mid": {
-     "shift": 2501,
-     "induced": 36
+     "shift": 2645,
+     "induced": 201
     },
     "high": {
-     "shift": 2962,
-     "induced": 1519
+     "shift": 3080,
+     "induced": 2548
     }
    },
    "covered": 141546,
@@ -406,7 +406,7 @@
    "stage1_covered": 121716,
    "far_people": 640062,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.5,
+   "solve_s": 3.1,
    "n_candidates": 3304
   },
   "base|30|400|slope": {
@@ -433,13 +433,13 @@
    "riders": {},
    "covered": 125416,
    "upper_bound": 125416,
-   "gap": 1.1602937577355727e-16,
+   "gap": 0.0,
    "buses_used": 30,
    "stage": 1,
    "stage1_covered": 125416,
    "far_people": 855421,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 2.3,
+   "solve_s": 2.9,
    "n_candidates": 3304
   },
   "base|50|300|flat": {
@@ -474,16 +474,16 @@
    ],
    "riders": {
     "low": {
-     "shift": 755,
-     "induced": 2
+     "shift": 831,
+     "induced": 3
     },
     "mid": {
-     "shift": 3121,
-     "induced": 47
+     "shift": 3320,
+     "induced": 268
     },
     "high": {
-     "shift": 3658,
-     "induced": 2373
+     "shift": 3828,
+     "induced": 4103
     }
    },
    "covered": 207719,
@@ -494,7 +494,7 @@
    "stage1_covered": 208729,
    "far_people": 1235696,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 3.2,
+   "solve_s": 3.0,
    "n_candidates": 3304
   },
   "base|50|300|slope": {
@@ -530,27 +530,27 @@
    ],
    "riders": {
     "low": {
-     "shift": 1041,
-     "induced": 1
+     "shift": 1122,
+     "induced": 2
     },
     "mid": {
-     "shift": 3844,
-     "induced": 73
+     "shift": 3908,
+     "induced": 390
     },
     "high": {
-     "shift": 4378,
-     "induced": 2996
+     "shift": 4383,
+     "induced": 4952
     }
    },
    "covered": 202737,
-   "upper_bound": 203745,
-   "gap": 0.0,
+   "upper_bound": 203765,
+   "gap": 9.742643335418485e-05,
    "buses_used": 50,
    "stage": 2,
    "stage1_covered": 203745,
    "far_people": 1465573,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 6.9,
+   "solve_s": 5.7,
    "n_candidates": 3304
   },
   "base|50|400|flat": {
@@ -593,7 +593,7 @@
    "stage1_covered": 170555,
    "far_people": 640062,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 0.4,
+   "solve_s": 0.6,
    "n_candidates": 3304
   },
   "base|50|400|slope": {
@@ -630,13 +630,13 @@
    "riders": {},
    "covered": 177248,
    "upper_bound": 177248,
-   "gap": 0.0,
+   "gap": 6.567935440220579e-16,
    "buses_used": 50,
    "stage": 1,
    "stage1_covered": 177248,
    "far_people": 855421,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.5,
+   "solve_s": 1.7,
    "n_candidates": 3304
   },
   "base|100|300|flat": {
@@ -646,12 +646,12 @@
     "base-115",
     "base-128",
     "base-151",
+    "base-184",
     "base-244",
     "base-251",
     "base-350",
     "base-434",
     "base-458",
-    "base-501",
     "base-525",
     "base-539",
     "base-616",
@@ -676,8 +676,8 @@
     "base-2159",
     "base-2366",
     "base-2496",
-    "base-2526",
-    "base-2612",
+    "base-2520",
+    "base-2610",
     "base-2687",
     "base-2750",
     "base-2791",
@@ -693,21 +693,21 @@
    ],
    "riders": {
     "low": {
-     "shift": 3590,
-     "induced": 8
+     "shift": 3738,
+     "induced": 3
     },
     "mid": {
-     "shift": 8277,
-     "induced": 275
+     "shift": 7966,
+     "induced": 1269
     },
     "high": {
-     "shift": 8612,
-     "induced": 7555
+     "shift": 8261,
+     "induced": 12133
     }
    },
-   "covered": 312947,
-   "upper_bound": 314422,
-   "gap": 7.98736384501321e-05,
+   "covered": 312860,
+   "upper_bound": 314419,
+   "gap": 7.016093988511005e-05,
    "buses_used": 100,
    "stage": 2,
    "stage1_covered": 314397,
@@ -728,33 +728,33 @@
     "base-251",
     "base-350",
     "base-434",
-    "base-458",
-    "base-525",
+    "base-442",
+    "base-455",
+    "base-530",
     "base-539",
     "base-616",
     "base-641",
-    "base-684",
     "base-742",
     "base-797",
+    "base-810",
     "base-820",
     "base-884",
-    "base-955",
     "base-1195",
     "base-1226",
     "base-1240",
     "base-1375",
     "base-1560",
-    "base-1631",
-    "base-1640",
-    "base-1682",
+    "base-1637",
+    "base-1691",
+    "base-1701",
     "base-1715",
     "base-1817",
     "base-1825",
     "base-2159",
     "base-2366",
-    "base-2409",
-    "base-2507",
+    "base-2496",
     "base-2518",
+    "base-2526",
     "base-2586",
     "base-2612",
     "base-2686",
@@ -768,27 +768,27 @@
    ],
    "riders": {
     "low": {
-     "shift": 4084,
-     "induced": 19
+     "shift": 3889,
+     "induced": 20
     },
     "mid": {
-     "shift": 8129,
-     "induced": 347
+     "shift": 7934,
+     "induced": 1667
     },
     "high": {
-     "shift": 8513,
-     "induced": 8736
+     "shift": 8136,
+     "induced": 13321
     }
    },
-   "covered": 308140,
-   "upper_bound": 309702,
-   "gap": 8.245665976615647e-05,
+   "covered": 308131,
+   "upper_bound": 309707,
+   "gap": 9.970314118569687e-05,
    "buses_used": 100,
    "stage": 2,
    "stage1_covered": 309676,
    "far_people": 1465573,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 9.5,
+   "solve_s": 8.5,
    "n_candidates": 3304
   },
   "base|100|400|flat": {
@@ -851,7 +851,7 @@
    "stage1_covered": 244429,
    "far_people": 640062,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.2,
+   "solve_s": 1.5,
    "n_candidates": 3304
   },
   "base|100|400|slope": {
@@ -913,7 +913,7 @@
    "stage1_covered": 259262,
    "far_people": 855421,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 2.4,
+   "solve_s": 3.7,
    "n_candidates": 3304
   },
   "base|30|300|freq": {
@@ -939,16 +939,16 @@
    ],
    "riders": {
     "low": {
-     "shift": 509,
-     "induced": 2
+     "shift": 551,
+     "induced": 3
     },
     "mid": {
-     "shift": 1431,
-     "induced": 42
+     "shift": 1470,
+     "induced": 238
     },
     "high": {
-     "shift": 1735,
-     "induced": 1346
+     "shift": 1746,
+     "induced": 2245
     }
    },
    "covered": 151570,
@@ -959,7 +959,7 @@
    "stage1_covered": 152242,
    "far_people": 1301768,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.1,
+   "solve_s": 1.2,
    "n_candidates": 3304
   },
   "base|50|300|freq": {
@@ -995,16 +995,16 @@
    ],
    "riders": {
     "low": {
-     "shift": 861,
-     "induced": 2
+     "shift": 947,
+     "induced": 3
     },
     "mid": {
-     "shift": 3410,
-     "induced": 50
+     "shift": 3601,
+     "induced": 288
     },
     "high": {
-     "shift": 4005,
-     "induced": 2705
+     "shift": 4160,
+     "induced": 4651
     }
    },
    "covered": 221513,
@@ -1015,29 +1015,29 @@
    "stage1_covered": 222599,
    "far_people": 1301768,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 1.6,
+   "solve_s": 2.1,
    "n_candidates": 3304
   },
   "base|100|300|freq": {
    "routes": [
-    "base-56",
+    "base-68",
+    "base-98",
     "base-128",
+    "base-151",
+    "base-184",
+    "base-239",
     "base-244",
-    "base-251",
-    "base-326",
-    "base-350",
+    "base-302",
+    "base-332",
     "base-458",
-    "base-501",
     "base-530",
     "base-555",
     "base-616",
     "base-653",
-    "base-684",
     "base-742",
     "base-797",
     "base-820",
     "base-884",
-    "base-1013",
     "base-1191",
     "base-1195",
     "base-1264",
@@ -1046,7 +1046,7 @@
     "base-1560",
     "base-1631",
     "base-1640",
-    "base-1701",
+    "base-1682",
     "base-1715",
     "base-1817",
     "base-1825",
@@ -1060,8 +1060,8 @@
     "base-2791",
     "base-2903",
     "base-2912",
-    "base-3111",
-    "base-3165",
+    "base-3133",
+    "base-3164",
     "base-3207",
     "base-3230",
     "base-3296",
@@ -1069,32 +1069,33 @@
    ],
    "riders": {
     "low": {
-     "shift": 3488,
-     "induced": 8
+     "shift": 3827,
+     "induced": 9
     },
     "mid": {
-     "shift": 8225,
-     "induced": 269
+     "shift": 7803,
+     "induced": 1322
     },
     "high": {
-     "shift": 8551,
-     "induced": 7137
+     "shift": 8202,
+     "induced": 12100
     }
    },
-   "covered": 334723,
-   "upper_bound": 336399,
-   "gap": 9.566047611150011e-05,
+   "covered": 334795,
+   "upper_bound": 336377,
+   "gap": 0.0,
    "buses_used": 100,
    "stage": 2,
-   "stage1_covered": 336367,
+   "stage1_covered": 336377,
    "far_people": 1301768,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 6.4,
+   "solve_s": 5.7,
    "n_candidates": 3304
   },
   "small_ev|50|300|flat": {
    "routes": [
     "small_ev-68",
+    "small_ev-284",
     "small_ev-355",
     "small_ev-506",
     "small_ev-570",
@@ -1104,99 +1105,99 @@
     "small_ev-1343",
     "small_ev-1440",
     "small_ev-1772",
-    "small_ev-1866",
+    "small_ev-1846",
     "small_ev-2018",
-    "small_ev-2141",
+    "small_ev-2070",
+    "small_ev-2320",
     "small_ev-2333",
     "small_ev-2561",
     "small_ev-2771",
-    "small_ev-2957",
+    "small_ev-2967",
     "small_ev-3067",
     "small_ev-3097",
     "small_ev-3258",
-    "small_ev-3372",
     "small_ev-3674",
     "small_ev-3800",
     "small_ev-4152"
    ],
    "riders": {
     "low": {
-     "shift": 2337,
-     "induced": 8
+     "shift": 1757,
+     "induced": 1
     },
     "mid": {
-     "shift": 3849,
-     "induced": 213
+     "shift": 3200,
+     "induced": 689
     },
     "high": {
-     "shift": 4067,
-     "induced": 4688
+     "shift": 3550,
+     "induced": 5762
     }
    },
-   "covered": 290987,
-   "upper_bound": 291001,
-   "gap": 4.8562773484995956e-05,
+   "covered": 288958,
+   "upper_bound": 288964,
+   "gap": 2.136660089507645e-05,
    "buses_used": 50,
    "stage": 1,
-   "stage1_covered": 290987,
+   "stage1_covered": 288958,
    "far_people": 1235696,
    "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
-   "solve_s": 37.0,
+   "solve_s": 34.7,
    "n_candidates": 4058
   }
  },
  "narrow": {
   "base_covered": 207719,
-  "small_ev_covered": 290987,
-  "diff": 83268,
-  "n_routes_narrow": 24,
-  "narrow_m_total": 84825,
-  "people_on_narrow_routes": 300176
+  "small_ev_covered": 288958,
+  "diff": 81239,
+  "n_routes_narrow": 25,
+  "narrow_m_total": 82023,
+  "people_on_narrow_routes": 292925
  },
  "checks_all_ok": true,
- "n_check_rows": 3499,
+ "n_check_rows": 3503,
  "n_check_ng": 0,
  "ops": {
   "30": {
    "key": "base|30|300|flat",
    "total_buses": 30,
-   "riders_mid": 2494,
-   "riders_low": 625,
-   "riders_high": 4783,
-   "induced_mid": 42,
+   "riders_mid": 2820,
+   "riders_low": 689,
+   "riders_high": 6283,
+   "induced_mid": 239,
    "station_peak_kw_max": 100.0,
    "depot_night_kwh": 2164.7,
    "min_soc_pct": 22.7,
-   "max_load_mid": 0.608,
-   "max_load_high": 0.991,
+   "max_load_mid": 0.639,
+   "max_load_high": 1.377,
    "fixes": 0
   },
   "50": {
    "key": "base|50|300|flat",
    "total_buses": 50,
-   "riders_mid": 3168,
-   "riders_low": 757,
-   "riders_high": 6030,
-   "induced_mid": 47,
+   "riders_mid": 3588,
+   "riders_low": 833,
+   "riders_high": 7930,
+   "induced_mid": 268,
    "station_peak_kw_max": 150.0,
    "depot_night_kwh": 4189.1,
    "min_soc_pct": 22.7,
-   "max_load_mid": 0.59,
-   "max_load_high": 0.991,
+   "max_load_mid": 0.62,
+   "max_load_high": 1.377,
    "fixes": 0
   },
   "100": {
    "key": "base|100|300|flat",
    "total_buses": 100,
-   "riders_mid": 8552,
-   "riders_low": 3598,
-   "riders_high": 16167,
-   "induced_mid": 275,
+   "riders_mid": 9234,
+   "riders_low": 3741,
+   "riders_high": 20394,
+   "induced_mid": 1269,
    "station_peak_kw_max": 150.0,
-   "depot_night_kwh": 7351.9,
+   "depot_night_kwh": 7312.3,
    "min_soc_pct": 22.7,
-   "max_load_mid": 0.59,
-   "max_load_high": 1.044,
+   "max_load_mid": 0.632,
+   "max_load_high": 1.363,
    "fixes": 0
   }
  },
@@ -1205,109 +1206,109 @@
    "eps": 1.0,
    "covered": 207719,
    "cover_share": 0.9952,
-   "riders_low": 757,
-   "riders_mid": 3168,
-   "riders_high": 6030,
+   "riders_low": 833,
+   "riders_mid": 3588,
+   "riders_high": 7930,
    "routes": 27,
    "buses": 50,
-   "gap": 1.3523713030579533e-16,
+   "gap": 5.003413917057259e-05,
    "stations": 24
   },
   {
    "eps": 0.98,
    "covered": 204557,
    "cover_share": 0.98,
-   "riders_low": 1744,
-   "riders_mid": 4972,
-   "riders_high": 9785,
+   "riders_low": 1935,
+   "riders_mid": 5620,
+   "riders_high": 12769,
    "routes": 28,
    "buses": 50,
-   "gap": 2.214992591809122e-06,
+   "gap": 9.85762041826048e-05,
    "stations": 25
   },
   {
    "eps": 0.95,
-   "covered": 198365,
-   "cover_share": 0.9503,
-   "riders_low": 2502,
-   "riders_mid": 6468,
-   "riders_high": 12596,
-   "routes": 29,
+   "covered": 198297,
+   "cover_share": 0.95,
+   "riders_low": 3150,
+   "riders_mid": 7519,
+   "riders_high": 16407,
+   "routes": 28,
    "buses": 50,
-   "gap": 1.3514810533831128e-05,
-   "stations": 27
+   "gap": 4.900514825492846e-05,
+   "stations": 26
   },
   {
    "eps": 0.9,
-   "covered": 187909,
-   "cover_share": 0.9002,
-   "riders_low": 3638,
-   "riders_mid": 8053,
-   "riders_high": 15861,
-   "routes": 28,
+   "covered": 187872,
+   "cover_share": 0.9001,
+   "riders_low": 4274,
+   "riders_mid": 9318,
+   "riders_high": 20369,
+   "routes": 29,
    "buses": 50,
-   "gap": 2.3771799938327702e-06,
-   "stations": 25
+   "gap": 8.435964885346148e-05,
+   "stations": 27
   },
   {
    "eps": 0.85,
-   "covered": 177474,
-   "cover_share": 0.8503,
-   "riders_low": 4494,
-   "riders_mid": 9266,
-   "riders_high": 18077,
-   "routes": 26,
+   "covered": 177431,
+   "cover_share": 0.8501,
+   "riders_low": 5098,
+   "riders_mid": 10634,
+   "riders_high": 23104,
+   "routes": 28,
    "buses": 50,
-   "gap": 1.886403071868316e-16,
-   "stations": 24
+   "gap": 1.4056794004862488e-05,
+   "stations": 25
   },
   {
    "eps": 0.8,
-   "covered": 167014,
-   "cover_share": 0.8001,
-   "riders_low": 5275,
-   "riders_mid": 10331,
-   "riders_high": 20388,
+   "covered": 167044,
+   "cover_share": 0.8003,
+   "riders_low": 5754,
+   "riders_mid": 11603,
+   "riders_high": 25585,
    "routes": 26,
    "buses": 50,
-   "gap": 8.269088103373549e-05,
-   "stations": 24
+   "gap": 4.7807810973605095e-05,
+   "stations": 23
   },
   {
    "eps": 0.7,
-   "covered": 146361,
-   "cover_share": 0.7012,
-   "riders_low": 6240,
-   "riders_mid": 11536,
-   "riders_high": 23462,
-   "routes": 23,
+   "covered": 146231,
+   "cover_share": 0.7006,
+   "riders_low": 6636,
+   "riders_mid": 13342,
+   "riders_high": 28865,
+   "routes": 22,
    "buses": 50,
-   "gap": 8.15822979338135e-05,
-   "stations": 21
+   "gap": 3.300165153519703e-05,
+   "stations": 20
   },
   {
    "eps": 0.6,
-   "covered": 125757,
-   "cover_share": 0.6025,
-   "riders_low": 6689,
-   "riders_mid": 12245,
-   "riders_high": 25311,
+   "covered": 125277,
+   "cover_share": 0.6002,
+   "riders_low": 7214,
+   "riders_mid": 14699,
+   "riders_high": 33163,
    "routes": 22,
    "buses": 50,
-   "gap": 5.2961783137057376e-05,
-   "stations": 19
+   "gap": 6.299293613054912e-05,
+   "stations": 20
   },
   {
    "eps": 0.0,
-   "covered": 89575,
-   "cover_share": 0.4291,
-   "riders_low": 7929,
-   "riders_mid": 12864,
-   "riders_high": 28961,
-   "routes": 20,
+   "covered": 86822,
+   "cover_share": 0.416,
+   "riders_low": 8694,
+   "riders_mid": 15864,
+   "riders_high": 38574,
+   "routes": 19,
    "buses": 50,
-   "gap": 2.7619461325318444e-16,
-   "stations": 18
+   "gap": 0.0,
+   "stations": 17
   }
  ]
 }
