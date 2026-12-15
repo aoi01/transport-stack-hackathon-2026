@@ -1,0 +1,31 @@
+{
+  "name": "shuen-alert-mcp-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "終演時刻アラート (MCP Apps): how many attendees cannot get home by public transport for a given event end time (Kumamoto, Japan)",
+  "license": "MIT",
+  "scripts": {
+    "pack-data": "node scripts/pack-data.js",
+    "make-html": "node scripts/make-html.js",
+    "build": "node scripts/pack-data.js && node scripts/make-html.js && cross-env INPUT=mcp-app.html vite build",
+    "serve": "node main.js",
+    "stdio": "node main.js --stdio",
+    "test": "node test/smoke.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.0.0",
+    "@modelcontextprotocol/express": "^2.0.0",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/node": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "vite": "^6.0.0",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>終演時刻アラート</title>
+<meta name="claude:search" content="劇場・アリーナ・スタジアムの主催者が終演時刻を決めるとき、公共交通で帰る客のうち何人が家の近くまで帰れなくなるかと、会場の乗り場の便で足りない席と臨時バスの台数を出す試作ツール。熊本県のバス・市電・熊本電鉄の時刻表と国勢調査の人口メッシュから計算し、終演時刻ごとの帰れない割合のグラフ、方面ごとの便と乗りたい人数、帰れない人が多い市区町村、どこに住む人が帰れないかの地図を切り替えて見る。白地に青い帯と赤の強調の時刻表のような見た目で、イベント運営、交通計画、ダッシュボードの一種。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1216);--ink:light-dark(#141414,#eef1f4);--mut:light-dark(#58606a,#a9b1bb);--line:light-dark(#d6dbe1,#2d333b);--blue:light-dark(#0a4fa3,#7fb2ff);--band:light-dark(#0a4fa3,#0c2b55);--red:light-dark(#c8231a,#ff7266);--zone:light-dark(#f1f5fa,#161c23);--hi:light-dark(#fdeceb,#2b1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff}
+header p{margin:0;padding-top:18px;font-size:14px;opacity:.92}
+h1{font-size:clamp(32px,5.2vw,48px);line-height:1.05;margin:6px 0 16px;font-weight:700}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:11px 14px 12px;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding-top:20px;padding-bottom:48px}
+.view{display:none}.view.on{display:block}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.25;margin:0 0 6px}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{font-size:clamp(19px,2.4vw,24px);line-height:1.45;font-weight:700;margin:4px 0 6px}
+.lead em{font-style:normal;color:var(--red)}
+.mut{color:var(--mut);font-size:14px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 14px;margin:14px 0 6px;padding:14px;border:1px solid var(--line);border-radius:12px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 0;min-width:0;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 6px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+@media (min-width:640px){.wide{grid-column:span 2}}
+.chart{position:relative;margin:14px 0 4px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
+.chart svg{display:block;width:100%;height:auto}
+.c-area{fill:var(--blue);fill-opacity:.2;stroke:var(--blue);stroke-width:1.5}
+.c-tick{stroke:var(--ink);stroke-width:1.5}
+.c-tick.top{stroke:var(--red);stroke-width:3.5}
+.c-ax{stroke:var(--line)}
+.c-t{fill:var(--ink);font-size:13px}
+.c-m{fill:var(--mut);font-size:13px}
+.c-p{fill:var(--ink);font-size:14px;font-weight:700}
+.c-p.top{fill:var(--red)}
+.c-lab{fill:var(--blue);font-size:13px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr[aria-selected=true]{background:var(--hi)}
+tbody tr:hover{background:var(--zone)}
+.bar{display:flex;align-items:center;gap:8px}
+.bar i{display:block;height:12px;background:var(--blue);border-radius:2px}
+.bar i.r{background:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.g{background:var(--mut)}
+.big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin:12px 0}
+.card{border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:10px;padding:14px 16px}
+.card.b{border-top-color:var(--red)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card ol{margin:8px 0 0;padding-left:1.2em}
+.card li{margin:4px 0}
+.note{border-left:4px solid var(--red);padding:6px 12px;margin:14px 0;background:var(--hi)}
+.tl{position:relative;height:34px;border-bottom:1px solid var(--line);margin:2px 0 4px}
+.tl b{position:absolute;top:6px;width:3px;height:22px;background:var(--ink)}
+.tl b.mv{background:var(--red)}
+.tl b.old{background:transparent;border:1px dashed var(--mut);width:3px}
+.tl span{position:absolute;top:8px;font-size:12px;color:var(--mut)}
+.dir{margin:14px 0 18px}
+.dir h4{margin:0;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:8px 28px}
+#prog{font-weight:700;color:var(--blue)}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
+ul.src li{margin:6px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){tbody tr{transition:background .15s}}
+
+.red{color:var(--red)}
+.c-area.r{fill:var(--red);fill-opacity:.22;stroke:var(--red);stroke-width:1.5}
+#map{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:light-dark(#fbfcfd,#12161b)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:8px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.range{display:flex;align-items:center;gap:10px}
+.range output{font-weight:700;font-variant-numeric:tabular-nums;min-width:3.2em}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<p>熊本県のバス・市電・熊本電鉄の時刻表と国勢調査の人口で試算した試作版</p>
+<h1>終演時刻アラート</h1>
+<nav class="scroll" aria-label="画面">
+<a href="#kekka" data-v="kekka">終演時刻</a>
+<a href="#chizu" data-v="chizu">帰れない地域</a>
+<a href="#about" data-v="about">データと計算</a>
+</nav>
+</div>
+</header>
+<main class="wrap">
+<p id="prog">データを読み込み中…</p>
+
+<div class="ctl" id="common">
+<div><label for="vs">会場</label><select id="vs"></select></div>
+<div><label>曜日</label><div class="seg" id="days"><button type="button" data-v="1">平日</button><button type="button" data-v="2">土曜</button><button type="button" data-v="4">日祝</button></div><div class="mut" id="dayn"></div></div>
+<div><label for="end">終演時刻：<span id="endv"></span></label><input id="end" type="range" min="960" max="1410" step="5" value="1260"></div>
+<div><label for="att">来場者数（人）</label><input id="att" type="number" min="10" max="100000" step="100" value="5000"></div>
+<div><label for="share">公共交通で帰る人の割合：<span id="sharev"></span>%</label><input id="share" type="range" min="5" max="100" step="5" value="30"></div>
+<div><label for="clr">全員が会場を出るまで：<span id="clrv"></span>分</label><input id="clr" type="range" min="10" max="90" step="5" value="30"></div>
+<div class="wide"><label>客の住まい</label><div class="seg" id="spread"><button type="button" data-v="all">県内に人口どおり</button><button type="button" data-v="near">会場の近くほど多い</button></div></div>
+</div>
+
+<section class="view" id="v-kekka" aria-labelledby="t1">
+<h2 id="t1">終演時刻で、帰れない客の数が変わる</h2>
+<p class="lead" id="lead"></p>
+<div class="cards" id="cards"></div>
+<h3>終演時刻ごとの、帰れない人の割合</h3>
+<div class="chart" id="curve"></div>
+<p class="mut">赤は家の近くまで帰れない人、その上の灰色はJRなどの鉄道なら帰れるかもしれない人の割合。縦の赤線が今の終演時刻、点線は帰れない人が5%以下で済む最後の終演時刻。</p>
+<h3 id="dirh"></h3>
+<table class="stack" id="dirs"><thead><tr><th>最初に乗る便の行き先</th><th>乗り場</th><th class="n">便</th><th class="n">運べる人数</th><th class="n">乗りたい人</th><th class="n">足りない</th><th class="n">臨時バス</th><th class="n">この行き先の最終</th></tr></thead><tbody></tbody></table>
+<p class="mut" id="dirn"></p>
+<h3>帰れない人が多い市区町村</h3>
+<table class="stack" id="munis"><thead><tr><th>市区町村</th><th class="n">帰れない人</th><th></th></tr></thead><tbody></tbody></table>
+<p class="note">運べる人数は1便あたりバス60人・市電70人・電車200人の目安。乗りたい人は、同じ行き先の便に乗る人だけを数えるので、別の行き先の便でも帰れる人がいる分、臨時バスの台数は多めに出ます。</p>
+</section>
+
+<section class="view" id="v-chizu" aria-labelledby="t2">
+<h2 id="t2">どこに住む人が帰れないか</h2>
+<p class="lead" id="maplead" style="font-size:17px;font-weight:400"></p>
+<div class="seg" id="zoom" style="max-width:420px;margin:8px 0"><button type="button" data-v="city">熊本市のまわり</button><button type="button" data-v="pref">熊本県全体</button></div>
+<canvas id="map" aria-label="500mメッシュごとの、帰れるかどうかの地図"></canvas>
+<p class="mut" id="maph">地図の上にカーソルを置くと、その場所の人口と、帰れる最終の退場時刻が出ます。</p>
+</section>
+
+<section class="view" id="v-about" aria-labelledby="t3">
+<h2 id="t3">データと計算</h2>
+<h3>何を出しているか</h3>
+<p>主催者が終演時刻と臨時便を決めるときに、「公共交通で帰る客のうち何人が家の近くまで帰れなくなるか」と「会場の乗り場の便で席が足りるか」を出します。</p>
+<h3>計算</h3>
+<ul>
+<li>客は終演時刻から「全員が会場を出るまで」の時間のあいだに、均等に会場を出ます。</li>
+<li>会場から800m以内の停留所・電停・駅まで歩き（毎分60m、道なりに1.25倍）、バス・市電・熊本電鉄を乗り継いで（乗り換えは250m以内を歩く）、家から1km以内の停留所に着ければ「帰れる」とします。会場から2km以内に住む人は歩いて帰れるとします。</li>
+<li>会場を出る時刻を15:00から5分刻みで動かし、そのたびに最早到着の計算（Connection Scan Algorithm）をして、停留所ごとに「何時までに会場を出れば着けるか」を求めます。住まい（500mメッシュ）ごとに、近くの停留所のうちいちばん遅い値をとります。</li>
+<li>客の住まいは、熊本県内の500mメッシュの人口に比例するとします（「会場の近くほど多い」では10kmごとに約0.37倍に減らします）。16時に会場を出ても公共交通で帰れない場所の人は、公共交通では来ないとみなして数えません。</li>
+<li>JRなど、時刻表がオープンデータにない鉄道の駅から1km以内に住む人で、バス・市電・電鉄では帰れない人は「鉄道なら帰れるかもしれない」と分け、「帰れない」には入れません。</li>
+<li>臨時バスは、方面（最初に乗る便の行き先）ごとに出します。乗りたい人は、退場の時間を6つに分け、それぞれの時刻に会場を出た人が最初に乗る便の行き先で数えます。運べる人数は、終演から「全員が出るまで＋30分」のあいだ（乗りたい人が使う便がそれより遅ければ、その便まで）に会場の乗り場を出る、同じ行き先の便の席の合計です（バス60人、市電70人、電車200人）。足りない人数を60人で割って台数にします。</li>
+</ul>
+<h3>使ったデータ</h3>
+<ul class="src">
+<li>GTFSデータリポジトリ（<a href="https://gtfs-data.jp/" target="_blank" rel="noopener">gtfs-data.jp</a>）の熊本県のフィード：<ul id="feeds"></ul>平日は2026年12月16日（水）、土曜は12月19日、日曜・祝日は12月20日の運行。</li>
+<li>令和2年国勢調査 地域メッシュ統計（4次メッシュ・500m）人口総数（<a href="https://www.e-stat.go.jp/gis/" target="_blank" rel="noopener">e-Stat 統計GIS</a>）。熊本県内の<span id="poptot"></span>千人分。市区町村は総務省統計局「市区町村別メッシュ・コード一覧」で振り分けた。</li>
+<li>国土数値情報 鉄道データ（N02、2024年度、CC BY 4.0）の駅。JR九州・くま川鉄道・南阿蘇鉄道・肥薩おれんじ鉄道などの駅から1km以内に、県の人口のうち<span id="poprail"></span>千人が住む。</li>
+<li>会場の位置は、国土地理院の住所検索で各会場の住所から求めた。</li>
+</ul>
+<h3>限界</h3>
+<ul>
+<li>JR九州などの鉄道はGTFSが公開されていないので、熊本駅や光の森駅からJRで帰る人を数えられません。</li>
+<li>主催者が出すシャトルバスや臨時便、タクシー、迎えの車は入っていません。道路の渋滞による遅れも入っていません。</li>
+<li>客の住まいは人口からの推定です。チケットの郵便番号などがあれば置き換えられます。</li>
+<li>1便で運べる人数は目安です。途中の停留所から乗る人の分は引いていません。「帰れない人」は席が足りる前提の数で、満員で乗れなかった人は臨時バスの台数のほうに出ます。</li>
+<li>同じ方面へ行く便でも行き先が違えば別の方面として数えるので、臨時バスの台数は多めに出ます。</li>
+</ul>
+</section>
+</main>
+<footer><div class="wrap">試作版。データの出典は「データと計算」にあります。地図は国勢調査の500mメッシュをそのまま描いたもので、背景の地図は使っていません。</div></footer>
+<script type="module">
+import { mount } from "./app.js";
+const prog = document.getElementById("prog");
+try {
+  let got = 0;
+  const get = async (f) => {
+    const r = await fetch("data/" + f + ".json");
+    if (!r.ok) throw new Error(f);
+    const rd = r.body.getReader(), parts = [];
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      prog.textContent = "データを読み込み中… " + Math.round(got / 1024).toLocaleString() + " KB / 約1,080 KB";
+    }
+    return JSON.parse(await new Blob(parts).text());
+  };
+  const [net, mesh, venues, meta] = await Promise.all(["net", "mesh", "venues", "meta"].map(get));
+  mount({ net, mesh, venues, meta });
+  prog.hidden = true;
+} catch (e) {
+  prog.textContent = "データを読み込めませんでした（" + e.message + "）。ページを読み込み直してください。";
+}
+</script>
+</body>
+</html>
