@@ -1,16 +1,17 @@
 {
   "name": "kaeri-binavi-mcp-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "通院の帰り便ナビ (MCP Apps): appointment-slot vs return-bus planner for hospitals in Mie, Japan",
   "license": "MIT",
   "scripts": {
     "pack-data": "node scripts/pack-data.js",
-    "build": "node scripts/pack-data.js && cross-env INPUT=mcp-app.html vite build",
+    "build": "node scripts/pack-data.js && cross-env INPUT=mcp-app.html vite build && cross-env INPUT=web.html vite build && node scripts/copy-web.js",
     "serve": "node main.js",
     "stdio": "node main.js --stdio",
-    "test": "node test/smoke.js"
+    "test": "node test/smoke.js",
+    "test:ui": "vite build -c vite.host.config.js && node test/ui.cjs"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "^2.0.0",

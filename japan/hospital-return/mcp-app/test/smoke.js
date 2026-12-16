@@ -30,5 +30,12 @@ const res = await client.readResource({ uri });
 const c = res.contents[0];
 console.log("resource:", c.mimeType, c.text.length, "chars");
 if (!c.text.includes("<!DOCTYPE html>")) fail("resource is not html");
+if (c._meta?.ui?.prefersBorder !== false) fail("resource does not set _meta.ui.prefersBorder: false");
+if (!c._meta?.ui?.csp?.resourceDomains?.includes("https://assets.claude.ai")) fail("resource does not allow Claude's font origin");
+
+const r4 = await client.callTool({ name: "kaeri_plan", arguments: { hospital: "市立四日市病院", stop: "三重団地" } });
+const recLine = r4.content[0].text.split("\n").find((l) => l.startsWith("おすすめの予約"));
+console.log(recLine);
+if (!/：8:30（/.test(recLine || "")) fail("recommendation should stay inside reception hours (8:30 for 市立四日市病院 → 三重団地)");
 await client.close();
 console.log(process.exitCode ? "SMOKE FAILED" : "SMOKE OK");
