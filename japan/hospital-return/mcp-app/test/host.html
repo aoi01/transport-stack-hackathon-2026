@@ -1,4 +1,37 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>kaeri test host</title>
-<style>body{margin:0;font:14px sans-serif}iframe{width:720px;height:1800px;border:0;display:block}#log{white-space:pre-wrap;font:12px monospace;padding:6px}</style></head>
-<body><div id="log"></div><iframe id="app" sandbox="allow-scripts allow-same-origin"></iframe><script type="module" src="./host.js"></script></body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kaeri test host</title>
+<style>
+  /* A stand-in for Claude: a chat column with the view in a transparent iframe; fullscreen adds a header with a close
+     button and a composer that overlays the bottom, as the design guidelines describe. Query: ?args=&theme=&w=&fs=0 */
+  :root { color-scheme: light; --bg: #FAF9F5; --fg: #141413; --bar: #FFFFFF; --edge: rgb(31 30 29 / 0.15); }
+  :root[data-theme="dark"] { color-scheme: dark; --bg: #262624; --fg: #FAF9F5; --bar: #30302E; --edge: rgb(222 220 209 / 0.15); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 system-ui, sans-serif; }
+  .chat { max-width: var(--w, 720px); margin: 0 auto; padding: 16px; box-sizing: content-box; }
+  .msg { margin: 0 0 12px; }
+  iframe { width: 100%; height: 120px; border: 0; display: block; }
+  #log { white-space: pre-wrap; font: 12px ui-monospace, monospace; opacity: 0.6; margin-top: 12px; }
+  .fs-head, .composer { display: none; }
+  body.fs .msg, body.fs #log { display: none; }
+  body.fs .chat { max-width: none; padding: 0; }
+  body.fs .frame { position: fixed; inset: 48px 0 0 0; }
+  body.fs iframe { height: 100% !important; }
+  body.fs .fs-head { display: flex; position: fixed; inset: 0 0 auto 0; height: 48px; box-sizing: border-box; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--edge); background: var(--bg); font-weight: 600; }
+  body.fs .composer { display: block; position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); height: 56px; border-radius: 16px; background: var(--bar); border: 1px solid var(--edge); box-shadow: 0 2px 12px rgb(0 0 0 / 0.12); }
+  .fs-head button { font: inherit; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--edge); background: var(--bar); color: inherit; }
+</style>
+</head>
+<body>
+<div class="fs-head"><span>通院の帰り便ナビ</span><button id="close" type="button">閉じる</button></div>
+<div class="chat">
+  <p class="msg">テスト用のホストです。kaeri_plan を呼び出して、返ってきた画面を下に出します。</p>
+  <div class="frame"><iframe id="app" sandbox="allow-scripts allow-same-origin" title="通院の帰り便ナビ"></iframe></div>
+  <div id="log"></div>
+</div>
+<div class="composer" aria-hidden="true"></div>
+<script type="module" src="./host.js"></script>
+</body>
+</html>

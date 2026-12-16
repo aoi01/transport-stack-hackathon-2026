@@ -1,5 +1,7 @@
 // MCP server for 通院の帰り便ナビ (MCP Apps). Follows the official ext-apps quickstart:
 // https://github.com/modelcontextprotocol/ext-apps/tree/main/examples/quickstart
+// The UI resource asks the host for no border and for Claude's font origin, as described in
+// https://claude.com/docs/connectors/building/mcp-apps/transparent-theming
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { McpServer } from "@modelcontextprotocol/server";
 import fs from "node:fs";
@@ -19,6 +21,9 @@ const FILES = ["hospitals", "stops", "places", "profiles", "labels", "pharmacies
 const D = Object.fromEntries(FILES.map((f) => [f, JSON.parse(fs.readFileSync(path.join(DATA_DIR, f + ".json"), "utf-8"))]));
 const DEFAULT_H = D.hospitals.findIndex((h) => h.s === "三重県立総合医療センター");
 const resourceUri = "ui://kaeri/mcp-app.html";
+// prefersBorder false: the view draws its own card on a transparent background.
+// resourceDomains: lets the host's font stylesheet (Anthropic Sans) load inside the sandbox; everything else is bundled.
+const UI_META = { ui: { prefersBorder: false, csp: { resourceDomains: ["https://assets.claude.ai"] } } };
 
 function resolve(args) {
   const notes = [];
@@ -52,11 +57,14 @@ function summary(sel) {
   const out = [...sel.notes];
   out.push(`${clean(H.s)}（病床${H.b}、待ち時間は${TY[sel.ty].n}の全国分布）→ ${dn}：平日の直通 ${T.a.length}便、最終 ${hm(last.dep)}発。`);
   out.push(`診察後に病院を出るまで${tail}分（${sel.mode === "fast" ? "後払い・薬は帰り道" : "会計と薬を病院で"}）として計算。`);
-  if (T.best) out.push(`15分以内に乗れる見込みがいちばん高い予約：${hm(T.best.S)}（${pc(T.best.r.p15)}、停留所で平均${Math.round(T.best.r.ew)}分）。`);
+  // the recommendation stays inside the outpatient reception hours listed in 医療情報ネット (see inHours in core.js)
+  const rec = T.bestIn || T.best;
+  if (rec) out.push(`おすすめの予約（外来の受付時間の中で、15分以内に乗れる見込みがいちばん高い）：${hm(rec.S)}（${pc(rec.r.p15)}、停留所で平均${Math.round(rec.r.ew)}分）。`);
+  if (rec && T.best && T.best.S !== rec.S && T.best.r.p15 > rec.r.p15 + 0.005) out.push(`受付時間の外では ${hm(T.best.S)} がいちばん高い（${pc(T.best.r.p15)}）。予約制の診療科で予約できる場合の参考。`);
   out.push("予約枠ごと（15分以内に乗れる見込み／停留所での平均の待ち／いちばん乗りそうな便）：");
-  for (const { S, r } of T.R) {
+  for (const { S, r, open } of T.R) {
     const top = [...r.by.entries()].sort((x, y) => y[1] - x[1])[0];
-    out.push(`- ${hm(S)}　${pc(r.p15)}／${isNaN(r.ew) ? "—" : Math.round(r.ew) + "分"}／${top ? hm(top[0].dep) + "発（" + hm(top[0].arr) + "着）" : "便なし"}${r.none > 0.05 ? "／帰りの便がない " + pc(r.none) : ""}`);
+    out.push(`- ${hm(S)}　${pc(r.p15)}／${isNaN(r.ew) ? "—" : Math.round(r.ew) + "分"}／${top ? hm(top[0].dep) + "発（" + hm(top[0].arr) + "着）" : "便なし"}${r.none > 0.05 ? "／帰りの便がない " + pc(r.none) : ""}${open ? "" : "／受付時間の外"}`);
   }
   if (sel.view === "kyou" || sel.ft !== 690) {
     const sc = afterVisit(D, H, sel.pl, sel.ft, sel.tf);
@@ -79,7 +87,7 @@ function summary(sel) {
 }
 
 export function createServer() {
-  const server = new McpServer({ name: "kaeri-binavi", version: "1.0.0" });
+  const server = new McpServer({ name: "kaeri-binavi", version: "2.0.0" });
 
   server.registerTool(
     "kaeri_list_hospitals",
@@ -100,7 +108,7 @@ export function createServer() {
     {
       title: "通院の帰り便ナビ",
       description:
-        "三重県の病院への通院で、予約の時刻ごとに帰りのバスに乗れる見込みを出し、画面で見せる。予約の時間を選ぶ（yoyaku）、診察が終わった後の帰り方と帰り道の薬局（kyou）、バス事業者向けの待ち時間ランキングと1便ずらし（jigyosha）の3つの画面がある。病院名・停留所名は一部でよい。",
+        "三重県の病院への通院で、予約の時刻ごとに帰りのバスに乗れる見込みを出し、画面で見せる。予約の時間を選ぶ（yoyaku）、診察が終わった後の帰り方と帰り道の薬局（kyou）、バス事業者向けの待ち時間ランキングと1便ずらし（jigyosha）の3つの画面がある。病院名・停留所名は一部でよい。画面はチャットの中に要点だけの小さいカードで出て、利用者が「くわしく見る」を押すと全画面で開く。病院や停留所を変えたいと言われたら、この道具をもう一度呼ぶ。",
       inputSchema: z.object({
         hospital: z.string().optional().describe("病院名（一部でよい）。例：三重県立総合医療センター"),
         stop: z.string().optional().describe("降りる停留所（家の最寄り）。例：近鉄四日市"),
@@ -123,9 +131,9 @@ export function createServer() {
     },
   );
 
-  registerAppResource(server, resourceUri, resourceUri, { mimeType: RESOURCE_MIME_TYPE }, async () => {
+  registerAppResource(server, "通院の帰り便ナビ", resourceUri, { mimeType: RESOURCE_MIME_TYPE, description: "通院の帰り便ナビの画面（チャットの中のカードと全画面）", _meta: UI_META }, async () => {
     const html = await fsp.readFile(path.join(DIST_DIR, "mcp-app.html"), "utf-8");
-    return { contents: [{ uri: resourceUri, mimeType: RESOURCE_MIME_TYPE, text: html }] };
+    return { contents: [{ uri: resourceUri, mimeType: RESOURCE_MIME_TYPE, text: html, _meta: UI_META }] };
   });
 
   return server;

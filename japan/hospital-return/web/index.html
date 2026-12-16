@@ -1,320 +1,1301 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- Built by `npm run build` in mcp-app/ from web.html, src/web.js, src/ui.js, src/ui.css and core.js. Edit those, not this file. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>通院の帰り便ナビ</title>
-<meta name="claude:search" content="病院の予約時刻ごとに、診察のあと乗れる帰りのバスと停留所での待ち時間の見込みを出す試作ツール。三重県の病院と平日のバス時刻表、薬局の営業時間から計算し、予約の時間の選び方、診察後の帰り方と帰り道の薬局、バス事業者向けの待ち時間ランキングと1便ずらしの試算を切り替えて見る。白地に青い帯と赤の強調の時刻表のような見た目で、通院支援アプリ、乗換案内、時刻表アプリの一種。">
+<meta name="claude:search" content="病院の予約時刻ごとに、診察のあと乗れる帰りのバスと、のりばで待つ時間の見込みを出す試作ツール。病院と降りる停留所を選び、予約枠のボタンでおすすめの時間を比べ、診察後の帰り方を帯グラフで比べ、帰り道の薬局や、バス事業者向けの待ち時間の順位と1便ずらしの試算を見る。白いカードに大きな時刻の数字、緑と黄色の帯で示す、乗換案内や時刻表アプリのような見た目。通院支援、帰りのバス検索、三重県の病院とバス時刻表。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1216);--ink:light-dark(#141414,#eef1f4);--mut:light-dark(#58606a,#a9b1bb);--line:light-dark(#d6dbe1,#2d333b);--blue:light-dark(#0a4fa3,#7fb2ff);--band:light-dark(#0a4fa3,#0c2b55);--red:light-dark(#c8231a,#ff7266);--zone:light-dark(#f1f5fa,#161c23);--hi:light-dark(#fdeceb,#2b1715)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
-pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
-a{color:var(--blue)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header{background:var(--band);color:#fff}
-header p{margin:0;padding-top:18px;font-size:14px;opacity:.92}
-h1{font-size:clamp(32px,5.2vw,48px);line-height:1.05;margin:6px 0 16px;font-weight:700}
-nav{display:flex;gap:4px}
-nav a{color:#fff;text-decoration:none;font-weight:700;padding:11px 14px 12px;border-radius:10px 10px 0 0;min-height:44px}
-nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
-nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-main{padding-top:20px;padding-bottom:48px}
-.view{display:none}.view.on{display:block}
-h2{font-size:clamp(22px,3vw,28px);line-height:1.25;margin:0 0 6px}
-h3{font-size:18px;margin:26px 0 8px}
-.lead{font-size:clamp(19px,2.4vw,24px);line-height:1.45;font-weight:700;margin:4px 0 6px}
-.lead em{font-style:normal;color:var(--red)}
-.mut{color:var(--mut);font-size:14px}
-.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 14px;margin:14px 0 6px;padding:14px;border:1px solid var(--line);border-radius:12px}
-label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
-select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-input[type=range]{padding:0;border:0;accent-color:var(--blue)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{flex:1 1 140px;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 10px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
-.chart{position:relative;margin:14px 0 4px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
-.chart svg{display:block;width:100%;height:280px}
-.c-area{fill:var(--blue);fill-opacity:.2;stroke:var(--blue);stroke-width:1.5}
-.c-tick{stroke:var(--ink);stroke-width:1.5}
-.c-tick.top{stroke:var(--red);stroke-width:3.5}
-.c-ax{stroke:var(--line)}
-.c-t{fill:var(--ink);font-size:13px}
-.c-m{fill:var(--mut);font-size:13px}
-.c-p{fill:var(--ink);font-size:14px;font-weight:700}
-.c-p.top{fill:var(--red)}
-.c-lab{fill:var(--blue);font-size:13px;font-weight:700}
-table{width:100%;border-collapse:collapse;margin:8px 0}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:13px;color:var(--mut);font-weight:700}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr{cursor:pointer}
-tbody tr[aria-selected=true]{background:var(--hi)}
-tbody tr:hover{background:var(--zone)}
-.bar{display:flex;align-items:center;gap:8px}
-.bar i{display:block;height:12px;background:var(--blue);border-radius:2px}
-.bar i.r{background:var(--red)}
-.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
-.tag.g{background:var(--mut)}
-.big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:12px 0}
-.card{border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:10px;padding:14px 16px}
-.card.b{border-top-color:var(--red)}
-.card h3{margin:0 0 6px;font-size:17px}
-.card ol{margin:8px 0 0;padding-left:1.2em}
-.card li{margin:4px 0}
-.note{border-left:4px solid var(--red);padding:6px 12px;margin:14px 0;background:var(--hi)}
-.tl{position:relative;height:34px;border-bottom:1px solid var(--line);margin:2px 0 4px}
-.tl b{position:absolute;top:6px;width:3px;height:22px;background:var(--ink)}
-.tl b.mv{background:var(--red)}
-.tl b.old{background:transparent;border:1px dashed var(--mut);width:3px}
-.tl span{position:absolute;top:8px;font-size:12px;color:var(--mut)}
-.dir{margin:14px 0 18px}
-.dir h4{margin:0;font-size:15px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:8px 28px}
-#prog{font-weight:700;color:var(--blue)}
-footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
-ul.src li{margin:6px 0}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:no-preference){tbody tr{transition:background .15s}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin>(function polyfill() {
+  const relList = document.createElement("link").relList;
+  if (relList && relList.supports && relList.supports("modulepreload")) {
+    return;
+  }
+  for (const link of document.querySelectorAll('link[rel="modulepreload"]')) {
+    processPreload(link);
+  }
+  new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      if (mutation.type !== "childList") {
+        continue;
+      }
+      for (const node of mutation.addedNodes) {
+        if (node.tagName === "LINK" && node.rel === "modulepreload")
+          processPreload(node);
+      }
+    }
+  }).observe(document, { childList: true, subtree: true });
+  function getFetchOpts(link) {
+    const fetchOpts = {};
+    if (link.integrity) fetchOpts.integrity = link.integrity;
+    if (link.referrerPolicy) fetchOpts.referrerPolicy = link.referrerPolicy;
+    if (link.crossOrigin === "use-credentials")
+      fetchOpts.credentials = "include";
+    else if (link.crossOrigin === "anonymous") fetchOpts.credentials = "omit";
+    else fetchOpts.credentials = "same-origin";
+    return fetchOpts;
+  }
+  function processPreload(link) {
+    if (link.ep)
+      return;
+    link.ep = true;
+    const fetchOpts = getFetchOpts(link);
+    fetch(link.href, fetchOpts);
+  }
+})();
+const TY = {
+  tokutei: { n: "特定機能病院", w: [23.1, 21.2, 21.5, 12.9, 8.8] },
+  dai: { n: "大病院（500床以上）", w: [22.7, 23.1, 22.2, 12.2, 8.2] },
+  chu: { n: "中病院（100〜499床）", w: [27.9, 24.9, 20.5, 10.6, 6.3] },
+  sho: { n: "小病院（20〜99床）", w: [30, 26.6, 20.6, 9.1, 5.3] }
+};
+const SLOTS = Array.from({ length: 16 }, (_, i) => 510 + i * 30);
+const FAST_TAIL = 5;
+const hm = (m) => {
+  m = Math.round(m);
+  const h = Math.floor(m / 60), x = (m % 60 + 60) % 60;
+  return h + ":" + String(x).padStart(2, "0");
+};
+const pc = (p) => Math.round(p * 100) + "%";
+const clean = (s) => String(s || "").replace(/　/g, " ").trim();
+function binsPMF(bins, len) {
+  const a = new Float64Array(len);
+  let t = 0;
+  for (const [x, y, p] of bins) {
+    t += p;
+    for (let m = x; m < y; m++) a[m] += p / (y - x);
+  }
+  for (let i = 0; i < len; i++) a[i] /= t;
+  return a;
+}
+const CONS = binsPMF([[0, 5, 28.1], [5, 10, 40.9], [10, 20, 15], [20, 30, 6.6], [30, 45, 4]], 45);
+const convC = {};
+function inHosp(t) {
+  if (convC[t]) return convC[t];
+  const w = TY[t].w;
+  const rem = 100 - w.reduce((a, b) => a + b, 0);
+  const W = binsPMF([[0, 15, w[0]], [15, 30, w[1]], [30, 60, w[2]], [60, 90, w[3]], [90, 120, w[4]], [120, 180, rem * 3.6 / 9.6], [180, 240, rem * 1.6 / 9.6]], 240);
+  const o = new Float64Array(285);
+  for (let i = 0; i < 240; i++) {
+    if (!W[i]) continue;
+    for (let j = 0; j < 45; j++) o[i + j] += W[i] * CONS[j];
+  }
+  return convC[t] = o;
+}
+function htype(h) {
+  if (h.s.includes("三重大学病院")) return "tokutei";
+  if (h.b >= 500) return "dai";
+  if (h.b >= 100) return "chu";
+  return "sho";
+}
+function dist(a, b, c, d) {
+  const r = Math.PI / 180;
+  const x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r;
+  return Math.sqrt(x * x + y * y) * 6371e3;
+}
+function walkMap(h) {
+  if (!h._w) h._w = new Map(h.near.map(([s, d]) => [s, Math.round(2 + d / 50)]));
+  return h._w;
+}
+const pname = (D, pl) => D.places[pl][0];
+const sname = (D, s) => D.stops[s][0];
+function label(D, li) {
+  const l = D.labels[li], f = D.feeds[l[0]];
+  return { org: f[0], route: clean(l[2] || l[1] || ""), hs: clean(l[3] || "") };
+}
+function dests(D, h) {
+  if (h._d) return h._d;
+  const m = /* @__PURE__ */ new Map(), W = walkMap(h);
+  for (const [bs, dep, pi, li] of h.t) {
+    const p = D.profiles[pi], seen = /* @__PURE__ */ new Set(), w = W.get(bs) ?? 5;
+    for (let k = 0; k < p.length; k += 2) {
+      const pl = D.stops[p[k]][4];
+      if (seen.has(pl)) continue;
+      seen.add(pl);
+      let a = m.get(pl);
+      if (!a) m.set(pl, a = []);
+      a.push({ dep, arr: dep + p[k + 1], bs, li, w, lv: dep - w });
+    }
+  }
+  for (const a of m.values()) {
+    a.sort((x, y) => x.lv - y.lv || x.arr - y.arr);
+    let b = a.length - 1;
+    for (let i = a.length - 1; i >= 0; i--) {
+      if (a[i].arr <= a[b].arr) b = i;
+      a[i].sb = b;
+    }
+  }
+  return h._d = m;
+}
+function lb(a, x) {
+  let lo = 0, hi = a.length;
+  while (lo < hi) {
+    const m = lo + hi >> 1;
+    if (a[m].lv < x) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+}
+function lbn(a, x) {
+  let lo = 0, hi = a.length;
+  while (lo < hi) {
+    const m = lo + hi >> 1;
+    if (a[m] < x) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+}
+function evalSlot(S, tail, a, pmf) {
+  const r = { none: 0, ew: 0, pc: 0, p15: 0, by: /* @__PURE__ */ new Map(), q80: null };
+  const ar = [];
+  for (let k = 0; k < pmf.length; k++) {
+    const p = pmf[k];
+    if (p < 1e-7) continue;
+    const L = S + k + tail, i = lb(a, L);
+    if (i >= a.length) {
+      r.none += p;
+      continue;
+    }
+    const b = a[a[i].sb], w = b.lv - L;
+    r.ew += p * w;
+    r.pc += p;
+    if (w <= 15) r.p15 += p;
+    r.by.set(b, (r.by.get(b) || 0) + p);
+    ar.push([b.arr, p]);
+  }
+  r.ew = r.pc ? r.ew / r.pc : NaN;
+  ar.sort((x, y) => x[0] - y[0]);
+  let c = 0;
+  for (const [t, p] of ar) {
+    c += p;
+    if (c >= 0.8) {
+      r.q80 = t;
+      break;
+    }
+  }
+  return r;
+}
+function bestSlot(R) {
+  return R.filter((x) => x.r.pc > 0.5).sort((x, y) => y.r.p15 - x.r.p15 || x.r.ew - y.r.ew)[0] || null;
+}
+function inHours(h, S) {
+  if (h.s1 != null && S < h.s1) return false;
+  if (h.r1 != null && h.pm === 0 && S > h.r1) return false;
+  return true;
+}
+function slotTable(D, h, pl, ty, tail) {
+  const a = dests(D, h).get(pl);
+  if (!a) return null;
+  const pmf = inHosp(ty);
+  const R = SLOTS.map((S) => ({ S, r: evalSlot(S, tail, a, pmf), open: inHours(h, S) }));
+  const worstOf = (L) => L.filter((x) => x.r.pc > 0.5).sort((x, y) => x.r.p15 - y.r.p15 || y.r.ew - x.r.ew)[0] || null;
+  const inH = R.filter((x) => x.open);
+  return { a, R, best: bestSlot(R), worst: worstOf(R), bestIn: bestSlot(inH), worstIn: worstOf(inH) };
+}
+function arrivalBins(a, S, tail, pmf, step = 5) {
+  const cnt = /* @__PURE__ */ new Map();
+  for (const x of a) cnt.set(x.w, (cnt.get(x.w) || 0) + 1);
+  const walk = a.length ? [...cnt.entries()].sort((x, y) => y[1] - x[1])[0][0] : 5;
+  const bins = /* @__PURE__ */ new Map();
+  for (let k = 0; k < pmf.length; k++) {
+    const p = pmf[k];
+    if (p < 1e-7) continue;
+    const L = S + k + tail, i = lb(a, L);
+    const dep = i < a.length ? a[a[i].sb].dep : null;
+    const t = Math.floor((L + walk) / step) * step;
+    let b = bins.get(t);
+    if (!b) bins.set(t, b = { t, p: 0, by: /* @__PURE__ */ new Map() });
+    b.p += p;
+    b.by.set(dep, (b.by.get(dep) || 0) + p);
+  }
+  return { walk, step, bins: [...bins.values()].sort((x, y) => x.t - y.t) };
+}
+function hourTable(a) {
+  const seen = /* @__PURE__ */ new Set(), rows = /* @__PURE__ */ new Map();
+  for (const t of a.slice().sort((x, y) => x.dep - y.dep)) {
+    if (seen.has(t.dep)) continue;
+    seen.add(t.dep);
+    const h = Math.floor(t.dep / 60);
+    if (!rows.has(h)) rows.set(h, []);
+    rows.get(h).push(t);
+  }
+  if (!rows.size) return [];
+  const hs = [...rows.keys()], out = [];
+  for (let h = Math.min(...hs); h <= Math.max(...hs); h++) out.push({ h, trips: rows.get(h) || [] });
+  return out;
+}
+function destList(D, h) {
+  return [...dests(D, h).entries()].map(([pl, a]) => {
+    const ride = a.reduce((s, x) => s + (x.arr - x.dep), 0) / a.length;
+    return { pl, n: a.length, ride, score: (pname(D, pl).includes("駅") ? 1e3 : 0) + a.length * 10 + Math.min(ride, 60) / 60 };
+  });
+}
+function defDest(D, h) {
+  const L = destList(D, h), c = /* @__PURE__ */ new Map();
+  for (const t of h.t) {
+    const hs = (D.labels[t[3]][3] || "").replace(/^[0-9A-Za-z\-]+\s*/, "").replace(/(行き?|行)$/, "").trim();
+    if (hs) c.set(hs, (c.get(hs) || 0) + 1);
+  }
+  for (const [hs] of [...c.entries()].sort((x, y) => y[1] - x[1])) {
+    const m = L.filter((x) => pname(D, x.pl) === hs);
+    if (m.length) return m.sort((x, y) => y.n - x.n)[0].pl;
+  }
+  return L.sort((a, b) => b.score - a.score)[0].pl;
+}
+function nextTrips(a, L, n) {
+  const i = lb(a, L);
+  if (i >= a.length) return [];
+  const out = [a[a[i].sb]];
+  for (let j = i; j < a.length && out.length < n; j++) if (!out.includes(a[j])) out.push(a[j]);
+  return out.sort((x, y) => x.dep - y.dep);
+}
+function afterVisit(D, h, pl, F, tfull) {
+  const a = dests(D, h).get(pl) || [];
+  return [
+    { k: "a", t: tfull, n: "会計と薬を病院で済ませる" },
+    { k: "b", t: FAST_TAIL, n: "後払いにして、薬は帰り道で受け取る" }
+  ].map((x) => {
+    const L = F + x.t, i = lb(a, L);
+    const best = i < a.length ? a[a[i].sb] : null;
+    const seg = best ? { pay: x.t, walk: best.w, wait: best.lv - L, ride: best.arr - best.dep } : null;
+    return { ...x, L, best, seg, list: nextTrips(a, L, 3) };
+  });
+}
+const mergeBands = (bs) => {
+  const o = [];
+  for (const [s, e] of (bs || []).slice().sort((x, y) => x[0] - y[0])) {
+    const l = o[o.length - 1];
+    if (l && s <= l[1]) l[1] = Math.max(l[1], e);
+    else o.push([s, e]);
+  }
+  return o;
+};
+function nearPharmacies(D, pl, arr, max = 8) {
+  const P = D.places[pl];
+  return D.pharmacies.map((p) => ({ p, d: Math.round(dist(P[1], P[2], p[2], p[3])) })).filter((x) => x.d <= 600).sort((x, y) => x.d - y.d).slice(0, max).map(({ p, d }) => {
+    const wk = mergeBands(p[4]);
+    const at = arr != null ? arr + Math.round(d / 60) : null;
+    return { name: clean(p[0]), addr: p[1], d, wk, at, open: at != null && wk.some(([s, e]) => s <= at && at + 10 <= e) };
+  });
+}
+function groups(D, h) {
+  if (h._g) return h._g;
+  const g = /* @__PURE__ */ new Map(), W = walkMap(h);
+  for (const [bs, dep, pi, li] of h.t) {
+    const pl = D.stops[D.profiles[pi][0]][4];
+    let a = g.get(pl);
+    if (!a) g.set(pl, a = []);
+    a.push({ dep, lv: dep - (W.get(bs) ?? 5), bs, li });
+  }
+  for (const a of g.values()) a.sort((x, y) => x.lv - y.lv);
+  return h._g = g;
+}
+function avgW(lv, A, B) {
+  let s = 0;
+  for (let L = A; L < B; L++) {
+    const i = lbn(lv, L);
+    s += i < lv.length ? Math.min(lv[i] - L, 240) : 240;
+  }
+  return s / (B - A);
+}
+function maxGap(dep, A, B) {
+  const x = [A, ...dep.filter((t) => t > A && t < B), B];
+  let g = 0;
+  for (let i = 1; i < x.length; i++) g = Math.max(g, x[i] - x[i - 1]);
+  return g;
+}
+function hospStat(D, h, A, B) {
+  let best = null;
+  for (const [pl, a] of groups(D, h)) {
+    const lv = a.map((x) => x.lv), w = avgW(lv, A, B);
+    if (!best || w < best.w) best = { pl, a, w, lv };
+  }
+  best.n = best.a.filter((x) => x.lv >= A && x.lv < B).length;
+  best.gap = maxGap(best.a.map((x) => x.dep), A - 30, B + 60);
+  return best;
+}
+function shifts(b, A, B) {
+  const out = [];
+  for (let i = 0; i < b.a.length; i++) {
+    const t = b.a[i];
+    if (t.dep < 600 || t.dep > 900) continue;
+    let bestD = null;
+    for (let dd = -60; dd <= 60; dd += 5) {
+      if (!dd) continue;
+      const lv = b.lv.slice();
+      lv[i] += dd;
+      lv.sort((x, y) => x - y);
+      const w = avgW(lv, A, B);
+      if (!bestD || w < bestD.w) bestD = { dd, w };
+    }
+    if (bestD && bestD.w < b.w - 2) out.push({ t, ...bestD });
+  }
+  return out.sort((x, y) => x.w - y.w).slice(0, 3);
+}
+function ranking(D, A, B) {
+  return D.hospitals.map((h, i) => ({ h, i })).filter((x) => x.h.t.length).map((x) => ({ ...x, b: hospStat(D, x.h, A, B) })).sort((x, y) => y.b.w - x.b.w);
+}
+const VIEWS = ["yoyaku", "kyou", "jigyosha", "about"];
+const VIEW_NAME = { yoyaku: "予約の時間を選ぶ", kyou: "診察のあと", jigyosha: "バス事業者向け", about: "データと計算" };
+const VIEW_SHORT = { yoyaku: "予約を選ぶ", kyou: "診察のあと", jigyosha: "事業者向け", about: "データ" };
+const WINS = [["600-780", "10〜13時"], ["660-840", "11〜14時"], ["720-900", "12〜15時"]];
+const DEFAULT_HOSPITAL = "三重県立総合医療センター";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const norm = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const ICON = {
+  stop: '<circle cx="12" cy="7.5" r="4.5"/><path d="M12 12v9M8.5 21h7M9.8 7.5h4.4"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  expand: '<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',
+  shrink: '<path d="M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+const ico = (n) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + "</svg>";
+const chunks = (L, cls) => '<span class="chunks ' + (cls || "sub") + '">' + L.filter(Boolean).map((x) => "<span>" + x + "</span>").join("") + "</span>";
+const num = (v, unit) => '<span class="num v">' + v + (unit ? "<small>" + unit + "</small>" : "") + "</span>";
+const level = (p) => p >= 0.6 ? ["go", "乗りやすい"] : p >= 0.3 ? ["", "待つこともある"] : ["wait", "待つことが多い"];
+function mountUI(root2, D, env = {}) {
+  const E = { embedded: false, displayMode: "inline", canFullscreen: false, store: null, onContext: null, onFullscreen: null, onOpenLink: null, ...env };
+  const st = { view: "yoyaku", h: null, pl: null, ty: null, mode: "full", tf: 30, slot: null, ft: 690, win: "660-840", jh: null, all: false, more: false, tt: false, picker: null, phAll: false, expanded: false };
+  const hospList = D.hospitals.map((h, i) => ({ h, i })).filter((x) => x.h.t.length);
+  const save = (k, v) => E.store && E.store.set(k, v);
+  const load = (k) => E.store ? E.store.get(k) : null;
+  const H = () => D.hospitals[st.h];
+  const tail = () => st.mode === "fast" ? FAST_TAIL : st.tf;
+  const compact = () => E.embedded && E.displayMode !== "fullscreen" && !st.expanded;
+  let chart = null;
+  function setHosp(i, pl) {
+    st.h = i;
+    const h = D.hospitals[i], m2 = dests(D, h);
+    st.ty = htype(h);
+    const saved = load("d" + i);
+    st.pl = pl != null && m2.has(pl) ? pl : saved != null && m2.has(saved) ? saved : defDest(D, h);
+    st.slot = null;
+    st.jh = i;
+    st.phAll = false;
+  }
+  function boarding(a) {
+    const c = /* @__PURE__ */ new Map();
+    for (const x of a) c.set(x.bs, (c.get(x.bs) || 0) + 1);
+    const top = [...c.entries()].sort((x, y) => y[1] - x[1])[0];
+    if (!top) return [];
+    const w = a.find((x) => x.bs === top[0]).w;
+    return ["のりば " + sname(D, top[0]) + (c.size > 1 ? " ほか" : ""), "歩いて約" + w + "分"];
+  }
+  function hoursText(h) {
+    if (h.s1 == null && h.r1 == null) return "";
+    return "外来の受付 " + (h.s1 != null ? hm(h.s1) : "") + "〜" + (h.r1 != null ? hm(h.r1) : "") + (h.pm ? "、午後も受付あり" : "、午後の受付なし");
+  }
+  function pickerItems(kind, q) {
+    const n = norm(q);
+    let L;
+    if (kind === "h") {
+      L = hospList.map(({ h, i }) => ({ v: i, name: clean(h.s), meta: h.b + "床・" + (h.a || "").replace(/^三重県/, "").replace(/[０-９0-9\-－ー‐　 ].*$/, ""), key: norm(h.s + h.n + h.a), sel: i === st.h, o: -h.b }));
+      L.sort((x, y) => x.o - y.o);
+    } else {
+      L = destList(D, H()).sort((x, y) => y.n - x.n || x.ride - y.ride).map((x) => ({ v: x.pl, name: pname(D, x.pl), meta: "1日" + x.n + "便・約" + Math.round(x.ride) + "分", key: norm(pname(D, x.pl)), sel: x.pl === st.pl }));
+    }
+    if (n) return L.filter((x) => x.key.includes(n));
+    return [...L.filter((x) => x.sel), ...L.filter((x) => !x.sel)];
+  }
+  function pickerList(kind, q) {
+    const L = pickerItems(kind, q), shown = L.slice(0, 8);
+    if (!L.length) return '<li class="pk-more">見つかりません。名前の一部で探してください。</li>';
+    return shown.map((x) => '<li><button type="button" role="option" aria-selected="' + x.sel + '" data-act="set-' + kind + '" data-v="' + x.v + '"><span class="pk-n">' + esc(x.name) + (x.sel ? ico("check") : "") + '</span><span class="pk-meta">' + esc(x.meta) + "</span></button></li>").join("") + (L.length > shown.length ? '<li class="pk-more">ほか' + (L.length - shown.length) + "か所。名前を入れると絞り込めます。</li>" : "");
+  }
+  function picker(kind) {
+    if (st.picker !== kind) return "";
+    const ph = kind === "h" ? "病院の名前や市町で探す" : "停留所の名前で探す";
+    return '<div class="picker"><label class="pk-search">' + ico("search") + '<span class="sr">' + ph + '</span><input id="pk-q" type="search" data-kind="' + kind + '" placeholder="' + ph + '" autocomplete="off" enterkeyhint="search"></label><ul class="pk-list pk-' + kind + '" id="pk-list" role="listbox" aria-label="' + (kind === "h" ? "病院" : "降りる停留所") + '">' + pickerList(kind, "") + "</ul></div>";
+  }
+  function tripCard() {
+    const h = H(), a = dests(D, h).get(st.pl), last = a[a.length - 1];
+    const ride = Math.round(a.reduce((s, x) => s + (x.arr - x.dep), 0) / a.length);
+    const row = (cls, cap, name, sub, kind) => '<div class="rt-row ' + cls + '"><span class="rt-node" aria-hidden="true"></span><div class="rt-text"><span class="cap">' + cap + '</span><strong class="rt-name">' + esc(name) + '</strong></div><button type="button" class="btn sm" data-act="pick" data-v="' + kind + '" data-fk="pick-' + kind + '" aria-expanded="' + (st.picker === kind) + '">' + (st.picker === kind ? "閉じる" : "変更") + "</button>" + chunks(sub.map(esc), "sub rt-sub") + picker(kind) + "</div>";
+    const seg = (v, t, s) => '<button type="button" role="radio" aria-checked="' + (st.mode === v) + '" data-act="mode" data-v="' + v + '" data-fk="mode-' + v + '">' + t + "<small>" + s + "</small></button>";
+    return '<section class="card trip" aria-label="帰り道"><div class="route">' + row("from", "病院", clean(h.s), boarding(a), "h") + row("to", "降りる停留所（家の最寄り）", pname(D, st.pl), ["平日" + a.length + "便", "乗って約" + ride + "分", "最終 " + hm(last.dep) + "発"], "d") + '</div><div class="field"><span class="lab" id="lab-mode">診察のあと、病院を出るまで</span><div class="seg" role="radiogroup" aria-labelledby="lab-mode">' + seg("full", "会計と薬を病院で", st.tf + "分") + seg("fast", "後払い・薬は帰り道", FAST_TAIL + "分") + '</div></div><details class="more" data-det="more"' + (st.more ? " open" : "") + "><summary>" + ico("chev") + 'くわしい設定</summary><div class="stack"><div class="field"><span class="lab">会計と薬を病院で済ませる時間</span><div class="stepper"><button type="button" data-act="tf" data-v="-5" data-fk="tf-" aria-label="5分短くする">−5</button><output class="num">' + st.tf + '分</output><button type="button" data-act="tf" data-v="5" data-fk="tf+" aria-label="5分長くする">+5</button></div></div><div class="field"><span class="lab" id="lab-ty">診察までの待ち時間（全国調査の、病院の種類ごとの分布）</span><div class="seg wrap" role="radiogroup" aria-labelledby="lab-ty">' + Object.entries(TY).map(([k, v]) => '<button type="button" role="radio" aria-checked="' + (st.ty === k) + '" data-act="ty" data-v="' + k + '" data-fk="ty-' + k + '">' + v.n.replace(/（.*/, "") + "<small>" + (v.n.match(/（(.*)）/) || ["", "　"])[1] + "</small></button>").join("") + "</div></div></div></details></section>";
+  }
+  function yoyakuModel() {
+    const h = H(), T = tail();
+    const tb = slotTable(D, h, st.pl, st.ty, T);
+    const rec = tb.bestIn || tb.best;
+    if (st.slot == null || !SLOTS.includes(st.slot)) st.slot = rec ? rec.S : 600;
+    const cur = tb.R.find((x) => x.S === st.slot);
+    const byDep = /* @__PURE__ */ new Map();
+    for (const [b, p] of cur.r.by) {
+      const o = byDep.get(b.dep) || { b, p: 0 };
+      o.p += p;
+      byDep.set(b.dep, o);
+    }
+    const likely = [...byDep.values()].sort((x, y) => y.p - x.p);
+    const recTop = rec ? [...rec.r.by.entries()].sort((x, y) => y[1] - x[1])[0] : null;
+    const altT = st.mode === "fast" ? st.tf : FAST_TAIL, alt = slotTable(D, h, st.pl, st.ty, altT);
+    return { h, T, tb, rec, cur, likely, byDep, recTop, altRec: alt.bestIn || alt.best, dn: pname(D, st.pl) };
+  }
+  function heroYoyaku(m2) {
+    const { tb, rec, recTop, altRec, dn } = m2;
+    if (!rec) return '<section class="card hero"><p class="hero-lead">この時間帯の予約では、' + esc(dn) + "へ直通で帰れる便がほとんどありません。降りる停留所を変えてみてください。</p></section>";
+    const [lv, lvText] = level(rec.r.p15), worst = tb.worstIn || tb.worst;
+    const tips = [];
+    if (tb.best && tb.best.S !== rec.S && tb.best.r.p15 > rec.r.p15 + 5e-3) tips.push("受付時間の外ですが、" + hm(tb.best.S) + "に予約できる診療科なら、見込みは" + pc(tb.best.r.p15) + "です。");
+    if (altRec) tips.push((st.mode === "fast" ? "会計と薬を病院で済ませる（" + st.tf + "分）と、おすすめは" : "後払いにして薬を帰り道で受け取ると、おすすめは") + hm(altRec.S) + "の予約で" + pc(altRec.r.p15) + 'になります。<button type="button" class="btn link" data-act="mode" data-v="' + (st.mode === "fast" ? "full" : "fast") + '">切り替えて見る</button>');
+    return '<section class="card hero" aria-label="おすすめの予約"><div class="hero-top"><div><span class="cap">おすすめの予約</span><div class="num hero-time">' + hm(rec.S) + '</div></div><div class="hero-side"><span class="cap">15分以内にバスに乗れる見込み</span><div class="hero-pct"><span class="num">' + Math.round(rec.r.p15 * 100) + '</span><span class="unit">%</span><span class="pill ' + lv + '">' + lvText + '</span></div><div class="meter go"><i style="width:' + Math.round(rec.r.p15 * 100) + '%"></i></div></div></div><p class="sub hero-sub">' + (recTop ? "いちばん乗りそうな便は<b>" + hm(recTop[0].dep) + "発</b>（" + esc(dn) + "に" + hm(recTop[0].arr) + "着）。" : "") + "停留所で待つのは平均" + Math.round(rec.r.ew) + "分。" + (worst && worst.S !== rec.S ? hm(worst.S) + "の予約だと、見込みは" + pc(worst.r.p15) + "に下がります。" : "") + "</p>" + (tips.length ? '<p class="tip">' + tips.join("<br>") + "</p>" : "") + "</section>";
+  }
+  function slotCard(m2) {
+    const { h, tb, rec } = m2;
+    const chip = ({ S, r, open }) => {
+      const p = Math.round(r.p15 * 100), isRec = rec && S === rec.S;
+      return '<button type="button" class="slot' + (isRec ? " rec" : "") + (open ? "" : " off") + '" role="radio" aria-checked="' + (S === st.slot) + '" data-act="slot" data-v="' + S + '" data-fk="slot-' + S + '" aria-label="' + hm(S) + "。15分以内に乗れる見込み" + p + "%" + (isRec ? "。おすすめ" : "") + (open ? "" : "。受付時間の外") + '"><span class="num t">' + hm(S) + '</span><span class="m"><span class="meter"><i style="width:' + p + '%"></i></span><span class="num">' + p + "%</span></span></button>";
+    };
+    const grp = (name, L) => '<div class="slot-grp"><span class="cap">' + name + '</span><div class="slot-row">' + L.map(chip).join("") + "</div></div>";
+    const anyOff = tb.R.some((x) => !x.open);
+    return '<section class="card"><div class="card-h"><h3 id="h-slots">予約の時間を選ぶ</h3><span class="sub">数字は、15分以内にバスに乗れる見込み</span></div><div class="slots" role="radiogroup" aria-labelledby="h-slots">' + grp("午前", tb.R.filter((x) => x.S < 720)) + grp("午後", tb.R.filter((x) => x.S >= 720)) + '</div><div class="legend"><span><i></i>おすすめ</span>' + (anyOff ? '<span><i class="dash"></i>受付時間の外（' + esc(hoursText(h)) + "）</span>" : hoursText(h) ? "<span>" + esc(hoursText(h)) + "</span>" : "") + "</div></section>";
+  }
+  function depRow(o, isTop) {
+    const l = label(D, o.b.li), p = Math.round(o.p * 100);
+    return '<li class="dep' + (isTop ? " top" : "") + '"><span class="num dep-t">' + hm(o.b.dep) + '<small>発</small><span class="arr">' + hm(o.b.arr) + '</span><small>着</small></span><span class="dep-r">' + esc(l.org) + " " + esc(l.route) + (l.hs ? " " + esc(l.hs) + "行き" : "") + '</span><span class="meter"><i style="width:' + p + '%"></i></span><span class="num dep-p">' + p + "%</span></li>";
+  }
+  function timetable(m2) {
+    const rows = hourTable(m2.tb.a);
+    return '<table class="tt"><tbody>' + rows.map((r) => '<tr><th scope="row">' + r.h + "<small>時</small></th><td>" + (r.trips.length ? r.trips.map((t) => {
+      const o = m2.byDep.get(t.dep), p = o ? o.p : 0;
+      return '<span class="tt-m' + (p >= 0.02 ? " hot" + (p >= 0.5 ? " strong" : "") : "") + '"' + (p >= 0.02 ? ' style="--p:' + Math.round(p * 100) + '%" title="この便に乗る見込み ' + pc(p) + '"' : "") + ">" + String(t.dep % 60).padStart(2, "0") + "</span>";
+    }).join("") : '<span class="tt-none">便なし</span>') + "</td></tr>").join("") + "</tbody></table>";
+  }
+  function detailCard(m2) {
+    const { cur, rec, likely, dn, T } = m2, r = cur.r, top = likely.filter((o) => o.p >= 0.02).slice(0, 3);
+    const pills = (rec && cur.S === rec.S ? '<span class="pill go">' + ico("check") + "おすすめ</span>" : "") + (cur.open ? "" : '<span class="pill wait">受付時間の外</span>');
+    const stat = (cap, v, cls) => '<div class="stat ' + (cls || "") + '"><span class="cap">' + cap + "</span>" + v + "</div>";
+    return '<section class="card"><div class="card-h"><h3><span class="num">' + hm(cur.S) + "</span> の予約なら</h3>" + pills + '</div><div class="stats">' + stat("15分以内に乗れる", num(Math.round(r.p15 * 100), "%")) + stat("停留所で待つ（平均）", isNaN(r.ew) ? num("—") : num(Math.round(r.ew), "分")) + stat("8割の人が着く時刻", num(r.q80 ? hm(r.q80) : "—")) + (r.none > 0.05 ? stat("帰りの便がない", num(Math.round(r.none * 100), "%"), "stop") : "") + '</div><h4 class="h-sec">乗りそうな便</h4>' + (top.length ? '<ol class="deps">' + top.map((o, i) => depRow(o, i === 0)).join("") + "</ol>" : '<p class="sub">この予約のあと、' + esc(dn) + "へ直通の便がありません。</p>") + '<h4 class="h-sec">のりばに着く時刻の見込みと、バスの発車</h4><div class="chart" id="chart" role="img" aria-label="' + hm(cur.S) + 'の予約で、のりばに着く時刻の見込みと、バスの発車時刻"></div><div class="legend"><span><i class="sq gray"></i>のりばに着く時刻の見込み</span><span><i class="sq"></i>ここで着けば、いちばん乗りそうな便に乗れる</span><span>縦の線はバスの発車と、その便に乗る見込み</span></div><p class="cap" style="margin-top:8px">診察までの待ち時間は' + TY[st.ty].n + "の全国の分布。診察のあと病院を出るまで" + T + '分、のりばまで歩く時間を足しています。</p><details class="more" data-det="tt"' + (st.tt ? " open" : "") + "><summary>" + ico("chev") + "のりばの時刻表（" + esc(dn) + "まで直通・平日）</summary>" + timetable(m2) + '<p class="cap" style="margin-top:8px">色のついた便は、この予約で乗りそうな便です。</p></details></section>';
+  }
+  function viewYoyaku() {
+    const m2 = yoyakuModel(), r = m2.cur.r;
+    const top = m2.likely[0];
+    chart = { S: m2.cur.S, a: m2.tb.a, ...arrivalBins(m2.tb.a, m2.cur.S, m2.T, inHosp(st.ty)), byDep: m2.byDep, topDep: top ? top.b.dep : null };
+    ctx = "ユーザーは通院の帰り便ナビで「予約の時間を選ぶ」を見ている。病院：" + clean(m2.h.s) + "、降りる停留所：" + m2.dn + "、病院を出るまで" + m2.T + "分。" + (m2.rec ? "おすすめ " + hm(m2.rec.S) + "（15分以内に乗れる見込み " + pc(m2.rec.r.p15) + "）。" : "") + "選んでいる予約 " + hm(st.slot) + "：15分以内 " + pc(r.p15) + "、平均の待ち " + (isNaN(r.ew) ? "—" : Math.round(r.ew) + "分") + "。";
+    return heroYoyaku(m2) + slotCard(m2) + detailCard(m2);
+  }
+  function smooth(pts, base) {
+    let d = "M" + pts[0][0].toFixed(1) + "," + pts[0][1].toFixed(1);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, Math.min(base, p1[1] + (p2[1] - p0[1]) / 6)];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, Math.min(base, p2[1] - (p3[1] - p1[1]) / 6)];
+      d += "C" + c1[0].toFixed(1) + "," + c1[1].toFixed(1) + " " + c2[0].toFixed(1) + "," + c2[1].toFixed(1) + " " + p2[0].toFixed(1) + "," + p2[1].toFixed(1);
+    }
+    return d + "Z";
+  }
+  function drawChart() {
+    const box = root2.querySelector("#chart");
+    if (!box || !chart) return;
+    const W = box.clientWidth;
+    if (!W) return;
+    const { S, a, bins, step, byDep, topDep } = chart, Hh = 210, base = Hh - 28, top = 58;
+    const likely = [...byDep.values()].filter((o) => o.p >= 0.03).sort((x, y) => y.p - x.p);
+    const x0 = S - 30, x1 = clamp(Math.max(S + 150, ...likely.map((o) => o.b.dep + 20)), S + 150, S + 330);
+    const X = (t) => 4 + (t - x0) / (x1 - x0) * (W - 8);
+    const vis = bins.filter((b) => b.t < x1);
+    let s = '<svg viewBox="0 0 ' + W + " " + Hh + '" aria-hidden="true">';
+    for (let t = Math.ceil(x0 / 60) * 60; t <= x1; t += 60) s += '<line class="ch-grid" x1="' + X(t).toFixed(1) + '" x2="' + X(t).toFixed(1) + '" y1="' + top + '" y2="' + base + '"/><text class="ch-ax" text-anchor="middle" x="' + clamp(X(t), 14, W - 14).toFixed(1) + '" y="' + (base + 19) + '">' + t / 60 + "時</text>";
+    if (vis.length) {
+      const mx = Math.max(...vis.map((b) => b.p)), Y = (p) => base - p / mx * (base - top);
+      const path = (f) => smooth([[X(vis[0].t), base], ...vis.map((b) => [X(b.t + step / 2), Y(f(b))]), [Math.min(X(vis[vis.length - 1].t + step), W - 4), base]], base);
+      s += '<path class="ch-area" d="' + path((b) => b.p) + '"/>';
+      if (topDep != null) s += '<path class="ch-hit" d="' + path((b) => b.by.get(topDep) || 0) + '"/>';
+    }
+    s += '<line class="ch-base" x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '"/>';
+    const seen = /* @__PURE__ */ new Set(), placed = [];
+    for (const t of a) {
+      if (t.dep < x0 || t.dep > x1 || seen.has(t.dep)) continue;
+      seen.add(t.dep);
+      s += '<line class="ch-tick" x1="' + X(t.dep).toFixed(1) + '" x2="' + X(t.dep).toFixed(1) + '" y1="' + (base - 6) + '" y2="' + base + '"/>';
+    }
+    for (const o of likely.slice(0, 5)) {
+      const x = X(o.b.dep);
+      if (x > W - 2 || placed.some((q) => Math.abs(q - x) < 50)) continue;
+      placed.push(x);
+      const isTop = o.b.dep === topDep, xl = clamp(x, 24, W - 24), c = isTop ? " top" : "";
+      s += '<line class="ch-pin' + c + '" x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="46" y2="' + base + '"/><circle class="ch-dot' + c + '" cx="' + x.toFixed(1) + '" cy="46" r="4"/><text class="ch-time' + c + '" text-anchor="middle" x="' + xl.toFixed(1) + '" y="17">' + hm(o.b.dep) + '</text><text class="ch-pct' + c + '" text-anchor="middle" x="' + xl.toFixed(1) + '" y="34">' + pc(o.p) + "</text>";
+    }
+    s += '<circle class="ch-appt" cx="' + X(S).toFixed(1) + '" cy="' + base + '" r="4.5"/><text class="ch-lab" text-anchor="end" x="' + (X(S) - 8).toFixed(1) + '" y="' + (base - 7) + '">予約</text>';
+    box.innerHTML = s + "</svg>";
+  }
+  const ganttStep = (span) => span > 300 ? 120 : span > 150 ? 60 : 30;
+  function gantt(x, F, span) {
+    const P = (min) => (min / span * 100).toFixed(2) + "%";
+    let ticks = "";
+    for (let t = Math.ceil((F + 1) / ganttStep(span)) * ganttStep(span); t < F + span; t += ganttStep(span)) ticks += '<i class="gt-tick" style="left:' + P(t - F) + '"></i>';
+    if (!x.best) return '<div class="gt"><div class="gt-none">このあと、直通の便がありません</div></div>';
+    const total = x.best.arr - F, sg = x.seg;
+    const seg = (cls, min, name) => min <= 0 ? "" : '<span class="sg ' + cls + '" style="width:' + (min / total * 100).toFixed(2) + '%" title="' + name + " " + min + '分"><span class="sg-t"><span class="sg-n">' + name + " </span>" + min + "分</span></span>";
+    return '<div class="gt">' + ticks + '<div class="gt-bar" style="width:' + P(total) + '">' + seg("pay", sg.pay, x.k === "a" ? "会計と薬" : "手続き") + seg("walk", sg.walk, "歩く") + seg("wait", sg.wait, "待つ") + seg("ride", sg.ride, "バス") + "</div></div>";
+  }
+  function ganttAxis(F, span) {
+    let s = "<span>" + hm(F) + "</span>";
+    for (let t = Math.ceil((F + 1) / ganttStep(span)) * ganttStep(span); t < F + span; t += ganttStep(span)) {
+      const f = (t - F) / span;
+      if (f > 0.1) s += "<span" + (f > 0.94 ? ' class="end"' : "") + ' style="left:' + (f * 100).toFixed(2) + '%">' + hm(t) + "</span>";
+    }
+    return '<div class="gt-ax" aria-hidden="true">' + s + "</div>";
+  }
+  function kyouModel() {
+    const h = H(), dn = pname(D, st.pl), sc = afterVisit(D, h, st.pl, st.ft, st.tf), [A, B] = sc;
+    const arrs = sc.filter((x) => x.best).map((x) => x.best.arr);
+    const span = arrs.length ? Math.max(...arrs) - st.ft : 60;
+    const arr = B.best ? B.best.arr : null, ph = nearPharmacies(D, st.pl, arr);
+    const gain = A.best && B.best ? A.best.arr - B.best.arr : null;
+    const lead = A.best && B.best ? gain > 0 ? "薬を帰り道で受け取ると、" + esc(dn) + "に<em>" + gain + "分早く</em>着きます。" : "この時刻だと、どちらでも同じ便になります。" : B.best ? '病院で会計と薬を済ませると、<em class="late">今日の便がなくなります</em>。帰り道で受け取れば' + hm(B.best.arr) + "に着きます。" : "この時刻のあと、" + esc(dn) + "へ直通の便がありません。";
+    return { h, dn, sc, A, B, span, arr, ph, gain, lead };
+  }
+  function viewKyou() {
+    const m2 = kyouModel(), { sc, span, ph, arr, dn } = m2;
+    const step = (v, t) => '<button type="button" data-act="ft" data-v="' + v + '" data-fk="ft' + v + '" aria-label="' + Math.abs(v) + "分" + (v < 0 ? "早く" : "遅く") + '">' + t + "</button>";
+    const row = (x) => '<div class="cmp-row"><div class="cmp-h"><h4>' + esc(x.n) + '</h4><span class="sub">病院を出るまで' + x.t + "分</span>" + (x.best ? '<span class="num arr">' + hm(x.best.arr) + "<small>着</small></span>" : '<span class="pill stop">便なし</span>') + "</div>" + gantt(x, st.ft, span) + "</div>";
+    const note = (x) => {
+      if (!x.best) return '<div class="cmp-note"><h4>' + esc(x.n) + "</h4><p>" + hm(x.L) + "に病院を出ても、" + esc(dn) + "へ直通の便はもうありません。</p></div>";
+      const l = label(D, x.best.li), rest = x.list.filter((t) => t !== x.best && t.dep > x.best.dep);
+      return '<div class="cmp-note"><h4>' + esc(x.n) + "</h4><p>" + hm(x.L) + "に病院を出て、<b>" + hm(x.best.dep) + "発</b>に乗ります。のりばで待つのは" + x.seg.wait + "分。" + (rest.length ? "そのあとの便は" + rest.map((t) => hm(t.dep) + "発").join("、") + "。" : "この便が最終です。") + '</p><p class="cap">' + esc(sname(D, x.best.bs)) + "のりば・" + esc(l.org) + " " + esc(l.route) + (l.hs ? " " + esc(l.hs) + "行き" : "") + "</p></div>";
+    };
+    const openN = ph.filter((p) => p.open).length, shown = st.phAll ? ph : ph.slice(0, 5), any = sc.some((x) => x.best);
+    ctx = "ユーザーは通院の帰り便ナビで「診察のあと」を見ている。病院：" + clean(m2.h.s) + "、降りる停留所：" + dn + "、診察が終わった時刻 " + hm(st.ft) + "。" + sc.map((x) => x.n + "：" + (x.best ? hm(x.best.dep) + "発→" + hm(x.best.arr) + "着" : "便なし")).join("／") + "。";
+    return '<section class="card when"><div><h3 class="h-sec" style="margin:0">診察が終わった時刻</h3><span class="cap">平日のダイヤで計算します</span></div><div class="stepper big">' + step(-15, "−15") + step(-5, "−5") + '<output class="num" aria-live="polite">' + hm(st.ft) + "</output>" + step(5, "+5") + step(15, "+15") + '</div></section><section class="card"><p class="hero-lead" style="margin-bottom:18px">' + m2.lead + '</p><div class="cmp">' + sc.map(row).join("") + (any ? ganttAxis(st.ft, span) : "") + "</div>" + (any ? '<div class="legend"><span><i class="sq gray" style="opacity:1"></i>会計・手続き</span><span><i class="sq gray"></i>のりばまで歩く</span><span><i class="hatch"></i>のりばで待つ</span><span><i class="sq"></i>バスに乗っている</span></div>' : "") + '<div class="cmp-notes">' + sc.map(note).join("") + '</div></section><section class="card"><div class="card-h"><h3>' + esc(dn) + 'の近くの薬局</h3><span class="sub">600 m 以内・水曜の営業時間</span></div>' + (ph.length ? '<p class="sub" style="margin-bottom:14px">' + (arr != null ? "帰り道で受け取る場合、" + hm(arr) + "に停留所に着いて歩いて行く頃に、" + ph.length + "軒のうち<b>" + openN + "軒が開いています</b>。" : "") + '</p><ul class="phs">' + shown.map((p) => '<li class="ph"><span class="ph-n">' + esc(p.name) + "</span>" + (p.at == null ? "" : p.open ? '<span class="pill go">' + ico("check") + "着く頃 開いている</span>" : '<span class="pill">着く頃 閉まっている</span>') + chunks([p.d + " m", "歩いて約" + Math.max(1, Math.round(p.d / 60)) + "分", p.wk.length ? p.wk.map(([s, e]) => hm(s) + "〜" + hm(e)).join("、") : "水曜の営業時間の登録なし"]) + "</li>").join("") + "</ul>" + (ph.length > shown.length ? '<button type="button" class="btn sm" style="margin-top:12px" data-act="ph-all">残りの' + (ph.length - shown.length) + "軒も見る</button>" : "") : '<p class="sub">600 m 以内に薬局がありません。</p>') + '<p class="callout" style="margin-top:16px">薬を帰り道で受け取るには、処方箋を先に薬局へ送る方法（電子処方箋、ファクス、薬局のアプリなど）を、病院と薬局に確かめてください。</p></section>';
+  }
+  function tl(a, A, B, mv) {
+    const x0 = A - 60, x1 = B + 90, P = (t) => ((t - x0) / (x1 - x0) * 100).toFixed(2) + "%";
+    let s = '<i class="tl-win" style="left:' + P(A) + ";width:" + ((B - A) / (x1 - x0) * 100).toFixed(2) + '%"></i><i class="tl-base"></i>';
+    for (let t = Math.ceil(x0 / 60) * 60 + (x0 % 60 === 0 ? 60 : 0); t < x1; t += 60) s += '<span style="left:' + P(t) + '">' + t / 60 + "時</span>";
+    for (const t of a) {
+      if (t.dep < x0 || t.dep > x1) continue;
+      if (mv && t === mv.t) {
+        const nd = t.dep + mv.dd, lo = Math.min(t.dep, nd), hi = Math.max(t.dep, nd);
+        s += '<b class="old" style="left:' + P(t.dep) + '"></b><i class="mv" style="left:' + P(lo) + ";width:" + ((hi - lo) / (x1 - x0) * 100).toFixed(2) + '%"></i><b class="new" style="left:' + P(nd) + '"></b>';
+      } else s += '<b style="left:' + P(t.dep) + '"></b>';
+    }
+    return '<div class="tl" aria-hidden="true">' + s + "</div>";
+  }
+  function distBar(L) {
+    const cuts = [10, 20, 30, 60, Infinity], names = ["10分以内", "〜20分", "〜30分", "〜60分", "60分超"], cnt = cuts.map(() => 0);
+    for (const y of L) cnt[cuts.findIndex((c) => y.b.w <= c)]++;
+    return '<div><div class="dist" role="img" aria-label="平均の待ちごとの病院の数。' + names.map((n, i) => n + " " + cnt[i] + "か所").join("、") + '">' + cnt.map((c, i) => c ? '<i class="w' + (i + 1) + '" style="flex:' + c + '">' + c + "</i>" : "").join("") + '</div><div class="legend dist-l" aria-hidden="true">' + cnt.map((c, i) => c ? '<span><i class="sq w' + (i + 1) + '"></i>' + names[i] + "</span>" : "").join("") + "</div></div>";
+  }
+  function jigModel() {
+    const [A, B] = st.win.split("-").map(Number), L = ranking(D, A, B);
+    if (st.jh == null || !L.find((x2) => x2.i === st.jh)) st.jh = L[0].i;
+    const big = L.filter((x2) => x2.h.b >= 200), x = L.find((y) => y.i === st.jh);
+    return { A, B, L, x, sh: shifts(x.b, A, B), over: L.filter((y) => y.b.w > 30).length, big: big.length, bigOver: big.filter((y) => y.b.w > 30).length, gap90: L.filter((y) => y.b.gap >= 90).length, winName: WINS.find((w) => w[0] === st.win)[1] };
+  }
+  function jigDetail(m2) {
+    const { A, B, x, sh: sh2 } = m2, h = x.h, b = x.b;
+    const stat = (cap, v, cls) => '<div class="stat ' + (cls || "") + '"><span class="cap">' + cap + "</span>" + v + "</div>";
+    let s = '<section class="card jd" id="jd"><div class="card-h"><h3>' + esc(clean(h.s)) + '</h3><span class="sub">' + (h.b ? h.b + "床・" : "") + esc(pname(D, b.pl)) + ' 方面がいちばん便利</span></div><div class="stats">' + stat("乗るまでの平均の待ち", num(Math.round(b.w), "分"), b.w > 30 ? "stop" : "") + stat("この時間帯の便", num(b.n, "本")) + stat("いちばん長い空き", num(b.gap, "分")) + '</div><h4 class="h-sec">1便だけずらすと</h4>';
+    if (sh2.length) {
+      const mv = sh2[0], l = label(D, mv.t.li);
+      s += '<div class="shift"><span class="num from">' + Math.round(b.w) + "<small>分</small></span>" + ico("arrow") + '<span class="num to">' + Math.round(mv.w) + '<small>分</small></span><span class="pill go">平均の待ち −' + Math.round(b.w - mv.w) + '分</span></div><p class="sub" style="margin:8px 0 12px"><b>' + hm(mv.t.dep) + "発</b>（" + esc(l.org) + " " + esc(l.route) + "）を<b>" + hm(mv.t.dep + mv.dd) + "発</b>に動かした場合。</p>" + tl(b.a, A, B, mv) + '<div class="legend"><span><i class="dash"></i>今の発車</span><span><i class="sq"></i>動かした発車</span><span>うすい帯は、病院を出る時間帯</span></div>' + (sh2.length > 1 ? '<p class="sub" style="margin-top:10px">ほかの案：' + sh2.slice(1).map((z) => hm(z.t.dep) + "発を" + hm(z.t.dep + z.dd) + "発にすると" + Math.round(z.w) + "分").join("、") + "。</p>" : "");
+    } else s += '<p class="sub">1本を前後60分の範囲で動かしても、平均の待ちはほとんど縮みません。</p>';
+    const g = [...groups(D, h).entries()].sort((p, q) => q[1].length - p[1].length).slice(0, 4);
+    s += '<h4 class="h-sec">方面ごとの発車</h4><div class="dirs">' + g.map(([pl, a]) => '<div><div class="dir-h"><b>' + esc(pname(D, pl)) + ' 方面</b><span class="cap">1日' + a.length + "便・この時間帯の平均の待ち " + Math.round(avgW(a.map((t) => t.lv), A, B)) + "分</span></div>" + tl(a, A, B, null) + "</div>").join("") + "</div></section>";
+    return s;
+  }
+  function viewJig() {
+    const m2 = jigModel(), { L, x, sh: sh2 } = m2;
+    const stat = (cap, v, cls) => '<div class="stat ' + (cls || "") + '"><span class="cap">' + cap + "</span>" + v + "</div>";
+    const LL = st.all ? L : L.slice(0, 20), mx = Math.max(...L.map((y) => y.b.w));
+    ctx = "ユーザーは通院の帰り便ナビで「バス事業者向け」を見ている。選んでいる病院：" + clean(x.h.s) + "（" + pname(D, x.b.pl) + "方面、平均の待ち " + Math.round(x.b.w) + "分）。" + (sh2.length ? "1便ずらし案：" + hm(sh2[0].t.dep) + "発を" + hm(sh2[0].t.dep + sh2[0].dd) + "発に→平均" + Math.round(sh2[0].w) + "分。" : "");
+    return '<section class="card"><div class="card-h"><h3 id="lab-win">昼の帰りの便が薄い病院</h3><span class="sub">病院を出てから、バスに乗るまでの平均の待ち</span></div><div class="field" style="margin-bottom:16px"><span class="lab">診察が終わって病院を出る時間帯</span><div class="seg" role="radiogroup" aria-label="病院を出る時間帯">' + WINS.map(([v, t]) => '<button type="button" role="radio" aria-checked="' + (st.win === v) + '" data-act="win" data-v="' + v + '" data-fk="win-' + v + '">' + t + "</button>").join("") + '</div></div><div class="stats rows-sm">' + stat("平均30分を超える病院", num(m2.over, " / " + L.length + "か所"), "stop") + stat("そのうち200床以上", num(m2.bigOver, " / " + m2.big + "か所")) + stat("90分以上、便が空く病院", num(m2.gap90, "か所")) + '</div><h4 class="h-sec">平均の待ちごとの病院の数</h4>' + distBar(L) + '<p class="cap" style="margin-top:12px">いちばん便利な方面（病院の次に止まる停留所が同じ便のまとまり）で、病院を出る時刻が' + m2.winName + 'に均等に散らばるとして計算。のりばまで歩く時間は引いてあります。</p></section><div class="jig">' + jigDetail(m2) + '<section class="card"><div class="card-h"><h3>待ち時間の長い順</h3><span class="sub">押すと、その病院の発車を表示</span></div><ol class="rk">' + LL.map((y, k) => '<li><button type="button" class="rk-i" data-act="jh" data-v="' + y.i + '" data-fk="jh-' + y.i + '" aria-current="' + (y.i === st.jh) + '"><span class="num rk-no">' + (k + 1) + '</span><span class="rk-n">' + esc(clean(y.h.s)) + '</span><span class="num rk-w' + (y.b.w > 30 ? " over" : "") + '">' + Math.round(y.b.w) + "<small>分</small></span>" + chunks([y.h.b ? y.h.b + "床" : "", esc(pname(D, y.b.pl)) + " 方面", "この時間帯 " + y.b.n + "便", "最長の空き " + y.b.gap + "分"], "rk-s") + '<span class="meter rk-b' + (y.b.w > 30 ? " stop" : "") + '"><i style="width:' + Math.round(y.b.w / mx * 100) + '%"></i></span></button></li>').join("") + "</ol>" + (!st.all && L.length > 20 ? '<button type="button" class="btn sm" style="margin-top:12px" data-act="all">残りの' + (L.length - 20) + "か所も見る</button>" : "") + "</section></div>";
+  }
+  function viewAbout() {
+    ctx = "ユーザーは通院の帰り便ナビで「データと計算」を見ている。";
+    const a = (href, t) => '<a href="' + href + '" target="_blank" rel="noopener">' + t + "</a>";
+    return '<div class="about"><section class="card"><div class="prose"><h3 style="margin-top:0">何を計算しているか</h3><p>予約の時刻に、診察までの待ち時間と診察の時間（どちらも分布）、会計と薬の時間、のりばまで歩く時間を足して、のりばに着く時刻の分布を作ります。その分布と、病院の近く（300 m 以内）から出て降りる停留所まで直通で行く便の時刻を突き合わせ、どの便に乗るか、のりばで何分待つかを確率で出します。</p><p>待ち時間は令和5年受療行動調査の外来の「診察等までの待ち時間」を病院の種類別に使い、2〜3時間と3時間以上の割合は総数の比で分けました（「不詳」は除いて割り直し）。診察時間も同じ調査の分布です。予約の時刻に受付した前提で、病院ごとの実際の待ち時間ではありません。</p><p>のりばまで歩く時間は、病院の代表点から停留所までの直線距離を毎分50 mで歩き、建物を出るのに2分足したものです。出発が遅くても先に着く便があれば、そちらを選びます。</p><p>おすすめの予約は、医療情報ネットに載っている外来の受付時間の中から選びます。午後の受付がない病院では午後の枠を点線で示しますが、予約制の診療科では午後に予約できる場合があります。</p><h3>事業者向けの画面</h3><p>病院を出る時刻が選んだ3時間に均等に散らばるとして、病院の次に止まる停留所が同じ便のまとまりごとに平均の待ちを出し、いちばん短い方面をその病院の値にしています。1便ずらしは、その方面の10時〜15時発の便を1本だけ前後60分の範囲で5分刻みに動かした場合の試算で、車両や乗務員の運用、ほかの停留所の利用者への影響は見ていません。</p></div></section><section class="card"><div class="prose"><h3 style="margin-top:0">入っていないもの</h3><ul><li>平日（2026年12月16日 水曜）のダイヤだけです。土曜・休日は入っていません。</li><li>近鉄とJRの列車は入っていません（GTFSデータリポジトリにないため）。伊勢鉄道は入っています。</li><li>病院の送迎バス、予約制の乗合交通、乗り換えのある帰り方は入っていません。</li><li>薬局の営業時間は医療情報ネットの水曜の値です。臨時休業などは反映されません。</li></ul><h3>使ったデータ</h3><ul><li>医療情報ネット（ナビイ）オープンデータ、2026年6月1日時点（厚生労働省、公共データ利用規約 第1.0版）。病院の位置・病床数・外来受付時間、薬局の位置・営業時間を加工して使用。' + a("https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html", "配布ページ") + "</li><li>令和5年受療行動調査（厚生労働省）。" + a("https://www.mhlw.go.jp/toukei/list/34-17.html", "調査のページ") + "</li><li>GTFS-JP（" + a("https://gtfs-data.jp/", "GTFSデータリポジトリ") + "経由、各事業者・自治体、CC BY 4.0）。三重県の" + D.feeds.length + "フィードを加工して使用：" + esc(D.feeds.map((f) => f[0] === f[1] ? f[0] : f[0] + "「" + f[1] + "」").join("、")) + "</li></ul></div></section></div>";
+  }
+  function inlineCard() {
+    const h = H(), dn = pname(D, st.pl), a = dests(D, h).get(st.pl), last = a[a.length - 1];
+    const route = (facts) => '<div class="ic-route"><div class="ic-od"><span>' + esc(clean(h.s)) + "</span>" + ico("arrow") + "<span>" + esc(dn) + "</span></div>" + chunks(facts) + "</div>";
+    const fact = (k, v, u) => '<div class="ic-fact"><span>' + k + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
+    const foot = '<div class="ic-foot"><span class="sub">病院や停留所を変えるときは、チャットで伝えてください。</span><button type="button" class="btn primary" data-act="expand" data-fk="expand">' + ico("expand") + "くわしく見る</button></div>";
+    let body;
+    if (st.view === "kyou") {
+      const m2 = kyouModel(), openN = m2.ph.filter((p) => p.open).length;
+      viewKyou();
+      body = route(["診察が" + hm(st.ft) + "に終わった場合"]) + '<p class="hero-lead">' + m2.lead + '</p><div class="cmp">' + m2.sc.map((x) => '<div class="cmp-row"><div class="cmp-h"><h4>' + (x.k === "a" ? "会計と薬を病院で" : "後払い・薬は帰り道") + '</h4><span class="sub">' + x.t + "分</span>" + (x.best ? '<span class="num arr">' + hm(x.best.arr) + "<small>着</small></span>" : '<span class="pill stop">便なし</span>') + "</div>" + gantt(x, st.ft, m2.span) + "</div>").join("") + ganttAxis(st.ft, m2.span) + '</div><div class="legend"><span><i class="hatch"></i>のりばで待つ</span><span><i class="sq"></i>バスに乗っている</span>' + (m2.arr != null && m2.ph.length ? "<span>着く頃に開いている薬局 " + openN + "軒</span>" : "") + "</div>";
+    } else if (st.view === "jigyosha") {
+      const m2 = jigModel(), b = m2.x.b, mv = m2.sh[0];
+      viewJig();
+      body = '<div class="ic-route"><div class="ic-od"><span>昼（' + m2.winName + "）の帰りの便</span></div>" + chunks(["病院を出てから、バスに乗るまでの平均の待ち"]) + '</div><p class="hero-lead">平均30分を超える病院は、<em class="late">' + m2.L.length + "か所のうち" + m2.over + "か所</em>。</p>" + distBar(m2.L) + '<div class="ic-facts">' + fact(esc(clean(m2.x.h.s)) + "（" + esc(pname(D, b.pl)) + " 方面）", Math.round(b.w), "分") + (mv ? fact(hm(mv.t.dep) + "発を" + hm(mv.t.dep + mv.dd) + "発にずらすと", Math.round(mv.w), "分") : "") + "</div>";
+    } else {
+      const m2 = yoyakuModel(), { rec, recTop, tb } = m2;
+      viewYoyaku();
+      if (!rec) body = route(["平日の直通 " + a.length + "便"]) + '<p class="hero-lead">この時間帯の予約では、直通で帰れる便がほとんどありません。</p>';
+      else {
+        const mx = Math.max(0.05, ...tb.R.map((x) => x.r.p15));
+        body = route(["平日の直通 " + a.length + "便", "最終 " + hm(last.dep) + "発", st.mode === "fast" ? "後払いで薬は帰り道" : "会計と薬を病院で（" + st.tf + "分）"]) + '<div class="ic-hero"><div><span class="cap">おすすめの予約</span><div class="num hero-time">' + hm(rec.S) + '</div></div><div class="ic-facts">' + fact("15分以内にバスに乗れる見込み", Math.round(rec.r.p15 * 100), "%") + fact("停留所で待つ（平均）", Math.round(rec.r.ew), "分") + (recTop ? fact("いちばん乗りそうな便", hm(recTop[0].dep), "発") : "") + '</div></div><div class="strip"><span class="cap">予約の時間ごとの乗りやすさ（緑がおすすめ）</span><div class="strip-b" role="img" aria-label="' + tb.R.map((x) => hm(x.S) + " " + pc(x.r.p15)).join("、") + '">' + tb.R.map((x) => '<i class="' + (x.S === rec.S ? "rec" : x.open ? "" : "off") + '" style="height:' + Math.max(6, Math.round(x.r.p15 / mx * 100)) + '%"></i>').join("") + '</div><div class="strip-x" aria-hidden="true"><span>' + hm(SLOTS[0]) + "</span><span>12:00</span><span>" + hm(SLOTS[SLOTS.length - 1]) + "</span></div></div>";
+      }
+    }
+    return '<section class="card ic">' + body + foot + "</section>";
+  }
+  let ctx = "";
+  function tabs() {
+    const name = (v) => VIEW_SHORT[v] === VIEW_NAME[v] ? VIEW_NAME[v] : '<span class="t-l">' + VIEW_NAME[v] + '</span><span class="t-s">' + VIEW_SHORT[v] + "</span>";
+    const item = (v) => E.embedded ? '<button type="button" data-act="view" data-v="' + v + '" data-fk="tab-' + v + '"' + (st.view === v ? ' aria-current="page"' : "") + ">" + name(v) + "</button>" : '<a href="#' + v + '"' + (st.view === v ? ' aria-current="page"' : "") + ">" + name(v) + "</a>";
+    return '<nav class="tabs" aria-label="画面">' + VIEWS.map(item).join("") + "</nav>";
+  }
+  function html() {
+    if (compact()) return inlineCard();
+    const rail = st.view === "yoyaku" || st.view === "kyou";
+    const view = st.view === "kyou" ? viewKyou() : st.view === "jigyosha" ? viewJig() : st.view === "about" ? viewAbout() : viewYoyaku();
+    const bar = E.embedded ? '<header class="kb-bar"><div class="kb-wrap">' + tabs() + (st.expanded ? '<button type="button" class="btn sm" style="margin-left:auto" data-act="collapse" data-fk="collapse">' + ico("shrink") + "小さく戻す</button>" : "") + "</div></header>" : '<header class="kb-bar has-brand"><div class="kb-wrap"><div class="brand"><span class="brand-mark">' + ico("stop") + '</span><div><h1>通院の帰り便ナビ</h1><span class="cap">三重県の病院' + hospList.length + "か所と、平日のバス時刻表で試算</span></div></div>" + tabs() + "</div></header>";
+    return '<div class="kb">' + bar + '<div class="kb-wrap"><div class="kb-body' + (rail ? " has-rail" : "") + '">' + (rail ? '<aside class="kb-rail">' + tripCard() + "</aside>" : "") + '<main class="kb-main">' + view + '</main></div></div><footer class="kb-foot"><div class="kb-wrap">試作版です。実際の時刻は各事業者の時刻表で、薬の受け取り方は病院と薬局で確かめてください。</div></footer></div>';
+  }
+  function render() {
+    const fk = document.activeElement && root2.contains(document.activeElement) ? document.activeElement.dataset.fk : null;
+    root2.innerHTML = html();
+    if (fk) {
+      const el = root2.querySelector('[data-fk="' + fk + '"]');
+      if (el) el.focus({ preventScroll: true });
+    }
+    drawChart();
+    if (E.onContext) E.onContext(ctx);
+  }
+  root2.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href^='http']");
+    if (link && E.onOpenLink) {
+      e.preventDefault();
+      E.onOpenLink(link.href);
+      return;
+    }
+    const b = e.target.closest("[data-act]");
+    if (!b || !root2.contains(b)) return;
+    const v = b.dataset.v;
+    switch (b.dataset.act) {
+      case "view":
+        st.view = v;
+        st.picker = null;
+        break;
+      case "pick":
+        st.picker = st.picker === v ? null : v;
+        break;
+      case "set-h":
+        setHosp(+v);
+        st.picker = null;
+        save("h", st.h);
+        break;
+      case "set-d":
+        st.pl = +v;
+        st.slot = null;
+        st.picker = null;
+        st.phAll = false;
+        save("d" + st.h, st.pl);
+        break;
+      case "mode":
+        st.mode = v;
+        st.slot = null;
+        save("mode", v);
+        break;
+      case "tf":
+        st.tf = clamp(st.tf + +v, 10, 90);
+        st.slot = null;
+        save("tf", st.tf);
+        break;
+      case "ty":
+        st.ty = v;
+        st.slot = null;
+        break;
+      case "slot":
+        st.slot = +v;
+        break;
+      case "ft":
+        st.ft = clamp(st.ft + +v, 7 * 60, 19 * 60);
+        st.phAll = false;
+        break;
+      case "win":
+        st.win = v;
+        break;
+      case "jh":
+        st.jh = +v;
+        break;
+      case "all":
+        st.all = true;
+        break;
+      case "ph-all":
+        st.phAll = true;
+        break;
+      case "collapse":
+        st.expanded = false;
+        break;
+      case "expand":
+        if (E.canFullscreen && E.onFullscreen) {
+          E.onFullscreen().then((ok) => {
+            if (!ok) {
+              st.expanded = true;
+              render();
+            }
+          });
+          return;
+        }
+        st.expanded = true;
+        break;
+      default:
+        return;
+    }
+    render();
+    if (b.dataset.act === "pick" && st.picker) {
+      const q = root2.querySelector("#pk-q");
+      if (q) q.focus({ preventScroll: true });
+    }
+    if (b.dataset.act === "jh") {
+      const jd = root2.querySelector("#jd");
+      if (jd && jd.getBoundingClientRect().top < 0) jd.scrollIntoView({ block: "start" });
+    }
+  });
+  root2.addEventListener("input", (e) => {
+    if (e.target.id !== "pk-q") return;
+    root2.querySelector("#pk-list").innerHTML = pickerList(e.target.dataset.kind, e.target.value);
+  });
+  root2.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && st.picker) {
+      const k = st.picker;
+      st.picker = null;
+      render();
+      const b = root2.querySelector('[data-fk="pick-' + k + '"]');
+      if (b) b.focus();
+      return;
+    }
+    if (e.key === "Enter" && e.target.id === "pk-q" && !e.isComposing) {
+      const first = root2.querySelector("#pk-list button");
+      if (first) first.click();
+      return;
+    }
+    const r = e.target.closest('[role="radio"]');
+    if (!r || !["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+    const all = [...r.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]')], i = all.indexOf(r);
+    const n = all[(i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length];
+    e.preventDefault();
+    n.focus();
+    n.click();
+  });
+  root2.addEventListener("toggle", (e) => {
+    const k = e.target.dataset && e.target.dataset.det;
+    if (k) st[k] = e.target.open;
+  }, true);
+  new ResizeObserver(drawChart).observe(root2);
+  const m = load("mode"), tf = load("tf"), sh = load("h");
+  if (m === "fast" || m === "full") st.mode = m;
+  if (tf >= 10 && tf <= 90) st.tf = tf;
+  setHosp(sh != null && D.hospitals[sh] && D.hospitals[sh].t.length ? sh : D.hospitals.findIndex((h) => h.s === DEFAULT_HOSPITAL));
+  return {
+    render,
+    setView(v) {
+      if (VIEWS.includes(v) && v !== st.view) {
+        st.view = v;
+        st.picker = null;
+        render();
+      }
+    },
+    setEnv(p) {
+      const was = E.displayMode;
+      Object.assign(E, p);
+      if (was === "fullscreen" && E.displayMode !== "fullscreen") st.expanded = false;
+      render();
+    },
+    // a selection from the server's tool result (structuredContent of kaeri_plan)
+    apply(sc) {
+      if (!sc) return;
+      if (sc.h != null && D.hospitals[sc.h] && D.hospitals[sc.h].t.length) setHosp(sc.h, sc.pl);
+      if (sc.ty && TY[sc.ty]) st.ty = sc.ty;
+      if (sc.mode === "fast" || sc.mode === "full") st.mode = sc.mode;
+      if (sc.tf) st.tf = clamp(sc.tf, 5, 120);
+      if (sc.slot != null && SLOTS.includes(sc.slot)) st.slot = sc.slot;
+      if (sc.ft != null) st.ft = sc.ft;
+      if (VIEWS.includes(sc.view)) st.view = sc.view;
+      render();
+    }
+  };
+}
+function skeleton(compact) {
+  const card = '<div class="card stack"><div class="sk l1"></div><div class="sk l2"></div><div class="sk l3"></div><div class="sk l4"></div></div>';
+  return compact ? card : '<div class="kb"><div class="kb-wrap"><div class="kb-body" style="padding-top:16px">' + card + card + "</div></div></div>";
+}
+const root = document.getElementById("app");
+root.innerHTML = skeleton(false);
+const FILES = ["hospitals", "stops", "places", "profiles", "labels", "pharmacies", "feeds"];
+const store = {
+  get(k) {
+    try {
+      return JSON.parse(localStorage.getItem("kaeri." + k));
+    } catch {
+      return null;
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem("kaeri." + k, JSON.stringify(v));
+    } catch {
+    }
+  }
+};
+const viewOf = () => {
+  const v = location.hash.slice(1);
+  return VIEWS.includes(v) ? v : "yoyaku";
+};
+Promise.all(FILES.map((f) => fetch("data/" + f + ".json").then((r) => {
+  if (!r.ok) throw new Error(f + " " + r.status);
+  return r.json();
+}))).then((res) => {
+  const ui = mountUI(root, Object.fromEntries(FILES.map((f, i) => [f, res[i]])), { store });
+  ui.apply({ view: viewOf() });
+  window.addEventListener("hashchange", () => {
+    ui.setView(viewOf());
+    window.scrollTo(0, 0);
+  });
+}).catch((e) => {
+  root.innerHTML = '<div class="kb-wrap" style="padding-top:24px"><div class="card"><p>データを読み込めませんでした（' + String(e.message).replace(/[<&]/g, "") + "）。ページを開き直してください。</p></div></div>";
+});</script>
+  <style rel="stylesheet" crossorigin>/* 通院の帰り便ナビ: styles shared by the web page (web.html) and the MCP Apps view (mcp-app.html).
+   Structural colors, type sizes and radii read Claude's host style variables when the view runs inside a host
+   (https://claude.com/docs/connectors/building/mcp-apps/design-guidelines#style-variables); the fallbacks are
+   this tool's own palette, used by the web page. Semantic colors: go = 乗れる, wait = 待つ, stop = 便がない・長く待つ. */
+:root {
+  /* layout: cards in one column; from 980px a sticky 帰り道 rail on the left and the results on the right */
+  color-scheme: light dark;
+  --page: light-dark(#f1f3ef, #101412);
+  --surface: var(--color-background-primary, light-dark(#ffffff, #1a1f1c));
+  --surface-2: var(--color-background-secondary, light-dark(#eef1ec, #232a26));
+  --text: var(--color-text-primary, light-dark(#17201c, #edf1ee));
+  --text-2: var(--color-text-secondary, light-dark(#3c4843, #c5cec9));
+  --text-3: var(--color-text-tertiary, light-dark(#5f6b65, #97a39d));
+  --line: var(--color-border-tertiary, light-dark(rgb(23 32 28 / 0.14), rgb(237 241 238 / 0.16)));
+  --line-2: var(--color-border-secondary, light-dark(rgb(23 32 28 / 0.3), rgb(237 241 238 / 0.32)));
+  --inv: var(--color-background-inverse, light-dark(#17201c, #edf1ee));
+  --inv-text: var(--color-text-inverse, light-dark(#ffffff, #101412));
+  --go: var(--color-border-success, light-dark(#1b7f57, #4db98a));
+  --go-text: var(--color-text-success, light-dark(#0d6442, #74d3a6));
+  --go-bg: var(--color-background-success, light-dark(#e1f2e9, #153526));
+  --wait: var(--color-border-warning, light-dark(#b57b10, #d9a53a));
+  --wait-text: var(--color-text-warning, light-dark(#70500a, #e6bc62));
+  --wait-bg: var(--color-background-warning, light-dark(#faefd6, #3a2d10));
+  --stop: var(--color-border-danger, light-dark(#c2402f, #e0705f));
+  --stop-text: var(--color-text-danger, light-dark(#982a1c, #ff9486));
+  --stop-bg: var(--color-background-danger, light-dark(#fbe8e4, #4a1e18));
+  --on-go: light-dark(#ffffff, #07170f);
+  --on-stop: light-dark(#ffffff, #230905);
+  --ring: var(--color-ring-primary, light-dark(rgb(23 32 28 / 0.7), rgb(237 241 238 / 0.7)));
+  --r-sm: var(--border-radius-sm, 6px);
+  --r-md: var(--border-radius-md, 8px);
+  --r-lg: var(--border-radius-xl, 14px);
+  --r-full: var(--border-radius-full, 9999px);
+  --bw: var(--border-width-regular, 1px);
+  --shadow: var(--shadow-hairline, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+  --fs-xs: var(--font-text-xs-size, 13px);
+  --fs-sm: var(--font-text-sm-size, 14px);
+  --fs-md: var(--font-text-md-size, 16px);
+  --fs-lg: var(--font-heading-lg-size, 20px);
+  --fs-xl: var(--font-heading-xl-size, 24px);
+  --fs-2xl: var(--font-heading-2xl-size, 30px);
+  --fs-3xl: var(--font-heading-3xl-size, 40px);
+  --fw-b: var(--font-weight-bold, 700);
+  --font: var(--font-sans, "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif);
+  --font-num: "Barlow Semi Condensed", var(--font);
+  --pad: 16px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--page); color: var(--text); font: var(--fs-md) / 1.6 var(--font); overflow-x: clip; }
+/* inside a host the conversation shows through (see "Blend your MCP App with Claude's theme") */
+html[data-host], html[data-host] body { background: transparent; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3, h4 { text-wrap: balance; line-height: 1.3; }
+/* Japanese lines break between phrases where the browser can do it (Chrome 119+); elsewhere this is ignored */
+h1, h2, h3, h4, .hero-lead, .cap, .lab, .stat .cap, .seg button { word-break: auto-phrase; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 3px; }
+svg { display: block; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: 0.01em; }
+.cap { display: block; font-size: var(--fs-xs); color: var(--text-3); line-height: 1.4; }
+.sub { font-size: var(--fs-sm); color: var(--text-2); line-height: 1.5; }
+.mut { color: var(--text-3); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* facts separated by ・: the separator sits in the gap, so a wrapped line never starts with it */
+.chunks { display: flex; flex-wrap: wrap; column-gap: 1em; overflow: hidden; }
+.chunks > span { position: relative; }
+.chunks > span::before { content: "・"; position: absolute; left: -1em; width: 1em; text-align: center; color: var(--text-3); }
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- frame ---------- */
+.kb { display: flex; flex-direction: column; gap: 16px; }
+.kb-wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--pad); }
+.kb-bar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--page) 88%, transparent); backdrop-filter: blur(10px); border-bottom: var(--bw) solid var(--line); }
+.kb-bar .kb-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding-top: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; }
+.brand-mark { width: 34px; height: 34px; border-radius: var(--r-full); background: var(--inv); color: var(--inv-text); display: grid; place-items: center; flex: none; }
+.brand-mark .ico { width: 21px; height: 21px; stroke-width: 1.8; }
+.brand h1 { font-size: 19px; font-weight: var(--fw-b); letter-spacing: 0.02em; }
+.brand .cap { margin-top: 1px; }
+.tabs { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a, .tabs button { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--text-2); font-size: var(--fs-sm); font-weight: var(--fw-b); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs [aria-current="page"] { color: var(--text); border-bottom-color: var(--text); }
+.tabs a:hover, .tabs button:hover { color: var(--text); }
+.t-s { display: none; }
+@media (max-width: 560px) {
+  html { scroll-padding-top: 56px; }
+  .kb-bar.has-brand { top: -62px; } /* 10px padding + 48px title + 4px gap: only the tabs stay stuck */
+  .brand { height: 48px; padding-bottom: 0; }
+  .t-l { display: none; }
+  .t-s { display: inline; }
+  .tabs { width: 100%; margin-left: 0; }
+  .tabs a, .tabs button { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
+}
+.kb-body { display: grid; gap: 16px; align-items: start; }
+.kb-main { display: grid; gap: 16px; }
+.kb-foot { border-top: var(--bw) solid var(--line); padding: 16px 0 40px; font-size: var(--fs-xs); color: var(--text-3); }
+@media (min-width: 980px) {
+  .kb-body.has-rail { grid-template-columns: 348px 1fr; gap: 24px; }
+  .kb-rail { position: sticky; top: 76px; }
+}
+/* Inside a host (MCP Apps). Inline, the conversation scrolls and the view fits its content, so nothing sticks.
+   In fullscreen the view scrolls itself: the tabs stick below the top safe area and the composer gets room at the bottom.
+   Safe areas come from hostContext.safeAreaInsets (set as --safe-* in src/view.js). */
+html[data-host] { --font-num: var(--font); }
+html[data-host] body { padding: var(--safe-t, 0px) var(--safe-r, 0px) var(--safe-b, 0px) var(--safe-l, 0px); }
+html[data-host] .kb-wrap { padding: 0; }
+html[data-host] .kb-bar { position: static; background: none; backdrop-filter: none; }
+html[data-host] .kb-bar .kb-wrap { padding-top: 0; }
+html[data-host] .tabs { margin-left: 0; }
+html[data-host] .kb-rail, html[data-host] .jig .jd { position: static; }
+html[data-host] .kb-foot { padding-bottom: 8px; }
+html[data-display="fullscreen"] .kb-wrap { padding: 0 var(--pad); }
+html[data-display="fullscreen"] .kb-bar { position: sticky; top: var(--safe-t, 0px); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); }
+html[data-display="fullscreen"] .kb-foot { padding-bottom: 96px; }
+@media (min-width: 980px) { html[data-display="fullscreen"] .kb-rail { position: sticky; top: calc(var(--safe-t, 0px) + 60px); } }
+@media (min-width: 880px) { html[data-display="fullscreen"] .jig .jd { position: sticky; top: calc(var(--safe-t, 0px) + 60px); } }
+
+/* ---------- card ---------- */
+.card { background: var(--surface); border: var(--bw) solid var(--line); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--shadow); }
+.card-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 14px; }
+.card-h h3 { font-size: var(--fs-lg); font-weight: var(--fw-b); }
+.card-h .sub { margin-left: auto; }
+.h-view { font-size: var(--fs-xl); font-weight: var(--fw-b); letter-spacing: 0.01em; }
+.h-sec { font-size: var(--fs-md); font-weight: var(--fw-b); margin: 22px 0 10px; }
+.stack { display: grid; gap: 12px; }
+@media (max-width: 520px) { .card { padding: 16px; } }
+
+/* ---------- controls ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--r-md); border: var(--bw) solid var(--line-2); background: var(--surface); color: var(--text); font-size: var(--fs-sm); font-weight: var(--fw-b); white-space: nowrap; text-decoration: none; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--inv); color: var(--inv-text); border-color: transparent; }
+.btn.primary:hover { opacity: 0.88; }
+.btn.sm { min-height: 36px; padding: 0 12px; }
+.btn.link { border: 0; background: none; padding: 0 2px; min-height: 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 400; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: calc(var(--r-md) + 4px); }
+.seg button { min-height: 44px; padding: 6px 8px; border: var(--bw) solid transparent; border-radius: var(--r-md); background: none; color: var(--text-2); font-size: var(--fs-sm); font-weight: var(--fw-b); line-height: 1.3; }
+.seg button small { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--text-3); }
+.seg button[aria-checked="true"] { background: var(--surface); color: var(--text); border-color: var(--line-2); box-shadow: var(--shadow); }
+.seg.wrap { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.field { display: grid; gap: 6px; }
+.lab { font-size: var(--fs-xs); font-weight: var(--fw-b); color: var(--text-2); }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper button { min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: var(--r-md); border: var(--bw) solid var(--line-2); background: var(--surface); font-size: var(--fs-sm); font-weight: var(--fw-b); }
+.stepper button:hover { background: var(--surface-2); }
+.stepper output { min-width: 4.2em; text-align: center; font-size: var(--fs-lg); }
+.stepper.big output { font-size: var(--fs-3xl); line-height: 1; min-width: 3.1em; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: var(--r-full); font-size: var(--fs-xs); font-weight: var(--fw-b); line-height: 1.5; white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
+.pill.go { background: var(--go-bg); color: var(--go-text); }
+.pill.wait { background: var(--wait-bg); color: var(--wait-text); }
+.pill.stop { background: var(--stop-bg); color: var(--stop-text); }
+.pill .ico { width: 14px; height: 14px; stroke-width: 2; }
+.meter { height: 8px; border-radius: var(--r-full); background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: inherit; background: var(--text-3); }
+.meter.go i { background: var(--go); }
+.meter.stop i { background: var(--stop); }
+details.more > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; cursor: pointer; font-size: var(--fs-sm); color: var(--text-2); list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary .ico { width: 16px; height: 16px; transition: transform 0.15s; }
+details.more[open] > summary .ico { transform: rotate(90deg); }
+details.more > .stack { padding: 4px 0 6px; }
+
+/* ---------- 帰り道 (route) ---------- */
+.trip { display: grid; gap: 16px; }
+.route { display: grid; }
+.rt-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 0 10px; align-items: start; position: relative; padding-bottom: 16px; }
+.rt-row:last-of-type { padding-bottom: 0; }
+.rt-node { width: 16px; height: 16px; margin: 4px 3px 0; border-radius: var(--r-full); border: 3px solid var(--text); background: var(--surface); position: relative; z-index: 1; }
+.rt-row.to .rt-node { background: var(--text); box-shadow: inset 0 0 0 2px var(--surface); }
+.rt-row.from::before { content: ""; position: absolute; left: 10px; top: 20px; bottom: -4px; width: 2px; background-image: linear-gradient(var(--text-3) 60%, transparent 0); background-size: 2px 7px; }
+.rt-name { display: block; font-size: var(--fs-md); font-weight: var(--fw-b); line-height: 1.4; }
+.rt-sub { grid-column: 2 / -1; margin-top: 2px; }
+.picker { grid-column: 1 / -1; margin: 10px 0 0 32px; padding: 12px; border-radius: var(--r-md); background: var(--surface-2); display: grid; gap: 8px; }
+.pk-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 44px; border-radius: var(--r-md); background: var(--surface); border: var(--bw) solid var(--line-2); color: var(--text-3); }
+.pk-search:focus-within { outline: 2px solid var(--ring); outline-offset: 1px; }
+.pk-search input { flex: 1; border: 0; background: none; outline: 0; min-height: 42px; font-size: var(--fs-md); color: var(--text); }
+.pk-list { display: grid; gap: 2px; }
+.pk-list button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: var(--r-sm); background: none; text-align: left; font-size: var(--fs-sm); }
+.pk-list button:hover { background: var(--surface); }
+.pk-list button[aria-selected="true"] { background: var(--surface); font-weight: var(--fw-b); }
+.pk-list .pk-n { display: inline-flex; align-items: center; gap: 6px; }
+.pk-list .pk-n .ico { width: 16px; height: 16px; stroke-width: 2; color: var(--go-text); }
+.pk-list .pk-meta { font-size: var(--fs-xs); color: var(--text-3); }
+.pk-list.pk-h button { flex-direction: column; align-items: flex-start; justify-content: center; flex-wrap: nowrap; }
+.pk-more { font-size: var(--fs-xs); color: var(--text-3); padding: 2px 10px; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; gap: 14px; }
+.hero-top { display: grid; gap: 14px 36px; }
+.hero-lead { font-size: var(--fs-lg); font-weight: var(--fw-b); line-height: 1.5; text-wrap: balance; }
+.hero-lead em { font-style: normal; color: var(--go-text); }
+.hero-lead em.late { color: var(--stop-text); }
+.hero-time { font-size: clamp(56px, 9vw, 76px); line-height: 0.92; letter-spacing: -0.01em; margin-top: 6px; }
+.hero-pct { display: flex; align-items: baseline; gap: 2px; line-height: 1; margin-top: 4px; }
+.hero-pct .num { font-size: var(--fs-3xl); }
+.hero-pct .unit { font-size: var(--fs-md); font-weight: var(--fw-b); }
+.hero-pct .pill { margin-left: 10px; align-self: center; }
+.hero-side { display: grid; gap: 8px; align-content: start; }
+.hero-side .meter { height: 10px; }
+.hero-sub { max-width: 64ch; }
+.hero-sub b { color: var(--text); }
+.tip { padding-top: 14px; border-top: var(--bw) solid var(--line); font-size: var(--fs-sm); color: var(--text-2); }
+@media (min-width: 640px) { .hero-top { grid-template-columns: auto minmax(0, 1fr); align-items: start; } .hero-side { max-width: 460px; } }
+
+/* ---------- 予約枠 ---------- */
+.slots { display: grid; gap: 14px; }
+.slot-grp { display: grid; grid-template-columns: 2.6em 1fr; gap: 8px; align-items: start; }
+.slot-grp > .cap { padding-top: 16px; font-weight: var(--fw-b); }
+.slot-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
+.slot { position: relative; display: grid; gap: 5px; padding: 9px 8px 8px; min-height: 60px; border-radius: var(--r-md); border: var(--bw) solid var(--line-2); background: var(--surface); text-align: left; }
+.slot:hover { background: var(--surface-2); }
+.slot .t { font-size: 19px; line-height: 1; }
+.slot .m { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text); line-height: 1; }
+.slot .m .meter { flex: 1; height: 5px; }
+@media (max-width: 520px) {
+  .slot-grp { grid-template-columns: 1fr; gap: 6px; }
+  .slot-grp > .cap { padding-top: 0; }
+  .slot-row { grid-template-columns: repeat(4, 1fr); }
+  .slot { padding: 9px 7px 8px; }
+}
+.slot.rec .meter i { background: var(--go); }
+.slot.rec::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--go); }
+.slot.off { border-style: dashed; }
+.slot.off .t { color: var(--text-3); }
+.slot[aria-checked="true"] { background: var(--inv); color: var(--inv-text); border-color: var(--inv); border-style: solid; }
+.slot[aria-checked="true"] .t, .slot[aria-checked="true"] .m { color: var(--inv-text); }
+.slot[aria-checked="true"] .meter { background: color-mix(in srgb, var(--inv-text) 25%, transparent); }
+.slot[aria-checked="true"] .meter i { background: var(--inv-text); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-xs); color: var(--text-3); margin-top: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--go); flex: none; }
+.legend i.dash { border-radius: 3px; background: none; border: 1px dashed var(--text-3); width: 14px; }
+.legend i.sq { border-radius: 2px; }
+.legend i.hatch { border-radius: 2px; width: 14px; background: repeating-linear-gradient(135deg, var(--wait-bg) 0 3px, var(--wait) 3px 4.5px); }
+.legend i.gray { background: var(--text-3); opacity: 0.5; }
+
+/* ---------- 数字のタイル ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.stat { padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); display: grid; gap: 4px; align-content: start; }
+.stat .cap { text-wrap: balance; }
+.stat .v { font-size: var(--fs-2xl); line-height: 1; }
+.stat .v small { font-family: var(--font); font-size: var(--fs-sm); font-weight: var(--fw-b); margin-left: 2px; }
+.stat.stop { background: var(--stop-bg); color: var(--stop-text); }
+.stat.stop .cap { color: inherit; }
+.stat.go { background: var(--go-bg); color: var(--go-text); }
+.stat.go .cap { color: inherit; }
+.stat .v { white-space: nowrap; }
+@media (max-width: 520px) {
+  .stats.rows-sm { grid-template-columns: 1fr; gap: 6px; }
+  .stats.rows-sm .stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+  .stats.rows-sm .stat .v { font-size: var(--fs-xl); }
+}
+
+/* ---------- 便の一覧 ---------- */
+.deps { display: grid; }
+.dep { display: grid; grid-template-columns: auto 1fr minmax(72px, 150px) 3.2em; gap: 2px 14px; align-items: center; padding: 10px 0; border-top: var(--bw) solid var(--line); }
+.dep:first-child { border-top: 0; padding-top: 0; }
+.dep-t { font-size: 22px; line-height: 1.15; white-space: nowrap; }
+.dep-t small { font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; color: var(--text-3); margin: 0 6px 0 1px; }
+.dep-t .arr { color: var(--text-2); font-weight: 500; }
+.dep-r { font-size: var(--fs-sm); color: var(--text-2); line-height: 1.4; }
+.dep-p { text-align: right; font-size: var(--fs-lg); }
+.dep.top .meter i { background: var(--go); }
+@media (max-width: 560px) { .dep { grid-template-columns: 1fr minmax(60px, 96px) 3em; } .dep-r { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ---------- グラフ ---------- */
+.chart { position: relative; min-height: 210px; }
+.chart svg { width: 100%; height: 210px; overflow: visible; }
+.ch-grid { stroke: var(--line); }
+.ch-base { stroke: var(--line-2); }
+.ch-area { fill: var(--text-3); fill-opacity: 0.2; }
+.ch-hit { fill: var(--go); fill-opacity: 0.5; }
+.ch-edge { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-linejoin: round; }
+.ch-tick { stroke: var(--text-3); stroke-width: 1.5; }
+.ch-pin { stroke: var(--text-2); stroke-width: 1.5; }
+.ch-pin.top { stroke: var(--go); stroke-width: 2.5; }
+.ch-dot { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.5; }
+.ch-dot.top { fill: var(--go); stroke: var(--go); }
+.ch-ax { fill: var(--text-3); font-size: 12px; font-family: var(--font); }
+.ch-lab { fill: var(--text-2); font-size: 12px; font-family: var(--font); }
+.ch-time { fill: var(--text); font-size: 17px; font-family: var(--font-num); font-weight: 600; }
+.ch-pct { fill: var(--text-2); font-size: 13px; font-family: var(--font-num); font-weight: 600; }
+.ch-time.top, .ch-pct.top { fill: var(--go-text); }
+.ch-appt { fill: var(--text); }
+
+/* ---------- 時刻表 ---------- */
+.tt { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.tt th { width: 3.4em; padding: 6px 10px 6px 0; text-align: right; font-family: var(--font-num); font-size: var(--fs-md); font-weight: 600; color: var(--text-2); border-right: 2px solid var(--text); vertical-align: top; }
+.tt th small { font-family: var(--font); font-size: 11px; font-weight: 400; color: var(--text-3); margin-left: 1px; }
+.tt td { padding: 4px 0 4px 10px; border-bottom: var(--bw) solid var(--line); }
+.tt tr:last-child td { border-bottom: 0; }
+.tt-m { display: inline-block; min-width: 2.2em; margin: 1px 2px 1px 0; padding: 2px 6px; border-radius: var(--r-sm); text-align: center; font-family: var(--font-num); font-weight: 600; font-size: var(--fs-md); }
+.tt-m.hot { background: color-mix(in srgb, var(--go) calc(var(--p) * 100%), var(--go-bg)); color: var(--go-text); }
+.tt-m.hot.strong { color: var(--on-go); }
+.tt-none { color: var(--text-3); font-size: var(--fs-xs); }
+
+/* ---------- 診察のあと: 行程の比較 ---------- */
+.when { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.cmp { display: grid; gap: 14px; }
+.cmp-row { display: grid; gap: 6px; }
+.cmp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.cmp-h h4 { font-size: var(--fs-md); font-weight: var(--fw-b); }
+.cmp-h .arr { margin-left: auto; font-size: var(--fs-2xl); line-height: 1; white-space: nowrap; }
+.cmp-h .arr small { font-family: var(--font); font-size: var(--fs-sm); font-weight: var(--fw-b); margin-left: 2px; }
+.cmp-h .pill { margin-left: auto; }
+.gt { position: relative; height: 40px; border-radius: var(--r-md); background: var(--surface-2); overflow: hidden; }
+.gt-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-2); opacity: 0.55; }
+.gt-bar { position: relative; z-index: 1; display: flex; height: 100%; border-radius: var(--r-md); overflow: hidden; }
+/* each segment is a size container: its label shows "名前 N分", then "N分", then nothing as it gets narrower */
+.sg { container-type: inline-size; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: var(--fs-xs); font-weight: var(--fw-b); line-height: 1; flex: none; }
+.sg-t, .sg-n { display: none; }
+@container (min-width: 46px) { .sg-t { display: inline-block; } }
+@container (min-width: 112px) { .sg-n { display: inline; } }
+.sg.pay { background: var(--text-3); color: var(--surface); }
+.sg.walk { background: color-mix(in srgb, var(--text-3) 45%, var(--surface)); }
+.sg.walk .sg-t { display: none; }
+.sg.wait { background: repeating-linear-gradient(135deg, var(--wait-bg) 0 6px, color-mix(in srgb, var(--wait) 55%, var(--wait-bg)) 6px 8px); color: var(--wait-text); }
+.sg.wait .sg-t { display: none; padding: 5px 9px; border-radius: var(--r-full); background: var(--wait-bg); }
+@container (min-width: 68px) { .sg.wait .sg-t { display: inline-block; } }
+.sg.ride { background: var(--go); color: var(--on-go); }
+.gt-none { display: grid; place-items: center; height: 100%; font-size: var(--fs-sm); color: var(--stop-text); background: var(--stop-bg); }
+.gt-ax { position: relative; height: 16px; margin-top: -8px; font-size: 12px; color: var(--text-3); font-family: var(--font-num); }
+.gt-ax span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.gt-ax span:first-child { transform: none; }
+.gt-ax span.end { transform: translateX(-100%); }
+.cmp-notes { display: grid; gap: 14px 28px; margin-top: 18px; padding-top: 16px; border-top: var(--bw) solid var(--line); }
+.cmp-note h4 { font-size: var(--fs-sm); font-weight: var(--fw-b); margin-bottom: 2px; }
+.cmp-note p { font-size: var(--fs-sm); color: var(--text-2); }
+.cmp-note p b { color: var(--text); }
+.cmp-note .cap { margin-top: 4px; }
+@media (min-width: 720px) { .cmp-notes { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- 薬局 ---------- */
+.phs { display: grid; }
+.ph { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: var(--bw) solid var(--line); align-items: start; }
+.ph:first-child { border-top: 0; padding-top: 0; }
+.ph-n { font-weight: var(--fw-b); line-height: 1.4; }
+.ph .sub { grid-column: 1 / -1; }
+.ph .pill { grid-row: 1; grid-column: 2; margin-top: 2px; }
+@media (max-width: 520px) { .ph { grid-template-columns: 1fr; } .ph .pill { grid-row: auto; grid-column: 1; justify-self: start; margin: 2px 0; } }
+.callout { padding: 12px 14px; border-radius: var(--r-md); background: var(--wait-bg); color: var(--wait-text); font-size: var(--fs-sm); }
+
+/* ---------- 事業者向け ---------- */
+.dist { display: flex; height: 36px; border-radius: var(--r-md); overflow: hidden; gap: 2px; }
+.dist i { display: flex; align-items: center; justify-content: center; font-style: normal; font-family: var(--font-num); font-weight: 600; font-size: var(--fs-md); min-width: 22px; }
+.dist i.w1, .legend i.w1 { background: var(--go-bg); color: var(--go-text); }
+.dist i.w2, .legend i.w2 { background: var(--surface-2); color: var(--text-2); }
+.dist i.w3, .legend i.w3 { background: var(--wait-bg); color: var(--wait-text); }
+.dist i.w4, .legend i.w4 { background: var(--stop-bg); color: var(--stop-text); }
+.dist i.w5, .legend i.w5 { background: var(--stop); color: var(--on-stop); }
+.legend.dist-l { margin-top: 8px; }
+.legend.dist-l i { box-shadow: inset 0 0 0 1px var(--line-2); }
+.jig { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 880px) { .jig { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .jig .jd { position: sticky; top: 76px; order: 2; } }
+.rk { display: grid; }
+.rk-i { display: grid; grid-template-columns: 1.8em 1fr auto; gap: 0 8px; align-items: center; width: 100%; padding: 10px 8px; margin: 0 -8px; border: 0; border-top: var(--bw) solid var(--line); background: none; text-align: left; border-radius: 0; box-sizing: content-box; }
+.rk li:first-child .rk-i { border-top-color: transparent; }
+.rk-i:hover { background: var(--surface-2); }
+.rk-i[aria-current="true"] { background: var(--surface-2); border-radius: var(--r-md); border-top-color: transparent; }
+.rk-i[aria-current="true"] .rk-n { text-decoration: underline; text-underline-offset: 4px; }
+.rk-no { font-size: var(--fs-sm); color: var(--text-3); text-align: right; padding-right: 4px; }
+.rk-n { font-weight: var(--fw-b); line-height: 1.4; }
+.rk-w { font-size: var(--fs-lg); text-align: right; white-space: nowrap; }
+.rk-w small { font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; margin-left: 1px; }
+.rk-w.over { color: var(--stop-text); }
+.rk-s { grid-column: 2 / -1; font-size: var(--fs-xs); color: var(--text-3); line-height: 1.5; }
+.rk-b { grid-column: 2 / -1; margin-top: 5px; height: 5px; }
+.shift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.shift .num { font-size: var(--fs-3xl); line-height: 1; }
+.shift .num small { font-family: var(--font); font-size: var(--fs-sm); font-weight: var(--fw-b); margin-left: 2px; }
+.shift .from { color: var(--text-3); }
+.shift .to { color: var(--go-text); }
+.shift .ico { width: 26px; height: 26px; color: var(--text-3); }
+.tl { position: relative; height: 46px; }
+.tl-win { position: absolute; top: 0; height: 26px; background: var(--surface-2); border-radius: var(--r-sm); }
+.tl-base { position: absolute; left: 0; right: 0; top: 26px; border-top: var(--bw) solid var(--line-2); }
+.tl b { position: absolute; top: 4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+.tl b.old { background: none; border: 1px dashed var(--text-3); }
+.tl b.new { background: var(--go); height: 22px; top: 2px; width: 5px; }
+.tl .mv { position: absolute; top: 12px; height: 0; border-top: 1.5px dashed var(--go); }
+.tl span { position: absolute; top: 29px; transform: translateX(-50%); font-size: 12px; color: var(--text-3); font-family: var(--font-num); white-space: nowrap; }
+.dirs { display: grid; gap: 14px; }
+.dir-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin-bottom: 4px; }
+.dir-h b { font-size: var(--fs-sm); }
+
+/* ---------- データと計算 ---------- */
+.prose { display: grid; gap: 12px; font-size: var(--fs-sm); color: var(--text-2); max-width: 68ch; line-height: 1.8; }
+.prose h3 { font-size: var(--fs-md); color: var(--text); margin-top: 8px; }
+.prose ul { list-style: disc; padding-left: 1.3em; display: grid; gap: 6px; }
+.about { display: grid; gap: 16px; }
+@media (min-width: 880px) { .about { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* ---------- チャットの中の小さいカード (MCP Apps inline) ---------- */
+.ic { display: grid; gap: 16px; padding: 18px; }
+.ic-route { display: grid; gap: 2px; }
+.ic-od { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: var(--fw-b); font-size: var(--fs-md); line-height: 1.4; }
+.ic-od .ico { width: 16px; height: 16px; color: var(--text-3); }
+.ic-hero { display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: center; }
+.ic-hero .hero-time { font-size: 52px; }
+.ic-facts { display: grid; gap: 6px; padding-bottom: 4px; }
+.ic-fact { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--fs-sm); color: var(--text-2); border-bottom: var(--bw) solid var(--line); padding-bottom: 6px; }
+.ic-fact:last-child { border-bottom: 0; padding-bottom: 0; }
+.ic-fact b { font-family: var(--font-num); font-size: var(--fs-lg); font-weight: 600; color: var(--text); white-space: nowrap; }
+.ic-fact b small { font-family: var(--font); font-size: var(--fs-xs); font-weight: 400; color: var(--text-3); margin-left: 2px; }
+.strip { display: grid; gap: 4px; }
+.strip-b { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; align-items: end; height: 44px; }
+.strip-b i { display: block; min-height: 3px; border-radius: 3px 3px 1px 1px; background: var(--text-3); opacity: 0.45; }
+.strip-b i.rec { background: var(--go); opacity: 1; }
+.strip-b i.off { opacity: 0.2; }
+.strip-x { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); font-family: var(--font-num); }
+.ic-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 14px; border-top: var(--bw) solid var(--line); }
+.ic-foot .sub { font-size: var(--fs-xs); color: var(--text-3); flex: 1 1 180px; }
+.ic .cmp { gap: 10px; }
+.ic .cmp-h h4 { font-size: var(--fs-sm); }
+.ic .cmp-h .arr { font-size: var(--fs-xl); }
+.ic .gt { height: 28px; }
+.ic > .legend { margin-top: -6px; }
+@media (max-width: 420px) { .ic-hero { grid-template-columns: 1fr; } .ic-foot .btn { flex: 1 1 100%; } }
+
+/* ---------- 読み込み中 ---------- */
+.sk { border-radius: var(--r-md); background: var(--surface-2); }
+.sk.l1 { height: 22px; width: 60%; }
+.sk.l2 { height: 64px; width: 40%; }
+.sk.l3 { height: 14px; width: 85%; }
+.sk.l4 { height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sk { animation: sk 1.4s ease-in-out infinite; }
+  @keyframes sk { 50% { opacity: 0.45; } }
+  .meter i, .gt-bar, .sg { transition: width 0.25s ease; }
+  .slot, .btn, .seg button, .rk-i { transition: background-color 0.12s, color 0.12s, border-color 0.12s; }
+}</style>
 </head>
 <body>
-<header>
-<div class="wrap">
-<p>三重県の病院74か所と平日のバス時刻表で試算した試作版</p>
-<h1>通院の帰り便ナビ</h1>
-<nav class="scroll" aria-label="画面">
-<a href="#yoyaku">予約の時間を選ぶ</a>
-<a href="#kyou">診察のあと</a>
-<a href="#jigyosha">バス事業者向け</a>
-<a href="#about">データと計算</a>
-</nav>
-</div>
-</header>
-<main class="wrap">
-<p id="prog">データを読み込み中…</p>
-
-<div class="ctl" id="common" hidden>
-<div><label for="hs">病院</label><select id="hs"></select></div>
-<div><label for="dq">降りる停留所（家の最寄り）</label><input id="dq" type="search" placeholder="名前で絞り込む" autocomplete="off"><select id="ds" aria-label="降りる停留所" style="margin-top:6px"></select></div>
-<div><label for="ty">病院の種類（待ち時間の分布）</label><select id="ty"></select><div class="mut" id="tyn"></div></div>
-<div><label>診察が終わってから病院を出るまで</label>
-<div class="seg" id="seg"><button type="button" data-v="full">会計と薬を病院で</button><button type="button" data-v="fast">後払い・薬は帰り道</button></div>
-<label for="tf" style="margin-top:8px;font-weight:400">病院で済ませる場合：<span id="tfv"></span>分</label><input id="tf" type="range" min="10" max="90" step="5" value="30"></div>
-</div>
-
-<section class="view" id="v-yoyaku" aria-labelledby="t1">
-<h2 id="t1">予約の時間で、帰りの便が変わる</h2>
-<p class="lead" id="l1"></p>
-<p class="mut" id="l1b"></p>
-<p class="mut" id="chartcap" style="margin:12px 0 0"></p><div class="chart" id="chart" aria-label="病院を出る時刻の見込みとバスの発車時刻"></div>
-<p class="mut">青い山は、この予約で停留所に着く時刻の見込み（全国の受療行動調査の待ち時間と診察時間から計算）。縦線はバスの発車、数字はその便に乗る確率、赤がいちばん乗りそうな便。</p>
-<h3>予約の時間ごとの見込み</h3>
-<table class="stack" id="slots"><thead><tr><th>予約</th><th>乗りそうな便</th><th class="n">停留所で待つ（平均）</th><th>15分以内に乗れる</th><th class="n">8割の人が着く時刻</th></tr></thead><tbody></tbody></table>
-<p class="mut" id="slotn"></p>
-</section>
-
-<section class="view" id="v-kyou" aria-labelledby="t2">
-<h2 id="t2">診察が終わったら、どの便で帰るか</h2>
-<div class="ctl"><div><label for="ft">診察が終わった時刻</label><input id="ft" type="time" step="300" value="11:30"></div><div class="mut" style="align-self:end">病院の外来はこの日（平日）のダイヤで計算します。</div></div>
-<p class="lead" id="l2"></p>
-<div class="cards" id="cards"></div>
-<h3 id="ph3">降りる停留所の近くの薬局</h3>
-<p class="mut" id="phn"></p>
-<table class="stack" id="ph"><thead><tr><th>薬局</th><th class="n">停留所から</th><th>この日の営業</th><th>着く頃</th></tr></thead><tbody></tbody></table>
-<p class="note">薬を帰り道で受け取るには、処方箋を先に薬局へ送る方法（電子処方箋、ファクス、薬局のアプリなど）を、病院と薬局に確かめてください。</p>
-</section>
-
-<section class="view" id="v-jigyosha" aria-labelledby="t3">
-<h2 id="t3">昼の帰りの便が薄い病院</h2>
-<p class="lead" id="l3"></p>
-<div class="ctl"><div><label for="win">診察が終わって病院を出る時間帯</label><select id="win"><option value="600-780">10:00〜13:00</option><option value="660-840" selected>11:00〜14:00</option><option value="720-900">12:00〜15:00</option></select></div><div class="mut" style="align-self:end">いちばん便利な方向（最初に止まる停留所が同じ便のまとまり）で、病院を出てから乗るまでの平均の待ち時間。乗り場まで歩く時間は引いてあります。</div></div>
-<div id="jd"></div>
-<h3>病院ごとの待ち時間（長い順）</h3>
-<table class="stack" id="rk"><thead><tr><th>病院</th><th class="n">病床</th><th>いちばん便利な方向</th><th class="n">時間帯の便</th><th>平均の待ち</th><th class="n">いちばん長い空き</th></tr></thead><tbody></tbody></table>
-<div class="seg" style="max-width:320px"><button type="button" id="rkm" hidden></button></div>
-</section>
-
-<section class="view" id="v-about" aria-labelledby="t4">
-<h2 id="t4">データと計算</h2>
-<div class="grid2">
-<div>
-<h3>何を計算しているか</h3>
-<p>予約の時刻に、診察までの待ち時間と診察の時間（どちらも分布）、会計と薬の時間、停留所まで歩く時間を足して、病院を出る時刻の分布を作ります。その分布と、その病院の近く（300 m 以内）から出て降りる停留所まで直通で行く便の時刻を突き合わせ、どの便に乗るか、停留所で何分待つかを確率で出します。</p>
-<p>待ち時間は令和5年受療行動調査の外来の「診察等までの待ち時間」を病院の種類別に使い、2〜3時間と3時間以上の割合は総数の比で分けました（「不詳」は除いて割り直し）。診察時間も同じ調査の分布です。予約の時刻に受付した前提で、病院ごとの実際の待ち時間ではありません。</p>
-<p>停留所まで歩く時間は、病院の代表点から停留所までの直線距離を毎分50 mで歩き、建物を出るのに2分足したものです。降りる停留所には、出発が遅くても先に着く便があればそちらを選びます。</p>
-<h3>事業者向けの画面</h3>
-<p>病院を出る時刻が選んだ3時間に均等に散らばるとして、最初に止まる停留所が同じ便のまとまりごとに平均の待ちを出し、いちばん短い方向をその病院の値にしています。1便ずらしは、その方向の10時〜15時発の便を1本だけ前後60分の範囲で5分刻みに動かした場合の試算で、車両や乗務員の運用、ほかの停留所の利用者への影響は見ていません。</p>
-</div>
-<div>
-<h3>入っていないもの</h3>
-<ul>
-<li>平日（2026年12月16日 水曜）のダイヤだけです。土曜・休日は入っていません。</li>
-<li>近鉄とJRの列車は入っていません（GTFSデータリポジトリにないため）。伊勢鉄道は入っています。</li>
-<li>病院の送迎バス、予約制の乗合交通、乗り換えのある帰り方は入っていません。</li>
-<li>薬局の営業時間は医療情報ネットの水曜の値です。臨時休業などは反映されません。</li>
-</ul>
-<h3>使ったデータ</h3>
-<ul class="src">
-<li>医療情報ネット（ナビイ）オープンデータ、2026年6月1日時点（厚生労働省、公共データ利用規約 第1.0版）。病院の位置・病床数・外来受付時間、薬局の位置・営業時間を加工して使用。<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html">配布ページ</a></li>
-<li>令和5年受療行動調査（厚生労働省）。<a href="https://www.mhlw.go.jp/toukei/list/34-17.html">調査のページ</a></li>
-<li>GTFS-JP（<a href="https://gtfs-data.jp/">GTFSデータリポジトリ</a>経由、各事業者・自治体、CC BY 4.0）。三重県の40フィードを加工して使用：<span id="feedlist"></span></li>
-</ul>
-</div>
-</div>
-</section>
-</main>
-<footer><div class="wrap">試作版です。実際の時刻は各事業者の時刻表で、受け取り方法は病院と薬局で確かめてください。</div></footer>
-<script>
-{
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),x=((m%60)+60)%60;return h+':'+String(x).padStart(2,'0')};
-const pc=p=>Math.round(p*100)+'%';
-const FILES=['hospitals','stops','places','profiles','labels','pharmacies','feeds'];
-const D={};
-const TY={tokutei:{n:'特定機能病院',w:[23.1,21.2,21.5,12.9,8.8]},dai:{n:'大病院（500床以上）',w:[22.7,23.1,22.2,12.2,8.2]},chu:{n:'中病院（100〜499床）',w:[27.9,24.9,20.5,10.6,6.3]},sho:{n:'小病院（20〜99床）',w:[30.0,26.6,20.6,9.1,5.3]}};
-const st={h:null,d:null,ty:null,mode:'full',tf:30,slot:null,ft:690,win:'660-840',jh:null};
-const store={get(k){try{return JSON.parse(localStorage.getItem('kaeri.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kaeri.'+k,JSON.stringify(v))}catch(e){}}};
-
-function binsPMF(bins,len){const a=new Float64Array(len);let t=0;for(const [x,y,p] of bins){t+=p;for(let m=x;m<y;m++)a[m]+=p/(y-x)}for(let i=0;i<len;i++)a[i]/=t;return a}
-const CONS=binsPMF([[0,5,28.1],[5,10,40.9],[10,20,15.0],[20,30,6.6],[30,45,4.0]],45);
-const convC={};
-function inHosp(t){if(convC[t])return convC[t];const w=TY[t].w;const rem=100-w.reduce((a,b)=>a+b,0);const W=binsPMF([[0,15,w[0]],[15,30,w[1]],[30,60,w[2]],[60,90,w[3]],[90,120,w[4]],[120,180,rem*3.6/9.6],[180,240,rem*1.6/9.6]],240);const o=new Float64Array(285);for(let i=0;i<240;i++){if(!W[i])continue;for(let j=0;j<45;j++)o[i+j]+=W[i]*CONS[j]}return convC[t]=o}
-function htype(h){if(h.s.includes('三重大学病院'))return 'tokutei';if(h.b>=500)return 'dai';if(h.b>=100)return 'chu';return 'sho'}
-function walkMap(h){if(!h._w)h._w=new Map(h.near.map(([s,d])=>[s,Math.round(2+d/50)]));return h._w}
-function dests(h){if(h._d)return h._d;const m=new Map(),W=walkMap(h);
-for(const [bs,dep,pi,li] of h.t){const p=D.profiles[pi],seen=new Set(),w=W.get(bs)??5;for(let k=0;k<p.length;k+=2){const pl=D.stops[p[k]][4];if(seen.has(pl))continue;seen.add(pl);let a=m.get(pl);if(!a){a=[];m.set(pl,a)}a.push({dep,arr:dep+p[k+1],bs,li,w,lv:dep-w})}}
-for(const a of m.values()){a.sort((x,y)=>x.lv-y.lv||x.arr-y.arr);let b=a.length-1;for(let i=a.length-1;i>=0;i--){if(a[i].arr<=a[b].arr)b=i;a[i].sb=b}}
-return h._d=m}
-function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m].lv<x)lo=m+1;else hi=m}return lo}
-function lbn(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m}return lo}
-function evalSlot(S,tail,a,pmf){const r={none:0,ew:0,pc:0,p15:0,by:new Map(),med:null};const ar=[];
-for(let k=0;k<pmf.length;k++){const p=pmf[k];if(p<1e-7)continue;const L=S+k+tail,i=lb(a,L);if(i>=a.length){r.none+=p;continue}const b=a[a[i].sb],w=b.lv-L;r.ew+=p*w;r.pc+=p;if(w<=15)r.p15+=p;r.by.set(b,(r.by.get(b)||0)+p);ar.push([b.arr,p])}
-r.ew=r.pc?r.ew/r.pc:NaN;ar.sort((x,y)=>x[0]-y[0]);let c=0;for(const [t,p] of ar){c+=p;if(c>=0.8){r.q80=t;break}}return r}
-const tail=()=>st.mode==='fast'?5:st.tf;
-const lab=li=>{const l=D.labels[li],f=D.feeds[l[0]];const name=(l[2]||l[1]||'').trim();const hs=(l[3]||'').trim();return {org:f[0],route:name,hs}};
-const pname=pl=>D.places[pl][0];
-const sname=s=>D.stops[s][0];
-
-function fillHosp(){const hs=D.hospitals.map((h,i)=>[h,i]).filter(([h])=>h.t.length).sort((a,b)=>a[0].s.localeCompare(b[0].s,'ja'));
-$('#hs').innerHTML=hs.map(([h,i])=>'<option value="'+i+'">'+esc(h.s.replace(/　/g,' '))+'</option>').join('');
-$('#ty').innerHTML=Object.entries(TY).map(([k,v])=>'<option value="'+k+'">'+esc(v.n)+'</option>').join('')}
-function destList(h){const m=dests(h);return [...m.entries()].map(([pl,a])=>{const ride=a.reduce((s,x)=>s+(x.arr-x.dep),0)/a.length;return {pl,n:a.length,ride,score:(pname(pl).includes('駅')?1000:0)+a.length*10+Math.min(ride,60)/60}})}
-function defDest(h,L){const c=new Map();for(const t of h.t){const hs=(D.labels[t[3]][3]||'').replace(/^[0-9A-Za-z\-]+\s*/,'').replace(/(行き?|行)$/,'').trim();if(hs)c.set(hs,(c.get(hs)||0)+1)}
-for(const [hs] of [...c.entries()].sort((x,y)=>y[1]-x[1])){const m=L.filter(x=>pname(x.pl)===hs);if(m.length)return m.sort((x,y)=>y.n-x.n)[0].pl}return L.slice().sort((a,b)=>b.score-a.score)[0].pl}
-function fillDest(keep){const h=D.hospitals[st.h];const L=destList(h).sort((a,b)=>b.n-a.n||a.ride-b.ride);const q=$('#dq').value.trim();
-const shown=q?L.filter(x=>pname(x.pl).includes(q)):L;
-if(!keep||!dests(h).has(st.d)){const s=store.get('d'+st.h);st.d=(s!=null&&dests(h).has(s))?s:defDest(h,L)}
-const opts=shown.slice(0,400);if(!opts.some(x=>x.pl===st.d)&&L.find(x=>x.pl===st.d))opts.unshift(L.find(x=>x.pl===st.d));
-$('#ds').innerHTML=opts.map(x=>'<option value="'+x.pl+'">'+esc(pname(x.pl))+'（1日'+x.n+'便・約'+Math.round(x.ride)+'分）</option>').join('');$('#ds').value=String(st.d)}
-function setHosp(i){st.h=i;const h=D.hospitals[i];st.ty=htype(h);$('#hs').value=String(i);$('#ty').value=st.ty;
-const near=h.near.slice(0,3).map(([s,d])=>sname(s)+' '+d+' m').join('、');$('#tyn').textContent='病床 '+h.b+'。近くの乗り場：'+near;$('#dq').value='';fillDest(false);store.set('h',i);st.slot=null;st.jh=i}
-
-function render(){const v=(location.hash||'#yoyaku').slice(1);const views=['yoyaku','kyou','jigyosha','about'];const cur=views.includes(v)?v:'yoyaku';
-for(const x of views)document.getElementById('v-'+x).classList.toggle('on',x===cur);
-for(const a of document.querySelectorAll('nav a')){if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-if(!D.hospitals)return;$('#common').hidden=!(cur==='yoyaku'||cur==='kyou');
-for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===st.mode));$('#tfv').textContent=st.tf;
-if(cur==='yoyaku')rYoyaku();else if(cur==='kyou')rKyou();else if(cur==='jigyosha')rJig()}
-
-let chartState=null;
-function rYoyaku(){const h=D.hospitals[st.h],a=dests(h).get(st.d),pmf=inHosp(st.ty),T=tail();const slots=[];for(let S=510;S<=960;S+=30)slots.push(S);
-const R=slots.map(S=>({S,r:evalSlot(S,T,a,pmf)}));const ok=R.filter(x=>x.r.pc>0.5);const best=ok.slice().sort((x,y)=>y.r.p15-x.r.p15||x.r.ew-y.r.ew)[0];
-const worst=ok.slice().sort((x,y)=>x.r.p15-y.r.p15||y.r.ew-x.r.ew)[0];
-if(st.slot==null||!slots.includes(st.slot))st.slot=best?best.S:600;
-const dn=pname(st.d),last=a[a.length-1];
-$('#l1').innerHTML=best?esc(h.s.replace(/　/g,' '))+'から'+esc(dn)+'まで、平日は'+a.length+'便（最終 '+hm(last.dep)+'発）。<em>'+hm(best.S)+'の予約</em>なら15分以内に乗れる見込みが'+pc(best.r.p15)+(worst&&worst.S!==best.S?'、'+hm(worst.S)+'だと'+pc(worst.r.p15)+'。':'。'):esc(dn)+'へ帰れる便がこの時間帯にありません。';
-const cur=R.find(x=>x.S===st.slot).r;
-const T2=st.mode==='fast'?st.tf:5;const R2=slots.map(S=>({S,r:evalSlot(S,T2,a,pmf)})).filter(x=>x.r.pc>0.5).sort((x,y)=>y.r.p15-x.r.p15||x.r.ew-y.r.ew)[0];
-$('#l1b').textContent=R2?(st.mode==='fast'?'会計と薬を病院で済ませる（'+st.tf+'分）なら、おすすめは'+hm(R2.S)+'の予約で'+pc(R2.r.p15)+'。':'後払いにして薬を帰り道で受け取るなら、おすすめは'+hm(R2.S)+'の予約で'+pc(R2.r.p15)+'（病院を出るのが早まるので、合う便が変わります）。'):'';
-$('#slots tbody').innerHTML=R.map(({S,r})=>{const top=[...r.by.entries()].sort((x,y)=>y[1]-x[1]).slice(0,2).map(([b,p])=>hm(b.dep)+'発（'+hm(b.arr)+'着）'+pc(p)).join('、')||'—';
-const late=h.r1&&h.pm===0&&S>h.r1?'<span class="tag g">午前受付は'+hm(h.r1)+'まで</span>':'';
-return '<tr tabindex="0" data-s="'+S+'" aria-selected="'+(S===st.slot)+'"><td><b>'+hm(S)+'</b>'+(best&&S===best.S?'<span class="tag">おすすめ</span>':'')+late+'</td><td>'+esc(top)+(r.none>0.05?'<br><span class="mut">帰りの便がない '+pc(r.none)+'</span>':'')+'</td><td class="n">'+(isNaN(r.ew)?'—':Math.round(r.ew)+'分')+'</td><td><div class="bar"><i class="'+(best&&S===best.S?'r':'')+'" style="width:'+Math.round(r.p15*120)+'px"></i>'+pc(r.p15)+'</div></td><td class="n">'+(r.q80?hm(r.q80):'—')+'</td></tr>'}).join('');
-$('#slotn').textContent='待ち時間は'+TY[st.ty].n+'の全国の分布。診察後に病院を出るまで'+T+'分、乗り場まで歩く時間を含めて計算。';
-const W=walkMap(h);const cnt=new Map();for(const x of a)cnt.set(x.w,(cnt.get(x.w)||0)+1);const wMain=[...cnt.entries()].sort((x,y)=>y[1]-x[1])[0][0];
-chartState={S:st.slot,T,a,pmf,r:cur,wMain};$('#chartcap').textContent=hm(st.slot)+'の予約の場合（表の行を押すと切り替わります）';drawChart()}
-
-function drawChart(){const box=$('#chart');if(!chartState||!box.clientWidth)return;const {S,T,a,pmf,r,wMain}=chartState;const W=box.clientWidth,H=280;const x0=S-10,x1=S+320;const X=t=>12+(t-x0)/(x1-x0)*(W-24);const base=H-46,top=78;
-const bins=new Map();for(let k=0;k<pmf.length;k++){const p=pmf[k];if(!p)continue;const b=Math.floor((S+k+T+wMain)/5)*5;bins.set(b,(bins.get(b)||0)+p)}
-const ks=[...bins.keys()].sort((x,y)=>x-y).filter(b=>b<x1);const mx=Math.max(...ks.map(b=>bins.get(b)));const Y=p=>base-p/mx*(base-top);
-let d='M'+X(ks[0]).toFixed(1)+','+base;for(const b of ks){const y=Y(bins.get(b)).toFixed(1);d+='L'+X(b).toFixed(1)+','+y+'L'+Math.min(X(b+5),W-12).toFixed(1)+','+y}d+='L'+Math.min(X(ks[ks.length-1]+5),W-12).toFixed(1)+','+base+'Z';
-let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="停留所に着く時刻の分布とバスの発車時刻">';
-for(let t=Math.ceil(x0/60)*60;t<=x1;t+=60)s+='<line class="c-ax" x1="'+X(t)+'" x2="'+X(t)+'" y1="22" y2="'+base+'"/><text class="c-m" x="'+(X(t)+4)+'" y="16">'+(t/60)+'時</text>';
-s+='<path class="c-area" d="'+d+'"/>';
-const peak=ks.reduce((m,b)=>bins.get(b)>bins.get(m)?b:m,ks[0]);const lx=Math.min(X(peak)+8,W-150);s+='<text class="c-lab" x="'+lx+'" y="'+(Y(bins.get(peak))+18)+'">停留所に着く頃</text>';
-const shown=a.filter(t=>t.dep>=x0&&t.dep<=x1);const topB=[...r.by.entries()].sort((x,y)=>y[1]-x[1])[0];let lastX=-99,row=0;const seenDep=new Set();
-for(const t of shown){if(seenDep.has(t.dep))continue;seenDep.add(t.dep);const p=[...r.by.entries()].filter(([b])=>b.dep===t.dep).reduce((s2,[,v])=>s2+v,0);const isTop=topB&&topB[0].dep===t.dep;const x=X(t.dep);
-row=(x-lastX<40)?1-row:0;lastX=x;s+='<line class="c-tick'+(isTop?' top':'')+'" x1="'+x+'" x2="'+x+'" y1="'+(top-22)+'" y2="'+base+'"/>';
-const xl=Math.max(22,Math.min(W-22,x));s+='<text class="c-t" text-anchor="middle" x="'+xl+'" y="'+(base+16+row*14)+'">'+hm(t.dep)+'</text>';
-if(p>=0.02)s+='<text class="c-p'+(isTop?' top':'')+'" text-anchor="middle" x="'+xl+'" y="'+(top-28-row*16)+'">'+pc(p)+'</text>'}
-s+='</svg>';box.innerHTML=s}
-const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
-
-function nextTrips(a,L,n){const i=lb(a,L);if(i>=a.length)return [];const out=[a[a[i].sb]];for(let j=i;j<a.length&&out.length<n;j++){if(!out.includes(a[j]))out.push(a[j])}return out.sort((x,y)=>x.dep-y.dep)}
-function tripLi(t,best){const l=lab(t.li);return '<li'+(t===best?' style="font-weight:700"':'')+'>'+hm(t.dep)+'発（'+esc(sname(t.bs))+'）→ '+hm(t.arr)+'着　<span class="mut">'+esc(l.org)+' '+esc(l.route)+(l.hs?' '+esc(l.hs)+'行き':'')+'</span></li>'}
-function rKyou(){const h=D.hospitals[st.h],a=dests(h).get(st.d),dn=pname(st.d);const F=st.ft;
-const sc=[{k:'a',t:st.tf,n:'会計と薬を病院で済ませる'},{k:'b',t:5,n:'後払いにして、薬は帰り道で受け取る'}].map(x=>{const L=F+x.t;const i=lb(a,L);const best=i<a.length?a[a[i].sb]:null;return {...x,L,best,list:nextTrips(a,L,3)}});
-const [A,B]=sc;
-$('#l2').innerHTML=(A.best&&B.best)?(A.best.arr-B.best.arr>0?'帰り道で受け取ると、'+esc(dn)+'に<em>'+(A.best.arr-B.best.arr)+'分早く</em>着きます（'+hm(B.best.arr)+'着）。':'この時刻だと、どちらでも同じ便になります（'+hm(B.best.arr)+'着）。'):(B.best?'病院で済ませると今日の便がなくなります。帰り道で受け取れば '+hm(B.best.arr)+'着。':'この時刻のあと、'+esc(dn)+'へ直通の便がありません。');
-$('#cards').innerHTML=sc.map(x=>'<div class="card '+x.k+'"><h3>'+esc(x.n)+'（'+x.t+'分）</h3><div class="mut">病院を出る '+hm(x.L)+'</div>'+(x.best?'<div class="big">'+hm(x.best.arr)+'着</div><ol>'+x.list.map(t=>tripLi(t,x.best)).join('')+'</ol>':'<div class="big">便なし</div>')+'</div>').join('');
-const P=D.places[st.d];const arr=B.best?B.best.arr:null;
-const mg=bs=>{const o=[];for(const [s2,e] of (bs||[]).slice().sort((x,y)=>x[0]-y[0])){const l=o[o.length-1];if(l&&s2<=l[1])l[1]=Math.max(l[1],e);else o.push([s2,e])}return o};
-const ph=D.pharmacies.map(p=>({p,d:Math.round(dist(P[1],P[2],p[2],p[3]))})).filter(x=>x.d<=600).sort((x,y)=>x.d-y.d).slice(0,8);
-$('#ph3').textContent=dn+'の近くの薬局（600 m 以内）';
-$('#phn').textContent=arr?('帰り道で受け取る場合、停留所に'+hm(arr)+'に着いてから歩いた時刻で、開いているかを見ています。'):'';
-$('#ph tbody').innerHTML=ph.length?ph.map(({p,d})=>{const wk=mg(p[4]);const at=arr!=null?arr+Math.round(d/60):null;const open=at!=null&&wk.some(([s,e])=>s<=at&&at+10<=e);
-return '<tr><td>'+esc(p[0].replace(/\u3000/g,' '))+'<br><span class="mut">'+esc(p[1])+'</span></td><td class="n">'+d+' m</td><td>'+(wk.length?wk.map(([s,e])=>hm(s)+'〜'+hm(e)).join('、'):'水曜の営業時間の登録なし')+'</td><td>'+(at==null?'—':open?'<b>開いている（'+hm(at)+'）</b>':'<span class="mut">閉まっている</span>')+'</td></tr>'}).join(''):'<tr><td colspan="4">600 m 以内に薬局がありません。</td></tr>'}
-function dist(a,b,c,d){const r=Math.PI/180;const x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371000}
-
-function groups(h){if(h._g)return h._g;const g=new Map(),W=walkMap(h);for(const [bs,dep,pi,li] of h.t){const pl=D.stops[D.profiles[pi][0]][4];let a=g.get(pl);if(!a){a=[];g.set(pl,a)}a.push({dep,lv:dep-(W.get(bs)??5),bs,li})}for(const a of g.values())a.sort((x,y)=>x.lv-y.lv);return h._g=g}
-function avgW(lv,A,B){let s=0;for(let L=A;L<B;L++){const i=lbn(lv,L);s+=i<lv.length?Math.min(lv[i]-L,240):240}return s/(B-A)}
-function maxGap(dep,A,B){const x=[A,...dep.filter(t=>t>A&&t<B),B];let g=0;for(let i=1;i<x.length;i++)g=Math.max(g,x[i]-x[i-1]);return g}
-function hospStat(h,A,B){let best=null;for(const [pl,a] of groups(h)){const lv=a.map(x=>x.lv);const w=avgW(lv,A,B);if(!best||w<best.w)best={pl,a,w,lv}}const dep=best.a.map(x=>x.dep);best.n=best.a.filter(x=>x.lv>=A&&x.lv<B).length;best.gap=maxGap(dep,A-30,B+60);return best}
-function shifts(b,A,B){const out=[];const base=b.w;for(let i=0;i<b.a.length;i++){const t=b.a[i];if(t.dep<600||t.dep>900)continue;let bestD=null;for(let dd=-60;dd<=60;dd+=5){if(!dd)continue;const lv=b.lv.slice();lv[i]+=dd;lv.sort((x,y)=>x-y);const w=avgW(lv,A,B);if(!bestD||w<bestD.w)bestD={dd,w}}if(bestD&&bestD.w<base-0.5)out.push({t,...bestD})}return out.sort((x,y)=>x.w-y.w).slice(0,3)}
-function tl(a,A,B,mv){const x0=A-60,x1=B+90;const P=t=>((t-x0)/(x1-x0)*100).toFixed(2)+'%';let s='';for(let t=Math.ceil(x0/60)*60;t<=x1;t+=60)s+='<span style="left:'+P(t)+'">'+(t/60)+'時</span>';
-for(const t of a){if(t.dep<x0||t.dep>x1)continue;if(mv&&t===mv.t){s+='<b class="old" style="left:'+P(t.dep)+'"></b>';const nd=t.dep+mv.dd;s+='<b class="mv" style="left:'+P(nd)+'"></b>'}else s+='<b style="left:'+P(t.dep)+'"></b>'}return '<div class="tl" aria-hidden="true">'+s+'</div>'}
-function rJig(){const [A,B]=st.win.split('-').map(Number);const L=D.hospitals.map((h,i)=>({h,i})).filter(x=>x.h.t.length).map(x=>({...x,b:hospStat(x.h,A,B)})).sort((x,y)=>y.b.w-x.b.w);
-const over=L.filter(x=>x.b.w>30).length,big=L.filter(x=>x.h.b>=200),bigOver=big.filter(x=>x.b.w>30).length;
-$('#l3').innerHTML='病院を出てから乗るまでの平均が<em>30分を超える病院が'+L.length+'か所中'+over+'か所</em>（200床以上では'+big.length+'か所中'+bigOver+'か所）。';
-if(st.jh==null||!L.find(x=>x.i===st.jh))st.jh=L[0].i;
-const LL=st.all?L:L.slice(0,20);$('#rkm').hidden=st.all||L.length<=20;$('#rkm').textContent='残りの'+(L.length-20)+'か所も表示';
-$('#rk tbody').innerHTML=LL.map(({h,i,b})=>'<tr tabindex="0" data-h="'+i+'" aria-selected="'+(i===st.jh)+'"><td>'+esc(h.s.replace(/　/g,' '))+'</td><td class="n">'+h.b+'</td><td>'+esc(pname(b.pl))+' 方面</td><td class="n">'+b.n+'</td><td><div class="bar"><i class="'+(b.w>30?'r':'')+'" style="width:'+Math.min(140,Math.round(b.w*1.2))+'px"></i>'+Math.round(b.w)+'分</div></td><td class="n">'+b.gap+'分</td></tr>').join('');
-const x=L.find(x=>x.i===st.jh);const h=x.h,b=x.b;const sh=shifts(b,A,B);const g=[...groups(h).entries()].sort((p,q)=>q[1].length-p[1].length).slice(0,4);
-let s='<div class="note"><b>'+esc(h.s.replace(/　/g,' '))+'</b>：'+esc(pname(b.pl))+' 方面がいちばん便利で、平均 '+Math.round(b.w)+'分待ち。</div>';
-if(sh.length){const m=sh[0],l=lab(m.t.li);s+='<p class="lead">'+hm(m.t.dep)+'発（'+esc(l.org)+' '+esc(l.route)+'）を<em>'+hm(m.t.dep+m.dd)+'発</em>にすると、平均の待ちは'+Math.round(b.w)+'分から'+Math.round(m.w)+'分に。</p>'+tl(b.a,A,B,m)+'<p class="mut">点線が今の発車、赤が動かした発車。ほかの案：'+(sh.slice(1).map(z=>hm(z.t.dep)+'発→'+hm(z.t.dep+z.dd)+'発で'+Math.round(z.w)+'分').join('、')||'なし')+'</p>'}else s+='<p class="mut">1本ずらしても平均の待ちはほとんど縮みません。</p>';
-s+='<h3>方面ごとの発車（10時〜15時前後）</h3>'+g.map(([pl,a])=>'<div class="dir"><h4>'+esc(pname(pl))+' 方面　<span class="mut">1日'+a.length+'便・この時間帯の平均の待ち '+Math.round(avgW(a.map(t=>t.lv),A,B))+'分</span></h4>'+tl(a,A,B,null)+'</div>').join('');
-$('#jd').innerHTML=s}
-
-async function load(){let got=0;const prog=$('#prog');
-const res=await Promise.all(FILES.map(async f=>{const r=await fetch('data/'+f+'.json');if(!r.ok)throw new Error(f+' '+r.status);if(!r.body)return r.json();const rd=r.body.getReader();const ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;prog.textContent='データを読み込み中… '+Math.round(got/1024)+' KB'}return JSON.parse(await new Blob(ch).text())}));
-FILES.forEach((f,i)=>D[f]=res[i])}
-
-$('#hs').addEventListener('change',e=>{setHosp(+e.target.value);render()});
-$('#ds').addEventListener('change',e=>{st.d=+e.target.value;store.set('d'+st.h,st.d);st.slot=null;render()});
-$('#dq').addEventListener('input',()=>{fillDest(true)});
-$('#ty').addEventListener('change',e=>{st.ty=e.target.value;render()});
-$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.v;store.set('mode',st.mode);render()});
-$('#tf').addEventListener('input',e=>{st.tf=+e.target.value;store.set('tf',st.tf);render()});
-$('#ft').addEventListener('change',e=>{const [h,m]=(e.target.value||'11:30').split(':').map(Number);st.ft=h*60+m;render()});
-$('#win').addEventListener('change',e=>{st.win=e.target.value;render()});
-const pick=(sel,fn)=>{const t=$(sel);t.addEventListener('click',e=>{const r=e.target.closest('tr[data-s],tr[data-h]');if(r)fn(r)});t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('tr[data-s],tr[data-h]');if(r){e.preventDefault();fn(r)}}})};
-pick('#slots',r=>{st.slot=+r.dataset.s;render()});
-pick('#rk',r=>{st.jh=+r.dataset.h;render();$('#jd').scrollIntoView({block:'start'})});
-$('#rkm').addEventListener('click',()=>{st.all=true;render()});
-window.addEventListener('hashchange',render);
-render();
-load().then(()=>{$('#prog').remove();$('#feedlist').textContent=D.feeds.map(f=>f[0]===f[1]?f[0]:f[0]+'「'+f[1]+'」').join('、');
-fillHosp();const sh=store.get('h');const def=D.hospitals.findIndex(h=>h.s==='三重県立総合医療センター');setHosp(sh!=null&&D.hospitals[sh]&&D.hospitals[sh].t.length?sh:def);
-const m=store.get('mode');if(m==='fast'||m==='full')st.mode=m;const tf=store.get('tf');if(tf)st.tf=tf;$('#tf').value=st.tf;render()}).catch(e=>{$('#prog').textContent='データを読み込めませんでした（'+e.message+'）。ページを開き直してください。'})
-}
-</script>
+<div id="app"></div>
 </body>
 </html>

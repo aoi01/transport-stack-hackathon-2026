@@ -139,14 +139,56 @@ export function evalSlot(S, tail, a, pmf) {
 export function bestSlot(R) {
   return R.filter((x) => x.r.pc > 0.5).sort((x, y) => y.r.p15 - x.r.p15 || x.r.ew - y.r.ew)[0] || null;
 }
+// 医療情報ネットの外来受付時間に入っている予約枠か。s1 = 受付開始、r1 = 午前の受付終了、pm = 午後の受付の有無
+// （午後の終了時刻はデータにないので、pm = 1 なら午後はすべて受付時間内として扱う）
+export function inHours(h, S) {
+  if (h.s1 != null && S < h.s1) return false;
+  if (h.r1 != null && h.pm === 0 && S > h.r1) return false;
+  return true;
+}
+// best = 全枠でいちばん乗りやすい枠、bestIn / worstIn = 受付時間内に限った場合（画面のおすすめは bestIn を先に使う）
 export function slotTable(D, h, pl, ty, tail) {
   const a = dests(D, h).get(pl);
   if (!a) return null;
   const pmf = inHosp(ty);
-  const R = SLOTS.map((S) => ({ S, r: evalSlot(S, tail, a, pmf) }));
-  const ok = R.filter((x) => x.r.pc > 0.5);
-  const worst = ok.slice().sort((x, y) => x.r.p15 - y.r.p15 || y.r.ew - x.r.ew)[0] || null;
-  return { a, R, best: bestSlot(R), worst };
+  const R = SLOTS.map((S) => ({ S, r: evalSlot(S, tail, a, pmf), open: inHours(h, S) }));
+  const worstOf = (L) => L.filter((x) => x.r.pc > 0.5).sort((x, y) => x.r.p15 - y.r.p15 || y.r.ew - x.r.ew)[0] || null;
+  const inH = R.filter((x) => x.open);
+  return { a, R, best: bestSlot(R), worst: worstOf(R), bestIn: bestSlot(inH), worstIn: worstOf(inH) };
+}
+// グラフ用: 予約 S のとき「のりばに着く時刻」を step 分ごとに集計し、その時刻に着いたら乗る便（発車時刻）ごとに分ける
+export function arrivalBins(a, S, tail, pmf, step = 5) {
+  const cnt = new Map();
+  for (const x of a) cnt.set(x.w, (cnt.get(x.w) || 0) + 1);
+  const walk = a.length ? [...cnt.entries()].sort((x, y) => y[1] - x[1])[0][0] : 5; // いちばん多い乗り場までの歩き
+  const bins = new Map();
+  for (let k = 0; k < pmf.length; k++) {
+    const p = pmf[k];
+    if (p < 1e-7) continue;
+    const L = S + k + tail, i = lb(a, L);
+    const dep = i < a.length ? a[a[i].sb].dep : null;
+    const t = Math.floor((L + walk) / step) * step;
+    let b = bins.get(t);
+    if (!b) bins.set(t, (b = { t, p: 0, by: new Map() }));
+    b.p += p;
+    b.by.set(dep, (b.by.get(dep) || 0) + p);
+  }
+  return { walk, step, bins: [...bins.values()].sort((x, y) => x.t - y.t) };
+}
+// 時刻表（時ごとの分）: [{ h: 9, trips: [便...] }, ...]。便のない時間も行として残す
+export function hourTable(a) {
+  const seen = new Set(), rows = new Map();
+  for (const t of a.slice().sort((x, y) => x.dep - y.dep)) {
+    if (seen.has(t.dep)) continue;
+    seen.add(t.dep);
+    const h = Math.floor(t.dep / 60);
+    if (!rows.has(h)) rows.set(h, []);
+    rows.get(h).push(t);
+  }
+  if (!rows.size) return [];
+  const hs = [...rows.keys()], out = [];
+  for (let h = Math.min(...hs); h <= Math.max(...hs); h++) out.push({ h, trips: rows.get(h) || [] });
+  return out;
 }
 export function destList(D, h) {
   return [...dests(D, h).entries()].map(([pl, a]) => {
@@ -191,6 +233,7 @@ export function nextTrips(a, L, n) {
   return out.sort((x, y) => x.dep - y.dep);
 }
 // 診察が終わった時刻 F から: A 会計と薬を病院で（tfull 分）, B 後払い・薬は帰り道（5分）
+// seg = 行程の内訳（分）: pay 会計など → walk 乗り場まで歩く → wait 乗り場で待つ → ride 乗っている
 export function afterVisit(D, h, pl, F, tfull) {
   const a = dests(D, h).get(pl) || [];
   return [
@@ -198,7 +241,9 @@ export function afterVisit(D, h, pl, F, tfull) {
     { k: "b", t: FAST_TAIL, n: "後払いにして、薬は帰り道で受け取る" },
   ].map((x) => {
     const L = F + x.t, i = lb(a, L);
-    return { ...x, L, best: i < a.length ? a[a[i].sb] : null, list: nextTrips(a, L, 3) };
+    const best = i < a.length ? a[a[i].sb] : null;
+    const seg = best ? { pay: x.t, walk: best.w, wait: best.lv - L, ride: best.arr - best.dep } : null;
+    return { ...x, L, best, seg, list: nextTrips(a, L, 3) };
   });
 }
 const mergeBands = (bs) => {
