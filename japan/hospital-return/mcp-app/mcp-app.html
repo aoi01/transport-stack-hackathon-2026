@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通院の帰り便ナビ</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1216);--ink:light-dark(#141414,#eef1f4);--mut:light-dark(#58606a,#a9b1bb);--line:light-dark(#d6dbe1,#2d333b);--blue:light-dark(#0a4fa3,#7fb2ff);--band:light-dark(#0a4fa3,#0c2b55);--red:light-dark(#c8231a,#ff7266);--zone:light-dark(#f1f5fa,#161c23);--hi:light-dark(#fdeceb,#2b1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff}
+header p{margin:0;padding-top:18px;font-size:14px;opacity:.92}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.05;margin:6px 0 16px;font-weight:700}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:11px 14px 12px;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding-top:20px;padding-bottom:48px}
+.view{display:none}.view.on{display:block}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.25;margin:0 0 6px}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{font-size:clamp(19px,2.4vw,24px);line-height:1.45;font-weight:700;margin:4px 0 6px}
+.lead em{font-style:normal;color:var(--red)}
+.mut{color:var(--mut);font-size:14px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 14px;margin:14px 0 6px;padding:14px;border:1px solid var(--line);border-radius:12px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 140px;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 10px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.chart{position:relative;margin:14px 0 4px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
+.chart svg{display:block;width:100%;height:280px}
+.c-area{fill:var(--blue);fill-opacity:.2;stroke:var(--blue);stroke-width:1.5}
+.c-tick{stroke:var(--ink);stroke-width:1.5}
+.c-tick.top{stroke:var(--red);stroke-width:3.5}
+.c-ax{stroke:var(--line)}
+.c-t{fill:var(--ink);font-size:13px}
+.c-m{fill:var(--mut);font-size:13px}
+.c-p{fill:var(--ink);font-size:14px;font-weight:700}
+.c-p.top{fill:var(--red)}
+.c-lab{fill:var(--blue);font-size:13px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr[aria-selected=true]{background:var(--hi)}
+tbody tr:hover{background:var(--zone)}
+.bar{display:flex;align-items:center;gap:8px}
+.bar i{display:block;height:12px;background:var(--blue);border-radius:2px}
+.bar i.r{background:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.g{background:var(--mut)}
+.big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:12px 0}
+.card{border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:10px;padding:14px 16px}
+.card.b{border-top-color:var(--red)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card ol{margin:8px 0 0;padding-left:1.2em}
+.card li{margin:4px 0}
+.note{border-left:4px solid var(--red);padding:6px 12px;margin:14px 0;background:var(--hi)}
+.tl{position:relative;height:34px;border-bottom:1px solid var(--line);margin:2px 0 4px}
+.tl b{position:absolute;top:6px;width:3px;height:22px;background:var(--ink)}
+.tl b.mv{background:var(--red)}
+.tl b.old{background:transparent;border:1px dashed var(--mut);width:3px}
+.tl span{position:absolute;top:8px;font-size:12px;color:var(--mut)}
+.dir{margin:14px 0 18px}
+.dir h4{margin:0;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:8px 28px}
+#prog{font-weight:700;color:var(--blue)}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
+ul.src li{margin:6px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){tbody tr{transition:background .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<p>三重県の病院74か所と平日のバス時刻表で試算した試作版</p>
+<h1>通院の帰り便ナビ</h1>
+<nav class="scroll" aria-label="画面" id="tabs">
+<a href="#yoyaku" data-v="yoyaku">予約の時間を選ぶ</a>
+<a href="#kyou" data-v="kyou">診察のあと</a>
+<a href="#jigyosha" data-v="jigyosha">バス事業者向け</a>
+<a href="#about" data-v="about">データと計算</a>
+</nav>
+</div>
+</header>
+<main class="wrap">
+<p id="prog">データを読み込み中…</p>
+
+<div class="ctl" id="common" hidden>
+<div><label for="hs">病院</label><select id="hs"></select></div>
+<div><label for="dq">降りる停留所（家の最寄り）</label><input id="dq" type="search" placeholder="名前で絞り込む" autocomplete="off"><select id="ds" aria-label="降りる停留所" style="margin-top:6px"></select></div>
+<div><label for="ty">病院の種類（待ち時間の分布）</label><select id="ty"></select><div class="mut" id="tyn"></div></div>
+<div><label>診察が終わってから病院を出るまで</label>
+<div class="seg" id="seg"><button type="button" data-v="full">会計と薬を病院で</button><button type="button" data-v="fast">後払い・薬は帰り道</button></div>
+<label for="tf" style="margin-top:8px;font-weight:400">病院で済ませる場合：<span id="tfv"></span>分</label><input id="tf" type="range" min="10" max="90" step="5" value="30"></div>
+</div>
+
+<section class="view" id="v-yoyaku" aria-labelledby="t1">
+<h2 id="t1">予約の時間で、帰りの便が変わる</h2>
+<p class="lead" id="l1"></p>
+<p class="mut" id="l1b"></p>
+<p class="mut" id="chartcap" style="margin:12px 0 0"></p><div class="chart" id="chart" aria-label="病院を出る時刻の見込みとバスの発車時刻"></div>
+<p class="mut">青い山は、この予約で停留所に着く時刻の見込み（全国の受療行動調査の待ち時間と診察時間から計算）。縦線はバスの発車、数字はその便に乗る確率、赤がいちばん乗りそうな便。</p>
+<h3>予約の時間ごとの見込み</h3>
+<table class="stack" id="slots"><thead><tr><th>予約</th><th>乗りそうな便</th><th class="n">停留所で待つ（平均）</th><th>15分以内に乗れる</th><th class="n">8割の人が着く時刻</th></tr></thead><tbody></tbody></table>
+<p class="mut" id="slotn"></p>
+</section>
+
+<section class="view" id="v-kyou" aria-labelledby="t2">
+<h2 id="t2">診察が終わったら、どの便で帰るか</h2>
+<div class="ctl"><div><label for="ft">診察が終わった時刻</label><input id="ft" type="time" step="300" value="11:30"></div><div class="mut" style="align-self:end">病院の外来はこの日（平日）のダイヤで計算します。</div></div>
+<p class="lead" id="l2"></p>
+<div class="cards" id="cards"></div>
+<h3 id="ph3">降りる停留所の近くの薬局</h3>
+<p class="mut" id="phn"></p>
+<table class="stack" id="ph"><thead><tr><th>薬局</th><th class="n">停留所から</th><th>この日の営業</th><th>着く頃</th></tr></thead><tbody></tbody></table>
+<p class="note">薬を帰り道で受け取るには、処方箋を先に薬局へ送る方法（電子処方箋、ファクス、薬局のアプリなど）を、病院と薬局に確かめてください。</p>
+</section>
+
+<section class="view" id="v-jigyosha" aria-labelledby="t3">
+<h2 id="t3">昼の帰りの便が薄い病院</h2>
+<p class="lead" id="l3"></p>
+<div class="ctl"><div><label for="win">診察が終わって病院を出る時間帯</label><select id="win"><option value="600-780">10:00〜13:00</option><option value="660-840" selected>11:00〜14:00</option><option value="720-900">12:00〜15:00</option></select></div><div class="mut" style="align-self:end">いちばん便利な方向（最初に止まる停留所が同じ便のまとまり）で、病院を出てから乗るまでの平均の待ち時間。乗り場まで歩く時間は引いてあります。</div></div>
+<div id="jd"></div>
+<h3>病院ごとの待ち時間（長い順）</h3>
+<table class="stack" id="rk"><thead><tr><th>病院</th><th class="n">病床</th><th>いちばん便利な方向</th><th class="n">時間帯の便</th><th>平均の待ち</th><th class="n">いちばん長い空き</th></tr></thead><tbody></tbody></table>
+<div class="seg" style="max-width:320px"><button type="button" id="rkm" hidden></button></div>
+</section>
+
+<section class="view" id="v-about" aria-labelledby="t4">
+<h2 id="t4">データと計算</h2>
+<div class="grid2">
+<div>
+<h3>何を計算しているか</h3>
+<p>予約の時刻に、診察までの待ち時間と診察の時間（どちらも分布）、会計と薬の時間、停留所まで歩く時間を足して、病院を出る時刻の分布を作ります。その分布と、その病院の近く（300 m 以内）から出て降りる停留所まで直通で行く便の時刻を突き合わせ、どの便に乗るか、停留所で何分待つかを確率で出します。</p>
+<p>待ち時間は令和5年受療行動調査の外来の「診察等までの待ち時間」を病院の種類別に使い、2〜3時間と3時間以上の割合は総数の比で分けました（「不詳」は除いて割り直し）。診察時間も同じ調査の分布です。予約の時刻に受付した前提で、病院ごとの実際の待ち時間ではありません。</p>
+<p>停留所まで歩く時間は、病院の代表点から停留所までの直線距離を毎分50 mで歩き、建物を出るのに2分足したものです。降りる停留所には、出発が遅くても先に着く便があればそちらを選びます。</p>
+<h3>事業者向けの画面</h3>
+<p>病院を出る時刻が選んだ3時間に均等に散らばるとして、最初に止まる停留所が同じ便のまとまりごとに平均の待ちを出し、いちばん短い方向をその病院の値にしています。1便ずらしは、その方向の10時〜15時発の便を1本だけ前後60分の範囲で5分刻みに動かした場合の試算で、車両や乗務員の運用、ほかの停留所の利用者への影響は見ていません。</p>
+</div>
+<div>
+<h3>入っていないもの</h3>
+<ul>
+<li>平日（2026年12月16日 水曜）のダイヤだけです。土曜・休日は入っていません。</li>
+<li>近鉄とJRの列車は入っていません（GTFSデータリポジトリにないため）。伊勢鉄道は入っています。</li>
+<li>病院の送迎バス、予約制の乗合交通、乗り換えのある帰り方は入っていません。</li>
+<li>薬局の営業時間は医療情報ネットの水曜の値です。臨時休業などは反映されません。</li>
+</ul>
+<h3>使ったデータ</h3>
+<ul class="src">
+<li>医療情報ネット（ナビイ）オープンデータ、2026年6月1日時点（厚生労働省、公共データ利用規約 第1.0版）。病院の位置・病床数・外来受付時間、薬局の位置・営業時間を加工して使用。<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html">配布ページ</a></li>
+<li>令和5年受療行動調査（厚生労働省）。<a href="https://www.mhlw.go.jp/toukei/list/34-17.html">調査のページ</a></li>
+<li>GTFS-JP（<a href="https://gtfs-data.jp/">GTFSデータリポジトリ</a>経由、各事業者・自治体、CC BY 4.0）。三重県の40フィードを加工して使用：<span id="feedlist"></span></li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+<footer><div class="wrap">試作版です。実際の時刻は各事業者の時刻表で、受け取り方法は病院と薬局で確かめてください。</div></footer>
+<script type="module" src="./src/view.js"></script>
+</body>
+</html>

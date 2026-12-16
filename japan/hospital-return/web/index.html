@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通院の帰り便ナビ</title>
+<meta name="claude:search" content="病院の予約時刻ごとに、診察のあと乗れる帰りのバスと停留所での待ち時間の見込みを出す試作ツール。三重県の病院と平日のバス時刻表、薬局の営業時間から計算し、予約の時間の選び方、診察後の帰り方と帰り道の薬局、バス事業者向けの待ち時間ランキングと1便ずらしの試算を切り替えて見る。白地に青い帯と赤の強調の時刻表のような見た目で、通院支援アプリ、乗換案内、時刻表アプリの一種。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1216);--ink:light-dark(#141414,#eef1f4);--mut:light-dark(#58606a,#a9b1bb);--line:light-dark(#d6dbe1,#2d333b);--blue:light-dark(#0a4fa3,#7fb2ff);--band:light-dark(#0a4fa3,#0c2b55);--red:light-dark(#c8231a,#ff7266);--zone:light-dark(#f1f5fa,#161c23);--hi:light-dark(#fdeceb,#2b1715)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff}
+header p{margin:0;padding-top:18px;font-size:14px;opacity:.92}
+h1{font-size:clamp(32px,5.2vw,48px);line-height:1.05;margin:6px 0 16px;font-weight:700}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:11px 14px 12px;border-radius:10px 10px 0 0;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding-top:20px;padding-bottom:48px}
+.view{display:none}.view.on{display:block}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.25;margin:0 0 6px}
+h3{font-size:18px;margin:26px 0 8px}
+.lead{font-size:clamp(19px,2.4vw,24px);line-height:1.45;font-weight:700;margin:4px 0 6px}
+.lead em{font-style:normal;color:var(--red)}
+.mut{color:var(--mut);font-size:14px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 14px;margin:14px 0 6px;padding:14px;border:1px solid var(--line);border-radius:12px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:4px}
+select,input{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{padding:0;border:0;accent-color:var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 140px;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 10px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.chart{position:relative;margin:14px 0 4px;border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
+.chart svg{display:block;width:100%;height:280px}
+.c-area{fill:var(--blue);fill-opacity:.2;stroke:var(--blue);stroke-width:1.5}
+.c-tick{stroke:var(--ink);stroke-width:1.5}
+.c-tick.top{stroke:var(--red);stroke-width:3.5}
+.c-ax{stroke:var(--line)}
+.c-t{fill:var(--ink);font-size:13px}
+.c-m{fill:var(--mut);font-size:13px}
+.c-p{fill:var(--ink);font-size:14px;font-weight:700}
+.c-p.top{fill:var(--red)}
+.c-lab{fill:var(--blue);font-size:13px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr[aria-selected=true]{background:var(--hi)}
+tbody tr:hover{background:var(--zone)}
+.bar{display:flex;align-items:center;gap:8px}
+.bar i{display:block;height:12px;background:var(--blue);border-radius:2px}
+.bar i.r{background:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tag.g{background:var(--mut)}
+.big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:12px 0}
+.card{border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:10px;padding:14px 16px}
+.card.b{border-top-color:var(--red)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card ol{margin:8px 0 0;padding-left:1.2em}
+.card li{margin:4px 0}
+.note{border-left:4px solid var(--red);padding:6px 12px;margin:14px 0;background:var(--hi)}
+.tl{position:relative;height:34px;border-bottom:1px solid var(--line);margin:2px 0 4px}
+.tl b{position:absolute;top:6px;width:3px;height:22px;background:var(--ink)}
+.tl b.mv{background:var(--red)}
+.tl b.old{background:transparent;border:1px dashed var(--mut);width:3px}
+.tl span{position:absolute;top:8px;font-size:12px;color:var(--mut)}
+.dir{margin:14px 0 18px}
+.dir h4{margin:0;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:8px 28px}
+#prog{font-weight:700;color:var(--blue)}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:14px;color:var(--mut)}
+ul.src li{margin:6px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){tbody tr{transition:background .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<p>三重県の病院74か所と平日のバス時刻表で試算した試作版</p>
+<h1>通院の帰り便ナビ</h1>
+<nav class="scroll" aria-label="画面">
+<a href="#yoyaku">予約の時間を選ぶ</a>
+<a href="#kyou">診察のあと</a>
+<a href="#jigyosha">バス事業者向け</a>
+<a href="#about">データと計算</a>
+</nav>
+</div>
+</header>
+<main class="wrap">
+<p id="prog">データを読み込み中…</p>
+
+<div class="ctl" id="common" hidden>
+<div><label for="hs">病院</label><select id="hs"></select></div>
+<div><label for="dq">降りる停留所（家の最寄り）</label><input id="dq" type="search" placeholder="名前で絞り込む" autocomplete="off"><select id="ds" aria-label="降りる停留所" style="margin-top:6px"></select></div>
+<div><label for="ty">病院の種類（待ち時間の分布）</label><select id="ty"></select><div class="mut" id="tyn"></div></div>
+<div><label>診察が終わってから病院を出るまで</label>
+<div class="seg" id="seg"><button type="button" data-v="full">会計と薬を病院で</button><button type="button" data-v="fast">後払い・薬は帰り道</button></div>
+<label for="tf" style="margin-top:8px;font-weight:400">病院で済ませる場合：<span id="tfv"></span>分</label><input id="tf" type="range" min="10" max="90" step="5" value="30"></div>
+</div>
+
+<section class="view" id="v-yoyaku" aria-labelledby="t1">
+<h2 id="t1">予約の時間で、帰りの便が変わる</h2>
+<p class="lead" id="l1"></p>
+<p class="mut" id="l1b"></p>
+<p class="mut" id="chartcap" style="margin:12px 0 0"></p><div class="chart" id="chart" aria-label="病院を出る時刻の見込みとバスの発車時刻"></div>
+<p class="mut">青い山は、この予約で停留所に着く時刻の見込み（全国の受療行動調査の待ち時間と診察時間から計算）。縦線はバスの発車、数字はその便に乗る確率、赤がいちばん乗りそうな便。</p>
+<h3>予約の時間ごとの見込み</h3>
+<table class="stack" id="slots"><thead><tr><th>予約</th><th>乗りそうな便</th><th class="n">停留所で待つ（平均）</th><th>15分以内に乗れる</th><th class="n">8割の人が着く時刻</th></tr></thead><tbody></tbody></table>
+<p class="mut" id="slotn"></p>
+</section>
+
+<section class="view" id="v-kyou" aria-labelledby="t2">
+<h2 id="t2">診察が終わったら、どの便で帰るか</h2>
+<div class="ctl"><div><label for="ft">診察が終わった時刻</label><input id="ft" type="time" step="300" value="11:30"></div><div class="mut" style="align-self:end">病院の外来はこの日（平日）のダイヤで計算します。</div></div>
+<p class="lead" id="l2"></p>
+<div class="cards" id="cards"></div>
+<h3 id="ph3">降りる停留所の近くの薬局</h3>
+<p class="mut" id="phn"></p>
+<table class="stack" id="ph"><thead><tr><th>薬局</th><th class="n">停留所から</th><th>この日の営業</th><th>着く頃</th></tr></thead><tbody></tbody></table>
+<p class="note">薬を帰り道で受け取るには、処方箋を先に薬局へ送る方法（電子処方箋、ファクス、薬局のアプリなど）を、病院と薬局に確かめてください。</p>
+</section>
+
+<section class="view" id="v-jigyosha" aria-labelledby="t3">
+<h2 id="t3">昼の帰りの便が薄い病院</h2>
+<p class="lead" id="l3"></p>
+<div class="ctl"><div><label for="win">診察が終わって病院を出る時間帯</label><select id="win"><option value="600-780">10:00〜13:00</option><option value="660-840" selected>11:00〜14:00</option><option value="720-900">12:00〜15:00</option></select></div><div class="mut" style="align-self:end">いちばん便利な方向（最初に止まる停留所が同じ便のまとまり）で、病院を出てから乗るまでの平均の待ち時間。乗り場まで歩く時間は引いてあります。</div></div>
+<div id="jd"></div>
+<h3>病院ごとの待ち時間（長い順）</h3>
+<table class="stack" id="rk"><thead><tr><th>病院</th><th class="n">病床</th><th>いちばん便利な方向</th><th class="n">時間帯の便</th><th>平均の待ち</th><th class="n">いちばん長い空き</th></tr></thead><tbody></tbody></table>
+<div class="seg" style="max-width:320px"><button type="button" id="rkm" hidden></button></div>
+</section>
+
+<section class="view" id="v-about" aria-labelledby="t4">
+<h2 id="t4">データと計算</h2>
+<div class="grid2">
+<div>
+<h3>何を計算しているか</h3>
+<p>予約の時刻に、診察までの待ち時間と診察の時間（どちらも分布）、会計と薬の時間、停留所まで歩く時間を足して、病院を出る時刻の分布を作ります。その分布と、その病院の近く（300 m 以内）から出て降りる停留所まで直通で行く便の時刻を突き合わせ、どの便に乗るか、停留所で何分待つかを確率で出します。</p>
+<p>待ち時間は令和5年受療行動調査の外来の「診察等までの待ち時間」を病院の種類別に使い、2〜3時間と3時間以上の割合は総数の比で分けました（「不詳」は除いて割り直し）。診察時間も同じ調査の分布です。予約の時刻に受付した前提で、病院ごとの実際の待ち時間ではありません。</p>
+<p>停留所まで歩く時間は、病院の代表点から停留所までの直線距離を毎分50 mで歩き、建物を出るのに2分足したものです。降りる停留所には、出発が遅くても先に着く便があればそちらを選びます。</p>
+<h3>事業者向けの画面</h3>
+<p>病院を出る時刻が選んだ3時間に均等に散らばるとして、最初に止まる停留所が同じ便のまとまりごとに平均の待ちを出し、いちばん短い方向をその病院の値にしています。1便ずらしは、その方向の10時〜15時発の便を1本だけ前後60分の範囲で5分刻みに動かした場合の試算で、車両や乗務員の運用、ほかの停留所の利用者への影響は見ていません。</p>
+</div>
+<div>
+<h3>入っていないもの</h3>
+<ul>
+<li>平日（2026年12月16日 水曜）のダイヤだけです。土曜・休日は入っていません。</li>
+<li>近鉄とJRの列車は入っていません（GTFSデータリポジトリにないため）。伊勢鉄道は入っています。</li>
+<li>病院の送迎バス、予約制の乗合交通、乗り換えのある帰り方は入っていません。</li>
+<li>薬局の営業時間は医療情報ネットの水曜の値です。臨時休業などは反映されません。</li>
+</ul>
+<h3>使ったデータ</h3>
+<ul class="src">
+<li>医療情報ネット（ナビイ）オープンデータ、2026年6月1日時点（厚生労働省、公共データ利用規約 第1.0版）。病院の位置・病床数・外来受付時間、薬局の位置・営業時間を加工して使用。<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/newpage_43373.html">配布ページ</a></li>
+<li>令和5年受療行動調査（厚生労働省）。<a href="https://www.mhlw.go.jp/toukei/list/34-17.html">調査のページ</a></li>
+<li>GTFS-JP（<a href="https://gtfs-data.jp/">GTFSデータリポジトリ</a>経由、各事業者・自治体、CC BY 4.0）。三重県の40フィードを加工して使用：<span id="feedlist"></span></li>
+</ul>
+</div>
+</div>
+</section>
+</main>
+<footer><div class="wrap">試作版です。実際の時刻は各事業者の時刻表で、受け取り方法は病院と薬局で確かめてください。</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),x=((m%60)+60)%60;return h+':'+String(x).padStart(2,'0')};
+const pc=p=>Math.round(p*100)+'%';
+const FILES=['hospitals','stops','places','profiles','labels','pharmacies','feeds'];
+const D={};
+const TY={tokutei:{n:'特定機能病院',w:[23.1,21.2,21.5,12.9,8.8]},dai:{n:'大病院（500床以上）',w:[22.7,23.1,22.2,12.2,8.2]},chu:{n:'中病院（100〜499床）',w:[27.9,24.9,20.5,10.6,6.3]},sho:{n:'小病院（20〜99床）',w:[30.0,26.6,20.6,9.1,5.3]}};
+const st={h:null,d:null,ty:null,mode:'full',tf:30,slot:null,ft:690,win:'660-840',jh:null};
+const store={get(k){try{return JSON.parse(localStorage.getItem('kaeri.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('kaeri.'+k,JSON.stringify(v))}catch(e){}}};
+
+function binsPMF(bins,len){const a=new Float64Array(len);let t=0;for(const [x,y,p] of bins){t+=p;for(let m=x;m<y;m++)a[m]+=p/(y-x)}for(let i=0;i<len;i++)a[i]/=t;return a}
+const CONS=binsPMF([[0,5,28.1],[5,10,40.9],[10,20,15.0],[20,30,6.6],[30,45,4.0]],45);
+const convC={};
+function inHosp(t){if(convC[t])return convC[t];const w=TY[t].w;const rem=100-w.reduce((a,b)=>a+b,0);const W=binsPMF([[0,15,w[0]],[15,30,w[1]],[30,60,w[2]],[60,90,w[3]],[90,120,w[4]],[120,180,rem*3.6/9.6],[180,240,rem*1.6/9.6]],240);const o=new Float64Array(285);for(let i=0;i<240;i++){if(!W[i])continue;for(let j=0;j<45;j++)o[i+j]+=W[i]*CONS[j]}return convC[t]=o}
+function htype(h){if(h.s.includes('三重大学病院'))return 'tokutei';if(h.b>=500)return 'dai';if(h.b>=100)return 'chu';return 'sho'}
+function walkMap(h){if(!h._w)h._w=new Map(h.near.map(([s,d])=>[s,Math.round(2+d/50)]));return h._w}
+function dests(h){if(h._d)return h._d;const m=new Map(),W=walkMap(h);
+for(const [bs,dep,pi,li] of h.t){const p=D.profiles[pi],seen=new Set(),w=W.get(bs)??5;for(let k=0;k<p.length;k+=2){const pl=D.stops[p[k]][4];if(seen.has(pl))continue;seen.add(pl);let a=m.get(pl);if(!a){a=[];m.set(pl,a)}a.push({dep,arr:dep+p[k+1],bs,li,w,lv:dep-w})}}
+for(const a of m.values()){a.sort((x,y)=>x.lv-y.lv||x.arr-y.arr);let b=a.length-1;for(let i=a.length-1;i>=0;i--){if(a[i].arr<=a[b].arr)b=i;a[i].sb=b}}
+return h._d=m}
+function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m].lv<x)lo=m+1;else hi=m}return lo}
+function lbn(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m}return lo}
+function evalSlot(S,tail,a,pmf){const r={none:0,ew:0,pc:0,p15:0,by:new Map(),med:null};const ar=[];
+for(let k=0;k<pmf.length;k++){const p=pmf[k];if(p<1e-7)continue;const L=S+k+tail,i=lb(a,L);if(i>=a.length){r.none+=p;continue}const b=a[a[i].sb],w=b.lv-L;r.ew+=p*w;r.pc+=p;if(w<=15)r.p15+=p;r.by.set(b,(r.by.get(b)||0)+p);ar.push([b.arr,p])}
+r.ew=r.pc?r.ew/r.pc:NaN;ar.sort((x,y)=>x[0]-y[0]);let c=0;for(const [t,p] of ar){c+=p;if(c>=0.8){r.q80=t;break}}return r}
+const tail=()=>st.mode==='fast'?5:st.tf;
+const lab=li=>{const l=D.labels[li],f=D.feeds[l[0]];const name=(l[2]||l[1]||'').trim();const hs=(l[3]||'').trim();return {org:f[0],route:name,hs}};
+const pname=pl=>D.places[pl][0];
+const sname=s=>D.stops[s][0];
+
+function fillHosp(){const hs=D.hospitals.map((h,i)=>[h,i]).filter(([h])=>h.t.length).sort((a,b)=>a[0].s.localeCompare(b[0].s,'ja'));
+$('#hs').innerHTML=hs.map(([h,i])=>'<option value="'+i+'">'+esc(h.s.replace(/　/g,' '))+'</option>').join('');
+$('#ty').innerHTML=Object.entries(TY).map(([k,v])=>'<option value="'+k+'">'+esc(v.n)+'</option>').join('')}
+function destList(h){const m=dests(h);return [...m.entries()].map(([pl,a])=>{const ride=a.reduce((s,x)=>s+(x.arr-x.dep),0)/a.length;return {pl,n:a.length,ride,score:(pname(pl).includes('駅')?1000:0)+a.length*10+Math.min(ride,60)/60}})}
+function defDest(h,L){const c=new Map();for(const t of h.t){const hs=(D.labels[t[3]][3]||'').replace(/^[0-9A-Za-z\-]+\s*/,'').replace(/(行き?|行)$/,'').trim();if(hs)c.set(hs,(c.get(hs)||0)+1)}
+for(const [hs] of [...c.entries()].sort((x,y)=>y[1]-x[1])){const m=L.filter(x=>pname(x.pl)===hs);if(m.length)return m.sort((x,y)=>y.n-x.n)[0].pl}return L.slice().sort((a,b)=>b.score-a.score)[0].pl}
+function fillDest(keep){const h=D.hospitals[st.h];const L=destList(h).sort((a,b)=>b.n-a.n||a.ride-b.ride);const q=$('#dq').value.trim();
+const shown=q?L.filter(x=>pname(x.pl).includes(q)):L;
+if(!keep||!dests(h).has(st.d)){const s=store.get('d'+st.h);st.d=(s!=null&&dests(h).has(s))?s:defDest(h,L)}
+const opts=shown.slice(0,400);if(!opts.some(x=>x.pl===st.d)&&L.find(x=>x.pl===st.d))opts.unshift(L.find(x=>x.pl===st.d));
+$('#ds').innerHTML=opts.map(x=>'<option value="'+x.pl+'">'+esc(pname(x.pl))+'（1日'+x.n+'便・約'+Math.round(x.ride)+'分）</option>').join('');$('#ds').value=String(st.d)}
+function setHosp(i){st.h=i;const h=D.hospitals[i];st.ty=htype(h);$('#hs').value=String(i);$('#ty').value=st.ty;
+const near=h.near.slice(0,3).map(([s,d])=>sname(s)+' '+d+' m').join('、');$('#tyn').textContent='病床 '+h.b+'。近くの乗り場：'+near;$('#dq').value='';fillDest(false);store.set('h',i);st.slot=null;st.jh=i}
+
+function render(){const v=(location.hash||'#yoyaku').slice(1);const views=['yoyaku','kyou','jigyosha','about'];const cur=views.includes(v)?v:'yoyaku';
+for(const x of views)document.getElementById('v-'+x).classList.toggle('on',x===cur);
+for(const a of document.querySelectorAll('nav a')){if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+if(!D.hospitals)return;$('#common').hidden=!(cur==='yoyaku'||cur==='kyou');
+for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===st.mode));$('#tfv').textContent=st.tf;
+if(cur==='yoyaku')rYoyaku();else if(cur==='kyou')rKyou();else if(cur==='jigyosha')rJig()}
+
+let chartState=null;
+function rYoyaku(){const h=D.hospitals[st.h],a=dests(h).get(st.d),pmf=inHosp(st.ty),T=tail();const slots=[];for(let S=510;S<=960;S+=30)slots.push(S);
+const R=slots.map(S=>({S,r:evalSlot(S,T,a,pmf)}));const ok=R.filter(x=>x.r.pc>0.5);const best=ok.slice().sort((x,y)=>y.r.p15-x.r.p15||x.r.ew-y.r.ew)[0];
+const worst=ok.slice().sort((x,y)=>x.r.p15-y.r.p15||y.r.ew-x.r.ew)[0];
+if(st.slot==null||!slots.includes(st.slot))st.slot=best?best.S:600;
+const dn=pname(st.d),last=a[a.length-1];
+$('#l1').innerHTML=best?esc(h.s.replace(/　/g,' '))+'から'+esc(dn)+'まで、平日は'+a.length+'便（最終 '+hm(last.dep)+'発）。<em>'+hm(best.S)+'の予約</em>なら15分以内に乗れる見込みが'+pc(best.r.p15)+(worst&&worst.S!==best.S?'、'+hm(worst.S)+'だと'+pc(worst.r.p15)+'。':'。'):esc(dn)+'へ帰れる便がこの時間帯にありません。';
+const cur=R.find(x=>x.S===st.slot).r;
+const T2=st.mode==='fast'?st.tf:5;const R2=slots.map(S=>({S,r:evalSlot(S,T2,a,pmf)})).filter(x=>x.r.pc>0.5).sort((x,y)=>y.r.p15-x.r.p15||x.r.ew-y.r.ew)[0];
+$('#l1b').textContent=R2?(st.mode==='fast'?'会計と薬を病院で済ませる（'+st.tf+'分）なら、おすすめは'+hm(R2.S)+'の予約で'+pc(R2.r.p15)+'。':'後払いにして薬を帰り道で受け取るなら、おすすめは'+hm(R2.S)+'の予約で'+pc(R2.r.p15)+'（病院を出るのが早まるので、合う便が変わります）。'):'';
+$('#slots tbody').innerHTML=R.map(({S,r})=>{const top=[...r.by.entries()].sort((x,y)=>y[1]-x[1]).slice(0,2).map(([b,p])=>hm(b.dep)+'発（'+hm(b.arr)+'着）'+pc(p)).join('、')||'—';
+const late=h.r1&&h.pm===0&&S>h.r1?'<span class="tag g">午前受付は'+hm(h.r1)+'まで</span>':'';
+return '<tr tabindex="0" data-s="'+S+'" aria-selected="'+(S===st.slot)+'"><td><b>'+hm(S)+'</b>'+(best&&S===best.S?'<span class="tag">おすすめ</span>':'')+late+'</td><td>'+esc(top)+(r.none>0.05?'<br><span class="mut">帰りの便がない '+pc(r.none)+'</span>':'')+'</td><td class="n">'+(isNaN(r.ew)?'—':Math.round(r.ew)+'分')+'</td><td><div class="bar"><i class="'+(best&&S===best.S?'r':'')+'" style="width:'+Math.round(r.p15*120)+'px"></i>'+pc(r.p15)+'</div></td><td class="n">'+(r.q80?hm(r.q80):'—')+'</td></tr>'}).join('');
+$('#slotn').textContent='待ち時間は'+TY[st.ty].n+'の全国の分布。診察後に病院を出るまで'+T+'分、乗り場まで歩く時間を含めて計算。';
+const W=walkMap(h);const cnt=new Map();for(const x of a)cnt.set(x.w,(cnt.get(x.w)||0)+1);const wMain=[...cnt.entries()].sort((x,y)=>y[1]-x[1])[0][0];
+chartState={S:st.slot,T,a,pmf,r:cur,wMain};$('#chartcap').textContent=hm(st.slot)+'の予約の場合（表の行を押すと切り替わります）';drawChart()}
+
+function drawChart(){const box=$('#chart');if(!chartState||!box.clientWidth)return;const {S,T,a,pmf,r,wMain}=chartState;const W=box.clientWidth,H=280;const x0=S-10,x1=S+320;const X=t=>12+(t-x0)/(x1-x0)*(W-24);const base=H-46,top=78;
+const bins=new Map();for(let k=0;k<pmf.length;k++){const p=pmf[k];if(!p)continue;const b=Math.floor((S+k+T+wMain)/5)*5;bins.set(b,(bins.get(b)||0)+p)}
+const ks=[...bins.keys()].sort((x,y)=>x-y).filter(b=>b<x1);const mx=Math.max(...ks.map(b=>bins.get(b)));const Y=p=>base-p/mx*(base-top);
+let d='M'+X(ks[0]).toFixed(1)+','+base;for(const b of ks){const y=Y(bins.get(b)).toFixed(1);d+='L'+X(b).toFixed(1)+','+y+'L'+Math.min(X(b+5),W-12).toFixed(1)+','+y}d+='L'+Math.min(X(ks[ks.length-1]+5),W-12).toFixed(1)+','+base+'Z';
+let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="停留所に着く時刻の分布とバスの発車時刻">';
+for(let t=Math.ceil(x0/60)*60;t<=x1;t+=60)s+='<line class="c-ax" x1="'+X(t)+'" x2="'+X(t)+'" y1="22" y2="'+base+'"/><text class="c-m" x="'+(X(t)+4)+'" y="16">'+(t/60)+'時</text>';
+s+='<path class="c-area" d="'+d+'"/>';
+const peak=ks.reduce((m,b)=>bins.get(b)>bins.get(m)?b:m,ks[0]);const lx=Math.min(X(peak)+8,W-150);s+='<text class="c-lab" x="'+lx+'" y="'+(Y(bins.get(peak))+18)+'">停留所に着く頃</text>';
+const shown=a.filter(t=>t.dep>=x0&&t.dep<=x1);const topB=[...r.by.entries()].sort((x,y)=>y[1]-x[1])[0];let lastX=-99,row=0;const seenDep=new Set();
+for(const t of shown){if(seenDep.has(t.dep))continue;seenDep.add(t.dep);const p=[...r.by.entries()].filter(([b])=>b.dep===t.dep).reduce((s2,[,v])=>s2+v,0);const isTop=topB&&topB[0].dep===t.dep;const x=X(t.dep);
+row=(x-lastX<40)?1-row:0;lastX=x;s+='<line class="c-tick'+(isTop?' top':'')+'" x1="'+x+'" x2="'+x+'" y1="'+(top-22)+'" y2="'+base+'"/>';
+const xl=Math.max(22,Math.min(W-22,x));s+='<text class="c-t" text-anchor="middle" x="'+xl+'" y="'+(base+16+row*14)+'">'+hm(t.dep)+'</text>';
+if(p>=0.02)s+='<text class="c-p'+(isTop?' top':'')+'" text-anchor="middle" x="'+xl+'" y="'+(top-28-row*16)+'">'+pc(p)+'</text>'}
+s+='</svg>';box.innerHTML=s}
+const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
+
+function nextTrips(a,L,n){const i=lb(a,L);if(i>=a.length)return [];const out=[a[a[i].sb]];for(let j=i;j<a.length&&out.length<n;j++){if(!out.includes(a[j]))out.push(a[j])}return out.sort((x,y)=>x.dep-y.dep)}
+function tripLi(t,best){const l=lab(t.li);return '<li'+(t===best?' style="font-weight:700"':'')+'>'+hm(t.dep)+'発（'+esc(sname(t.bs))+'）→ '+hm(t.arr)+'着　<span class="mut">'+esc(l.org)+' '+esc(l.route)+(l.hs?' '+esc(l.hs)+'行き':'')+'</span></li>'}
+function rKyou(){const h=D.hospitals[st.h],a=dests(h).get(st.d),dn=pname(st.d);const F=st.ft;
+const sc=[{k:'a',t:st.tf,n:'会計と薬を病院で済ませる'},{k:'b',t:5,n:'後払いにして、薬は帰り道で受け取る'}].map(x=>{const L=F+x.t;const i=lb(a,L);const best=i<a.length?a[a[i].sb]:null;return {...x,L,best,list:nextTrips(a,L,3)}});
+const [A,B]=sc;
+$('#l2').innerHTML=(A.best&&B.best)?(A.best.arr-B.best.arr>0?'帰り道で受け取ると、'+esc(dn)+'に<em>'+(A.best.arr-B.best.arr)+'分早く</em>着きます（'+hm(B.best.arr)+'着）。':'この時刻だと、どちらでも同じ便になります（'+hm(B.best.arr)+'着）。'):(B.best?'病院で済ませると今日の便がなくなります。帰り道で受け取れば '+hm(B.best.arr)+'着。':'この時刻のあと、'+esc(dn)+'へ直通の便がありません。');
+$('#cards').innerHTML=sc.map(x=>'<div class="card '+x.k+'"><h3>'+esc(x.n)+'（'+x.t+'分）</h3><div class="mut">病院を出る '+hm(x.L)+'</div>'+(x.best?'<div class="big">'+hm(x.best.arr)+'着</div><ol>'+x.list.map(t=>tripLi(t,x.best)).join('')+'</ol>':'<div class="big">便なし</div>')+'</div>').join('');
+const P=D.places[st.d];const arr=B.best?B.best.arr:null;
+const mg=bs=>{const o=[];for(const [s2,e] of (bs||[]).slice().sort((x,y)=>x[0]-y[0])){const l=o[o.length-1];if(l&&s2<=l[1])l[1]=Math.max(l[1],e);else o.push([s2,e])}return o};
+const ph=D.pharmacies.map(p=>({p,d:Math.round(dist(P[1],P[2],p[2],p[3]))})).filter(x=>x.d<=600).sort((x,y)=>x.d-y.d).slice(0,8);
+$('#ph3').textContent=dn+'の近くの薬局（600 m 以内）';
+$('#phn').textContent=arr?('帰り道で受け取る場合、停留所に'+hm(arr)+'に着いてから歩いた時刻で、開いているかを見ています。'):'';
+$('#ph tbody').innerHTML=ph.length?ph.map(({p,d})=>{const wk=mg(p[4]);const at=arr!=null?arr+Math.round(d/60):null;const open=at!=null&&wk.some(([s,e])=>s<=at&&at+10<=e);
+return '<tr><td>'+esc(p[0].replace(/\u3000/g,' '))+'<br><span class="mut">'+esc(p[1])+'</span></td><td class="n">'+d+' m</td><td>'+(wk.length?wk.map(([s,e])=>hm(s)+'〜'+hm(e)).join('、'):'水曜の営業時間の登録なし')+'</td><td>'+(at==null?'—':open?'<b>開いている（'+hm(at)+'）</b>':'<span class="mut">閉まっている</span>')+'</td></tr>'}).join(''):'<tr><td colspan="4">600 m 以内に薬局がありません。</td></tr>'}
+function dist(a,b,c,d){const r=Math.PI/180;const x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371000}
+
+function groups(h){if(h._g)return h._g;const g=new Map(),W=walkMap(h);for(const [bs,dep,pi,li] of h.t){const pl=D.stops[D.profiles[pi][0]][4];let a=g.get(pl);if(!a){a=[];g.set(pl,a)}a.push({dep,lv:dep-(W.get(bs)??5),bs,li})}for(const a of g.values())a.sort((x,y)=>x.lv-y.lv);return h._g=g}
+function avgW(lv,A,B){let s=0;for(let L=A;L<B;L++){const i=lbn(lv,L);s+=i<lv.length?Math.min(lv[i]-L,240):240}return s/(B-A)}
+function maxGap(dep,A,B){const x=[A,...dep.filter(t=>t>A&&t<B),B];let g=0;for(let i=1;i<x.length;i++)g=Math.max(g,x[i]-x[i-1]);return g}
+function hospStat(h,A,B){let best=null;for(const [pl,a] of groups(h)){const lv=a.map(x=>x.lv);const w=avgW(lv,A,B);if(!best||w<best.w)best={pl,a,w,lv}}const dep=best.a.map(x=>x.dep);best.n=best.a.filter(x=>x.lv>=A&&x.lv<B).length;best.gap=maxGap(dep,A-30,B+60);return best}
+function shifts(b,A,B){const out=[];const base=b.w;for(let i=0;i<b.a.length;i++){const t=b.a[i];if(t.dep<600||t.dep>900)continue;let bestD=null;for(let dd=-60;dd<=60;dd+=5){if(!dd)continue;const lv=b.lv.slice();lv[i]+=dd;lv.sort((x,y)=>x-y);const w=avgW(lv,A,B);if(!bestD||w<bestD.w)bestD={dd,w}}if(bestD&&bestD.w<base-0.5)out.push({t,...bestD})}return out.sort((x,y)=>x.w-y.w).slice(0,3)}
+function tl(a,A,B,mv){const x0=A-60,x1=B+90;const P=t=>((t-x0)/(x1-x0)*100).toFixed(2)+'%';let s='';for(let t=Math.ceil(x0/60)*60;t<=x1;t+=60)s+='<span style="left:'+P(t)+'">'+(t/60)+'時</span>';
+for(const t of a){if(t.dep<x0||t.dep>x1)continue;if(mv&&t===mv.t){s+='<b class="old" style="left:'+P(t.dep)+'"></b>';const nd=t.dep+mv.dd;s+='<b class="mv" style="left:'+P(nd)+'"></b>'}else s+='<b style="left:'+P(t.dep)+'"></b>'}return '<div class="tl" aria-hidden="true">'+s+'</div>'}
+function rJig(){const [A,B]=st.win.split('-').map(Number);const L=D.hospitals.map((h,i)=>({h,i})).filter(x=>x.h.t.length).map(x=>({...x,b:hospStat(x.h,A,B)})).sort((x,y)=>y.b.w-x.b.w);
+const over=L.filter(x=>x.b.w>30).length,big=L.filter(x=>x.h.b>=200),bigOver=big.filter(x=>x.b.w>30).length;
+$('#l3').innerHTML='病院を出てから乗るまでの平均が<em>30分を超える病院が'+L.length+'か所中'+over+'か所</em>（200床以上では'+big.length+'か所中'+bigOver+'か所）。';
+if(st.jh==null||!L.find(x=>x.i===st.jh))st.jh=L[0].i;
+const LL=st.all?L:L.slice(0,20);$('#rkm').hidden=st.all||L.length<=20;$('#rkm').textContent='残りの'+(L.length-20)+'か所も表示';
+$('#rk tbody').innerHTML=LL.map(({h,i,b})=>'<tr tabindex="0" data-h="'+i+'" aria-selected="'+(i===st.jh)+'"><td>'+esc(h.s.replace(/　/g,' '))+'</td><td class="n">'+h.b+'</td><td>'+esc(pname(b.pl))+' 方面</td><td class="n">'+b.n+'</td><td><div class="bar"><i class="'+(b.w>30?'r':'')+'" style="width:'+Math.min(140,Math.round(b.w*1.2))+'px"></i>'+Math.round(b.w)+'分</div></td><td class="n">'+b.gap+'分</td></tr>').join('');
+const x=L.find(x=>x.i===st.jh);const h=x.h,b=x.b;const sh=shifts(b,A,B);const g=[...groups(h).entries()].sort((p,q)=>q[1].length-p[1].length).slice(0,4);
+let s='<div class="note"><b>'+esc(h.s.replace(/　/g,' '))+'</b>：'+esc(pname(b.pl))+' 方面がいちばん便利で、平均 '+Math.round(b.w)+'分待ち。</div>';
+if(sh.length){const m=sh[0],l=lab(m.t.li);s+='<p class="lead">'+hm(m.t.dep)+'発（'+esc(l.org)+' '+esc(l.route)+'）を<em>'+hm(m.t.dep+m.dd)+'発</em>にすると、平均の待ちは'+Math.round(b.w)+'分から'+Math.round(m.w)+'分に。</p>'+tl(b.a,A,B,m)+'<p class="mut">点線が今の発車、赤が動かした発車。ほかの案：'+(sh.slice(1).map(z=>hm(z.t.dep)+'発→'+hm(z.t.dep+z.dd)+'発で'+Math.round(z.w)+'分').join('、')||'なし')+'</p>'}else s+='<p class="mut">1本ずらしても平均の待ちはほとんど縮みません。</p>';
+s+='<h3>方面ごとの発車（10時〜15時前後）</h3>'+g.map(([pl,a])=>'<div class="dir"><h4>'+esc(pname(pl))+' 方面　<span class="mut">1日'+a.length+'便・この時間帯の平均の待ち '+Math.round(avgW(a.map(t=>t.lv),A,B))+'分</span></h4>'+tl(a,A,B,null)+'</div>').join('');
+$('#jd').innerHTML=s}
+
+async function load(){let got=0;const prog=$('#prog');
+const res=await Promise.all(FILES.map(async f=>{const r=await fetch('data/'+f+'.json');if(!r.ok)throw new Error(f+' '+r.status);if(!r.body)return r.json();const rd=r.body.getReader();const ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;prog.textContent='データを読み込み中… '+Math.round(got/1024)+' KB'}return JSON.parse(await new Blob(ch).text())}));
+FILES.forEach((f,i)=>D[f]=res[i])}
+
+$('#hs').addEventListener('change',e=>{setHosp(+e.target.value);render()});
+$('#ds').addEventListener('change',e=>{st.d=+e.target.value;store.set('d'+st.h,st.d);st.slot=null;render()});
+$('#dq').addEventListener('input',()=>{fillDest(true)});
+$('#ty').addEventListener('change',e=>{st.ty=e.target.value;render()});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.v;store.set('mode',st.mode);render()});
+$('#tf').addEventListener('input',e=>{st.tf=+e.target.value;store.set('tf',st.tf);render()});
+$('#ft').addEventListener('change',e=>{const [h,m]=(e.target.value||'11:30').split(':').map(Number);st.ft=h*60+m;render()});
+$('#win').addEventListener('change',e=>{st.win=e.target.value;render()});
+const pick=(sel,fn)=>{const t=$(sel);t.addEventListener('click',e=>{const r=e.target.closest('tr[data-s],tr[data-h]');if(r)fn(r)});t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('tr[data-s],tr[data-h]');if(r){e.preventDefault();fn(r)}}})};
+pick('#slots',r=>{st.slot=+r.dataset.s;render()});
+pick('#rk',r=>{st.jh=+r.dataset.h;render();$('#jd').scrollIntoView({block:'start'})});
+$('#rkm').addEventListener('click',()=>{st.all=true;render()});
+window.addEventListener('hashchange',render);
+render();
+load().then(()=>{$('#prog').remove();$('#feedlist').textContent=D.feeds.map(f=>f[0]===f[1]?f[0]:f[0]+'「'+f[1]+'」').join('、');
+fillHosp();const sh=store.get('h');const def=D.hospitals.findIndex(h=>h.s==='三重県立総合医療センター');setHosp(sh!=null&&D.hospitals[sh]&&D.hospitals[sh].t.length?sh:def);
+const m=store.get('mode');if(m==='fast'||m==='full')st.mode=m;const tf=store.get('tf');if(tf)st.tf=tf;$('#tf').value=st.tf;render()}).catch(e=>{$('#prog').textContent='データを読み込めませんでした（'+e.message+'）。ページを開き直してください。'})
+}
+</script>
+</body>
+</html>

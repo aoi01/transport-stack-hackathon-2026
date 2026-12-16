@@ -25,3 +25,9 @@ cache/
 
 # 直す前と後を比べるために作った出力（ログを含む。比べた数は experiments/p5_root_cause/ に残す）
 results_after/
+# 日本版（通院の帰り）のデータはオープンデータ（CC BY 4.0 / 公共データ利用規約）なのでコミットする
+!japan/hospital-return/data/
+!japan/hospital-return/web/data/
+# 日本版（終演時刻アラート）のデータもオープンデータ（CC0 / CC BY / 政府標準利用規約）なのでコミットする
+!japan/event-return/data/
+!japan/event-return/web/data/

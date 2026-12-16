@@ -1,0 +1,4 @@
+node_modules/
+mcp-app/dist/
+mcp-app/test-dist/
+mcp-app/src/data.b64

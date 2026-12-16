@@ -1,0 +1,56 @@
+{
+ "feeds": [
+  {
+   "org": "株式会社神園交通",
+   "name": "すーぱーばんぺいゆ",
+   "license": "CC0 1.0",
+   "id": "kamizonokotsu/SuperBanpeiyu"
+  },
+  {
+   "org": "熊本バス",
+   "name": "熊本バス",
+   "license": "CC BY 4.0",
+   "id": "kuma-bus/kuma-bus"
+  },
+  {
+   "org": "熊本市交通局",
+   "name": "熊本市電",
+   "license": "CC BY 2.1 JP",
+   "id": "kumamoto-shiden/kumamotoshiden"
+  },
+  {
+   "org": "熊本都市バス",
+   "name": "熊本都市バス",
+   "license": "CC BY 4.0",
+   "id": "kumamoto-toshibus/kumamoto-toshibus"
+  },
+  {
+   "org": "熊本電鉄",
+   "name": "熊本電鉄バス",
+   "license": "CC BY 4.0",
+   "id": "kumamotodentetsu/kumamotodentetsu-bus"
+  },
+  {
+   "org": "熊本電鉄",
+   "name": "熊本電鉄電車",
+   "license": "CC0 1.0",
+   "id": "kumamotodentetsu/kumamotodentetsu"
+  },
+  {
+   "org": "産交バス",
+   "name": "産交バス",
+   "license": "CC BY 4.0",
+   "id": "sankobus/sankobus"
+  }
+ ],
+ "other_rail_ops": [
+  "くま川鉄道",
+  "九州旅客鉄道",
+  "南阿蘇鉄道",
+  "島原鉄道",
+  "肥薩おれんじ鉄道",
+  "西日本鉄道"
+ ],
+ "pop_total": 1747725,
+ "pop_other_rail": 370429
+}
