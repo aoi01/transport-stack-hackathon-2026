@@ -136,8 +136,13 @@ def overpass(query: str, timeout: int = 300, tries: int = 4) -> dict:
             try:
                 r = requests.post(u, data={"data": query}, headers=UA, timeout=timeout)
                 if r.status_code == 200 and r.headers.get("content-type", "").startswith("application/json"):
-                    return r.json()
-                last = f"{u}: HTTP {r.status_code}"
+                    data = r.json()
+                    # 時間切れ・メモリ不足のときも HTTP 200 で、remark に「runtime error」と書いて途中までを返してくる
+                    if "error" not in str(data.get("remark", "")).lower():
+                        return data
+                    last = f"{u}: {str(data.get('remark'))[:80]}"
+                else:
+                    last = f"{u}: HTTP {r.status_code}"
             except requests.RequestException as e:
                 last = f"{u}: {type(e).__name__}"
         time.sleep(10 * (k + 1))
