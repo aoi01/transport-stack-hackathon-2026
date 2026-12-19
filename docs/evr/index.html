@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>路線バス EV 置き換えシミュレータ</title>
+<meta name="claude:search" content="いま走っている路線バスを国産の EV バスに置き換えたらどうなるかを、地図の上で試すシミュレータ。車両、季節、電池の状態、EV にする台数を変えると、置き換えられる車の数、営業所の充電口と受電のピーク、費用と CO2 が変わる。左に路線の地図、右に数字とグラフのパネルがあり、系統ごとの道の条件や坂、車ごとの電池残量も見られる。バスの電動化計画や EV バス導入の検討に使う道具。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;family=Barlow+Semi+Condensed:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <h1>路線バス EV 置き換えシミュレータ</h1>
+      <p id="city-line">データを読み込んでいます</p>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="画面の切り替え">
+      <button type="button" role="tab" id="tab-overview" data-act="tab" data-tab="overview" aria-controls="pane-overview" aria-selected="true">全体</button>
+      <button type="button" role="tab" id="tab-route" data-act="tab" data-tab="route" aria-controls="pane-route" aria-selected="false">系統</button>
+      <button type="button" role="tab" id="tab-depot" data-act="tab" data-tab="depot" aria-controls="pane-depot" aria-selected="false">営業所と充電</button>
+      <button type="button" role="tab" id="tab-data" data-act="tab" data-tab="data" aria-controls="pane-data" aria-selected="false">前提とデータ</button>
+    </nav>
+  </header>
+  <main class="work">
+    <section class="mapwrap" aria-label="地図">
+      <div id="map"></div>
+      <div class="maptools" id="maptools"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <aside class="panel" id="panel">
+      <div class="banner" id="banner" hidden></div>
+      <section class="pane" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview"></section>
+      <section class="pane" id="pane-route" role="tabpanel" aria-labelledby="tab-route" hidden></section>
+      <section class="pane" id="pane-depot" role="tabpanel" aria-labelledby="tab-depot" hidden></section>
+      <section class="pane" id="pane-data" role="tabpanel" aria-labelledby="tab-data" hidden></section>
+    </aside>
+  </main>
+</div>
+<div class="ch-tip" id="tip" hidden style="position:fixed"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="cities.js"></script>
+<script src="sim.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
