@@ -75,7 +75,7 @@
       capacity: 55, price: 50000000, subsidy: 22000000, motorroad_ok: false,
       e_flat: 0.65, aux_kw: 2.0, hvac: { mild: 1.0, summer: 6.0, winter: 7.5 },
       diesel: { name: "中型ディーゼルバス", price: 22000000, km_per_l: 3.6, height: 3.0, capacity: 60, gvw_t: 10.5 },
-      notes: ["すべて仮の数字。下の「車両の数字」で変えて、もし国産の中型 EV が出たらどうなるかを試せる",
+      notes: ["すべて仮の数字。下の「前提の数字」で変えて、もし国産の中型 EV が出たらどうなるかを試せる",
         "三菱ふそうと鴻海（Foxconn）の新会社が、国産の大型（MODEL T）と小型（MODEL U）の EV バスを 2027 年ごろから受注・販売する予定"],
       src: [["三菱ふそうと鴻海の新バスメーカー（バスとりっぷ）", "https://www.bus-trip.jp/magazine/aboutbus/64914"]],
     },
@@ -104,7 +104,7 @@
     height_margin: 0.0,          // 高さ制限に対して見ておく余裕（m）
     width_block: false,          // 道幅が基準に足りない区間（合計 100 m 以上）のある経路を「走れない」として数える
     season_months: { mild: 4, summer: 4, winter: 4 },   // 年間の電力量を出すときの季節の長さ（月）
-    scope: { type: "all" },      // EV にする範囲: all / count（n 台）/ depot / route
+    scope: {},                   // EV にする範囲を絞る: { depot: 営業所の番号, route: 系統の番号, n: 台数 }。空ならすべて
     allow: ["A", "B", "C"],      // EV にする区分（A そのまま、B 昼の充電、C 折り返し場の充電）
     // 費用と CO2
     diesel_yen_l: 134.5, elec_yen_kwh: 21.65, demand_yen_kw_month: 2651.5,
@@ -314,10 +314,11 @@
     // EV にする車を選ぶ
     const allow = new Set(P.allow || ["A", "B", "C"]);
     let pool = blocks.filter((b) => allow.has(b.cat));
-    const sc = P.scope || { type: "all" };
-    if (sc.type === "depot") pool = pool.filter((b) => b.depot === sc.depot);
-    else if (sc.type === "route") pool = pool.filter((b) => model.blocks[b.i].byRoute.has(sc.route));
-    if (sc.type === "count") {
+    const sc = P.scope || {};
+    if (sc.depot != null) pool = pool.filter((b) => b.depot === sc.depot);
+    if (sc.route != null) pool = pool.filter((b) => model.blocks[b.i].byRoute.has(sc.route));
+    const eligible = pool.length;
+    if (sc.n != null) {
       // 走行距離の長い車から（燃料の節約が大きい順）
       pool = pool.slice().sort((a, b) => b.km - a.km || a.i - b.i).slice(0, Math.max(0, sc.n | 0));
     }
@@ -342,7 +343,7 @@
     const count = { A: 0, B: 0, C: 0, D: 0, R: 0 };
     let extra = 0;
     blocks.forEach((b) => { count[b.cat]++; if (b.cat === "D") extra += b.extra; });
-    return { P, V, pat, blocks, depots, routes, totals, count, extra, n: blocks.length, nEv: ev.size };
+    return { P, V, pat, blocks, depots, routes, totals, count, extra, n: blocks.length, nEv: ev.size, eligible };
   }
 
   function routeSummary(r, model, blocks, pat) {
@@ -532,33 +533,40 @@
     const base = run(model, Object.assign({}, P, { terminals: [] }));
     const target = base.blocks.filter((b) => b.cat === "D").map((b) => model.blocks[b.i]);
     const chosen = [], out = [];
-    const shortfall = (set) => {
-      let sum = 0, ok = 0;
-      for (const b of target) {
-        const s = simulateBlock(b, model, V, P, { midday: P.midday, terminals: set });
-        const lack = Math.max(P.reserve - s.minSoc, 0) * s.cap;
-        sum += lack; if (lack <= 1e-9) ok++;
-      }
-      return { sum, ok };
+    // 車ごとの足りない分（kWh）。終点を 1 つ足したときは、その終点で待つ車だけ計算し直せばよい
+    const lackOf = (b, set) => {
+      const s = simulateBlock(b, model, V, P, { midday: P.midday, terminals: set });
+      return Math.max(P.reserve - s.minSoc, 0) * s.cap;
     };
-    let cur = shortfall(new Set());
-    const cand = new Set();
-    for (const b of target) for (let k = 1; k < b.legs.length; k++) {
-      const prev = b.legs[k - 1], lg = b.legs[k];
-      if (prev[0] !== PULL_IN && lg[1] - prev[2] > P.terminal_plug_min + 1 && lg[5] >= 0) cand.add(lg[5]);
-    }
-    for (let n = 0; n < (maxSites || 8) && cur.sum > 1e-6; n++) {
-      let best = null;
-      for (const t of cand) {
-        if (chosen.includes(t)) continue;
-        const res = shortfall(new Set([...chosen, t]));
-        if (!best || res.sum < best.res.sum - 1e-9) best = { t, res };
+    const visits = new Map();
+    target.forEach((b, j) => {
+      const seen = new Set();
+      for (let k = 1; k < b.legs.length; k++) {
+        const prev = b.legs[k - 1], lg = b.legs[k];
+        if (prev[0] !== PULL_IN && lg[1] - prev[2] > P.terminal_plug_min + 1 && lg[5] >= 0 && !seen.has(lg[5])) {
+          seen.add(lg[5]);
+          if (!visits.has(lg[5])) visits.set(lg[5], []);
+          visits.get(lg[5]).push(j);
+        }
       }
-      if (!best || cur.sum - best.res.sum < 1.0) break;
+    });
+    const lack = target.map((b) => lackOf(b, new Set()));
+    const okCount = () => lack.filter((v) => v <= 1e-9).length;
+    for (let n = 0; n < (maxSites || 8) && lack.some((v) => v > 1e-9); n++) {
+      let best = null;
+      for (const [t, js] of visits) {
+        if (chosen.includes(t)) continue;
+        const set = new Set([...chosen, t]);
+        const after = js.map((j) => (lack[j] > 1e-9 ? lackOf(target[j], set) : 0));
+        const gain = js.reduce((a, j, k) => a + (lack[j] - after[k]), 0);
+        if (!best || gain > best.gain + 1e-9) best = { t, js, after, gain };
+      }
+      if (!best || best.gain < 1.0) break;
       chosen.push(best.t);
-      cur = best.res;
-      out.push({ terminal: best.t, fixed: cur.ok, remaining: target.length - cur.ok });
+      best.js.forEach((j, k) => { lack[j] = best.after[k]; });
+      out.push({ terminal: best.t, fixed: okCount(), remaining: target.length - okCount() });
     }
+    const cur = { ok: okCount() };
     // 使われ方（1 日に入る電力量、同時につなぐ台数）
     const set = new Set(chosen);
     const use = new Map(chosen.map((t) => [t, { kwh: 0, visits: 0, ev: [] }]));

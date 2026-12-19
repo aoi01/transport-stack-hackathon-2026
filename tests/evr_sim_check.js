@@ -131,10 +131,11 @@ out.depot = {
 {
   const all = S.run(model, { season: "mild" });
   const pool = all.blocks.filter((b) => b.ev).sort((a, b) => b.km - a.km || a.i - b.i);
-  const c3 = S.run(model, { season: "mild", scope: { type: "count", n: 3 } });
-  const rt = S.run(model, { season: "mild", scope: { type: "route", route: 0 } });
-  const none = S.run(model, { season: "mild", scope: { type: "count", n: 0 } });
-  out.scope = { all: all.nEv, pool3: pool.slice(0, 3).map((b) => b.i), count3: c3.blocks.filter((b) => b.ev).map((b) => b.i).sort((a, b) => a - b),
+  const c3 = S.run(model, { season: "mild", scope: { n: 3 } });
+  const rt = S.run(model, { season: "mild", scope: { route: 0 } });
+  const none = S.run(model, { season: "mild", scope: { n: 0 } });
+  const dp = S.run(model, { season: "mild", scope: { depot: 0, n: 2 } });
+  out.scope = { all: all.nEv, eligible: all.eligible, depotN: dp.nEv, depotEligible: dp.eligible, pool3: pool.slice(0, 3).map((b) => b.i), count3: c3.blocks.filter((b) => b.ev).map((b) => b.i).sort((a, b) => a - b),
     route: rt.blocks.filter((b) => b.ev).every((b) => model.blocks[b.i].byRoute.has(0)), routeN: rt.nEv,
     none: { n: none.nEv, capex: none.totals.capex, peak: none.totals.peakKw, chargers: none.totals.chargers } };
 }

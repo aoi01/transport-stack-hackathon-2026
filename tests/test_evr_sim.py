@@ -162,7 +162,8 @@ def test_costs_add_up(res):
 
 def test_scope_picks_the_right_buses(res):
     s = res["js"]["scope"]
-    assert s["all"] == 8
+    assert s["all"] == s["eligible"] == 8
+    assert s["depotEligible"] == 8 and s["depotN"] == 2    # 営業所で絞ってから台数で絞る
     assert sorted(s["pool3"]) == s["count3"]              # 台数で絞ると、走行距離の長い車から選ぶ
     assert s["route"] and 0 < s["routeN"] <= 8
     assert s["none"] == {"n": 0, "capex": 0, "peak": 0, "chargers": 0}

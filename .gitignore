@@ -25,3 +25,6 @@ cache/
 
 # 直す前と後を比べるために作った出力（ログを含む。比べた数は experiments/p5_root_cause/ に残す）
 results_after/
+
+# EV 化シミュレータのアプリ用データ（時刻表などを加工したもの。生データではない）はコミットする
+!docs/evr/data/
